@@ -1502,5 +1502,178 @@
         "value": 1900
       }
     ]
+  },
+  "swimlane": {
+    "title": "Un billet perdu",
+    "criteria": [
+      "Spectateur",
+      "Accueil",
+      "Billetterie"
+    ],
+    "items": [
+      {
+        "label": "Signale la perte",
+        "y": 0
+      },
+      {
+        "label": "Vérifie l’identité",
+        "y": 1
+      },
+      {
+        "label": "Retrouve la commande",
+        "y": 2
+      },
+      {
+        "label": "Réimprime le billet",
+        "y": 2
+      },
+      {
+        "label": "Remet le billet",
+        "y": 1
+      },
+      {
+        "label": "Entre sur le site",
+        "y": 0
+      }
+    ]
+  },
+  "hourglass": {
+    "title": "De l’appel à projets à l’affiche",
+    "items": [
+      {
+        "label": "Les candidatures",
+        "detail": "Ouvertes à tous les groupes de la région"
+      },
+      {
+        "label": "Les écoutes",
+        "detail": "Chaque dossier écouté par deux bénévoles"
+      },
+      {
+        "label": "Le jury",
+        "detail": "Une soirée, cinq personnes",
+        "emphasis": true
+      },
+      {
+        "label": "Les artistes retenus",
+        "detail": "Contrats et fiches techniques"
+      },
+      {
+        "label": "L’affiche",
+        "detail": "Trois scènes, une journée"
+      }
+    ]
+  },
+  "puzzle": {
+    "title": "Ce qui fait Plein Son",
+    "items": [
+      {
+        "label": "La musique",
+        "icon": "music-notes",
+        "detail": "Du jazz à l’électro"
+      },
+      {
+        "label": "Le parc",
+        "icon": "tree",
+        "detail": "En pleine ville"
+      },
+      {
+        "label": "Les bénévoles",
+        "icon": "hand-heart",
+        "detail": "Cent cinquante"
+      },
+      {
+        "label": "Le quartier",
+        "icon": "house-line",
+        "detail": "Qui ouvre ses portes"
+      }
+    ]
+  },
+  "mountain": {
+    "title": "Jusqu’au jour J",
+    "items": [
+      {
+        "label": "Le lieu",
+        "detail": "Janvier"
+      },
+      {
+        "label": "La programmation",
+        "detail": "Mars"
+      },
+      {
+        "label": "La billetterie",
+        "detail": "Avril"
+      },
+      {
+        "label": "Le montage",
+        "detail": "Juin"
+      },
+      {
+        "label": "Le festival",
+        "detail": "20 juin"
+      }
+    ]
+  },
+  "spiral": {
+    "title": "Chaque édition, un cran plus haut",
+    "items": [
+      {
+        "label": "2023",
+        "detail": "Une scène"
+      },
+      {
+        "label": "2024",
+        "detail": "Deux scènes"
+      },
+      {
+        "label": "2025",
+        "detail": "Des navettes gratuites"
+      },
+      {
+        "label": "2026",
+        "detail": "Trois scènes"
+      }
+    ]
+  },
+  "heatmap": {
+    "title": "L’affluence aux entrées",
+    "criteria": [
+      "14 h",
+      "16 h",
+      "18 h",
+      "20 h",
+      "22 h"
+    ],
+    "items": [
+      {
+        "label": "Entrée nord",
+        "children": [
+          "120",
+          "340",
+          "610",
+          "980",
+          "720"
+        ]
+      },
+      {
+        "label": "Entrée sud",
+        "children": [
+          "80",
+          "210",
+          "450",
+          "760",
+          "540"
+        ]
+      },
+      {
+        "label": "Accès PMR",
+        "children": [
+          "10",
+          "25",
+          "40",
+          "35",
+          "20"
+        ]
+      }
+    ]
   }
 }

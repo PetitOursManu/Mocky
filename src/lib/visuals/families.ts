@@ -174,6 +174,12 @@ export const VISUAL_FAMILIES = [
   'gauge',
   'bubbles',
   'sankey',
+  'swimlane',
+  'hourglass',
+  'puzzle',
+  'mountain',
+  'spiral',
+  'heatmap',
 ] as const
 
 export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
@@ -350,6 +356,8 @@ export interface FamilyBounds {
   totals?: true
   /** Every relation carries the flow as its `value` (a Sankey). */
   flows?: true
+  /** Two lanes or more in `criteria`, and every item's `y` one of them (a swimlane). */
+  lanes?: true
 }
 
 export const VISUAL_BOUNDS: Record<VisualFamily, FamilyBounds> = {
@@ -410,6 +418,12 @@ export const VISUAL_BOUNDS: Record<VisualFamily, FamilyBounds> = {
   gauge: { min: 1, max: 3, values: true },
   bubbles: { min: 2, max: 8, values: true },
   sankey: { min: 3, max: 10, relations: true, flows: true },
+  swimlane: { min: 3, max: 10, lanes: true },
+  hourglass: { min: 3, max: 7 },
+  puzzle: { min: 3, max: 6 },
+  mountain: { min: 3, max: 6 },
+  spiral: { min: 3, max: 8 },
+  heatmap: { min: 2, max: 8, children: true },
 }
 
 /** The most items any family draws; the schema refuses more. */
@@ -480,9 +494,15 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   gauge: 'one to three rates on a dial (a satisfaction score, a share of a goal reached): each item a value, a percentage when the unit is "%", else `total` is the maximum',
   bubbles: 'quantities of the same kind compared by area when there is no order between them (market shares, audiences, budgets of several projects): every item a value in the same unit — not for a few close values (that is bars)',
   sankey: 'how quantities flow from sources to destinations (a budget split into uses, visitors from channels to outcomes): an item per node, `relations` from a node to the next carrying the flow as `value` — every flow from the text',
+  swimlane: 'who does what, in which order (a process shared between people or teams): `criteria` the lanes — the people or teams — and each item a step, in order, with `y` the index of its lane from 0',
+  hourglass: 'what widens, narrows to one point, then widens again (many inputs, one decision, many effects): items from top to bottom, the narrowest the one marked `emphasis` (else the middle one)',
+  puzzle: 'the pieces that only together make a whole (the parts of an offer, the conditions of a success): an item per piece, three to six — not for a sequence',
+  mountain: 'a climb towards a goal, stage by stage (a project to its launch, a training to a level): items from the foot to the summit, the LAST is the summit',
+  spiral: 'a progression that comes back to the same ground at a higher level (iterations, learning loops, seasons that grow): items from the centre outwards, in order — not for a plain cycle',
+  heatmap: 'a grid of levels (risks by likelihood and impact, attendance by day and hour, scores by team and criterion): each item a row, `criteria` the column names, its `children` the cells in that order — a number or a short word per cell; the larger the number, the stronger the colour',
 }
 
-export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans' | 'froms' | 'totals' | 'flows'
+export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans' | 'froms' | 'totals' | 'flows' | 'lanes'
 
 /** Why a family cannot draw this document, or null when it can. */
 export function familyRefusal(family: VisualFamily, doc: VisualDoc | null): { reason: RefusalReason; n: number } | null {
@@ -503,6 +523,10 @@ export function familyRefusal(family: VisualFamily, doc: VisualDoc | null): { re
   if (b.froms && !items.every((it) => isNum(it.from))) return { reason: 'froms', n: 0 }
   if (b.totals && !items.every((it) => isNum(it.total) && (it.total as number) > 0)) return { reason: 'totals', n: 0 }
   if (b.flows && !(doc?.relations ?? []).every((r) => isNum(r?.value) && (r.value as number) > 0)) return { reason: 'flows', n: 0 }
+  if (b.lanes) {
+    const lanes = (doc?.criteria ?? []).length
+    if (lanes < 2 || !items.every((it) => isNum(it.y) && Number.isInteger(it.y) && (it.y as number) >= 0 && (it.y as number) < lanes)) return { reason: 'lanes', n: 0 }
+  }
   return null
 }
 

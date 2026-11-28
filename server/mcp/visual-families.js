@@ -62,6 +62,12 @@ export const VISUAL_FAMILY_USES = {
   gauge: 'one to three rates on a dial (a satisfaction score, a share of a goal reached): each item a value, a percentage when the unit is "%", else `total` is the maximum',
   bubbles: 'quantities of the same kind compared by area when there is no order between them (market shares, audiences, budgets of several projects): every item a value in the same unit — not for a few close values (that is bars)',
   sankey: 'how quantities flow from sources to destinations (a budget split into uses, visitors from channels to outcomes): an item per node, `relations` from a node to the next carrying the flow as `value` — every flow from the text',
+  swimlane: 'who does what, in which order (a process shared between people or teams): `criteria` the lanes — the people or teams — and each item a step, in order, with `y` the index of its lane from 0',
+  hourglass: 'what widens, narrows to one point, then widens again (many inputs, one decision, many effects): items from top to bottom, the narrowest the one marked `emphasis` (else the middle one)',
+  puzzle: 'the pieces that only together make a whole (the parts of an offer, the conditions of a success): an item per piece, three to six — not for a sequence',
+  mountain: 'a climb towards a goal, stage by stage (a project to its launch, a training to a level): items from the foot to the summit, the LAST is the summit',
+  spiral: 'a progression that comes back to the same ground at a higher level (iterations, learning loops, seasons that grow): items from the centre outwards, in order — not for a plain cycle',
+  heatmap: 'a grid of levels (risks by likelihood and impact, attendance by day and hour, scores by team and criterion): each item a row, `criteria` the column names, its `children` the cells in that order — a number or a short word per cell; the larger the number, the stronger the colour',
 }
 
 export const VISUAL_FAMILY_IDS = Object.keys(VISUAL_FAMILY_USES)

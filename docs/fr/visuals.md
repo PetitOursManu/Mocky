@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: fb134dd26910
+source_hash: 4825eec923cf
 ---
 
 # Visuels
@@ -88,6 +88,12 @@ image, le dossier serait un appel pour rien.
 | Cadran | Un à trois taux sur une jauge |
 | Bulles | Des quantités de même nature comparées par leur aire |
 | Flux (Sankey) | Ce qui va d’où à où, et combien |
+| Couloirs | Qui fait quoi, dans quel ordre : un couloir par personne ou par équipe |
+| Sablier | Ce qui s’élargit, se resserre en un point, puis s’élargit à nouveau |
+| Puzzle | Les pièces qui ne font un tout qu’ensemble |
+| Montagne | Une ascension vers un objectif, étape par étape, la dernière au sommet |
+| Spirale | Une progression qui revient au même endroit, plus haut |
+| Grille de chaleur | Une grille de niveaux, la couleur aussi forte que le chiffre |
 
 :::why
 Les quarante-six familles ont été choisies parmi ce que dessinent les outils de

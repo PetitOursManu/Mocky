@@ -91,6 +91,12 @@ export function FamilyGlyph({ family, className }: { family: VisualFamily; class
     gauge: [<path key="t" d="M6 34a18 18 0 0 1 36 0" className={G} fill="none" strokeWidth={6} strokeOpacity={0.25} strokeLinecap="round" />, <path key="v" d="M6 34a18 18 0 0 1 28-15" className={G} fill="none" strokeWidth={6} strokeLinecap="round" />, line('M24 34L34 20', 'n')],
     bubbles: [<circle key="a" cx={16} cy={20} r={13} className={`${G} fill-current`} fillOpacity={0.25} strokeWidth={1.5} />, <circle key="b" cx={36} cy={14} r={8} className={`${G} fill-current`} fillOpacity={0.25} strokeWidth={1.5} />, <circle key="c" cx={36} cy={31} r={6} className={`${G} fill-current`} fillOpacity={0.25} strokeWidth={1.5} />],
     sankey: [box(2, 4, 4, 32, 'a', 0), box(42, 2, 4, 14, 'b', 0), box(42, 20, 4, 18, 'c', 0), <path key="f1" d="M6 4C24 4 24 2 42 2V16C24 16 24 18 6 18Z" className="fill-current" fillOpacity={0.25} />, <path key="f2" d="M6 18C24 18 24 20 42 20V38C24 38 24 36 6 36Z" className="fill-current" fillOpacity={0.15} />],
+    swimlane: [line('M2 14h44M2 26h44', 'l'), box(4, 3, 10, 8, 0, 1), box(18, 16, 10, 8, 1, 1), box(32, 28, 10, 8, 2, 1), line('M14 7h2v13h2M28 20h2v12h2', 'c')],
+    hourglass: [box(2, 2, 44, 7, 0, 1), box(10, 11, 28, 7, 1, 1), box(18, 20, 12, 6, 2, 1), box(10, 28, 28, 5, 3, 1), box(2, 35, 44, 4, 4, 1)],
+    puzzle: [box(4, 4, 19, 15, 0, 1), box(25, 4, 19, 15, 1, 1), box(4, 21, 19, 15, 2, 1), box(25, 21, 19, 15, 3, 1), dot(24, 11.5, 3, 'k1'), dot(13.5, 20, 3, 'k2'), dot(34.5, 20, 3, 'k3')],
+    mountain: [<path key="m" d="M2 38L16 18L22 24L32 6L46 38Z" className={`${G} fill-current`} fillOpacity={0.2} strokeWidth={1.5} />, line('M18 36L26 28L22 20L30 12L32 7', 'p'), dot(32, 6, 2.5, 's')],
+    spiral: [<path key="s" d="M24 20c0-2 3-2 3 0s-3 5-6 3-3-8 3-8 9 4 8 9-6 10-12 9-11-7-10-13 7-12 14-12 15 6 15 14" className={G} fill="none" strokeWidth={1.8} strokeLinecap="round" />],
+    heatmap: [0, 1, 2, 3].flatMap((r) => [0, 1, 2, 3, 4].map((c) => <rect key={`${r}-${c}`} x={4 + c * 8.5} y={3 + r * 9} width={7.5} height={8} rx={1} className="fill-current" fillOpacity={0.12 + ((r * 3 + c * 2) % 7) * 0.12} />)),
     target: [<circle key="o" cx={20} cy={20} r={17} className={G} fill="none" strokeWidth={1.5} />, <circle key="m" cx={20} cy={20} r={11} className={G} fill="none" strokeWidth={1.5} />, <circle key="i" cx={20} cy={20} r={5} className="fill-current" />, line('M20 20L46 4', 'a')],
   }
   return (

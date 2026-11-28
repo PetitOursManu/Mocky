@@ -48,7 +48,7 @@ function docFor(family: VisualFamily, count: number, long = false): VisualDoc {
     ...(b.children || ['mindmap', 'tree', 'before-after', 'fishbone', 'layers'].includes(family) ? { children: ['Premier point', 'Deuxième point', 'Troisième'].slice(0, 1 + (i % 3)) } : {}),
     // Positions spread over the plane, spans that overlap like a real plan.
     x: (i * 7) % 11,
-    y: family === 'user-journey' ? ((i * 3) % 5) - 2 : (i * 4) % 11,
+    y: family === 'user-journey' ? ((i * 3) % 5) - 2 : family === 'swimlane' ? (i * 2) % 3 : (i * 4) % 11,
     start: i * 2,
     end: i * 2 + 3,
     total: 10,
@@ -64,6 +64,7 @@ function docFor(family: VisualFamily, count: number, long = false): VisualDoc {
     ...(family === 'decision-tree' ? { relations: Array.from({ length: count - 1 }, (_, i) => ({ from: Math.floor(i / 2), to: i + 1, label: i % 2 ? 'Non' : 'Oui' })) } : {}),
     ...(family === 'concept-map' ? { relations: Array.from({ length: count - 1 }, (_, i) => ({ from: i, to: i + 1, label: 'mène à' })) } : {}),
     // A Sankey as a tree of flows, two to four columns deep, as real ones are.
+    ...(family === 'swimlane' ? { criteria: ['Client', 'Accueil', 'Équipe technique'] } : {}),
     ...(family === 'sankey' ? { relations: Array.from({ length: count - 1 }, (_, i) => ({ from: Math.floor(i / 2), to: i + 1, value: 10 + i })) } : {}),
     ...(family === 'flow' ? { relations: [{ from: 0, to: 1 }, ...(count > 2 ? [{ from: 0, to: 2, label: 'non' }, { from: count - 1, to: 0, label: 'retour' }] : [])] } : {}),
     source: 'Source : étude interne, 2025',
@@ -446,7 +447,7 @@ describe('<Visual> icons (Phosphor)', () => {
 
 describe('<Visual> star, notes and reference', () => {
   const html = (props: Record<string, unknown>) => renderToStaticMarkup(React.createElement(lib.Visual, { width: 1180, height: 620, ...props }))
-  const PLACE = new Set(['hero-stat', 'quote-stat', 'target', 'hub', 'mindmap', 'tree', 'fishbone', 'venn', 'converging', 'diverging', 'equation', 'comparison', 'comparison-table'])
+  const PLACE = new Set(['hourglass', 'heatmap', 'hero-stat', 'quote-stat', 'target', 'hub', 'mindmap', 'tree', 'fishbone', 'venn', 'converging', 'diverging', 'equation', 'comparison', 'comparison-table'])
   const starred = (family: VisualFamily, count: number, at: number) => {
     const doc = docFor(family, count)
     doc.items = doc.items.map((it, i) => (i === at ? { ...it, emphasis: true } : it))

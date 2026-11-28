@@ -17,6 +17,28 @@ assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
 Références et constat sur la galerie : `bench/visuels-references.md`.
 **Rien n'est codé** : ce plan attend sa validation.
 
+### État au 28/11/2026 — lot 9 livré (non commité)
+
+Commit du lot 8 : `624fa21`. Six familles de structure : `swimlane` (les
+couloirs dans `criteria`, chaque étape avec `y` = l'indice de son couloir,
+coudes quand le travail change de mains — nouvelle condition `lanes`),
+`hourglass` (bandes dont la largeur suit la distance au point le plus étroit :
+la vedette, sinon le milieu), `puzzle` (grille serrée, une attache par bord
+commun, dans la couleur de la pièce à qui elle appartient, les mots tenus hors
+de sa portée), `mountain` (une montagne au centre, un sentier en pointillé du
+pied au sommet, les étapes dans les marges avec un trait fin), `spiral`
+(spirale du centre vers l'extérieur, étapes numérotées et reprises dans la
+colonne), `heatmap` (une ligne par élément, `criteria` pour les colonnes,
+une seule couleur dont l'intensité suit le nombre de la case).
+
+Corrigé en route : une ligne en pointillé (la ligne de repère du lot 2 aussi)
+perdait ses pointillés pendant l'animation d'entrée — elle ne s'anime plus en
+tracé.
+
+Limites : les chiffres des cases d'une grille de chaleur ne sont pas vérifiés
+contre le texte (comme les cases d'un tableau comparatif) ; les couloirs sont
+serrés au-delà de cinq étapes sur un petit format.
+
 ### État au 28/11/2026 — lot 8 livré (non commité)
 
 Commit du lot 7 : `d8a53a4`. Six familles de données : `waterfall` (premier

@@ -85,6 +85,12 @@ would be a call for nothing.
 | Gauge | One to three rates on a dial |
 | Bubbles | Quantities of the same kind compared by their area |
 | Flows (Sankey) | What goes from where to where, and how much |
+| Swimlanes | Who does what, in which order: a lane per person or team |
+| Hourglass | What widens, narrows to one point, then widens again |
+| Puzzle | The pieces that only together make a whole |
+| Mountain | A climb towards a goal, stage by stage, the last at the summit |
+| Spiral | A progression that comes back to the same ground, higher |
+| Heat map | A grid of levels, the colour as strong as the number |
 
 :::why
 The forty-six families were chosen from what the tools of this kind draw —

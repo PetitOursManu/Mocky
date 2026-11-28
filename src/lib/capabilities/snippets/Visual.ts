@@ -1134,6 +1134,131 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       var lx = last ? b.x - skLabW - u * 0.4 : b.x + b.w + u * 0.4;
       node('text', Math.max(bx, lx), lTop, skLabW, lh, 'legend', { label: it.label, value: it.value != null ? mockyVisualNum(it.value, it.unit) : '' }, i, { align: last ? 'right' : 'left', pad: 0, padY: 0, valueScale: 1.1, inline: true, halo: true });
     });
+  } else if (fam === 'swimlane') {
+    // Who does what, in which order: a lane per person or team (criteria),
+    // the steps in order across the columns, each in its own lane, joined by
+    // elbows when the work changes hands.
+    var swLanes = doc.criteria.length ? doc.criteria : [''], swN = swLanes.length;
+    var swHead = Math.min(bw * 0.18, u * 9), swLaneH = bh / swN, swColW = (bw - swHead) / Math.max(1, n);
+    var swCw = Math.max(u, swColW - u * 1.2), swCh = Math.max(u * 2, Math.min(swLaneH - u * 1.2, u * 7));
+    for (var sl2 = 0; sl2 < swN; sl2++) {
+      node('text', bx, by + sl2 * swLaneH, swHead - u * 0.8, swLaneH, 'barlabel', { label: swLanes[sl2] }, sl2, { align: 'left', pad: 0, padY: 0 });
+      if (sl2 > 0) links.push({ points: [[bx, by + sl2 * swLaneH], [bx + bw, by + sl2 * swLaneH]], arrow: false, faint: true });
+    }
+    var swRect = items.map(function (it, i) {
+      var lane = Math.max(0, Math.min(swN - 1, Math.round(it.y != null ? it.y : 0)));
+      return { x: bx + swHead + i * swColW + u * 0.6, y: by + lane * swLaneH + (swLaneH - swCh) / 2, w: swCw, h: swCh, lane: lane };
+    });
+    swRect.forEach(function (r, i) {
+      node('card', r.x, r.y, r.w, r.h, 'card', runs(items[i], { icon: true }), i, { lane: r.lane });
+      if (i < n - 1) {
+        var nr = swRect[i + 1], ya = r.y + r.h / 2, yb = nr.y + nr.h / 2, xm = (r.x + r.w + nr.x) / 2;
+        links.push({ points: ya === yb ? [[r.x + r.w, ya], [nr.x, yb]] : [[r.x + r.w, ya], [xm, ya], [xm, yb], [nr.x, yb]], arrow: true });
+      }
+    });
+  } else if (fam === 'hourglass') {
+    // Wide, narrow, wide: bands whose width follows the distance to the
+    // pinch — the item marked emphasis, else the middle one.
+    var hgPinch = centerIdx >= 0 && centerIdx < n ? centerIdx : Math.floor((n - 1) / 2);
+    var hgFar = Math.max(1, hgPinch, n - 1 - hgPinch), hgGap = u * 0.5, hgH = (bh - hgGap * (n - 1)) / n;
+    for (var hg = 0; hg < n; hg++) {
+      var hgW = bw * (0.36 + 0.64 * Math.abs(hg - hgPinch) / hgFar);
+      node('band', bx + (bw - hgW) / 2, by + hg * (hgH + hgGap), hgW, hgH, 'band', runs(items[hg], { value: true, icon: true }), hg, { valueScale: 1.15, solid: hg === hgPinch });
+    }
+  } else if (fam === 'puzzle') {
+    // Pieces that make a whole: a tight grid, and on every shared edge a
+    // knob of one piece biting into the next — the words kept clear of it.
+    var pzCols = n === 3 ? 3 : n === 4 ? 2 : wide ? 3 : 2, pzRows = Math.ceil(n / pzCols), pzG = Math.max(2, u * 0.18);
+    var pzW = (bw - pzG * (pzCols - 1)) / pzCols, pzH = Math.min((bh - pzG * (pzRows - 1)) / pzRows, pzW * 0.9);
+    var pzTop = by + (bh - (pzRows * pzH + pzG * (pzRows - 1))) / 2, pzR = Math.min(pzW, pzH) * 0.11, pzPad = pzR * 1.3 + u * 0.4;
+    var pzNodes = [];
+    for (var pz = 0; pz < n; pz++) {
+      var pzRow = Math.floor(pz / pzCols), pzIn = Math.min(pzCols, n - pzRow * pzCols), pzOff = (bw - (pzIn * pzW + (pzIn - 1) * pzG)) / 2;
+      pzNodes.push(node('card', bx + pzOff + (pz % pzCols) * (pzW + pzG), pzTop + pzRow * (pzH + pzG), pzW, pzH, 'card', runs(items[pz], { icon: true }), pz, { align: 'left', valign: 'start', pad: pzPad, padY: pzPad }));
+    }
+    pzNodes.forEach(function (p, k) {
+      var right = pzNodes[k + 1] && Math.abs(pzNodes[k + 1].y - p.y) < 1 ? pzNodes[k + 1] : null;
+      var below = pzNodes.filter(function (q) { return q.y > p.y + 1 && Math.abs(q.x - p.x) < 1; })[0];
+      if (right) node('knob', p.x + p.w + pzG / 2 - pzR, p.y + p.h * 0.5 - pzR, pzR * 2, pzR * 2, 'none', {}, k, { shape: 'circle', piece: k % 2 ? right : p, item: k % 2 ? k + 1 : k });
+      if (below) node('knob', p.x + p.w * 0.5 - pzR, p.y + p.h + pzG / 2 - pzR, pzR * 2, pzR * 2, 'none', {}, k, { shape: 'circle', piece: p, item: k });
+    });
+  } else if (fam === 'mountain') {
+    // A climb: a mountain in the middle, a trail of stages from its foot to
+    // the summit (the last item), the words in the margins on both sides,
+    // pushed apart where they would meet, each with a hairline to its stage.
+    var mtW = bw * (wide ? 0.44 : 0.5), mtX = bx + (bw - mtW) / 2, mtPeakX = mtX + mtW * 0.55, mtPeakY = by + u * 0.8, mtBase = by + bh;
+    links.push({ points: [[mtX, mtBase], [mtX + mtW * 0.18, mtBase - bh * 0.36], [mtX + mtW * 0.3, mtBase - bh * 0.3], [mtPeakX, mtPeakY], [mtX + mtW * 0.7, mtBase - bh * 0.56], [mtX + mtW * 0.82, mtBase - bh * 0.46], [mtX + mtW, mtBase]], arrow: false, fill: true, tone: 0 });
+    var mtD = Math.min(u * 2.6, bh / (n * 2.2));
+    // The summit's pin sits on the peak, wholly inside the frame.
+    var mtPts = items.map(function (it, k) {
+      var t = n > 1 ? k / (n - 1) : 1;
+      return [mtPeakX + (k === n - 1 ? 0 : (k % 2 ? 1 : -1) * (1 - t) * mtW * 0.26), mtBase - u * 1.2 - t * (mtBase - u * 1.2 - mtPeakY - mtD * 0.6)];
+    });
+    links.push({ points: mtPts, arrow: false, dash: true });
+    var mtColW = (bw - mtW) / 2 - u * 1.4, mtCh = Math.min(u * 6, bh / Math.ceil(n / 2) - u * 0.8);
+    var mtSides = [[], []];
+    mtPts.forEach(function (p, k) { mtSides[p[0] < mtPeakX || (k === n - 1 && k % 2 === 0) ? 0 : 1].push(k); });
+    mtSides.forEach(function (list, side) {
+      var ys = list.map(function (k) { return mtPts[k][1] - mtCh / 2; });
+      for (var a = 1; a < ys.length; a++) if (ys[a] > ys[a - 1] - mtCh - u * 0.6) ys[a] = ys[a - 1] - mtCh - u * 0.6;
+      // Upwards, the summit last: keep the column inside the frame from the top down too.
+      for (var b = ys.length - 1; b >= 0; b--) { if (ys[b] < by) ys[b] = by; if (b < ys.length - 1 && ys[b] < ys[b + 1] + mtCh + u * 0.6) ys[b] = ys[b + 1] + mtCh + u * 0.6; }
+      list.forEach(function (k, j) {
+        var cy = Math.min(by + bh - mtCh, ys[j]), cx = side === 0 ? bx : mtX + mtW + u * 1.4;
+        node('card', cx, cy, mtColW, mtCh, 'card', runs(items[k], { icon: true }), k, { align: side === 0 ? 'right' : 'left', plain: true });
+        links.push({ points: [[side === 0 ? cx + mtColW + u * 0.2 : cx - u * 0.2, cy + mtCh / 2], [mtPts[k][0] + (side === 0 ? -mtD / 2 : mtD / 2), mtPts[k][1]]], arrow: false, faint: true });
+      });
+    });
+    mtPts.forEach(function (p, k) { node('dot', p[0] - mtD / 2, p[1] - mtD / 2, mtD, mtD, 'dot', { num: String(k + 1) }, k, { shape: 'circle', pad: 0, padY: 0 }); });
+  } else if (fam === 'spiral') {
+    // A progression that comes back higher: a spiral from the centre out,
+    // a stage at even steps along it, the words in a column beside it.
+    var spD = Math.min(bh, bw * 0.46), spCx = bx + spD / 2, spCy = by + bh / 2, spTurns = 2.2, spMax = spTurns * Math.PI * 2;
+    var spR = function (th) { return spD * 0.06 + (spD * 0.44 - spD * 0.06) * th / spMax; };
+    var spPts = [];
+    for (var sq = 0; sq <= 160; sq++) { var th = spMax * sq / 160; spPts.push([spCx + spR(th) * Math.cos(th - Math.PI / 2), spCy + spR(th) * Math.sin(th - Math.PI / 2)]); }
+    links.push({ points: spPts, arrow: true, thick: true, tone: 0 });
+    var spDot = Math.min(u * 2.4, spD * 0.09), spColX = bx + spD + u * 3, spColW = bw - spD - u * 3, spG = u * 0.7;
+    var spRow = Math.min(u * 6, (bh - spG * (n - 1)) / n), spTop = by + (bh - (spRow * n + spG * (n - 1))) / 2;
+    items.forEach(function (it, k) {
+      var th = spMax * (0.12 + 0.88 * (n > 1 ? k / (n - 1) : 1)), px = spCx + spR(th) * Math.cos(th - Math.PI / 2), py = spCy + spR(th) * Math.sin(th - Math.PI / 2);
+      node('dot', px - spDot / 2, py - spDot / 2, spDot, spDot, 'dot', { num: String(k + 1) }, k, { shape: 'circle', pad: 0, padY: 0 });
+      var cy = spTop + k * (spRow + spG);
+      // Numbered like its stage on the spiral, so the eye can go from one to the other.
+      var spRuns = runs(it, { icon: true }); spRuns.mark = String(k + 1);
+      node('card', spColX, cy, spColW, spRow, 'card', spRuns, k, { align: 'left' });
+    });
+  } else if (fam === 'heatmap') {
+    // A grid of levels: a row per item, a column per criterion, each cell
+    // coloured by its number against the largest — a cell with no number
+    // stays neutral. One colour, so the intensity is the only thing that varies.
+    var hmCols = 1;
+    items.forEach(function (it) { hmCols = Math.max(hmCols, it.children.length); });
+    var hmHasHead = doc.criteria.some(function (c) { return c; }), hmHeadH = hmHasHead ? u * 2.6 : 0;
+    var hmRowHead = Math.min(bw * 0.24, u * 11), hmG = Math.max(2, u * 0.22);
+    var hmCw = (bw - hmRowHead) / hmCols, hmCh = Math.min(u * 6, (bh - hmHeadH) / n), hmTop = by + hmHeadH + (bh - hmHeadH - hmCh * n) / 2;
+    var hmNum = function (s) {
+      var str = String(s), out = '', seen = false;
+      for (var c = 0; c < str.length; c++) {
+        var ch = str.charAt(c);
+        if (ch >= '0' && ch <= '9') { out += ch; seen = true; }
+        else if (seen && (ch === ',' || ch === '.')) out += '.';
+        else if (seen && (ch === ' ' || ch === ' ' || ch === ' ')) continue;
+        else if (seen) break;
+      }
+      var v = parseFloat(out);
+      return isFinite(v) ? v : null;
+    };
+    var hmMax = 0;
+    items.forEach(function (it) { it.children.forEach(function (cell) { var v = hmNum(cell); if (v != null && v > hmMax) hmMax = v; }); });
+    if (hmHasHead) for (var hc = 0; hc < hmCols; hc++) node('text', bx + hmRowHead + hc * hmCw, by, hmCw, hmHeadH, 'axis', { label: doc.criteria[hc] || '' }, 0, { pad: 0, padY: 0 });
+    items.forEach(function (it, r) {
+      node('text', bx, hmTop + r * hmCh, hmRowHead - u * 0.6, hmCh, 'barlabel', { label: it.label }, r, { align: 'right', pad: 0, padY: 0 });
+      for (var hk = 0; hk < hmCols; hk++) {
+        var cell = it.children[hk] || '', hv = hmNum(cell);
+        node('card', bx + hmRowHead + hk * hmCw, hmTop + r * hmCh, hmCw - hmG, hmCh - hmG, 'cell', { label: cell }, 0, { item: r, semantic: true, heat: hv != null && hmMax > 0 ? hv / hmMax : null, pad: u * 0.3, padY: u * 0.2 });
+      }
+    });
   } else if (fam === 'snake') {
     // A long process in rows that turn back on themselves, like a board game.
     var perRow = Math.max(2, Math.min(n, Math.floor(bw / (u * 13))));
@@ -1634,7 +1759,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
    * Growing is the one way the star moves anything, and it is measured here, in
    * the layout, so every look draws the same rectangles (G1).
    */
-  var STAR_PLACE = { 'hero-stat': 1, 'quote-stat': 1, target: 1, hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
+  var STAR_PLACE = { hourglass: 1, heatmap: 1, 'hero-stat': 1, 'quote-stat': 1, target: 1, hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
   var STAR_FOCUS = { waterfall: 1, bullet: 1, gauge: 1, bubbles: 1, bars: 1, columns: 1, line: 1, donut: 1, treemap: 1, progress: 1, pictogram: 1, stats: 1, funnel: 1 };
   var star = centerIdx >= 0 && centerIdx < n && !STAR_PLACE[fam] ? centerIdx : -1;
   var frame = { x: box.x, y: box.y, w: box.w, h: box.h };
@@ -2091,6 +2216,12 @@ function Visual(props) {
 
   function paint(nd) {
     var c = itemTone(nd);
+    // A heat-map cell: one colour, its strength the cell's level; no number, a neutral tint.
+    if (nd.heat !== undefined) {
+      var hf = nd.heat == null ? mockyVisualMix(ground, ink, 0.05) : mockyVisualMix(ground, c, 0.1 + 0.75 * nd.heat);
+      var ht = mockyVisualInkOn(hf, [ink, ground, '#000000', '#ffffff']);
+      return { fill: hf, border: 'none', text: ht, mark: ht, sub: ht };
+    }
     // The star is filled with its colour whatever the variant.
     var solid = nd.solid || variant === 'solid' || (nd.star && !nd.plain);
     var fill, border = 'none', text, mark;
@@ -2277,7 +2408,7 @@ function Visual(props) {
       // A plain curve draws itself along its length (and its tip fades in with
       // it); a road, a filled area or a lone tip fades in, because their dashes
       // and their fill are not a length to draw.
-      if (drew.type === 'path' && !l.fill && !straightOf(l)) return React.cloneElement(drew, { pathLength: 1, strokeDasharray: '1 1', style: anim('mocky-vz-draw', MOCKY_VZ_LINK_MS, at) });
+      if (drew.type === 'path' && !l.fill && !l.dash && !straightOf(l)) return React.cloneElement(drew, { pathLength: 1, strokeDasharray: '1 1', style: anim('mocky-vz-draw', MOCKY_VZ_LINK_MS, at) });
       return straightOf(l) ? withStyle(drew, anim('mocky-vz-fade', 240, at + MOCKY_VZ_LINK_MS * 0.8)) : withStyle(drew, anim('mocky-vz-fade', MOCKY_VZ_LINK_MS, at));
     })));
   lay.links.forEach(function (l, i) {
@@ -2357,6 +2488,12 @@ function Visual(props) {
       var icol = nd.t.on ? c : mockyVisualMix(ground, ink, 0.18);
       var pic = iconOf(nd.t.icon, nd.w, icol);
       children.push(e('div', { key: key, 'aria-hidden': 'true', style: Object.assign(base, { display: 'flex', alignItems: 'center', justifyContent: 'center' }) }, pic || e('div', { style: { width: nd.w * 0.8, height: nd.w * 0.8, borderRadius: '50%', background: icol } })));
+      return;
+    }
+    if (nd.kind === 'knob') {
+      // A puzzle piece's knob, in the fill of the piece it belongs to.
+      var kp = paint(nd.piece || nd);
+      children.push(e('div', { key: key, 'aria-hidden': 'true', style: Object.assign(base, { borderRadius: '50%', background: kp.fill === 'transparent' ? ground : kp.fill, border: kp.border }) }));
       return;
     }
     if (nd.kind === 'tag') {
