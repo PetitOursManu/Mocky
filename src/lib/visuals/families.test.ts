@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_VARIANTS, VISUALS_CAP, VISUAL_THEME, accepts, familyRefusal, requestAsksForVisual, screenDrawsVisuals, VISUAL_ASKED_SECTION, VISUAL_CREATIVE_SECTION, VISUAL_LOOKS, creativeLookFor } from './families'
+import { FAMILY_USE, VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_VARIANTS, VISUALS_CAP, VISUAL_THEME, accepts, familyRefusal, requestAsksForVisual, screenDrawsVisuals, VISUAL_ASKED_SECTION, VISUAL_CREATIVE_SECTION, VISUAL_LOOKS, creativeLookFor } from './families'
 import { CAPABILITY_MAP } from '../capabilities/registry'
 import { capabilitiesUsedBy } from '../capabilities/select'
 import { getScreenTheme } from '../screenThemes'
@@ -129,5 +129,22 @@ describe('how many diagrams a page holds', () => {
     }
     for (const id of ['instagram', 'facebook', 'linkedin']) expect(brief(id), id).toMatch(/at most one per page/)
     expect(brief('visual')).toMatch(/ONE <Page>, and the page IS the visual/)
+  })
+})
+
+describe('the families by intent', () => {
+  it('puts every family in exactly one group, the general ones last of theirs', async () => {
+    const { VISUAL_INTENTS, VISUAL_GENERAL_FAMILIES } = await import('./families')
+    const seen = VISUAL_INTENTS.flatMap(([, fams]) => fams)
+    expect([...seen].sort()).toEqual([...VISUAL_FAMILIES].sort())
+    expect(new Set(seen).size).toBe(seen.length)
+    for (const general of VISUAL_GENERAL_FAMILIES) {
+      const group = VISUAL_INTENTS.find(([, fams]) => fams.includes(general))![1]
+      expect(group.indexOf(general), general).toBeGreaterThanOrEqual(group.length - 2)
+    }
+  })
+
+  it('tells each family from its nearest neighbour where they are easy to confuse', () => {
+    for (const f of ['stats', 'bars', 'donut', 'funnel', 'pyramid', 'line', 'progress', 'gauge'] as const) expect(FAMILY_USE[f], f).toMatch(/ — /)
   })
 })

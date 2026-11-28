@@ -17,6 +17,35 @@ assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
 Références et constat sur la galerie : `bench/visuels-references.md`.
 **Rien n'est codé** : ce plan attend sa validation.
 
+### État au 28/11/2026 — lot 10 livré (non commité)
+
+Commit du lot 9 : `ce2a236`. `VISUAL_INTENTS` (`families.ts`) range les 63
+familles en dix intentions (un chiffre qui fait le point, des quantités à
+comparer, ce qui a changé, les parts d'un tout, un flux, un processus, le temps,
+une structure, des options, une liste) ; la fiche du modèle les présente ainsi,
+demande l'intention d'abord et place les familles générales (`steps`,
+`stats`, `bars`, `card-grid`, `checklist`) en dernier de leur groupe.
+27 usages gagnent la phrase qui les distingue de leur voisine (« with three or
+four parts, a donut reads faster »…). Miroir MCP recopié, test : chaque famille
+dans exactement un groupe.
+
+**Mesure** (12 textes français, `bench` hors dépôt ; deux agents Claude neufs,
+l'un avec la fiche d'avant, l'autre avec celle d'après, sans connaître
+l'attendu) : 11 choix sur 12 identiques, et déjà spécifiques avant (donut,
+tableau comparatif, arête de poisson, grand chiffre, citation, cascade, pente,
+couloirs, iceberg, objectif). Seul écart : l'évolution du public sur cinq ans
+passe de `columns` à `line`. Familles générales choisies : 2 avant
+(`steps`, `columns`), 1 après (`steps`, sur une vraie méthode en cinq
+étapes — juste).
+
+Conclusion honnête : avec un modèle de ce niveau, la fiche d'avant choisissait
+déjà bien ; le gain mesuré est faible. Le « toujours étapes ou chiffres clés »
+observé vient plus probablement d'un modèle plus faible (celui du compte n'a pas
+été essayé — pas de clé ici) ou des pages hôtes (un flyer, un rapport) où le
+schéma n'est qu'une partie de la page. À faire avec une clé : la même mesure
+avec le fournisseur du compte, puis, si elle ne bouge pas, le choix par Jev
+(non décidé).
+
 ### État au 28/11/2026 — lot 9 livré (non commité)
 
 Commit du lot 8 : `624fa21`. Six familles de structure : `swimlane` (les
