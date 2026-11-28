@@ -499,6 +499,13 @@ export interface Project {
    */
   creations?: boolean
   /**
+   * Libre mode for new screens (lib/libre.ts, ADR 002), for an account on the
+   * administrator's list. The one setting here whose ABSENCE means on — the
+   * user's choice, "activé par défaut" — so only `false` is ever written, and
+   * an account without access reads nothing from it at all (L1).
+   */
+  libre?: false
+  /**
    * The project's audits (lib/projectAnalysis.ts): the grid they ask, once, and
    * the last few runs, newest first — what lets a second audit say what the
    * changes since the first one moved. On Project for the reason `folder` is.
@@ -1490,6 +1497,19 @@ export function useProjects() {
     )
   }, [])
 
+  /** Libre on is the default: switching it on DELETES the field, off writes `false`. */
+  const setProjectLibre = useCallback((projectId: string, on: boolean) => {
+    setProjects((prev) =>
+      prev.map((p) => {
+        if (p.id !== projectId || (p.libre !== false) === on) return p
+        const next = { ...p, updatedAt: Date.now() }
+        if (on) delete next.libre
+        else next.libre = false
+        return next
+      }),
+    )
+  }, [])
+
   /** Link a project to the template it edits, or (null) let it go. */
   const setProjectTemplateLink = useCallback((projectId: string, templateId: string | null) => {
     setProjects((prev) =>
@@ -1584,6 +1604,7 @@ export function useProjects() {
     setProjectUseBrand,
     setProjectCreative,
     setProjectCreations,
+    setProjectLibre,
     setProjectTemplateLink,
     setProjectRules,
     setProjectAnalysis,

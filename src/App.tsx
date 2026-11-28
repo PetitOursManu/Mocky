@@ -167,6 +167,7 @@ function MockyApp() {
     setProjectUseBrand,
     setProjectCreative,
     setProjectCreations,
+    setProjectLibre,
     setProjectTemplateLink,
     setProjectRules,
     setProjectAnalysis,
@@ -918,6 +919,8 @@ function MockyApp() {
             key={activeProject.id}
             project={activeProject}
             plan={account?.plan === 'free' ? 'free' : 'standard'}
+            libreAccess={account?.libre === true}
+            onSetLibre={(on) => setProjectLibre(activeProject.id, on)}
             onAddScreen={(screen, opts) => addScreen(activeProject.id, screen, opts)}
             onUpdateScreen={(sid, patch) => updateScreen(activeProject.id, sid, patch)}
             onRemoveScreen={(sid) => removeScreen(activeProject.id, sid)}

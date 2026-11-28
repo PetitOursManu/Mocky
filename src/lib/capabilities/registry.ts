@@ -1,4 +1,5 @@
 import type { Capability } from './types'
+import { LIBRE_CAP } from '../libre'
 import { ChartsSource, CHARTS_EXPORTS } from './snippets/Charts'
 import { IconsSource, ICONS_EXPORTS } from './snippets/Icons'
 import { MotionSource, MOTION_EXPORTS } from './snippets/Motion'
@@ -437,6 +438,22 @@ export const CAPABILITIES: Capability[] = [
         tags: ['visual', 'infographic', 'diagram', 'process', 'timeline', 'cycle', 'comparison', 'chart', 'mind map', 'flowchart'],
       },
     ],
+  },
+  {
+    /**
+     * Libre mode (lib/libre.ts, ADR 002): not a vocabulary but a PERMISSION.
+     * No snippet and no component — the still contract it owes the frame is
+     * injected by Preview and the capture, never copied into an export. A
+     * capability anyway, so `Screen.caps` carries it to every later pass and
+     * `buildCapabilitiesPrompt` prints LIBRE_SECTION on all seven of them, the
+     * way the Ultra kit's vocabulary reaches an edit. `forcedOnly`: a screen is
+     * Libre because it was MADE in Libre, never because its code has a
+     * `<style>` a model slipped in elsewhere.
+     */
+    id: LIBRE_CAP,
+    kind: 'permission',
+    forcedOnly: true,
+    triggers: { keywords: [], intents: [] },
   },
   {
     /**

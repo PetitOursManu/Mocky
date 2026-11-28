@@ -6,6 +6,7 @@ import { DEFAULT_PAGE_FORMAT, getPageFormat } from '../lib/pageFormats'
 import { exportDocument, type ExportKind, type ExportProgress, type RenderNotice } from '../lib/docExport'
 import { documentHasFields, startDownload } from '../lib/docExport/files'
 import DocumentPreflight from './DocumentPreflight'
+import { isLibre, libreApproximate, readLibre } from '../lib/libre'
 
 /**
  * Downloading a DOCUMENT screen (lib/pageFormats.ts): PDF with fillable
@@ -98,6 +99,26 @@ export default function DocumentDownloadDialog({
   const lastKindRef = useRef<ExportKind | null>(null)
   const format = getPageFormat(screen.page ?? DEFAULT_PAGE_FORMAT)
   const empty = !screen.code.trim()
+  /*
+   * A Libre screen whose own CSS asks for what the capture cannot draw — WebGL,
+   * filters, blend modes — is exported approximately until native capture
+   * (ADR 002, D4). Said before the click, read with the parser, and only for a
+   * Libre screen: every other document opens this dialog as it always did.
+   */
+  const [approximate, setApproximate] = useState(false)
+  useEffect(() => {
+    if (!isLibre(screen.caps)) {
+      setApproximate(false)
+      return
+    }
+    let live = true
+    void readLibre(screen.code).then((reading) => {
+      if (live) setApproximate(libreApproximate(reading))
+    })
+    return () => {
+      live = false
+    }
+  }, [screen.code, screen.caps])
   const fields = documentHasFields(screen.code)
 
   // Closing the dialog mid-export stops the export: a file that arrives after
@@ -256,6 +277,12 @@ export default function DocumentDownloadDialog({
       {empty && (
         <div className="mt-3">
           <Banner tone="warn">{t('docExport.empty')}</Banner>
+        </div>
+      )}
+
+      {approximate && (
+        <div className="mt-3">
+          <Banner tone="info">{t('libre.approximate')}</Banner>
         </div>
       )}
 

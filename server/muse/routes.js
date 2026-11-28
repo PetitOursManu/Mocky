@@ -307,6 +307,7 @@ export function createMuseRouter({ host, fetcher, patterns, blacklist, resolveTa
           code,
           hasDirection: body.hasDirection === true,
           ultra: body.ultra === true,
+          libre: body.libre === true,
           critique: body.critique !== false,
         },
         { llm, decision: decisionFor(req) },

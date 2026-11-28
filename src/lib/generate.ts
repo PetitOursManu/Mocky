@@ -8,6 +8,7 @@ import { ULTRA_CLASSES } from './capabilities/snippets/Ultra'
 import { FLOW_RULES } from './capabilities/snippets/Flow'
 import { DOCUMENT_CAP, DOCUMENT_RULES } from './documentMode'
 import { FONTS_PROMPT } from './fonts'
+import { keepLibre, LIBRE_CAP, LIBRE_SECTION } from './libre'
 
 /**
  * Last gate before generated code becomes a screen.
@@ -312,6 +313,8 @@ function buildCapabilitiesPrompt(caps: Capability[]): string {
   const items: string[] = []
   const hasCharts = caps.some((c) => c.id === 'charts')
   const hasIcons = caps.some((c) => c.id === 'icons')
+  // Libre (lib/libre.ts): a permission, not a pack — printed last, below.
+  const libre = caps.some((c) => c.id === LIBRE_CAP)
   for (const cap of caps) {
     // A retired pack is still INJECTED (screens generated with it must keep
     // rendering) but never DOCUMENTED — the model must not learn a vocabulary
@@ -328,7 +331,7 @@ function buildCapabilitiesPrompt(caps: Capability[]): string {
       }
     }
   }
-  if (items.length === 0) return ''
+  if (items.length === 0) return libre ? `\n${LIBRE_SECTION}` : ''
   const lines = [
     '',
     'CAPABILITIES — ALREADY IN SCOPE (read carefully):',
@@ -373,7 +376,10 @@ function buildCapabilitiesPrompt(caps: Capability[]): string {
     lines.push('ULTRA KIT — these CSS classes are defined in the page. Use them in className alongside Tailwind; they are deliberate, never "clean them up" or replace them with approximations:')
     for (const [cls, what] of Object.entries(ULTRA_CLASSES)) lines.push(`- ${cls}: ${what}`)
     lines.push('Colours come from three variables, --u-a, --u-b, --u-c (set them from your palette on the page root, e.g. className="[--u-a:#123456] [--u-b:#…] [--u-c:#…]", or through <Backdrop colors>).')
-    lines.push('Do not write your own @keyframes or <style> blocks — everything above already respects reduced motion and the "no animation" switch, and a hand-written loop does not.')
+    // In Libre the frame holds the still paths itself (L2), so the kit's
+    // reason for this sentence is gone — and printed, it would contradict the
+    // Libre section below, and the louder of the two would win.
+    if (!libre) lines.push('Do not write your own @keyframes or <style> blocks — everything above already respects reduced motion and the "no animation" switch, and a hand-written loop does not.')
   }
   /*
    * A DOCUMENT's override of the base rules. Here and not in the preamble,
@@ -394,6 +400,11 @@ function buildCapabilitiesPrompt(caps: Capability[]): string {
   } else if (caps.some((c) => c.id === 'animate')) {
     lines.push('')
     lines.push(MOTION_PLAN)
+  }
+  // Last, so it is read after every rule it overrides.
+  if (libre) {
+    lines.push('')
+    lines.push(LIBRE_SECTION)
   }
   return lines.join('\n')
 }
@@ -1151,6 +1162,7 @@ export async function polishComponent(
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'polish')
   const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 
@@ -1213,6 +1225,7 @@ export async function auditFixComponent(
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'audit-fix')
   const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 
@@ -1272,6 +1285,7 @@ export async function fitComponent(
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'fit')
   const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 
@@ -1334,6 +1348,7 @@ export async function responsiveComponent(
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'responsive')
   const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 

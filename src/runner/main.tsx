@@ -23,6 +23,7 @@
  *               own functions (lib/docExport), never a second exporter.
  */
 import { createRoot } from 'react-dom/client'
+import { describeLibreLoss } from '../lib/libre'
 import { interactLossNotice } from '../lib/briefCheck'
 // The app's own stylesheet: Preview sizes its frame with the app's classes, and
 // without them the iframe fell back to a browser's 300×150 default — the first
@@ -874,6 +875,7 @@ async function runOnScreen(job: RunnerJob): Promise<RunnerResult> {
       notices.push(t('project.ultraEditLoss', { what, name: screen.name }))
     }
     if (res.interactLost) notices.push(interactLossNotice(t, screen.name, res.interactLost))
+    if (res.libreLost) notices.push(t('libre.editLoss', { what: describeLibreLoss(res.libreLost), name: screen.name }))
   } else if (kind === 'polish') {
     progress('polishing')
     const { outcome, record, caps } = await polishScreenCode({

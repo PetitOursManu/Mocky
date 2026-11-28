@@ -26,6 +26,7 @@
  */
 import { projectRulesSection, rulesMuseLine } from '../rules'
 import { CREATIVE_SECTION, CREATIVE_TEMPERATURE } from '../creative'
+import { LIBRE_CAP } from '../libre'
 import { askModel, creationsSection, inlineCreations, runCreationStage, type Creation } from '../creations/stage'
 import { listCreations, renderInSandbox, saveCreation } from '../creations/browser'
 import type { Settings } from '../settings'
@@ -264,6 +265,13 @@ export interface NewScreenRequest {
   creative?: boolean
   /** The project may make what the kit lacks (`Project.creations`, lib/creations). */
   creations?: boolean
+  /**
+   * Libre mode (lib/libre.ts, ADR 002): the model may write its own styles,
+   * keyframes, SVG and canvas. The caller decides it (`libreActive`: the
+   * account's access and the project's switch); absent — every account off the
+   * administrator's list — builds the request it always built (L1).
+   */
+  libre?: boolean
 }
 
 /** Everything `generateComponent` would have been given, for a writer that is not Mocky's model. */
@@ -1362,6 +1370,10 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // and the closed catalogue is the only pen that can redraw them: offered
     // as it is to every document, and named by the reference's own sentence.
     if (museLinkUsed && !capIds.includes(ORNAMENTS_CAP)) capIds = [...capIds, ORNAMENTS_CAP]
+    // Libre: a permission carried as a capability, so `Screen.caps` takes it
+    // to every later pass and the frame knows it owes the still contract
+    // (lib/libre.ts). Last, after every filter — a document may be Libre too.
+    if (req.libre && !capIds.includes(LIBRE_CAP)) capIds = [...capIds, LIBRE_CAP]
 
     hooks.setPhase('generating')
     const caps = resolveCapabilities(capIds)

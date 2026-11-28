@@ -45,6 +45,7 @@ export const AUDIT_ACTIONS = [
   'config.freePlan',
   'config.museSources',
   'config.ownKeys',
+  'config.libre',
   'config.kosmyBoard',
   'config.prices',
   'config.text',

@@ -1,3 +1,4 @@
+import { isLibre } from '../lib/libre'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { drawnBox, MIN_H, MIN_W, packScreens, type AttachedMedia, type Box, type Screen } from '../lib/project'
 import { mediaPoster } from '../lib/screenMedia'
@@ -1182,6 +1183,19 @@ export default function Canvas({
                   >
                     <Icon name="play" size={11 * inv} />
                     {t('canvas.animOffBadge')}
+                  </span>
+                )}
+                {/* A Libre screen says so (lib/libre.ts, D4): its own styles
+                    are what makes its thumbnail and exports approximate, and a
+                    trade the user accepted only on condition it is visible. */}
+                {isLibre(s.caps) && editingLabelId !== s.id && (
+                  <span
+                    className="flex shrink-0 items-center rounded-full bg-ink/10 text-ink-muted"
+                    style={{ gap: 3 * inv, padding: `${1 * inv}px ${6 * inv}px`, lineHeight: 1.3, fontSize: 11 * inv }}
+                    title={t('libre.badgeTitle')}
+                  >
+                    <Icon name="code" size={11 * inv} />
+                    {t('libre.badge')}
                   </span>
                 )}
                 {/* Notes show whether or not the screen is selected: they are

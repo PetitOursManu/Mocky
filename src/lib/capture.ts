@@ -1,3 +1,4 @@
+import { isLibre, libreStillCall } from './libre'
 import { detectComponentName, toPreviewModule } from './generate'
 import { buildPrelude } from './capabilities/prelude'
 import type { Capability } from './capabilities/types'
@@ -380,6 +381,9 @@ ${preludeTag}
      its resting state instead of an entrance the export would catch at its
      first frame (see STILL_ANIMATIONS_CSS for the CSS half). */
   window.__mockyAnimations = false;` : ''}
+  ${isLibre(caps.map((c) => c.id)) ? `/* A Libre screen's still contract (lib/libre.ts, L2): its own keyframes run to
+     their end and its loops stop, as in Preview — after the flags it reads. */
+  ${libreStillCall()}` : ''}
   function post(m){ var o={__mockyCap:true,id:${JSON.stringify(id)}}; for(var k in m) o[k]=m[k]; parent.postMessage(o,'*'); }
   // createRoot().render() commits asynchronously, so a render error is thrown
   // AFTER the synchronous try/catch below has already returned. Without this the

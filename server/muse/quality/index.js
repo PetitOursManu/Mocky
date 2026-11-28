@@ -29,6 +29,7 @@ export { RULE_POLICY, dispositionFor, applyPolicy } from './policy.js'
  * @param {string} args.code            The generated component source.
  * @param {boolean} [args.hasDirection] Project has an established art direction.
  * @param {boolean} [args.ultra]        The screen was built by Motion Ultra.
+ * @param {boolean} [args.libre]        The screen was made in Libre (policy.js, LIBRE_TREATMENTS).
  * @param {boolean} [args.critique]     Run the judged pass (needs a model).
  * @param {object} deps
  * @param {((req:object)=>Promise<any>)|null} [deps.llm]
@@ -42,13 +43,14 @@ export async function runQuality(args, deps = {}) {
   const code = typeof args?.code === 'string' ? args.code : ''
   const hasDirection = args?.hasDirection === true
   const ultra = args?.ultra === true
+  const libre = args?.libre === true
   const wantCritique = args?.critique !== false
 
-  const detected = await detectQuality(code, { hasDirection, ultra, onNotice })
+  const detected = await detectQuality(code, { hasDirection, ultra, libre, onNotice })
 
   let judged = { findings: [], verdicts: [], available: false }
   if (wantCritique) {
-    judged = await critiqueScreen(deps.llm || null, code, { hasDirection, ultra, onNotice, signal: deps.signal, decision: deps.decision || null })
+    judged = await critiqueScreen(deps.llm || null, code, { hasDirection, ultra, libre, onNotice, signal: deps.signal, decision: deps.decision || null })
   }
 
   const audit = buildAudit([...detected.findings, ...judged.findings], {

@@ -1,5 +1,5 @@
 ---
-source_hash: 480f2a26fec1
+source_hash: 60b2147002b6
 ---
 
 # Invariants
@@ -12,7 +12,7 @@ Elles étaient citées par numéro dans les commentaires du code — `invariant
 1/2/3/5/8` — sans être rassemblées nulle part. [L'ADR 001](../../adr/001-muse.md) les a
 mises par écrit ; cette page les explique.
 
-Il y a treize séries :
+Il y a quatorze séries :
 
 - **I1 à I10**, les invariants d'origine, reconstitués à partir du code, la
   confidentialité des notes d'un écran, et à qui appartient la copie d'un
@@ -29,6 +29,7 @@ Il y a treize séries :
 - **A1 à A4**, introduites par ce qu’un modèle fabrique lui-même.
 - **S1 à S5**, apportées par les sites interactifs.
 - **G1 à G5**, apportées par les visuels.
+- **L1 à L2**, apportées par le mode Libre (L3 à L5 sont prévues dans l’ADR 002).
 
 Plus deux règles sans numéro qui comptent tout autant : la protection contre le
 SSRF, et la posture « pas de base de données, pas de dépendance native ».
@@ -1725,6 +1726,41 @@ l’utilisateur) sans rouvrir ce que tiennent G1 et G4 : un décor ne peut porte
 ni mot, ni lien, ni code, ne peut apporter une couleur que la page n’a pas, ni
 passer sous un mot dont le contraste a été mesuré. Un décor gardé à moitié serait
 un dessin que personne n’a choisi.
+
+## Série L — le mode Libre
+
+Le modèle qui écrit ses propres styles, keyframes, SVG et canvas au lieu de
+nommer un préréglage. Décision : [ADR 002](../../adr/002-liberte-creative.md).
+Doc utilisateur : [Le mode Libre](../libre.md). L3 à L5 relèvent de phases
+suivantes et sont écrites dans l’ADR ; seul ce qui est en place figure ici.
+
+### L1. Libre coupé ne change rien, à l’octet près
+
+**La règle.** Un compte absent de la liste de l’administrateur
+(`server/libre.js`, lue fermée), ou un projet dont l’interrupteur est coupé,
+construit la requête, la frame et les vérifications d’avant le mode Libre. Le
+mode Libre n’entre dans un écran que par UNE porte, `LIBRE_CAP` dans ses
+capacités, ajoutée par le pipeline seulement quand la requête le demande
+(`req.libre`), jamais déduite du code (`forcedOnly`). `tests/libre-off.test.js`
+tient cette porte.
+
+**Ce qu’elle protège.** Un mode qui échange de la cohérence contre de la variété
+ne doit changer aucun écran d’un compte qui n’a pas fait cet échange.
+
+### L2. Le contrat « figé » est celui de Mocky
+
+**La règle.** Chaque frame Libre — l’aperçu et la coquille de capture — exécute
+`mockyLibreStill` (`src/lib/libre.ts`) avant le prélude : dans la capture, avec
+« Sans animation » ou sous `prefers-reduced-motion`, `<html>` reçoit
+`data-mocky-still`, chaque animation et transition CSS va à sa FIN (jamais
+`animation: none`), `requestAnimationFrame` s’arrête après `STILL_FRAMES`
+appels, et les médias sont mis en pause. Le modèle apprend que ce contrat
+existe ; on ne lui demande jamais de l’écrire.
+
+**Ce qu’elle protège.** U2 interdisait un `<style>` libre parce qu’une boucle
+écrite à la main n’honore aucun des trois chemins figés. La garantie passe du
+code source à la frame, où elle ne dépend pas d’un modèle qui se souvient d’une
+media query.
 
 ---
 

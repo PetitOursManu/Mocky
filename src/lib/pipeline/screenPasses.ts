@@ -22,6 +22,7 @@ import { checkQuality, type QualityFinding } from '../quality'
 import { auditScreen } from '../audit'
 import { runPolishLoop, type PolishOutcome, type PolishReport } from '../polish'
 import { ultraLoss } from '../ultra/check'
+import { isLibre, libreLoss, type LibreLoss } from '../libre'
 import type { ScreenQuality, Screen } from '../project'
 import type { Settings } from '../settings'
 import { joinSystem } from './newScreen'
@@ -54,6 +55,12 @@ export interface EditedScreen {
   locksRestored?: string[]
   /** What an interactive screen lost to the edit (lib/briefCheck.ts) — said, never undone. */
   interactLost?: InteractLoss | null
+  /**
+   * What a Libre screen lost to the edit: its <style> or its keyframes
+   * (lib/libre.ts). Said, never undone — an edit may be ASKED to drop an
+   * animation, which is why it is the one pass that is not refused for it.
+   */
+  libreLost?: LibreLoss | null
 }
 
 /**
@@ -82,6 +89,7 @@ export async function editScreen(req: {
     loss: screen.ultra ? ultraLoss(screen.code, res.code, screen.ultra) : null,
     locksRestored: res.locksRestored,
     interactLost: interactLoss(screen.code, res.code),
+    libreLost: isLibre(capIds) ? await libreLoss(screen.code, res.code) : null,
   }
 }
 
@@ -118,6 +126,8 @@ export async function polishScreenCode(req: {
           // Motion Ultra's glass, gradients and halos are what the user
           // switched it on for — reported, never "corrected" away.
           ultra: Boolean(screen.ultra) || capIds.includes('ultra'),
+          // A Libre screen's own effects are its design (lib/libre.ts, D7).
+          ...(isLibre(capIds) ? { libre: true } : {}),
           settings,
           signal,
         }),

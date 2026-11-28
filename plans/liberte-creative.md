@@ -72,6 +72,44 @@ Le cadrage d'origine est dans l'historique git (commit `015130d`).
   dans une iframe opaque du worker : `connect-src 'none'`, requêtes refusées,
   aucun secret, budget de temps. Réservée à la liste d'accès.
 
-## État
+## État au 28/11/2026 — phase 1 livrée
 
-Rien n'est codé. Prochaine étape : la phase 1.
+Fait :
+
+- Accès : `server/libre.js` (liste fermée, `scopeAllows`), Admin → Comptes →
+  Mode Libre (`LibreAccessSettings.tsx`, `data-admin-setting="libre"`), action
+  d'audit `config.libre` (nombre de comptes, jamais lesquels), `AuthUser.libre`.
+- Projet : `Project.libre` n'est écrit qu'à `false` (absent = activé) ;
+  interrupteur **Libre** dans le composeur, visible aussi en Auto (ce n'est pas
+  une question d'Auto) ; passé aux nouveaux écrans, aux illustrations, aux
+  campagnes et aux écrans d'un parcours.
+- `LIBRE_CAP` dans `Screen.caps` au lieu d'un `Screen.libre` : la capacité
+  porte la section `LIBRE_SECTION` dans les sept passes et dit à l'aperçu et à
+  la capture que la frame doit le contrat figé.
+- Contrat figé (L2) : `mockyLibreStill`, injecté par `Preview.tsx` et
+  `capture.ts`. Vérifié dans Edge headless : une animation de 20 s et une
+  transition de 30 s sont à leur fin sur les trois chemins, et bougent hors de
+  ceux-ci.
+- Passes (D7) : `LIBRE_TREATMENTS` dans `policy.js` (six traitements en
+  conseil) ; Polish, Audit fix, Fit et Responsive refusent une réponse qui perd
+  un `<style>` ou une keyframe (`keepLibre`) ; la modification le signale.
+- « Approximatif » (D4) : badge **Libre** sur le canevas, avis dans le
+  téléchargement d'un document quand la page demande WebGL, un filtre, un
+  filtre d'arrière-plan, un mode de fusion ou un masque (`readLibre`, I1).
+- Tests : `server/libre.test.js`, `src/lib/libre.test.ts`,
+  `tests/libre-off.test.js` (L1). Doc : `docs/libre.md` (+ FR), série L dans
+  les invariants, note dans CLAUDE.md.
+
+Écarts au plan :
+
+- **`guardMotion` reste en place en phase 1.** Sans import map, un `import` est
+  un écran blanc ; l'ouvrir maintenant transformerait une ligne retirée en
+  panne. Il s'ouvre avec la phase 2 (three, motion par leur nom).
+- **Pas de refus pour un import retiré** : il n'y a pas encore d'import à perdre.
+- **Le runner MCP n'envoie pas encore `libre`** : un écran créé par un
+  assistant est fait avec les catalogues. À décider (et à brancher dans
+  `src/runner/main.tsx`) avant d'ouvrir l'accès à d'autres comptes.
+- **Banc non lancé** : pas de clé de fournisseur sur cette machine. Les briefs
+  de `bench/briefs/` restent à générer Libre activé et coupé, sur l'instance.
+
+Prochaine étape : la phase 2 (l'arbitre WebGL, `three` et `motion` par leur nom).

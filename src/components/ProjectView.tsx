@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { describeLibreLoss, libreActive } from '../lib/libre'
 import { loadSettings } from '../lib/settings'
 import { buildDesignPreamble, isDesignActive, loadBrands, loadDesign, saveBrand, extractDesignColors, extractProductName } from '../lib/design'
 import { brandOfProject, brandSection, defaultBrandId, type BrandIdentity } from '../lib/brand'
@@ -373,6 +374,8 @@ export default function ProjectView({
   onUpdateScreenIn,
   initialFocusScreenId,
   plan = 'standard',
+  libreAccess = false,
+  onSetLibre,
 }: {
   project: Project
   onAddScreen: (screen: Omit<Screen, 'x' | 'y'>, opts?: AddScreenOptions) => void
@@ -425,6 +428,10 @@ export default function ProjectView({
   initialFocusScreenId?: string
   /** The account's plan (server/plan.js): on `free`, pictures come from the free libraries only. */
   plan?: Plan
+  /** The account is on the administrator's Libre list (server/libre.js). */
+  libreAccess?: boolean
+  /** Switch Libre for this project's new screens (absent = on, lib/libre.ts). */
+  onSetLibre?: (on: boolean) => void
 }) {
   const t = useT()
   const [prompt, setPrompt] = useState('')
@@ -522,6 +529,8 @@ export default function ProjectView({
   // whatever this browser once chose — and the preference is left alone, for
   // the day the account moves to the standard plan.
   const freePlan = plan === 'free'
+  /** New screens of this project are made in Libre (lib/libre.ts): access AND the project's switch. */
+  const libreOn = libreActive({ libre: libreAccess }, project)
   const effectiveImageSource: ImageSource = (imageSource === 'stock' || freePlan) && stockImagesUsable ? 'stock' : 'ai'
   /*
    * The composer's "Images" choice as drawn: the doors this account can open,
@@ -2382,6 +2391,7 @@ export default function ProjectView({
             }
             if (res.locksRestored?.length) setNotice(t('lock.restored', { names: res.locksRestored.join(', '), name: sc.name }))
             if (res.interactLost) setNotice(interactLossNotice(t, sc.name, res.interactLost))
+            if (res.libreLost) setNotice(t('libre.editLoss', { what: describeLibreLoss(res.libreLost), name: sc.name }))
           } catch (err) {
             // Put the screen back the way we found it. A half-written component
             // is worse than no change at all.
@@ -2541,6 +2551,9 @@ export default function ProjectView({
             ...(projectBrand() ? { brand: projectBrand() } : {}),
             ...(run.creative ? { creative: true } : {}),
             ...(run.creations ? { creations: true } : {}),
+            // Absent when off, so an account without access sends the request
+            // it always sent (L1).
+            ...(libreOn ? { libre: true } : {}),
           }
         const hooks: NewScreenHooks = {
             signal: ac.signal,
@@ -2665,7 +2678,7 @@ export default function ProjectView({
     // list changed — so clicking "No animation" after typing the prompt left the
     // stale 'auto' in the captured closure, and the button did nothing the
     // generation could see.
-  }, [prompt, screens, selectedIds, presetId, themeId, pageFormatId, annotations, addScreenAndShow, onUpdateScreen, onRemoveScreen, onRenameProject, onSetDesign, museConfig, museAvail, project, pinnedImages, t, museVision, videoAvail, motionAvail, redesign, ultraActive, ultraCount, effectiveImageSource, runPicturesOff, docPictureSource, docImageChoice, imageGenOk, stockImagesUsable, siteShots, siteMode, flowsOn, autoMode, autoImageShown, autoDocImageShown, ultraCounts, onSetCreative, onSetCreations])
+  }, [prompt, screens, selectedIds, presetId, themeId, pageFormatId, annotations, addScreenAndShow, onUpdateScreen, onRemoveScreen, onRenameProject, onSetDesign, museConfig, museAvail, project, pinnedImages, t, museVision, videoAvail, motionAvail, redesign, ultraActive, ultraCount, effectiveImageSource, runPicturesOff, docPictureSource, docImageChoice, imageGenOk, stockImagesUsable, siteShots, siteMode, flowsOn, autoMode, autoImageShown, autoDocImageShown, ultraCounts, onSetCreative, onSetCreations, libreOn])
 
   function cancelGenerate() {
     abortRef.current?.abort()
@@ -2914,7 +2927,7 @@ export default function ProjectView({
       if (screen.ultra && ultraLoss(code, res.code, screen.ultra)) return { refused: t('responsive.ultraLoss') }
       return { code: res.code }
     } catch (err) {
-      if (err instanceof Error && err.name === 'LockedElementError') return { refused: err.message }
+      if (err instanceof Error && (err.name === 'LockedElementError' || err.name === 'LibreLossError')) return { refused: err.message }
       throw err
     } finally {
       setBusy(false)
@@ -3089,6 +3102,7 @@ export default function ProjectView({
             docImageChoice: 'none',
             imageGenOk,
             stockImagesUsable,
+            ...(libreOn ? { libre: true } : {}),
           },
           hooks,
         )
@@ -3154,6 +3168,7 @@ export default function ProjectView({
       docImageChoice,
       imageGenOk,
       stockImagesUsable,
+      ...(libreOn ? { libre: true } : {}),
     }
     const hooks: NewScreenHooks = {
       signal: ac.signal,
@@ -3616,6 +3631,7 @@ export default function ProjectView({
         stockImagesUsable,
         flows: true,
         ...(projectBrand() ? { brand: projectBrand() } : {}),
+        ...(libreOn ? { libre: true } : {}),
       }
       // The composer's hooks, minus what belongs to a TYPED request: the prompt,
       // its annotations and screenshots are the person's, and stay.
@@ -7000,6 +7016,19 @@ export default function ProjectView({
                   on={!!project.creative}
                   onClick={() => onSetCreative(!project.creative)}
                   title={t(project.creative ? 'workspace.creative.onTitle' : 'workspace.creative.offTitle')}
+                />
+              )}
+              {/* Not one of Auto's questions: Libre is the account's and the
+                  project's choice, never a run's (lib/libre.ts). So it stays
+                  visible in Auto, and only for an account on the list. */}
+              {!editing && libreAccess && onSetLibre && (
+                <OptionToggle
+                  icon="code"
+                  label={t('libre.toggle')}
+                  hint={t('libre.hint')}
+                  on={libreOn}
+                  onClick={() => onSetLibre(!libreOn)}
+                  title={t(libreOn ? 'libre.onTitle' : 'libre.offTitle')}
                 />
               )}
               {!editing && !autoMode && onSetCreations && (

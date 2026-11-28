@@ -8,7 +8,7 @@ They were referenced by number in code comments — `invariant 1/2/3/5/8` — wi
 being collected anywhere. [ADR 001](../adr/001-muse.md) wrote them down; this page
 explains them.
 
-There are thirteen series:
+There are fourteen series:
 
 - **I1 to I10**, the original invariants, reconstructed from the code, the
   privacy of a screen's notes, and whose copy a browser holds.
@@ -24,6 +24,7 @@ There are thirteen series:
 - **A1 to A4**, introduced by what a model makes for itself.
 - **S1 to S5**, introduced by interactive sites.
 - **G1 to G5**, introduced by visuals.
+- **L1 to L2**, introduced by Libre mode (L3 to L5 are planned in ADR 002).
 
 Plus two unnumbered rules that carry just as much weight: the SSRF guard, and the
 "no database, no native dependencies" posture.
@@ -1599,6 +1600,39 @@ header and the footer.
 without reopening what G1 and G4 hold: a decor cannot carry a word, a link or
 code, cannot bring a colour the page does not have, and cannot sit under a word
 whose contrast was measured. A decor half kept would be a drawing nobody chose.
+
+## Series L — Libre mode
+
+The model writing its own styles, keyframes, SVG and canvas instead of naming a
+preset. Decision record: [ADR 002](../adr/002-liberte-creative.md). User doc:
+[Libre mode](../libre.md). L3 to L5 belong to later phases and are written in
+the ADR; only what is implemented is here.
+
+### L1. Libre off is byte-identical
+
+**The rule.** An account off the administrator's list (`server/libre.js`, read
+closed), or a project whose switch is off, builds the request, the frame and the
+checks it built before Libre existed. Libre reaches a screen through ONE door,
+`LIBRE_CAP` in its capabilities, added by the pipeline only when the request
+asks (`req.libre`), never inferred from code (`forcedOnly`).
+`tests/libre-off.test.js` pins the door.
+
+**What it protects.** A mode that trades consistency for variety must not change
+a single screen of an account that did not make the trade.
+
+### L2. The still contract is Mocky's
+
+**The rule.** Every Libre frame — the preview and the capture shell — runs
+`mockyLibreStill` (`src/lib/libre.ts`) before the prelude: on the capture
+shell, with "Sans animation" or under `prefers-reduced-motion`, `<html>` gets
+`data-mocky-still`, every CSS animation and transition runs to its END (never
+`animation: none`), `requestAnimationFrame` stops after `STILL_FRAMES`
+callbacks, and media are paused. The model is told the contract exists; it is
+never asked to write it.
+
+**What it protects.** U2 forbade a free `<style>` because a hand-written loop
+honours none of the three still paths. The guarantee moves from the source to
+the frame, where it does not depend on the model remembering a media query.
 
 ---
 

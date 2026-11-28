@@ -116,6 +116,8 @@ export interface QualityOptions {
   hasDirection?: boolean
   /** The screen was built by Motion Ultra — its own treatments become advice. */
   ultra?: boolean
+  /** The screen was made in Libre (lib/libre.ts): the effects it wrote itself become advice. */
+  libre?: boolean
   /** Run the judged pass. Costs one model call; on by default. */
   critique?: boolean
   signal?: AbortSignal
@@ -145,6 +147,8 @@ export async function checkQuality(code: string, opts: QualityOptions = {}): Pro
         model: s.model,
         hasDirection: opts.hasDirection === true,
         ultra: opts.ultra === true,
+        // Absent when false, so the request of a screen that is not Libre is unchanged (L1).
+        ...(opts.libre === true ? { libre: true } : {}),
         critique: opts.critique !== false,
       }),
       signal: opts.signal,

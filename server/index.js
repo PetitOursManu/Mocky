@@ -37,6 +37,7 @@ import {
   paidRefusal,
 } from './plan.js'
 import { cleanOwnText, ownKeysAllowed, ownTextView, usesOwnText } from './own-text.js'
+import { cleanLibreAccess, libreAccess, libreAllowed } from './libre.js'
 import { CalendyStore, calendyRouter } from './calendy.js'
 import { cleanProjectId, costOf, createSpendLedger, dayOf, priceKey } from './admin/spend.js'
 import { fetchPrices } from './admin/prices.js'
@@ -546,6 +547,9 @@ const publicUser = (u) => ({
    */
   kosmyBoard: Boolean(u.kosmySub),
   hasPassword: Boolean(u.salt && u.hash),
+  // Whether Libre mode is offered to this account (server/libre.js). Read on
+  // every call, so taking someone off the list reaches them on their next load.
+  libre: libreAllowed(loadConfig(), u),
 })
 function verifyPw(user, password) {
   // SSO-only accounts have no password and cannot log in this way.
@@ -1543,6 +1547,7 @@ const adminConfigView = (cfg, admin) => ({
   freePlan: { ...freePlanSettings(cfg), modelConfigured: Boolean(textConfig.target('free')) },
   testPlan: planOf(admin),
   ownKeys: ownKeysAllowed(cfg),
+  libre: { access: libreAccess(cfg) },
 })
 
 app.get('/api/admin/config', requireAdmin, (req, res) => {
@@ -1589,6 +1594,17 @@ function updateAdminConfig(by, body) {
       action: 'config.freePlan',
       actor: auditActor(by.user),
       detail: auditDetail(by, { newAccounts: cfg.freePlan.newAccounts, dailyLimit: cfg.freePlan.dailyLimit }),
+      ip: by.ip,
+    })
+  }
+  const libre = cleanLibreAccess(body?.libre?.access)
+  if (libre) {
+    cfg.libre = { ...(cfg.libre || {}), access: libre }
+    audit.record({
+      action: 'config.libre',
+      actor: auditActor(by.user),
+      // How many, never who: the list is the admin's to read in the page.
+      detail: auditDetail(by, { mode: libre.mode, accounts: libre.userIds.length }),
       ip: by.ip,
     })
   }

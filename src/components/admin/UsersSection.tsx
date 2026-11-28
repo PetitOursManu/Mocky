@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { api, type AdminUser, type AuthUser, type FreePlanSettings, type Plan } from '../../lib/api'
+import { api, type AdminUser, type AuthUser, type FreePlanSettings, type Plan, type VideoAccessScope } from '../../lib/api'
 import { Banner, Button, Field, Icon, IconButton, Input, Modal, Select } from '../../ui'
 import { useT } from '../../i18n'
 import UsageReport from '../UsageReport'
 import KosmyBoardSettings from './KosmyBoardSettings'
+import LibreAccessSettings from './LibreAccessSettings'
 import { SectionHead } from './AdminDashboard'
 import { OwnApiBadge, StateMark } from './ActivitySection'
 import { useFmt } from './format'
@@ -40,6 +41,8 @@ export default function UsersSection({
   const [freePlan, setFreePlan] = useState<FreePlanSettings | null>(null)
   /** The plan this administrator's own account behaves as; null until the server answered. */
   const [testPlan, setTestPlan] = useState<Plan | null>(null)
+  /** Who has Libre mode, as saved; null until the server answered. */
+  const [libreAccess, setLibreAccess] = useState<VideoAccessScope | null>(null)
   const [users, setUsers] = useState<AdminUser[]>([])
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -66,6 +69,7 @@ export default function UsersSection({
       setOwnKeys(cfg.ownKeys !== false)
       setFreePlan(cfg.freePlan ?? null)
       setTestPlan(cfg.testPlan ?? 'standard')
+      setLibreAccess(cfg.libre?.access ?? { mode: 'allowlist', userIds: [] })
       setUsers(list)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -228,6 +232,18 @@ export default function UsersSection({
                 setNotice(t('plan.testSaved', { plan: t(`plan.${plan}`) }))
                 onAccountChange?.(user)
               }}
+              onError={(msg) => {
+                setNotice(null)
+                setError(msg)
+              }}
+            />
+          )}
+
+          {libreAccess && (
+            <LibreAccessSettings
+              initial={libreAccess}
+              users={users}
+              onAccountChange={onAccountChange}
               onError={(msg) => {
                 setNotice(null)
                 setError(msg)

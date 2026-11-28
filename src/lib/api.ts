@@ -29,6 +29,11 @@ export interface AuthUser {
   kosmyBoard?: boolean
   /** Has a password of its own. Unlinking Kosmy Board asks for it. */
   hasPassword?: boolean
+  /**
+   * On the administrator's Libre list (server/libre.js, ADR 002). Absent from an
+   * older server, and absent means no: Libre is never offered by default.
+   */
+  libre?: boolean
 }
 
 /** Admin → Users → Kosmy Board. The secret is write-only: only `hasSecret` comes back. */
@@ -151,6 +156,8 @@ export interface AdminConfig {
   testPlan: Plan
   /** Whether an account may use its own provider and key over the instance's model. */
   ownKeys: boolean
+  /** Who has Libre mode. Read closed: anything but `all` means the list decides. */
+  libre?: { access: VideoAccessScope }
 }
 
 /** GET /api/account/plan. A standard account gets the plan and nothing else. */
@@ -778,6 +785,8 @@ export const api = {
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ allowRegistration }) }) as Promise<AdminConfig>,
     setOwnKeys: (ownKeys: boolean) =>
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ ownKeys }) }) as Promise<AdminConfig>,
+    setLibreAccess: (access: VideoAccessScope) =>
+      req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ libre: { access } }) }) as Promise<AdminConfig>,
     setFreePlan: (patch: Partial<Pick<FreePlanSettings, 'newAccounts' | 'dailyLimit'>>) =>
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ freePlan: patch }) }) as Promise<AdminConfig>,
     /** Make the administrator's own account behave as `plan` — to try the free plan as it serves. */
