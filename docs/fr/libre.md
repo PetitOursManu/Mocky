@@ -1,7 +1,7 @@
 ---
 description: En mode Libre, le modèle écrit ses propres styles, animations, SVG et dessins sur canvas au lieu de choisir dans les catalogues de Mocky. L’aperçu reste isolé de la même façon.
 badge: Nouveau
-source_hash: 60c8ee281b2a
+source_hash: de0e15c9e59a
 ---
 
 # Le mode Libre
@@ -89,7 +89,10 @@ texte découpé dans un dégradé sortent comme dans l’aperçu. Cela prend que
 secondes en arrière-plan (environ six pour la première, quatre pour les
 suivantes, rien pour un écran qui n’a pas changé). Sans ce navigateur, la
 vignette est dessinée comme celle de n’importe quel écran et peut différer un
-peu.
+peu. Sur un serveur sans carte graphique, ce navigateur dessine la 3D avec son
+rendu logiciel, SwiftShader ; un administrateur peut le couper avec
+`MOCKY_RUNNER_SWIFTSHADER=0` ([Déploiement](deployment.md)), et les scènes 3D
+laissent alors leur place vide dans la vignette native.
 
 Les **exports** d’un document sont toujours dessinés par la capture habituelle
 de Mocky, qui ne peint pas tout ce qu’une page Libre peut utiliser ; la boîte de

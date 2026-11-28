@@ -1,5 +1,5 @@
 ---
-source_hash: ed3cacfdd8a0
+source_hash: 631a96e6efae
 ---
 
 # Déploiement
@@ -252,6 +252,7 @@ l'interface.
 | `MOCKY_ORIGIN` | *(détectée)* | L'origine publique de Mocky. **À définir explicitement dès que le SSO (Dashy ou Kosmy Board) est activé**, et en `https://` pour les [assistants (MCP)](mcp.md) |
 | `MOCKY_MCP_INSECURE_LOOPBACK` | *(non définie)* | `1` accepte une origine `http://localhost` pour le serveur MCP — développement et tests uniquement ([MCP](mcp.md)) |
 | `MOCKY_RUNNER_CHROMIUM` | *(auto)* | Chemin du Chromium que pilote l’exécuteur MCP. L’image Docker en installe un ; à définir ailleurs ([MCP](mcp.md)) |
+| `MOCKY_RUNNER_SWIFTSHADER` | *(activé)* | `0` empêche le Chromium de l’exécuteur de se rabattre sur le WebGL logiciel (SwiftShader) sur une machine sans GPU. Activé, la scène 3D d’un écran Libre apparaît dans sa vignette native ; coupé, non. SwiftShader élargit la surface exposée au code écrit par un modèle que ce navigateur exécute ([mode Libre](libre.md)) |
 
 ### Le lecteur de `.env` intégré
 

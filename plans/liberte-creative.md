@@ -224,12 +224,14 @@ Fait :
 Écarts / non vérifié :
 
 - **WebGL sur le serveur** : vérifié ici sur une machine avec GPU. Le Chromium
-  de l'image Docker, sans GPU, peut avoir besoin de SwiftShader
-  (`--enable-unsafe-swiftshader`) pour WebGL ; ce drapeau élargit la surface
-  d'attaque d'un navigateur qui exécute du code écrit par un modèle. **Non
-  activé** : à décider par l'utilisateur. Sans lui, la capture native d'une
-  page WebGL peut sortir sans sa scène, ou échouer et revenir à html2canvas ;
-  les pages sans WebGL ne sont pas concernées.
+  de l'image Docker, sans GPU, a besoin de SwiftShader pour WebGL.
+  **Activé le 29/11/2026 à la demande de l'utilisateur** :
+  `--enable-unsafe-swiftshader` (repli seulement, jamais forcé là où il y a un
+  GPU), coupé par `MOCKY_RUNNER_SWIFTSHADER=0` (`runnerWebglArgs`). Le
+  drapeau élargit la surface d'un navigateur qui exécute du code de modèle ;
+  ce qui le tient reste la règle réseau du runner, un contexte neuf par tâche
+  et aucun jeton hors de l'origine de Mocky. Vérifié sous Windows (repli
+  SwiftShader effectif) ; **pas encore dans l'image Docker Linux**.
 - Exports de documents : toujours la capture habituelle (avis conservé).
 
 Prochaine étape : la phase 5 (créations élargies).

@@ -80,6 +80,10 @@ WebGL, filters, blend modes and text clipped to a gradient come out as in the
 preview. It takes a few seconds in the background (about six for the first one,
 four for the next, nothing for a screen that has not changed). Without that
 browser, the thumbnail is drawn like any other screen's and may differ a little.
+On a server with no graphics card, that browser draws 3D with its software
+renderer, SwiftShader; an administrator can turn this off with
+`MOCKY_RUNNER_SWIFTSHADER=0` ([Deployment](deployment.md)), and 3D scenes then
+leave the native thumbnail empty where they stood.
 
 **Exports** of a document are still drawn by Mocky's usual capture, which does
 not paint everything a Libre page can use; the download dialog says so when the

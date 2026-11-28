@@ -142,6 +142,28 @@ export function findChromium({ env = process.env, exists = fs.existsSync, readdi
 }
 
 /**
+ * WebGL for a runner with no GPU — a server, the Docker image (ADR 002, phase 4).
+ *
+ * Chrome no longer falls back to its software renderer for WebGL on its own:
+ * with no GPU, `getContext('webgl')` returns null, three throws, and the native
+ * capture of a Libre screen with a 3D scene came out without it. SwiftShader is
+ * that renderer, and `--enable-unsafe-swiftshader` lets Chrome use it when no
+ * GPU is there; it is not forced where one is.
+ *
+ * "Unsafe" is Chrome's word, and it is meant: SwiftShader compiles shaders on
+ * the CPU, a larger surface for code that reaches it — and this browser runs
+ * code written by a model. Decided with the user (2026-11-29) to switch it on,
+ * because what holds that code is still the runner's network rule
+ * (`openPage`: no address but Mocky's and what the SSRF guard allows), the
+ * fresh context per job, and no token outside Mocky's own origin.
+ * `MOCKY_RUNNER_SWIFTSHADER=0` turns it off; a screen with WebGL is then
+ * photographed without its scene, or by html2canvas.
+ */
+export function runnerWebglArgs(env = process.env) {
+  return env.MOCKY_RUNNER_SWIFTSHADER === '0' ? [] : ['--enable-unsafe-swiftshader']
+}
+
+/**
  * @param {object} d
  * @param {string} d.dataDir
  * @param {string} d.distDir               the built frontend (runner.html lives there)
@@ -222,6 +244,7 @@ export function createRunner(d) {
           '--disable-dev-shm-usage',
           // Replaced by the stricter rule in openPage(), which sees every request.
           '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults',
+          ...runnerWebglArgs(),
         ],
       })
       browser.on('disconnected', () => {
