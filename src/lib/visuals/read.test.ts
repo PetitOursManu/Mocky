@@ -224,3 +224,22 @@ describe('compositions, written without a model', () => {
     expect((await findScreenVisuals(both!))[0].family).toBe('bars')
   })
 })
+
+describe('the decor, checked without a model', () => {
+  const withDecor = (decor: string) => SCREEN.replace('<Visual\n', `<Visual decor="${decor}"\n`).replace('<Visual\r\n', `<Visual decor="${decor}"\r\n`)
+
+  it('keeps a decor made only of what is allowed', async () => {
+    const code = withDecor("<circle cx='90' cy='10' r='8' fill='#0f766e'/>")
+    expect((await findScreenVisuals(code))[0].decor).toContain('circle')
+    const { checkVisualDecor } = await import('./check')
+    expect(await checkVisualDecor(code)).toEqual({ code, removed: 0 })
+  })
+
+  it('takes off whole a decor that carries anything refused, and the tag reads as before', async () => {
+    const code = withDecor("<circle cx='90' cy='10' r='8'/><text>Promo</text>")
+    const { checkVisualDecor } = await import('./check')
+    const out = await checkVisualDecor(code)
+    expect(out.removed).toBe(1)
+    expect(out.code).toBe(SCREEN)
+  })
+})

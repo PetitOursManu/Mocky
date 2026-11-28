@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { visualLayoutsFor, VISUAL_FAMILIES, VISUAL_LOOKS, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
 import { themeDocumentFormats } from '../lib/screenThemes'
 import type { PageFormatId } from '../lib/pageFormats'
-import { changeScreenVisual, findScreenVisuals, setVisualEmphasis, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
+import { changeScreenVisual, dropVisualDecor, findScreenVisuals, setVisualEmphasis, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
 import { VISUAL_ICON_STYLES, isVisualIconStyle, type VisualIconStyle } from '../lib/visuals/icons'
 import VisualIconPicker from './VisualIconPicker'
 import { Banner, Button, Modal, Spinner } from '../ui'
@@ -135,6 +135,16 @@ export default function ScreenVisualDialog({
   async function pickStar(index: number, item: number | null) {
     setError(null)
     const next = await setVisualEmphasis(code, index, item)
+    if (next == null) {
+      setError(t('visuals.cannotWrite'))
+      return
+    }
+    onChange(next)
+  }
+
+  async function removeDecor(index: number) {
+    setError(null)
+    const next = await dropVisualDecor(code, index)
     if (next == null) {
       setError(t('visuals.cannotWrite'))
       return
@@ -280,6 +290,15 @@ export default function ScreenVisualDialog({
               })}
             </div>
             <p className="mt-1 text-caption text-ink-faint">{t('visuals.motion.help')}</p>
+            {v.decor != null && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-body-sm text-ink-muted">{t('visuals.decor')}</span>
+                <Button variant="ghost" size="sm" onClick={() => void removeDecor(v.index)}>
+                  {t('visuals.decor.remove')}
+                </Button>
+                <span className="text-caption text-ink-faint">{t('visuals.decor.help')}</span>
+              </div>
+            )}
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="text-body-sm text-ink-muted">{t('visuals.iconStyle')}</span>
               {VISUAL_ICON_STYLES.map((style: VisualIconStyle) => {

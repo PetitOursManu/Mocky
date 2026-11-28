@@ -17,6 +17,25 @@ assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
 Références et constat sur la galerie : `bench/visuels-references.md`.
 **Rien n'est codé** : ce plan attend sa validation.
 
+### État au 28/11/2026 — lot 6 livré (non commité)
+
+Commit du lot 5 : `0f47212`. `decor` sur `<Visual>` : du SVG dans un repère
+0–100 étiré au visuel. `lib/visuals/decor.ts` (`cleanVisualDecor`) : liste
+d'autorisations (formes, groupes, dégradés, attributs fermés, couleurs ramenées
+à la palette du visuel, 80 éléments, 8 000 caractères), fonction autonome
+injectée telle quelle dans le snippet (`.toString()`), donc une seule
+implémentation pour le contrôle et la frame. Après génération
+(`checkVisualDecor`, dans `runNewScreen`) : un décor avec le moindre élément
+refusé est retiré entier, avec un avis. Dans la frame : couche SOUS le schéma,
+masque autour des cases qui portent des mots (marge seulement pour les mots
+posés sans fond), de l'en-tête et du pied ; ids renommés par visuel.
+« Visuel… » : « Retirer le décor ». Invariant **G5** (EN + FR), G1 complété.
+Galerie : « Décor : avec / sans » (`scripts/visual-gallery/decor.json`).
+
+Vu sur la galerie : un décor sous de grandes cases pleines ne se voit qu'aux
+bords — c'est voulu (G5), et la fiche dit au modèle de viser les marges et les
+fonds. Non vérifié : un décor écrit par un vrai modèle.
+
 ### État au 28/11/2026 — lot 5 livré (non commité)
 
 Commit du lot 4 : `2583edc`. `VISUAL_LAYOUTS` (`families.ts`) et l'attribut

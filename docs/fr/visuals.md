@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: a7a8520ad1f3
+source_hash: 3c9ff7d081c9
 ---
 
 # Visuels
@@ -186,6 +186,26 @@ avaient toujours :
 La génération en choisit une quand la page y gagne ; dans **Visuel…**, la ligne
 **Composition** la change, sans nouvelle génération. « Un grand chiffre » et
 « Bento » agrandissent l’élément en vedette, ou le premier.
+
+## Le décor
+
+:::why
+Un schéma mis en page par Mocky est mesuré et lisible, et il peut quand même
+paraître nu. Le décor est l’endroit où la génération est libre de dessiner — une
+lueur derrière l’élément en vedette, un soulignement à la main, des points
+semés, une vague — sans jamais toucher à ce qui est mesuré.
+:::
+
+La génération peut ajouter un **décor** sous un visuel : quelques ornements de
+son cru, dans les couleurs du visuel. Mocky ne garde que des formes, des traits
+et des dégradés — jamais de texte, d’image, de lien ni d’animation ; un décor
+qui en contient est retiré entier, et un avis le dit. Le décor est dessiné
+**sous** le schéma et découpé autour de chaque case et de chaque mot, si bien
+qu’il ne baisse jamais le contraste d’une ligne de texte. Il est permis sur tous
+les écrans, documents imprimés compris.
+
+Dans **Visuel…**, **Retirer le décor** l’enlève. Dans l’export PowerPoint, il
+sort en une image sous les formes.
 
 ## Les icônes
 

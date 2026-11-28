@@ -177,6 +177,25 @@ The generation picks one when the page gains from it; in **Visual…**, the
 **Composition** row switches it, with no new generation. "One big figure" and
 "Bento" enlarge the highlighted item, or the first.
 
+## Decor
+
+:::why
+A diagram laid out by Mocky is measured and readable, and it can still look
+bare. The decor is where the generation is free to draw — a glow behind the
+highlighted item, a hand-drawn underline, scattered dots, a wave — without ever
+touching what is measured.
+:::
+
+The generation may add a **decor** under a visual: a few ornaments of its own,
+in the visual's colours. Mocky keeps only shapes, lines and gradients — never
+text, a picture, a link or an animation; a decor that carries any of them is
+removed whole, and a notice says so. The decor is drawn **under** the diagram
+and cut away around every box and every word, so it never lowers the contrast
+of a line of text. It is allowed on every screen, printed documents included.
+
+In **Visual…**, **Remove the decor** takes it off. In the PowerPoint export it
+comes out as one picture under the shapes.
+
 ## Icons
 
 :::why

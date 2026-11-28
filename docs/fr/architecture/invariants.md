@@ -1,5 +1,5 @@
 ---
-source_hash: d430bb1b4d0e
+source_hash: 51dee09f2c9c
 ---
 
 # Invariants
@@ -28,7 +28,7 @@ Il y a treize séries :
 - **P1 à P3**, apportés par les dépliants et les publications.
 - **A1 à A4**, introduites par ce qu’un modèle fabrique lui-même.
 - **S1 à S5**, apportées par les sites interactifs.
-- **G1 à G4**, apportées par les visuels.
+- **G1 à G5**, apportées par les visuels.
 
 Plus deux règles sans numéro qui comptent tout autant : la protection contre le
 SSRF, et la posture « pas de base de données, pas de dépendance native ».
@@ -1660,7 +1660,8 @@ Un texte mis en schéma par `<Visual>`. Doc utilisateur : [Visuels](../visuals.m
 fermée de `lib/visuals/families.ts` et le contenu en données simples. Les cases,
 les liaisons et les tailles de texte sont calculées par la mise en page écrite à
 la main dans `snippets/Visual.ts` ; la fiche du modèle lui interdit de dessiner
-un schéma lui-même.
+un schéma lui-même. Le seul dessin qu’il peut écrire est le `decor` sous le
+schéma, tenu par G5.
 
 **Ce qu’elle protège.** Un schéma improvisé en SVG par le modèle est juste sur un
 texte et cassé sur le suivant, et rien ne peut le mesurer. La raison même pour
@@ -1703,6 +1704,25 @@ noir ou le blanc.
 fois plus grand que son voisin et le visuel devenait du bruit ; une couleur de la
 palette posée en texte sur sa propre teinte, c’est le titre illisible que les
 films ont déjà connu.
+
+### G5. Le décor est une couche, jamais un contenu
+
+**La règle.** Le `decor` d’un visuel — le seul dessin que le modèle écrit
+lui-même — est du SVG nettoyé par une liste d’autorisations
+(`lib/visuals/decor.ts`, `cleanVisualDecor`) : des formes, des groupes et des
+dégradés, une liste fermée d’attributs, des couleurs hexadécimales ramenées à
+celles du visuel, quatre-vingts éléments au plus. Après une génération, un décor
+qui portait quoi que ce soit de refusé (un mot, une image, un script, un
+événement, un lien, une animation) est retiré entier, avec un avis — jamais
+réparé. La frame repasse la même fonction quand elle le dessine (sa source y est
+injectée), pose le décor SOUS le schéma et le masque autour de chaque case qui
+porte des mots, de l’en-tête et du pied.
+
+**Ce qu’elle protège.** Le modèle a la liberté d’orner (décidé avec
+l’utilisateur) sans rouvrir ce que tiennent G1 et G4 : un décor ne peut porter
+ni mot, ni lien, ni code, ne peut apporter une couleur que la page n’a pas, ni
+passer sous un mot dont le contraste a été mesuré. Un décor gardé à moitié serait
+un dessin que personne n’a choisi.
 
 ---
 

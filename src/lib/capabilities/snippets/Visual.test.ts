@@ -560,3 +560,32 @@ describe('<Visual> compositions', () => {
     }
   })
 })
+
+describe('<Visual> decor', () => {
+  const html = (props: Record<string, unknown>) =>
+    renderToStaticMarkup(React.createElement(lib.Visual, { family: 'steps', doc: docFor('steps', 3), colors: ['#e11d48', '#2563eb'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620, ...props })).replace(/mocky-visual-\d+/g, 'mocky-visual-N')
+  const DECOR = '<defs><radialGradient id="glow"><stop offset="0" stop-color="#ff0000"/></radialGradient></defs><circle cx="90" cy="12" r="10" fill="url(#glow)"/><path d="M0 96 Q50 88 100 96" stroke="#3366ff" fill="none"/>'
+
+  it('lays the decor under the diagram, masked around every box and every word', () => {
+    const out = html({ decor: DECOR })
+    expect(out).toContain('data-mocky-visual-decor')
+    // Under everything: the first thing drawn.
+    expect(out.indexOf('data-mocky-visual-decor')).toBeLessThan(out.indexOf('Écouter'))
+    const lay = lib.layout('steps', docFor('steps', 3), 1180, 620)
+    const holes = out.match(/<rect[^>]*fill="#000000"/g) ?? []
+    expect(holes.length).toBeGreaterThanOrEqual(lay.nodes.length + 1)
+    // Its ids renamed for this visual, its colours the visual's own.
+    expect(out).toContain('id="mocky-visual-N-glow"')
+    expect(out).toContain('url(#mocky-visual-N-glow)')
+    expect(out).toContain('stop-color="#e11d48"')
+    expect(out).toContain('stroke="#2563eb"')
+  })
+
+  it('draws nothing it refuses, and no decor draws the visual it always drew', () => {
+    const out = html({ decor: '<text x="1" y="1">Pub</text><image href="x"/><script>alert(1)</script>' })
+    expect(out).not.toContain('data-mocky-visual-decor')
+    expect(out).not.toMatch(/Pub|alert|<image/)
+    expect(html({ decor: '' })).toBe(html({}))
+    expect(html({ decor: 42 })).toBe(html({}))
+  })
+})

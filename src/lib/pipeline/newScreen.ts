@@ -105,7 +105,7 @@ import { currentUsageRun, setUsageRun } from '../proxy'
 import { briefFixInstruction, briefImageCount, interactUnused, missingBriefImages } from '../briefCheck'
 import type { TranslationKey } from '../../i18n'
 import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals } from '../visuals/families'
-import { checkVisualFigures } from '../visuals/check'
+import { checkVisualDecor, checkVisualFigures } from '../visuals/check'
 import { setVisualDirection } from '../visuals/read'
 import { readRadius } from '../designTokens'
 import { parseDesignSpec } from '../designSpec'
@@ -1516,6 +1516,19 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         }
       } catch {
         // Q1: the visual keeps its own look.
+      }
+      // The decor the model drew (G5): one that carries anything the allow-list
+      // refuses is taken off whole, and the notice says so. On every screen
+      // that drew a visual, the assistant's code included.
+      try {
+        const decor = await checkVisualDecor(result.code)
+        if (decor.removed) {
+          result.code = decor.code
+          hooks.updateScreen(screenId, { code: result.code })
+          hooks.notice(t('visuals.decorDropped', { count: decor.removed }))
+        }
+      } catch {
+        // Q1: the frame cleans the decor again when it draws it.
       }
     }
     // Every picture of the series was paid for; one the page left out is

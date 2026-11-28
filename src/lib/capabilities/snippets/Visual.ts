@@ -1,6 +1,7 @@
 import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LAYOUTS, VISUAL_LOOKS } from '../../visuals/families'
 import { PAGE_FORMAT_IDS, typeFloorFor } from '../../pageFormats'
 import { ICON_ALIASES, VISUAL_ICON_STYLES } from '../../visuals/icons'
+import { cleanVisualDecor } from '../../visuals/decor'
 
 /** The type floor of every page format, by id: the document's own rule (pageFormats.ts). */
 const FLOORS = Object.fromEntries(PAGE_FORMAT_IDS.map((id) => [id, typeFloorFor(id)]))
@@ -114,6 +115,8 @@ function mockyVisualPattern(kind, color, alpha, size) {
   return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '">' + body + '</svg>') + '")';
 }
 var mockyVisualSeq = 0;
+/** The decor's allow-list: lib/visuals/decor.ts, this very function (G5). */
+var mockyVisualDecorClean = (${cleanVisualDecor.toString()});
 
 // ---- colour ----------------------------------------------------------------
 function mockyVisualRgb(hex) {
@@ -2284,6 +2287,43 @@ function Visual(props) {
       }
     }
     if (tl || motion === 'flow') children.unshift(e('style', { key: 'kf' }, MOCKY_VZ_KEYFRAMES));
+  }
+
+  /*
+   * The DECOR (lib/visuals/decor.ts, G5): ornaments the model drew, cleaned by
+   * the same allow-list the post-generation check runs, its colours snapped to
+   * this visual's own, laid UNDER everything in a 0–100 box stretched to the
+   * visual — and masked away around every box, every word, the header and the
+   * footer, so it can never sit under a word whose contrast was measured.
+   */
+  var decorClean = p.decor ? mockyVisualDecorClean(p.decor, colors.concat([ink, ground])) : null;
+  if (decorClean && decorClean.svg) {
+    var dm = u * 0.45, maskId = id + '-decor-mask';
+    // A hole under every box that holds words: a filled box hides the decor
+    // anyway, so it gets no margin; words set on the ground (a plain card, a
+    // label, the editorial look) get a margin of clear ground around them.
+    var holes = [];
+    lay.nodes.forEach(function (nd, k) {
+      var t = nd.t || {};
+      if (!(t.label || t.value || t.detail || t.note || t.num || t.list)) return;
+      var bare = nd.kind === 'text' || nd.plain || look === 'editorial' || look === 'blueprint' || look === 'chalk';
+      var mm = bare ? dm : 0;
+      holes.push(e('rect', { key: 'h' + k, x: nd.x - mm, y: nd.y - mm, width: nd.w + 2 * mm, height: nd.h + 2 * mm, rx: mm, fill: '#000000' }));
+    });
+    if (lay.header.h) holes.push(e('rect', { key: 'hh', x: -dm, y: -dm, width: W + 2 * dm, height: lay.header.h - u * 0.6 + dm, fill: '#000000' }));
+    if (lay.footer) holes.push(e('rect', { key: 'hf', x: -dm, y: lay.footer.y - dm, width: W + 2 * dm, height: H - lay.footer.y + 2 * dm, fill: '#000000' }));
+    lay.links.forEach(function (l, k) {
+      if (!l.label || !l.points || l.points.length < 2) return;
+      var mid = l.points[Math.floor(l.points.length / 2)], fs = Math.max(11, u * 1.05), lw = l.label.length * fs * 0.6 + fs;
+      holes.push(e('rect', { key: 'hl' + k, x: mid[0] - lw / 2 - dm, y: mid[1] - fs - dm, width: lw + 2 * dm, height: fs * 2 + 2 * dm, fill: '#000000' }));
+    });
+    // Its ids live in the page's namespace: renamed per visual, like Handwriting's.
+    var scoped = decorClean.svg.replace(/id="([A-Za-z][A-Za-z0-9_-]*)"/g, 'id="' + id + '-$1"').replace(/url\\(#([A-Za-z][A-Za-z0-9_-]*)\\)/g, 'url(#' + id + '-$1)');
+    children.unshift(e('svg', { key: 'decor', width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', 'data-mocky-visual-decor': '', style: { position: 'absolute', left: 0, top: 0, overflow: 'hidden', pointerEvents: 'none' } },
+      e('defs', null, e('mask', { id: maskId, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H },
+        [e('rect', { key: 'all', x: 0, y: 0, width: W, height: H, fill: '#ffffff' })].concat(holes))),
+      e('g', { mask: 'url(#' + maskId + ')' },
+        e('svg', { x: 0, y: 0, width: W, height: H, viewBox: '0 0 100 100', preserveAspectRatio: 'none', dangerouslySetInnerHTML: { __html: scoped } }))));
   }
 
   var label = lay.doc.title || lay.doc.subtitle || undefined;

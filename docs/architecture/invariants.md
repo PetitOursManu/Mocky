@@ -23,7 +23,7 @@ There are thirteen series:
 - **P1 to P3**, introduced by folded leaflets and publications.
 - **A1 to A4**, introduced by what a model makes for itself.
 - **S1 to S5**, introduced by interactive sites.
-- **G1 to G4**, introduced by visuals.
+- **G1 to G5**, introduced by visuals.
 
 Plus two unnumbered rules that carry just as much weight: the SSRF guard, and the
 "no database, no native dependencies" posture.
@@ -1541,7 +1541,7 @@ A text turned into a diagram by `<Visual>`. User doc: [Visuals](../visuals.md).
 of `lib/visuals/families.ts` and the content as plain data. The boxes, the
 connectors and the type sizes are computed by the hand-written layout in
 `snippets/Visual.ts`; the model's card tells it never to draw a diagram of its
-own.
+own. The one drawing it may write is the `decor` under the diagram, held by G5.
 
 **What it protects.** A diagram the model improvises in SVG is right on one text
 and broken on the next, and nothing can measure it. The same reason the films
@@ -1580,6 +1580,23 @@ colours tried before black or white.
 **What it protects.** Sized per box, a short label came back twice the size of
 its neighbour and the visual read as noise; a palette colour used as text on its
 own tint is the illegible headline the films already met.
+
+### G5. The decor is a layer, never a content
+
+**The rule.** A visual's `decor` — the one drawing the model writes itself — is
+SVG markup cleaned by an allow-list (`lib/visuals/decor.ts`, `cleanVisualDecor`):
+shapes, groups and gradients, a closed set of attributes, hex colours snapped to
+the visual's own, at most eighty elements. After a generation, a decor that
+carried anything refused (a word, a picture, a script, an event, a link, an
+animation) is taken off whole, with a notice — never repaired. The frame runs
+the same function again when it draws it (its source is injected), lays the
+decor UNDER the diagram and masks it away around every box holding words, the
+header and the footer.
+
+**What it protects.** The model is free to ornament (decided with the user)
+without reopening what G1 and G4 hold: a decor cannot carry a word, a link or
+code, cannot bring a colour the page does not have, and cannot sit under a word
+whose contrast was measured. A decor half kept would be a drawing nobody chose.
 
 ---
 

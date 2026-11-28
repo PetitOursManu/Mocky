@@ -7,7 +7,8 @@
  * chart) then draws a bar of nothing for it, which is the honest picture of a
  * text that did not say — and the dialog offers the families that need none.
  */
-import { findScreenVisuals, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
+import { findScreenVisuals, dropVisualDecor, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
+import { cleanVisualDecor } from './decor'
 import { inventedReference, inventedValues } from './numbers'
 
 export interface DroppedFigure {
@@ -48,4 +49,24 @@ export async function checkVisualFigures(code: string, text: string): Promise<{ 
     )
   }
   return { code: out, dropped }
+}
+
+/**
+ * A decor that carries anything the allow-list refuses (a word, a picture, a
+ * script, an event…) is taken off WHOLE, never repaired: a decor half kept is
+ * a drawing nobody chose (G5). The count is for the notice. No model.
+ */
+export async function checkVisualDecor(code: string): Promise<{ code: string; removed: number }> {
+  if (!code.includes(`<${VISUAL_COMPONENT}`) || !code.includes('decor')) return { code, removed: 0 }
+  let out = code
+  let removed = 0
+  const visuals = await findScreenVisuals(code)
+  for (const v of [...visuals].reverse()) {
+    if (v.decor == null || cleanVisualDecor(v.decor).dropped === 0) continue
+    const next = await dropVisualDecor(out, v.index)
+    if (next == null) continue
+    out = next
+    removed++
+  }
+  return { code: out, removed }
 }
