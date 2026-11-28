@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { VisualSource } from './Visual'
-import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LOOKS, type VisualDoc, type VisualFamily } from '../../visuals/families'
+import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LAYOUTS, VISUAL_LOOKS, type VisualDoc, type VisualFamily } from '../../visuals/families'
 
 /**
  * `<Visual>` and its layout, run from the very string the preview prepends.
@@ -510,5 +510,53 @@ describe('<Visual> star, notes and reference', () => {
       expect(out, family).not.toMatch(/NaN|undefined|Infinity/)
     }
     expect(html({ family: 'steps', doc: { items: [{ label: 'A' }, { label: 'B' }], reference: { value: 3 } } })).not.toContain('data-mocky-visual-reference')
+  })
+})
+
+describe('<Visual> compositions', () => {
+  const layoutWith = lib.layout as unknown as (f: string, d: unknown, w: number, h: number, o: unknown) => Layout & { nodes: (Node & { tone: number })[] }
+  for (const [family, layouts] of Object.entries(VISUAL_LAYOUTS) as [VisualFamily, readonly string[]][]) {
+    const b = VISUAL_BOUNDS[family]
+    for (const layout of layouts) {
+      it(`${family} as ${layout}: inside the frame, nothing on top of anything, every item drawn`, () => {
+        for (const [W, H] of FRAMES) {
+          for (const count of b.exact ? [b.min] : [b.min, b.max]) {
+            const doc = docFor(family, count)
+            const lay = layoutWith(family, doc, W, H, { layout })
+            const boxes = lay.nodes.filter((n) => BOXES.has(n.kind))
+            for (const n of lay.nodes) {
+              for (const v of [n.x, n.y, n.w, n.h]) expect(Number.isFinite(v)).toBe(true)
+              expect(n.x, `${family}/${layout} ${W}×${H}`).toBeGreaterThanOrEqual(-0.5)
+              expect(n.y).toBeGreaterThanOrEqual(lay.header.h - 0.5)
+              expect(n.x + n.w, `${family}/${layout} ${W}×${H} ${n.kind}`).toBeLessThanOrEqual(W + 0.5)
+              expect(n.y + n.h, `${family}/${layout} ${W}×${H} ${n.kind}`).toBeLessThanOrEqual(H + 0.5)
+            }
+            for (let i = 0; i < boxes.length; i++)
+              for (let j = i + 1; j < boxes.length; j++)
+                expect(overlaps(boxes[i], boxes[j]), `${family}/${layout} ${W}×${H} n=${count}: ${boxes[i].kind} ${i} over ${boxes[j].kind} ${j}`).toBe(false)
+            const labels = new Set(lay.nodes.map((nd) => nd.t && nd.t.label))
+            for (const it of doc.items) expect(labels.has(it.label), `${family}/${layout}: ${it.label}`).toBe(true)
+          }
+        }
+      })
+    }
+  }
+
+  it('draws the usual composition when none is named, or one the family does not know', () => {
+    for (const family of Object.keys(VISUAL_LAYOUTS) as VisualFamily[]) {
+      const doc = docFor(family, 4)
+      const plain = lib.layout(family, doc, 1180, 620).nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h])
+      expect(layoutWith(family, doc, 1180, 620, { layout: VISUAL_LAYOUTS[family]![0] }).nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h])).toEqual(plain)
+      expect(layoutWith(family, doc, 1180, 620, { layout: 'nope' }).nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h])).toEqual(plain)
+    }
+  })
+
+  it('changes the drawing: every other composition places or shapes its boxes differently', () => {
+    for (const [family, layouts] of Object.entries(VISUAL_LAYOUTS) as [VisualFamily, readonly string[]][]) {
+      // Five: where the usual drawing already splits a long checklist in two, it does not yet.
+      const doc = docFor(family, Math.min(5, VISUAL_BOUNDS[family].max))
+      const usual = JSON.stringify(lib.layout(family, doc, 1180, 620).nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h, (n as any).shape, !!(n as any).plain]))
+      for (const layout of layouts.slice(1)) expect(JSON.stringify(layoutWith(family, doc, 1180, 620, { layout }).nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h, (n as any).shape, !!(n as any).plain])), `${family}/${layout}`).not.toBe(usual)
+    }
   })
 })

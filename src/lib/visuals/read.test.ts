@@ -206,3 +206,21 @@ describe('the star and the reference, written without a model', () => {
     expect(dropped.dropped).toEqual([{ label: 'Objectif', value: 300 }])
   })
 })
+
+describe('compositions, written without a model', () => {
+  it('sets a composition the family knows, and refuses one it does not', async () => {
+    const hero = await changeScreenVisual(SCREEN, 0, { layout: 'hero' })
+    expect(hero).toContain('<Visual layout="hero"')
+    expect((await findScreenVisuals(hero!))[0].layout).toBe('hero')
+    expect(await changeScreenVisual(SCREEN, 0, { layout: 'bento' })).toBeNull()
+  })
+
+  it('takes a composition off when the new family does not know it, and keeps one it does', async () => {
+    const hero = await changeScreenVisual(SCREEN, 0, { layout: 'hero' })
+    const bars = await changeScreenVisual(hero!, 0, { family: 'bars' })
+    expect(bars).not.toContain('layout=')
+    const both = await changeScreenVisual(hero!, 0, { family: 'bars', layout: 'lollipop' })
+    expect(both).toContain('layout="lollipop"')
+    expect((await findScreenVisuals(both!))[0].family).toBe('bars')
+  })
+})

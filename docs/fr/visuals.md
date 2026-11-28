@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: f60ab83902c2
+source_hash: a7a8520ad1f3
 ---
 
 # Visuels
@@ -161,6 +161,31 @@ sous chaque option. Le même dialogue fait passer les cases de **Teintées** à
 Pour changer les mots, retouchez l’écran comme d’habitude : une phrase dans le
 composeur (« ajoute une étape après les tests », « passe-le en frise ») réécrit le
 contenu comme toute retouche, ou **Remplir…** change une valeur sans modèle.
+
+## Les compositions
+
+:::why
+Une famille dessinée d’une seule façon donne la même image à chaque fois. Le même
+contenu disposé autrement — un grand chiffre à côté des autres, des étapes en
+disques, un bento — change l’allure de la page sans changer un mot.
+:::
+
+Sept familles ont plusieurs **compositions**, la première étant celle qu’elles
+avaient toujours :
+
+| Famille | Compositions |
+|---|---|
+| Étapes | Cartes, Disques, Alternée (au-dessus et au-dessous d’une ligne), Colonne |
+| Frise | Selon le format, Verticale |
+| Chiffres clés | Grille, Un grand chiffre, Sans cases |
+| Barres | Barres, Sucettes |
+| Cycle | Cases, Disques |
+| Grille de cartes | Grille, Bento |
+| Liste à cocher | Liste, Deux colonnes |
+
+La génération en choisit une quand la page y gagne ; dans **Visuel…**, la ligne
+**Composition** la change, sans nouvelle génération. « Un grand chiffre » et
+« Bento » agrandissent l’élément en vedette, ou le premier.
 
 ## Les icônes
 

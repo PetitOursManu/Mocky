@@ -152,6 +152,31 @@ To change the words, edit the screen as usual: a sentence in the composer ("add 
 step after testing", "make it a timeline") rewrites the content like any other
 edit, or **Fill…** changes a value without a model.
 
+## Compositions
+
+:::why
+A family drawn one way only is the same picture every time. The same content
+arranged another way — one big figure beside the others, steps as discs, a
+bento — changes what the page looks like without changing a word.
+:::
+
+Seven families have several **compositions**, the first being the one they
+always had:
+
+| Family | Compositions |
+|---|---|
+| Steps | Cards, Discs, Staggered (above and below a line), Column |
+| Timeline | By format, Vertical |
+| Key figures | Grid, One big figure, No boxes |
+| Bars | Bars, Lollipops |
+| Cycle | Boxes, Discs |
+| Card grid | Grid, Bento |
+| Checklist | List, Two columns |
+
+The generation picks one when the page gains from it; in **Visual…**, the
+**Composition** row switches it, with no new generation. "One big figure" and
+"Bento" enlarge the highlighted item, or the first.
+
 ## Icons
 
 :::why

@@ -219,6 +219,32 @@ export function creativeLookFor(ground: string | null | undefined): VisualLook {
   return lum < 0.2 ? 'glass' : 'block'
 }
 
+/**
+ * A family's COMPOSITIONS: other arrangements of the same content, picked by
+ * name (`layout`), the first being the drawing the family always had — so a
+ * visual that names none is drawn as before. Switching is one attribute, no
+ * model (G2). Decided with the user, plans/visuels.md, lot 5; the other
+ * families get theirs as they come.
+ */
+export const VISUAL_LAYOUTS: Partial<Record<VisualFamily, readonly string[]>> = {
+  steps: ['cards', 'circles', 'staggered', 'column'],
+  timeline: ['auto', 'vertical'],
+  stats: ['grid', 'hero', 'plain'],
+  bars: ['bars', 'lollipop'],
+  cycle: ['boxes', 'circles'],
+  'card-grid': ['grid', 'bento'],
+  checklist: ['list', 'columns'],
+}
+
+/** The compositions a family offers, its usual one first; empty when it has no choice. */
+export function visualLayoutsFor(family: string | null | undefined): readonly string[] {
+  return (family && VISUAL_LAYOUTS[family as VisualFamily]) || []
+}
+
+export function isVisualLayout(family: string | null | undefined, v: unknown): v is string {
+  return typeof v === 'string' && visualLayoutsFor(family).includes(v)
+}
+
 /** How the boxes are painted. Three, so a family is not one look. */
 export const VISUAL_VARIANTS = ['soft', 'solid', 'outline'] as const
 export type VisualVariant = (typeof VISUAL_VARIANTS)[number]

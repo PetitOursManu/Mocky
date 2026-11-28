@@ -1,4 +1,4 @@
-import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LOOKS } from '../../visuals/families'
+import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LAYOUTS, VISUAL_LOOKS } from '../../visuals/families'
 import { PAGE_FORMAT_IDS, typeFloorFor } from '../../pageFormats'
 import { ICON_ALIASES, VISUAL_ICON_STYLES } from '../../visuals/icons'
 
@@ -52,6 +52,7 @@ var MOCKY_VISUAL_FAMILIES = ${JSON.stringify(VISUAL_FAMILIES)};
 var MOCKY_VISUAL_FLOORS = ${JSON.stringify(FLOORS)};
 var MOCKY_VISUAL_DEFAULT_COLORS = ['#4f46e5', '#0891b2', '#059669', '#d97706', '#dc2626', '#7c3aed'];
 var MOCKY_VISUAL_LOOKS = ${JSON.stringify(VISUAL_LOOKS)};
+var MOCKY_VISUAL_LAYOUTS = ${JSON.stringify(VISUAL_LAYOUTS)};
 /*
  * Two looks bring their own GROUND, because the look IS a ground: a blueprint
  * is white lines on blue, a chalk drawing is chalk on slate. Everything is then
@@ -386,6 +387,11 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   var minDetail = Math.max(9, fl && fl.small ? fl.small : 0);
   var fam = MOCKY_VISUAL_FAMILIES.indexOf(family) >= 0 ? family : 'steps';
   var bounds = MOCKY_VISUAL_BOUNDS[fam];
+  // The family's COMPOSITION (lib/visuals/families.ts, VISUAL_LAYOUTS): the
+  // first is the drawing the family always had, so a visual that names none,
+  // or one this family does not know, is drawn as before.
+  var comps = MOCKY_VISUAL_LAYOUTS[fam] || [];
+  var comp = opts && comps.indexOf(opts.layout) >= 0 ? opts.layout : comps[0] || '';
   var u = Math.max(6, Math.min(W, H) / 40);
   var nodes = [], links = [];
   var all = doc.items;
@@ -441,10 +447,37 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     return node('dot', x, y, d, d, 'dot', { num: it.icon ? '' : String(i + 1), icon: it.icon }, i, { shape: 'circle', pad: 0, padY: 0 });
   }
 
-  if (fam === 'steps' || (fam === 'timeline' && !wide)) {
+  if (fam === 'steps' && comp === 'circles') {
+    // Each step a disc with its label in it, its sentence under it: on a wide
+    // frame one row, elsewhere rows of two or three.
+    var colsO = wide ? n : n <= 3 ? n : 2, rowsO = Math.ceil(n / colsO), gO = u * 1.6;
+    var cellW = (bw - gO * (colsO - 1)) / colsO, cellH = (bh - gO * (rowsO - 1)) / rowsO;
+    var dO = Math.min(cellW * 0.86, cellH * 0.58);
+    for (var o = 0; o < n; o++) {
+      var rO = Math.floor(o / colsO), inRowO = Math.min(colsO, n - rO * colsO), offO = (bw - (inRowO * cellW + (inRowO - 1) * gO)) / 2;
+      var xO = bx + offO + (o % colsO) * (cellW + gO), yO = by + rO * (cellH + gO);
+      node('card', xO + (cellW - dO) / 2, yO, dO, dO, 'card', runs(items[o], { icon: true, noDetail: true }), o, { shape: 'circle', pad: dO * 0.16, padY: dO * 0.16 });
+      if (items[o].detail) node('card', xO, yO + dO + u * 0.6, cellW, Math.max(u * 2, cellH - dO - u * 0.6), 'cdetail', { detail: items[o].detail }, o, { plain: true, valign: 'start', pad: 0, padY: 0 });
+      if (o < n - 1 && Math.floor((o + 1) / colsO) === rO) {
+        var nx = bx + offO + ((o + 1) % colsO) * (cellW + gO) + (cellW - dO) / 2;
+        links.push({ points: [[xO + (cellW + dO) / 2 + u * 0.4, yO + dO / 2], [nx - u * 0.4, yO + dO / 2]], arrow: true });
+      }
+    }
+  } else if (fam === 'steps' && comp === 'staggered' && wide) {
+    // Along a line, one card above it, the next below: a process read as a path.
+    var axY = by + bh / 2, slotS2 = bw / Math.max(1, n), gS2 = u * 0.8, dS2 = Math.min(slotS2 * 0.3, u * 3.4);
+    links.push({ points: [[bx, axY], [bx + bw, axY]], arrow: true });
+    for (var q2 = 0; q2 < n; q2++) {
+      var cxS = bx + slotS2 * (q2 + 0.5), upS = q2 % 2 === 0;
+      var cwS2 = Math.min(slotS2 * 1.7, bw * 0.4) - gS2, xS = Math.max(bx, Math.min(bx + bw - cwS2, cxS - cwS2 / 2));
+      var hS = bh / 2 - dS2 / 2 - u * 0.9;
+      dot(cxS - dS2 / 2, axY - dS2 / 2, dS2, q2, items[q2]);
+      node('card', xS, upS ? by : axY + dS2 / 2 + u * 0.9, cwS2, hS, 'card', runs(items[q2]), q2, { valign: upS ? 'end' : 'start' });
+    }
+  } else if (fam === 'steps' || (fam === 'timeline' && (!wide || comp === 'vertical'))) {
     // Side by side only while a column can hold a label and its sentence: six
     // steps on a square post came back as six slivers with their details gone.
-    var rowOfSteps = wide && (bw - u * 1.6 * (n - 1)) / Math.max(1, n) >= u * 9;
+    var rowOfSteps = wide && comp !== 'column' && comp !== 'vertical' && (bw - u * 1.6 * (n - 1)) / Math.max(1, n) >= u * 9;
     if (rowOfSteps) {
       var g = u * 1.6, cw = (bw - g * (n - 1)) / Math.max(1, n);
       var d = Math.min(cw * 0.42, bh * 0.2, u * 4.4);
@@ -529,13 +562,17 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     var hubRect = D ? { x: bx + bw / 2 - D / 2, y: by + bh / 2 - D / 2, w: D, h: D } : null;
     var cw0 = Math.min(bw * 0.3, bw / (na <= 4 ? 2.6 : 3.3));
     var ch0 = Math.min(bh * 0.3, bh / (na <= 4 ? 3.0 : 3.8));
+    // A cycle of discs: square cells, drawn round, a little larger than the
+    // boxes' height since a circle holds less text than its square.
+    var discs = fam === 'cycle' && comp === 'circles';
+    if (discs) cw0 = ch0 = Math.min(cw0, ch0 * 1.25);
     var ring = mockyVisualRing(na, box, cw0, ch0, u, hubRect, -Math.PI / 2);
     if (hubRect) {
       node('centre', hubRect.x, hubRect.y, D, D, 'centre', centreItem ? runs(centreItem, { icon: true, noDetail: true }) : { label: doc.title }, centerIdx >= 0 ? centerIdx : 0, { shape: 'circle', solid: true });
     }
     for (var s2 = 0; s2 < na; s2++) {
       var rc = ring.rects[s2];
-      node('card', rc.x, rc.y, rc.w, rc.h, 'card', runs(around[s2], { icon: true }), s2 + (centreItem ? 1 : 0));
+      node('card', rc.x, rc.y, rc.w, rc.h, 'card', runs(around[s2], { icon: true }), s2 + (centreItem ? 1 : 0), discs ? { shape: 'circle', pad: rc.w * 0.15, padY: rc.h * 0.15 } : null);
       if (hubRect) {
         var pts = mockyVisualSegment([hubRect.x + D / 2, hubRect.y + D / 2], [rc.x + rc.w / 2, rc.y + rc.h / 2], 60);
         links.push({ points: mockyVisualTrim(pts, [hubRect].concat(ring.rects), u * 0.3), arrow: false });
@@ -636,6 +673,20 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       }
       links.push({ points: curve, arrow: true, label: rr.label });
     });
+  } else if (fam === 'stats' && comp === 'hero' && n >= 2) {
+    // One figure set large — the star, else the first — the others beside it.
+    var heroI = centerIdx >= 0 && centerIdx < n ? centerIdx : 0;
+    var restI = items.map(function (it, i) { return i; }).filter(function (i) { return i !== heroI; });
+    var gH = u * 1.4;
+    if (wide) {
+      var hw = Math.min(bw * 0.48, bh * 1.3), rwH = bw - hw - gH, rhH = (bh - gH * 0.6 * (restI.length - 1)) / restI.length;
+      node('card', bx, by, hw, bh, 'hero', runs(items[heroI], { value: true, icon: true }), heroI, { valueScale: 2.6, solid: true });
+      restI.forEach(function (ri, k) { node('card', bx + hw + gH, by + k * (rhH + gH * 0.6), rwH, rhH, 'card', runs(items[ri], { value: true }), ri, { valueScale: 1.6, align: 'left' }); });
+    } else {
+      var hh = bh * 0.48, cwH = (bw - gH * 0.6 * (restI.length - 1)) / restI.length;
+      node('card', bx, by, bw, hh, 'hero', runs(items[heroI], { value: true, icon: true }), heroI, { valueScale: 2.6, solid: true });
+      restI.forEach(function (ri, k) { node('card', bx + k * (cwH + gH * 0.6), by + hh + gH, cwH, bh - hh - gH, 'card', runs(items[ri], { value: true }), ri, { valueScale: 1.6 }); });
+    }
   } else if (fam === 'stats') {
     var cols = wide ? (n <= 4 ? n : Math.ceil(n / 2)) : (n <= 2 ? n : 2);
     var rows = Math.ceil(n / cols), gs = u * 1.2;
@@ -647,7 +698,8 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     for (var si = 0; si < n; si++) {
       var row = Math.floor(si / cols), inRow = Math.min(cols, n - row * cols);
       var offset = (bw - (inRow * sw + (inRow - 1) * gs)) / 2;
-      node('card', bx + offset + (si % cols) * (sw + gs), stop + row * (sh + gs), sw, sh, 'card', runs(items[si], { value: true, icon: true }), si, { valueScale: 1.9 });
+      // 'plain': the figures alone on the page, no box — a magazine's key figures.
+      node('card', bx + offset + (si % cols) * (sw + gs), stop + row * (sh + gs), sw, sh, 'card', runs(items[si], { value: true, icon: true }), si, comp === 'plain' ? { valueScale: 2.3, plain: true } : { valueScale: 1.9 });
     }
   } else if (fam === 'bars') {
     var rowB = bh / Math.max(1, n), labelW = bw * 0.28;
@@ -664,8 +716,16 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       var ry = by + bi * rowB, mid = ry + rowB / 2;
       var len = max > 0 && items[bi].value != null ? Math.max(0, trackW * items[bi].value / max) : 0;
       node('text', bx, ry, labelW, rowB, 'barlabel', { label: items[bi].label }, bi, { align: 'right', pad: 0, padY: 0 });
-      node('track', trackX, mid - barH / 2, trackW, barH, 'none', {}, bi, { shape: 'pill' });
-      if (len > 0) node('bar', trackX, mid - barH / 2, len, barH, 'none', {}, bi, { shape: 'pill' });
+      if (comp === 'lollipop') {
+        // A stem and a head: the value is the head's place, not a mass of colour.
+        var stem = Math.max(2, barH * 0.16), head = Math.min(barH * 0.95, rowB * 0.7);
+        if (len > 0) node('bar', trackX, mid - stem / 2, Math.max(0, len - head / 2), stem, 'none', {}, bi, { shape: 'pill' });
+        node('dot', trackX + len - head / 2, mid - head / 2, head, head, 'dot', { num: '' }, bi, { shape: 'circle', pad: 0, padY: 0 });
+        len += head / 2;
+      } else {
+        node('track', trackX, mid - barH / 2, trackW, barH, 'none', {}, bi, { shape: 'pill' });
+        if (len > 0) node('bar', trackX, mid - barH / 2, len, barH, 'none', {}, bi, { shape: 'pill' });
+      }
       node('text', trackX + len + u * 0.6, ry, Math.max(u, bw - (trackX + len + u * 0.6 - bx)), rowB, 'barvalue', { value: mockyVisualNum(items[bi].value, items[bi].unit) }, bi, { align: 'left', pad: 0, padY: 0, valueScale: 1 });
     }
     if (refB) {
@@ -687,7 +747,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       node('text', lx + sz + u * 0.8, ltop + di * lrow, lw - sz - u * 0.8, lrow, 'legend', { value: mockyVisualNum(items[di].value, items[di].unit), label: items[di].label }, di, { align: 'left', pad: 0, padY: 0, valueScale: 1.15, inline: true });
     }
   } else if (fam === 'checklist') {
-    var twoCols = wide && n > 5;
+    var twoCols = comp === 'columns' ? n >= 4 : wide && n > 5;
     var perCol = twoCols ? Math.ceil(n / 2) : n, gcl = u * 1.6;
     var colWc = twoCols ? (bw - gcl) / 2 : bw;
     var gk = u * 0.8, rk = Math.min(u * 6, (bh - gk * (perCol - 1)) / perCol);
@@ -1129,6 +1189,23 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
         node('icon', bx + leftW + u + ic * cell + (cell - sz2) / 2, yPi + (rhPi - sz2) / 2, sz2, sz2, 'none', { icon: it3.icon || 'Users', on: ic < filled }, pg, {});
       }
     }
+  } else if (fam === 'card-grid' && comp === 'bento' && n >= 3) {
+    // A bento box: the star (else the first) takes a large cell, the others
+    // share the rest in a grid of two columns, or of the full width when tall.
+    var bigI = centerIdx >= 0 && centerIdx < n ? centerIdx : 0;
+    var others2 = items.map(function (it, i) { return i; }).filter(function (i) { return i !== bigI; });
+    var gB = u * 1.2, m2 = others2.length;
+    if (wide) {
+      var bigW = (bw - gB) * 0.45, restW = bw - bigW - gB, colsB = m2 <= 2 ? 1 : 2, rowsB = Math.ceil(m2 / colsB);
+      var cwB = (restW - gB * (colsB - 1)) / colsB, chB = (bh - gB * (rowsB - 1)) / rowsB;
+      node('card', bx, by, bigW, bh, 'hero', runs(items[bigI], { icon: true }), bigI, { align: 'left', valign: 'end', solid: true });
+      others2.forEach(function (oi, k) { node('card', bx + bigW + gB + (k % colsB) * (cwB + gB), by + Math.floor(k / colsB) * (chB + gB), cwB, chB, 'card', runs(items[oi], { icon: true }), oi, { align: 'left', valign: 'start' }); });
+    } else {
+      var bigH = (bh - gB) * 0.4, colsB2 = 2, rowsB2 = Math.ceil(m2 / colsB2);
+      var cwB2 = (bw - gB) / colsB2, chB2 = (bh - bigH - gB - gB * (rowsB2 - 1)) / rowsB2;
+      node('card', bx, by, bw, bigH, 'hero', runs(items[bigI], { icon: true }), bigI, { align: 'left', valign: 'end', solid: true });
+      others2.forEach(function (oi, k) { node('card', bx + (k % colsB2) * (cwB2 + gB), by + bigH + gB + Math.floor(k / colsB2) * (chB2 + gB), cwB2, chB2, 'card', runs(items[oi], { icon: true }), oi, { align: 'left', valign: 'start' }); });
+    }
   } else if (fam === 'card-grid') {
     var colsG = n <= 3 ? n : n === 4 ? (wide ? 4 : 2) : wide ? 3 : 2;
     var rowsG = Math.ceil(n / colsG), gG = u * 1.2;
@@ -1423,7 +1500,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   // ---- one size per role ----
   var groups = {};
   nodes.forEach(function (nd) { if (nd.g && nd.g !== 'none' && nd.g !== 'dot') (groups[nd.g] = groups[nd.g] || []).push(nd); });
-  var maxByRole = { card: u * 2.1, head: u * 2.0, row: u * 1.6, band: u * 1.9, centre: u * 2.5, axis: u * 1.2, barlabel: u * 1.6, barvalue: u * 1.7, legend: u * 1.6, vlabel: u * 1.8, vcore: u * 1.3, op: u * 3.2, cell: u * 1.35, tick: u * 1.0, plabel: u * 1.05, gvalue: u * 2.4, note: u * 1.05 };
+  var maxByRole = { card: u * 2.1, head: u * 2.0, row: u * 1.6, band: u * 1.9, centre: u * 2.5, axis: u * 1.2, barlabel: u * 1.6, barvalue: u * 1.7, legend: u * 1.6, vlabel: u * 1.8, vcore: u * 1.3, op: u * 3.2, cell: u * 1.35, tick: u * 1.0, plabel: u * 1.05, gvalue: u * 2.4, note: u * 1.05, hero: u * 2.6, cdetail: u * 1.3 };
   var type = {};
   Object.keys(groups).forEach(function (gk) {
     var list = groups[gk];
@@ -1435,6 +1512,12 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   if (type.row && type.head && type.row.s.L > type.head.s.L * 0.86) {
     type.row.s.L = Math.max(minLabel, type.head.s.L * 0.86);
     type.row.s.D = Math.min(type.row.s.D, type.row.s.L * 0.76);
+  }
+  // A hero (a large key figure, a bento's big cell) is never set smaller than the cards beside it.
+  if (type.card && type.hero && type.card.s.L > type.hero.s.L) {
+    type.card.s.L = type.hero.s.L;
+    type.card.s.D = Math.min(type.card.s.D, Math.max(minDetail, type.card.s.L * 0.78));
+    type.card.s.V = type.card.s.L * (groups.card[0].valueScale || 1.6);
   }
   // The ORDER: a centre is never set smaller than what hangs off it. When the
   // centre cannot grow, the cards come down to it rather than invert it.
@@ -1674,7 +1757,7 @@ function Visual(props) {
 
   var W = size[0], H = size[1];
   var look = MOCKY_VISUAL_LOOKS.indexOf(p.look) >= 0 ? p.look : 'flat';
-  var lay = mockyVisualLayout(p.family, p.doc, W, H, { look: look, floor: floor });
+  var lay = mockyVisualLayout(p.family, p.doc, W, H, { look: look, floor: floor, layout: p.layout });
   // The direction's corners and display face, written on the element by Mocky
   // after the generation (lib/visuals/read.ts, setVisualDirection) — never
   // left to the model, which drew rounded boxes on a square-cornered poster.

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { VISUAL_FAMILIES, VISUAL_LOOKS, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
+import { visualLayoutsFor, VISUAL_FAMILIES, VISUAL_LOOKS, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
 import { themeDocumentFormats } from '../lib/screenThemes'
 import type { PageFormatId } from '../lib/pageFormats'
 import { changeScreenVisual, findScreenVisuals, setVisualEmphasis, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
@@ -233,6 +233,19 @@ export default function ScreenVisualDialog({
             )}
             <p className="kicker mt-4">{t('visuals.others')}</p>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{others.map(tile)}</div>
+            {visualLayoutsFor(v.family).length > 1 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-body-sm text-ink-muted">{t('visuals.layout')}</span>
+                {visualLayoutsFor(v.family).map((layout, k) => {
+                  const on = (v.layout && visualLayoutsFor(v.family).includes(v.layout) ? v.layout : visualLayoutsFor(v.family)[0]) === layout
+                  return (
+                    <Button key={layout} variant="ghost" active={on} size="sm" aria-pressed={on} onClick={() => !on && void apply(v.index, { layout })}>
+                      {t(`visuals.layout.${layout}`)}{k === 0 ? ` · ${t('visuals.layout.usual')}` : ''}
+                    </Button>
+                  )
+                })}
+              </div>
+            )}
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="text-body-sm text-ink-muted">{t('visuals.look')}</span>
               {VISUAL_LOOKS.map((look: VisualLook) => {

@@ -13,7 +13,7 @@
  * visual says: the dialog still switches the family, the number check stays
  * silent. Never a guess.
  */
-import { creativeLookFor, isVisualFamily, isVisualLook, isVisualMotion, isVisualVariant, type VisualDoc, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from './families'
+import { creativeLookFor, isVisualFamily, isVisualLayout, isVisualLook, isVisualMotion, isVisualVariant, type VisualDoc, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from './families'
 import { iconKey, iconStyleFor, isVisualIconStyle, type VisualIconStyle } from './icons'
 
 export const VISUAL_COMPONENT = 'Visual'
@@ -25,6 +25,8 @@ export interface ScreenVisual {
   variant: string | null
   look: string | null
   motion: string | null
+  /** The family's composition (VISUAL_LAYOUTS); null is the family's usual one. */
+  layout: string | null
   /** Phosphor's style for its icons (lib/visuals/icons.ts); null draws the icons a visual drew before Phosphor. */
   iconStyle: string | null
   /** The other families the generation proposed for this content, best first. */
@@ -38,6 +40,8 @@ export interface VisualChange {
   look?: VisualLook
   motion?: VisualMotion
   iconStyle?: VisualIconStyle
+  /** A composition of the family the visual has after this change. */
+  layout?: string
 }
 
 type Edit = { start: number; end: number; text: string }
@@ -169,6 +173,7 @@ export async function findScreenVisuals(source: string): Promise<ScreenVisual[]>
       look: literal(attrOf(opening, 'look')),
       motion: literal(attrOf(opening, 'motion')),
       iconStyle: literal(attrOf(opening, 'iconStyle')),
+      layout: literal(attrOf(opening, 'layout')),
       alternatives: Array.isArray(altValue) ? altValue.filter((f): f is VisualFamily => isVisualFamily(f)) : [],
       doc: value === NOT_DATA ? null : asDoc(value),
     }
@@ -204,6 +209,19 @@ export async function changeScreenVisual(source: string, index: number, change: 
   set('look', change.look)
   set('motion', change.motion)
   set('iconStyle', change.iconStyle)
+  // A composition belongs to a family: checked against the family the visual
+  // will have, and one the new family does not know is taken off.
+  const nextFamily = change.family ?? literal(attrOf(el.opening, 'family'))
+  if (change.layout !== undefined) {
+    if (!isVisualLayout(nextFamily, change.layout)) return null
+    set('layout', change.layout)
+  } else if (change.family) {
+    const layoutAttr = attrOf(el.opening, 'layout')
+    const current = literal(layoutAttr)
+    if (layoutAttr && typeof layoutAttr.start === 'number' && current != null && !isVisualLayout(change.family, current)) {
+      edits.push({ start: layoutAttr.start, end: layoutAttr.end, text: '' })
+    }
+  }
   // The family it is leaving stays on offer: it was the generation's first
   // choice, and after one switch the dialog would otherwise forget it.
   const before = literal(attrOf(el.opening, 'family'))

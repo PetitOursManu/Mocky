@@ -17,6 +17,25 @@ assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
 Références et constat sur la galerie : `bench/visuels-references.md`.
 **Rien n'est codé** : ce plan attend sa validation.
 
+### État au 28/11/2026 — lot 5 livré (non commité)
+
+Commit du lot 4 : `2583edc`. `VISUAL_LAYOUTS` (`families.ts`) et l'attribut
+`layout` : étapes (cards, circles, staggered, column), frise (auto,
+vertical), chiffres clés (grid, hero, plain), barres (bars, lollipop), cycle
+(boxes, circles), grille de cartes (grid, bento), liste à cocher (list,
+columns). La première est le dessin d'avant ; un nom inconnu aussi. « Visuel… »
+gagne la ligne Composition ; un changement de famille retire une composition
+que la nouvelle ne connaît pas. Tests : chaque composition, trois formats, au
+minimum et au maximum d'éléments — dans le cadre, sans chevauchement, chaque
+élément présent.
+
+Écarts : **pas de `dumbbell`** (il faut deux valeurs par élément, le schéma
+n'en a qu'une) ; **pas de `chevrons`** pour les étapes (une flèche découpée
+demande `clip-path`, qu'html2canvas ne dessine pas) — remplacés par
+`staggered` ; boutons texte dans « Visuel… », pas de vignettes. Limite vue : la
+frise verticale, dans un petit cadre, perd ses détails comme la frise étroite
+d'avant.
+
 ### État au 28/11/2026 — lot 4 livré (non commité)
 
 Commit du lot 3 : `199ec86`. Sept rendus de plus dans `VISUAL_LOOKS` :
