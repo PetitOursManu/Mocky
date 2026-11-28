@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { VisualSource } from './Visual'
-import { VISUAL_BOUNDS, VISUAL_FAMILIES, type VisualDoc, type VisualFamily } from '../../visuals/families'
+import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LOOKS, type VisualDoc, type VisualFamily } from '../../visuals/families'
 
 /**
  * `<Visual>` and its layout, run from the very string the preview prepends.
@@ -164,7 +164,7 @@ describe('<Visual> colour', () => {
 
 describe('<Visual> looks', () => {
   const html = (props: Record<string, unknown>) => renderToStaticMarkup(React.createElement(lib.Visual, props))
-  const LOOKS = ['flat', 'raised', 'block', 'glass', 'gradient', 'neon']
+  const LOOKS = [...VISUAL_LOOKS]
 
   it('renders every family in every look, with nothing undefined', () => {
     for (const family of VISUAL_FAMILIES) {
@@ -177,11 +177,55 @@ describe('<Visual> looks', () => {
   })
 
   it('moves no box: a look only repaints the rectangles the layout gave', () => {
-    for (const family of ['steps', 'staircase', 'comparison-table', 'hub'] as VisualFamily[]) {
+    for (const family of ['steps', 'staircase', 'comparison-table', 'hub', 'columns'] as VisualFamily[]) {
       const flat = lib.layout(family, docFor(family, 4), 1180, 620)
-      const block = (lib.layout as unknown as (f: string, d: unknown, w: number, h: number, o: unknown) => Layout)(family, docFor(family, 4), 1180, 620, { look: 'block' })
-      expect(block.nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h])).toEqual(flat.nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h]))
+      for (const look of LOOKS) {
+        const other = (lib.layout as unknown as (f: string, d: unknown, w: number, h: number, o: unknown) => Layout)(family, docFor(family, 4), 1180, 620, { look })
+        expect(other.nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h]), `${family}/${look}`).toEqual(flat.nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h]))
+      }
     }
+  })
+
+  it('draws the seven looks that change the line, not only the fill', () => {
+    const at = (look: string, family: VisualFamily = 'steps') => html({ family, look, doc: docFor(family, 3), colors: ['#0f766e', '#f59e0b'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620 })
+    // Drawn by hand: wobbling outlines and connectors, hatched fills — the same on every render.
+    expect(at('sketch')).toContain('data-mocky-visual-hand')
+    expect(at('sketch')).toContain('data:image/svg+xml')
+    const same = (s: string) => s.replace(/mocky-visual-\d+/g, 'mocky-visual-N')
+    expect(same(at('sketch'))).toBe(same(at('sketch')))
+    expect(at('chalk', 'cycle')).toContain('data-mocky-visual-hand')
+    // No box: a rule above the words.
+    expect(at('editorial')).toMatch(/border-top:[\d.]+px solid/)
+    // Thick edges and a hard shadow.
+    expect(at('brutal')).toMatch(/box-shadow:[\d.]+px [\d.]+px 0 #0a0a0a/)
+    // A halftone screen and a second ink off register.
+    expect(at('riso')).toMatch(/mix-blend-mode:multiply/)
+    // A sheet behind, askew.
+    expect(at('paper')).toContain('rotate(')
+  })
+
+  it('brings its own ground for a blueprint and a chalkboard, and sets the words for it', () => {
+    for (const [look, ground, ink] of [['blueprint', '#173e6b', '#f2f7ff'], ['chalk', '#2b3833', '#f4f0e6']]) {
+      const out = html({ family: 'steps', look, doc: docFor('steps', 3), colors: ['#0f766e'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620 })
+      expect(out, look).toContain(`background-color:${ground}`)
+      expect(out, look).toContain(`color:${ink}`)
+      expect(out, look).not.toContain('color:#111827')
+    }
+  })
+
+  it('keeps every word of every new look above 4.5:1 on the box it is painted in', () => {
+    // Read back from the markup: a box's flat background and the colour of the words in it.
+    let seen = 0
+    for (const look of ['editorial', 'sketch', 'brutal', 'riso', 'blueprint', 'paper', 'chalk']) {
+      for (const [ink, ground] of [['#111827', '#ffffff'], ['#f8fafc', '#0f172a']]) {
+        const out = html({ family: 'card-grid', look, doc: docFor('card-grid', 3), colors: ['#0f766e', '#f59e0b', '#e11d48'], ink, ground, width: 1180, height: 620 })
+        for (const m of out.matchAll(/background:(#[0-9a-f]{6});[^>]*color:(#[0-9a-f]{6})/g)) {
+          seen++
+          expect(lib.contrast(m[2], m[1]), `${look} on ${ground}: ${m[2]} on ${m[1]}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(20)
   })
 
   it('draws 3D as faces, cylinders, spheres and a road with pins', () => {

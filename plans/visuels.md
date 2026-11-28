@@ -17,6 +17,28 @@ assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
 Références et constat sur la galerie : `bench/visuels-references.md`.
 **Rien n'est codé** : ce plan attend sa validation.
 
+### État au 28/11/2026 — lot 4 livré (non commité)
+
+Commit du lot 3 : `199ec86`. Sept rendus de plus dans `VISUAL_LOOKS` :
+`editorial` (filet au-dessus, pas de case, la vedette seule remplie),
+`sketch` (contours tremblés à deux passes, `mockyVisualWobble` déterministe,
+hachures en motif `data:`), `brutal` (contours noirs épais, ombre pleine
+décalée), `riso` (trame de points, deuxième encre décalée en
+`mix-blend-mode: multiply`), `blueprint` (fond bleu imposé, grille, chasse
+fixe), `paper` (feuille de dessous décalée et inclinée, ombres), `chalk`
+(ardoise imposée, craie tracée à la main). Aucune bibliothèque : le tremblé est
+écrit dans le snippet. Aucune case ne bouge (le test le vérifie pour les treize
+rendus) ; chaque mot est mesuré à 4,5:1 sur ce qu'il recouvre (hachures, trame),
+un test relit les paires couleur/fond dans le balisage.
+
+Écarts : riso et papier découpé ne changent pas le fond de la page (le plan
+disait « papier clair » pour riso) ; les liaisons d'un rendu à la main sortent
+en images dans le .pptx (un tremblé n'est pas une forme), les cases et les mots
+restent éditables. `creativeLookFor` reste inchangé (bloc, verre sur fond
+sombre) ; la section Créatif propose les nouveaux rendus au modèle. Non vérifié :
+le rendu dans html2canvas (capture, exports) des motifs `data:` et du
+`mix-blend-mode`, à regarder sur un vrai export.
+
 ### État au 28/11/2026 — lot 3 livré (non commité)
 
 Commit du lot 2 : `e740df1`. `visualsPerPage(page)` dans `families.ts` :

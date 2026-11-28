@@ -271,6 +271,18 @@ direction, and can be switched in **Visual…** → **Rendering** at no cost:
 | Glass | Glassmorphism: translucent panes lit from their edges, the background blurred through them, a soft glow of the colour |
 | Gradient | Soft gradients, always running away from the text's colour |
 | Neon | A neon sign: outlines and words glowing in saturated colours, connectors as tubes of light — on a dark background |
+| Editorial | No boxes: a rule above each item, the highlighted one alone filled — a magazine page, an annual report |
+| Sketch | Drawn by hand: pencil outlines that wobble, hatched fills, hand-drawn connectors — the same drawing on every render |
+| Brutal | Thick black outlines, hard offset shadows, flat bold colour |
+| Riso | A risograph print: flat inks on a halftone screen, the second ink a hair off register |
+| Blueprint | White lines on a blue grid, details in a monospace face — it brings its own blue background |
+| Paper cut | Paper sheets stacked a little askew, with soft shadows |
+| Chalkboard | Chalk on a slate: hand-drawn outlines in pastel chalk — it brings its own dark background |
+
+**Blueprint** and **Chalkboard** paint their own background a little past the
+visual's box, and set every word for it, whatever the page around. Every word
+of every rendering is measured against what it is painted on — the hatching of
+a sketch, the halftone of a riso — and kept at 4.5:1.
 
 A rendering moves nothing: the boxes keep their places and their text, which
 stays flat, readable and editable in PowerPoint. The faces of the 3D and the

@@ -120,7 +120,9 @@ describe('a srcDoc', () => {
       location: { origin: 'http://mocky.test' },
     }
     ;({ previewDocument } = await import('../src/components/Preview'))
-  })
+    // Preview pulls the whole capability registry (every pack, the icon list):
+    // under the full suite's load the first transform took over the default 10 s.
+  }, 60_000)
 
   it('carries the named faces, from this origin', () => {
     const html = previewDocument(`export default function A(){ return <h1 className="font-['Playfair_Display',serif]">Hi</h1> }`, [], { frameId: 'f' })

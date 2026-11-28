@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: fae12ec10802
+source_hash: f60ab83902c2
 ---
 
 # Visuels
@@ -288,6 +288,18 @@ projet, et se change dans **Visuel…** → **Rendu** sans frais :
 | Verre | Du glassmorphism : des panneaux translucides éclairés par leurs bords, le fond flouté au travers, un halo doux de la couleur |
 | Dégradé | Des dégradés doux, toujours dans le sens qui épargne la couleur du texte |
 | Néon | Une enseigne lumineuse : contours et mots qui brillent en couleurs saturées, liaisons en tubes de lumière — sur fond sombre |
+| Éditorial | Pas de cases : un filet au-dessus de chaque élément, seul l’élément en vedette est rempli — une page de magazine, un rapport annuel |
+| Croquis | Dessiné à la main : contours au crayon qui tremblent, remplissages hachurés, liaisons tracées à la main — le même dessin à chaque affichage |
+| Brutal | Contours noirs épais, ombres pleines décalées, aplats francs |
+| Riso | Une impression risographie : encres en aplat sur une trame de points, la deuxième encre légèrement décalée |
+| Blueprint | Traits blancs sur une grille bleue, détails en chasse fixe — il apporte son propre fond bleu |
+| Papier découpé | Des feuilles empilées un peu de travers, avec des ombres douces |
+| Tableau noir | De la craie sur une ardoise : contours tracés à la main en craie pastel — il apporte son propre fond sombre |
+
+**Blueprint** et **Tableau noir** peignent leur propre fond un peu au-delà du
+cadre du visuel, et règlent chaque mot pour lui, quelle que soit la page autour.
+Chaque mot de chaque rendu est mesuré contre ce sur quoi il est peint — les
+hachures d’un croquis, la trame d’un riso — et gardé à 4,5:1.
 
 Un rendu ne déplace rien : les cases gardent leur place et leur texte, qui reste
 à plat, lisible et modifiable dans PowerPoint. Les faces de la 3D et le verre y

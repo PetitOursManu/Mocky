@@ -1,4 +1,4 @@
-import { VISUAL_BOUNDS, VISUAL_FAMILIES } from '../../visuals/families'
+import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LOOKS } from '../../visuals/families'
 import { PAGE_FORMAT_IDS, typeFloorFor } from '../../pageFormats'
 import { ICON_ALIASES, VISUAL_ICON_STYLES } from '../../visuals/icons'
 
@@ -51,6 +51,67 @@ var MOCKY_VISUAL_BOUNDS = ${JSON.stringify(VISUAL_BOUNDS)};
 var MOCKY_VISUAL_FAMILIES = ${JSON.stringify(VISUAL_FAMILIES)};
 var MOCKY_VISUAL_FLOORS = ${JSON.stringify(FLOORS)};
 var MOCKY_VISUAL_DEFAULT_COLORS = ['#4f46e5', '#0891b2', '#059669', '#d97706', '#dc2626', '#7c3aed'];
+var MOCKY_VISUAL_LOOKS = ${JSON.stringify(VISUAL_LOOKS)};
+/*
+ * Two looks bring their own GROUND, because the look IS a ground: a blueprint
+ * is white lines on blue, a chalk drawing is chalk on slate. Everything is then
+ * measured against that ground, the palette lifted until its marks read on it.
+ */
+var MOCKY_VISUAL_IMPOSED = { blueprint: { ground: '#173e6b', ink: '#f2f7ff', grid: '#ffffff' }, chalk: { ground: '#2b3833', ink: '#f4f0e6', grid: null } };
+/** The looks drawn by hand: outlines that wobble, fills that are hatched. */
+var MOCKY_VISUAL_HAND = { sketch: 1, chalk: 1 };
+
+/** A seeded generator, so a box drawn by hand wobbles the same way on every render. */
+function mockyVisualRand(seed) {
+  var s = Math.abs(Math.floor(seed)) % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+}
+/**
+ * A path through these points as a hand would draw it: each side cut into short
+ * runs nudged by up to "amp", the ends held closer, smoothed by quadratic
+ * curves through the midpoints. Pure: the same points and seed give the same
+ * path, so a capture and the preview agree.
+ */
+function mockyVisualWobble(points, amp, seed, closed) {
+  var r = mockyVisualRand(seed * 9301 + 49297), out = [];
+  var pts = closed ? points.concat([points[0]]) : points;
+  for (var i = 1; i < pts.length; i++) {
+    var a = pts[i - 1], b = pts[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.ceil(len / Math.max(4, amp * 14)));
+    for (var k = i === 1 ? 0 : 1; k <= n; k++) {
+      var t = k / n, hold = k === 0 || k === n ? 0.35 : 1;
+      out.push([a[0] + (b[0] - a[0]) * t + (r() - 0.5) * amp * hold, a[1] + (b[1] - a[1]) * t + (r() - 0.5) * amp * hold]);
+    }
+  }
+  if (out.length < 2) return '';
+  var d = 'M' + out[0][0].toFixed(1) + ' ' + out[0][1].toFixed(1);
+  for (var q = 1; q < out.length - 1; q++) {
+    d += ' Q' + out[q][0].toFixed(1) + ' ' + out[q][1].toFixed(1) + ' ' + ((out[q][0] + out[q + 1][0]) / 2).toFixed(1) + ' ' + ((out[q][1] + out[q + 1][1]) / 2).toFixed(1);
+  }
+  var last = out[out.length - 1];
+  return d + ' L' + last[0].toFixed(1) + ' ' + last[1].toFixed(1);
+}
+/** The corners of a box, or sixteen points round a circle, for mockyVisualWobble. */
+function mockyVisualOutline(x, y, w, h, round) {
+  if (!round) return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  var pts = [];
+  for (var i = 0; i < 16; i++) { var a = i / 16 * Math.PI * 2; pts.push([x + w / 2 + Math.cos(a) * w / 2, y + h / 2 + Math.sin(a) * h / 2]); }
+  return pts;
+}
+/**
+ * A texture as a tile — hatching, a halftone screen, a grid — in a data: URL,
+ * which every still path keeps (no request, no computed colour for html2canvas
+ * to choke on). Colours are hexes measured elsewhere; an alpha is a number.
+ */
+function mockyVisualPattern(kind, color, alpha, size) {
+  var s = Math.max(4, Math.round(size)), c = mockyVisualRgb(color) ? color : '#000000', a = Math.max(0, Math.min(1, alpha));
+  var body = kind === 'hatch'
+    ? '<path d="M' + (-s / 2) + ' ' + (s / 2) + ' L' + (s / 2) + ' ' + (-s / 2) + ' M0 ' + s + ' L' + s + ' 0 M' + (s / 2) + ' ' + (s * 1.5) + ' L' + (s * 1.5) + ' ' + (s / 2) + '" stroke="' + c + '" stroke-opacity="' + a + '" stroke-width="' + Math.max(1, s / 6).toFixed(1) + '"/>'
+    : kind === 'dots'
+      ? '<circle cx="' + s / 2 + '" cy="' + s / 2 + '" r="' + (s * 0.24).toFixed(1) + '" fill="' + c + '" fill-opacity="' + a + '"/>'
+      : '<path d="M' + s + ' 0 L0 0 L0 ' + s + '" fill="none" stroke="' + c + '" stroke-opacity="' + a + '" stroke-width="1"/>';
+  return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '">' + body + '</svg>') + '")';
+}
 var mockyVisualSeq = 0;
 
 // ---- colour ----------------------------------------------------------------
@@ -608,7 +669,9 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       node('text', trackX + len + u * 0.6, ry, Math.max(u, bw - (trackX + len + u * 0.6 - bx)), rowB, 'barvalue', { value: mockyVisualNum(items[bi].value, items[bi].unit) }, bi, { align: 'left', pad: 0, padY: 0, valueScale: 1 });
     }
     if (refB) {
-      var rxB = trackX + trackW * refB.value / max, rlW = Math.min(bw * 0.45, u * 16);
+      var rxB = trackX + trackW * refB.value / max, rlB = (refB.label ? refB.label + ' \u00b7 ' : '') + mockyVisualNum(refB.value, items[0] ? items[0].unit : '');
+      // One line wide: a reference label that wraps falls across its own line.
+      var rlW = Math.min(bw * 0.8, Math.max(u * 6, mockyVisualTextW(rlB, Math.max(minLabel, u)) * 1.1 + u * 0.4));
       links.push({ points: [[rxB, by - u * 0.4], [rxB, by + bh]], arrow: false, dash: true });
       node('text', Math.max(bx, Math.min(bx + bw - rlW, rxB - rlW / 2)), by - u * 2.2, rlW, u * 1.8, 'tick', { label: (refB.label ? refB.label + ' \\u00b7 ' : '') + mockyVisualNum(refB.value, items[0] ? items[0].unit : '') }, 0, { pad: 0, padY: 0, reference: true });
     }
@@ -1033,7 +1096,8 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     }
     if (refC) {
       // The reference across the whole plot, its label at its right end, above.
-      var ryC = yOf(refC.value), rlC = Math.min(bw * 0.4, u * 15);
+      var ryC = yOf(refC.value), rlCt = (refC.label ? refC.label + ' \u00b7 ' : '') + mockyVisualNum(refC.value, items[0] ? items[0].unit : '');
+      var rlC = Math.min(bw * 0.8, Math.max(u * 6, mockyVisualTextW(rlCt, Math.max(minLabel, u)) * 1.1 + u * 0.4));
       links.push({ points: [[bx, ryC], [bx + bw, ryC]], arrow: false, dash: true });
       node('text', bx + bw - rlC, Math.max(by, ryC - u * 1.9), rlC, u * 1.7, 'tick', { label: (refC.label ? refC.label + ' \\u00b7 ' : '') + mockyVisualNum(refC.value, items[0] ? items[0].unit : '') }, 0, { align: 'right', pad: 0, padY: 0, reference: true, refY: ryC });
     }
@@ -1283,12 +1347,19 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   // A reference's label sits on its line, at whichever end is clear of the boxes.
   nodes.forEach(function (rn) {
     if (!rn.reference || rn.refY == null) return;
-    var tries = [[frame.x + frame.w - rn.w, rn.refY - rn.h - u * 0.15, 'right'], [frame.x, rn.refY - rn.h - u * 0.15, 'left'], [frame.x + frame.w - rn.w, rn.refY + u * 0.15, 'right'], [frame.x, rn.refY + u * 0.15, 'left']];
+    var gapR = u * 0.5;
+    var tries = [[frame.x + frame.w - rn.w, rn.refY - rn.h - gapR, 'right'], [frame.x, rn.refY - rn.h - gapR, 'left'], [frame.x + frame.w - rn.w, rn.refY + gapR, 'right'], [frame.x, rn.refY + gapR, 'left']];
     for (var q = 0; q < tries.length; q++) {
       var r = { x: tries[q][0], y: Math.max(frame.y, Math.min(frame.y + frame.h - rn.h, tries[q][1])), w: rn.w, h: rn.h };
-      if (nodes.some(function (o) { return o !== rn && o.kind !== 'track' && mockyVisualOverlap(r, o, u * 0.15); })) continue;
+      if (nodes.some(function (o) { return o !== rn && o.kind !== 'track' && mockyVisualOverlap(r, o, u * 0.15); }) || crossesLine(r)) continue;
       rn.x = r.x; rn.y = r.y; rn.align = tries[q][2];
+      rn.placed = true;
       break;
+    }
+    // Both ends taken: the free room nearest the line's right end.
+    if (!rn.placed) {
+      var spotR = freeSpot(rn.w, rn.h, frame.x + frame.w - rn.w / 2, rn.refY - rn.h);
+      if (spotR) { rn.x = spotR.x; rn.y = spotR.y; rn.align = 'right'; }
     }
   });
 
@@ -1602,7 +1673,7 @@ function Visual(props) {
   }, [iconNeed]);
 
   var W = size[0], H = size[1];
-  var look = ['raised', 'block', 'glass', 'gradient', 'neon'].indexOf(p.look) >= 0 ? p.look : 'flat';
+  var look = MOCKY_VISUAL_LOOKS.indexOf(p.look) >= 0 ? p.look : 'flat';
   var lay = mockyVisualLayout(p.family, p.doc, W, H, { look: look, floor: floor });
   // The direction's corners and display face, written on the element by Mocky
   // after the generation (lib/visuals/read.ts, setVisualDirection) — never
@@ -1616,6 +1687,15 @@ function Visual(props) {
   var ink = mockyVisualRgb(p.ink) ? p.ink : mockyVisualInkOn(ground, ['#111827'], 7);
   var colors = (Array.isArray(p.colors) ? p.colors : []).filter(function (c) { return mockyVisualRgb(c); });
   if (!colors.length) colors = mockyVisualRgb(p.color) ? [p.color] : MOCKY_VISUAL_DEFAULT_COLORS;
+  var imposed = MOCKY_VISUAL_IMPOSED[look] || null;
+  if (imposed) {
+    ground = imposed.ground;
+    ink = imposed.ink;
+    // The palette lifted towards the chalk, the white line: still the page's
+    // hues, at 3:1 on the imposed ground.
+    colors = colors.map(function (c) { return mockyVisualMark(mockyVisualMix(c, '#ffffff', 0.35), ground, ink, 3); });
+  }
+  var hand = !!MOCKY_VISUAL_HAND[look];
   var tone = function (i) { return colors[((i % colors.length) + colors.length) % colors.length]; };
   /* The colour of an ITEM's parts. On a chart with a star (\`lay.focus\`) the star
      takes the first colour and the rest one grey, measured at 3:1 on the ground
@@ -1649,7 +1729,38 @@ function Visual(props) {
     // Glass is a tinted pane whatever the variant: the text is measured on the
     // tint it really shows, the colour carried by the rim and the glow. Neon
     // is no pane at all: the ground shows through, the colour is the light.
-    if (look === 'glass' && !nd.plain) {
+    if (look === 'editorial' && !nd.plain) {
+      // No box: a rule above the words, the page's own ground under them. Only
+      // the star (and a column's head) keeps a filled block.
+      if (nd.star || nd.solid || variant === 'solid') { fill = c; text = mockyVisualInkOn(c, [ground, ink]); mark = text; }
+      else { fill = 'transparent'; text = mockyVisualInkOn(ground, [ink]); mark = mockyVisualMark(c, ground, ink, 3); }
+    } else if ((look === 'blueprint' || look === 'chalk') && !nd.plain) {
+      // Lines on an imposed ground: the box is an outline, the star a wash.
+      fill = nd.star || nd.solid ? mockyVisualMix(ground, c, 0.3) : 'transparent';
+      var under = fill === 'transparent' ? ground : fill;
+      text = mockyVisualInkOn(under, [ink, '#ffffff']);
+      mark = mockyVisualMark(c, under, ink, 3);
+    } else if (look === 'sketch' && !nd.plain) {
+      fill = mockyVisualMix(ground, c, solid ? 0.4 : 0.12);
+      // Measured on the hatching's strokes, not on the paper between them.
+      var hatched = mockyVisualMix(fill, c, 0.3);
+      text = mockyVisualInkOn(hatched, [ink, ground]);
+      mark = mockyVisualMark(c, hatched, ink, 3);
+    } else if (look === 'brutal' && !nd.plain) {
+      fill = solid ? c : variant === 'outline' ? ground : mockyVisualMix(ground, c, 0.45);
+      text = mockyVisualInkOn(fill, [ink, ground, '#000000', '#ffffff']);
+      mark = solid ? text : mockyVisualMark(c, fill, ink, 3);
+    } else if (look === 'riso' && !nd.plain) {
+      fill = mockyVisualMix(ground, c, solid ? 0.55 : 0.18);
+      // The halftone screen darkens the flat ink: words are measured on it.
+      var screened = mockyVisualMix(fill, c, 0.3);
+      text = mockyVisualInkOn(screened, [ink, ground, '#000000', '#ffffff']);
+      mark = mockyVisualMark(c, screened, ink, 3);
+    } else if (look === 'paper' && !nd.plain) {
+      fill = solid ? c : mockyVisualMix(mockyVisualLum(ground) > 0.4 ? '#ffffff' : ground, c, 0.2);
+      text = mockyVisualInkOn(fill, [ink, '#111827', '#ffffff']);
+      mark = solid ? text : mockyVisualMark(c, fill, ink, 3);
+    } else if (look === 'glass' && !nd.plain) {
       fill = mockyVisualMix(ground, c, solid ? 0.3 : 0.16);
       text = mockyVisualInkOn(fill, [ink, '#ffffff']);
       mark = mockyVisualMark(light(c, 0.25), fill, ink, 3);
@@ -1695,6 +1806,17 @@ function Visual(props) {
     });
   }
 
+  /* A box or a dot outlined by hand: two passes of the same seeded wobble, the
+     second fainter, as a pencil goes round twice. An SVG over the box's edge,
+     never over its words (they sit inside its padding). */
+  function mockyHand(x, y, w, h, round, col, key, seed) {
+    var m = u * 0.6, amp = Math.max(1.5, Math.min(u * 0.24, Math.min(w, h) * 0.06)), sw = Math.max(1.5, u * 0.13);
+    var pts = mockyVisualOutline(m, m, w, h, round);
+    return e('svg', { key: key, 'aria-hidden': 'true', width: w + 2 * m, height: h + 2 * m, viewBox: '0 0 ' + (w + 2 * m) + ' ' + (h + 2 * m), 'data-mocky-visual-hand': '', style: { position: 'absolute', left: x - m, top: y - m, overflow: 'visible', pointerEvents: 'none' } },
+      e('path', { d: mockyVisualWobble(pts, amp, seed + 1, true), fill: 'none', stroke: col, strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+      e('path', { d: mockyVisualWobble(pts, amp, seed + 101, true), fill: 'none', stroke: col, strokeOpacity: 0.5, strokeWidth: sw * 0.7, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+  }
+
   var children = [];
   if (lay.header.h) {
     children.push(e('div', { key: 'h', style: { position: 'absolute', left: 0, top: 0, width: W, textAlign: 'left' } },
@@ -1720,13 +1842,15 @@ function Visual(props) {
   };
   var linkCol = function (l) {
     if (look === 'neon') return light(tone(l.tone != null ? l.tone : 0), l.faint ? 0.1 : 0.3);
+    if (look === 'brutal' && !l.faint) return mockyVisualInkOn(ground, ['#0a0a0a', '#ffffff']);
     return l.tone != null ? mockyVisualMark(tone(l.tone), ground, ink, 3) : l.faint ? mockyVisualMix(line, ground, 0.55) : line;
   };
-  var linkW = function (l) { return l.road ? stroke * 2.6 : l.thick ? stroke * 1.6 : l.faint ? Math.max(1, stroke * 0.7) : stroke; };
+  var linkW = function (l) { return (l.road ? stroke * 2.6 : l.thick ? stroke * 1.6 : l.faint ? Math.max(1, stroke * 0.7) : stroke) * (look === 'brutal' && !l.faint ? 1.6 : 1); };
   drawn.forEach(function (l, i) {
     var st = straightOf(l);
-    // A dashed line (a chart's reference) stays SVG: a dash is not a shape.
-    if (!st || l.fill || l.dash) return;
+    // A dashed line (a chart's reference) stays SVG: a dash is not a shape. So
+    // does a line drawn by hand: a wobble is not a rectangle.
+    if (!st || l.fill || l.dash || hand) return;
     var col = linkCol(l), strokeW = linkW(l);
     var x0 = Math.min(st.a[0], st.b[0]), y0 = Math.min(st.a[1], st.b[1]);
     var len = st.h ? Math.abs(st.b[0] - st.a[0]) : Math.abs(st.b[1] - st.a[1]);
@@ -1770,6 +1894,7 @@ function Visual(props) {
       if (l.fill) return e('path', { key: i, d: mockyVisualPath(l.points) + ' Z', fill: mockyVisualMix(ground, l.tone != null ? tone(l.tone) : ink, 0.22), stroke: l.nostroke ? 'none' : col, strokeWidth: sw, strokeLinejoin: 'round' });
       var st = straightOf(l);
       if (l.dash) return e('path', { key: i, d: mockyVisualPath(l.points), fill: 'none', stroke: mockyVisualMark(muted, ground, ink, 3), strokeWidth: Math.max(1.5, sw), strokeDasharray: (u * 0.7).toFixed(1) + ' ' + (u * 0.5).toFixed(1), 'data-mocky-visual-reference': '' });
+      if (hand) return e('path', { key: i, d: mockyVisualWobble(l.points, Math.max(1.2, u * 0.18), i + 1, false), fill: 'none', stroke: col, strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round', markerEnd: l.arrow ? 'url(#' + marker + ')' : undefined });
       if (st && !l.arrow) return null;
       if (st) {
         // The tip alone: a hair of path whose only visible part is its marker.
@@ -1814,6 +1939,15 @@ function Visual(props) {
     var c = itemTone(nd);
     if (nd.kind === 'dot') {
       var dc = mockyVisualInkOn(c, [ground, ink]);
+      // A look's own dot: a ring of rule, a black-edged token, a chalk circle.
+      var dl = null, dotLine = mockyVisualInkOn(ground, ['#0a0a0a', '#ffffff']);
+      if (look === 'editorial') dl = { bg: 'transparent', color: mockyVisualMark(c, ground, ink, 3), border: Math.max(2, u * 0.14).toFixed(1) + 'px solid ' + mockyVisualMark(c, ground, ink, 3) };
+      else if (look === 'brutal') dl = { bg: c, color: mockyVisualInkOn(c, [ground, ink, '#000000', '#ffffff']), border: Math.max(2, u * 0.18).toFixed(1) + 'px solid ' + dotLine, shadow: (u * 0.3).toFixed(1) + 'px ' + (u * 0.3).toFixed(1) + 'px 0 ' + dotLine };
+      else if (look === 'blueprint') dl = { bg: 'transparent', color: ink, border: '1.5px solid ' + c };
+      else if (look === 'riso') dl = { bg: mockyVisualPattern('dots', mockyVisualMix(c, '#000000', 0.35), 0.4, Math.max(4, u * 0.45)) + ', ' + c, color: mockyVisualInkOn(mockyVisualMix(c, '#000000', 0.12), [ground, ink, '#000000', '#ffffff']) };
+      else if (look === 'paper') dl = { bg: c, color: dc, shadow: '0 ' + (u * 0.2).toFixed(1) + 'px ' + (u * 0.4).toFixed(1) + 'px rgba(0,0,0,0.25)' };
+      else if (hand) dl = { bg: look === 'sketch' ? mockyVisualMix(ground, c, 0.35) : 'transparent', color: look === 'sketch' ? mockyVisualInkOn(mockyVisualMix(ground, c, 0.35), [ink, ground]) : ink, hand: true };
+      if (dl) dc = dl.color;
       var content = nd.t.icon ? iconOf(nd.t.icon, nd.w * 0.5, dc) : null;
       if (nd.pin && (nd.alwaysPin || look === 'raised' || look === 'block')) {
         // A map pin standing on the road, its tip on the milestone.
@@ -1829,6 +1963,8 @@ function Visual(props) {
       var dotShadow = look === 'glass' ? '0 0 ' + u * 0.9 + 'px ' + rgba(c, 0.8) + ', inset 0 0 ' + u * 0.5 + 'px ' + rgba(c, 0.6)
         : look === 'neon' ? '0 0 ' + u * 0.5 + 'px ' + c + ', 0 0 ' + u * 1.4 + 'px ' + rgba(c, 0.75) + ', inset 0 0 ' + u * 0.5 + 'px ' + rgba(c, 0.7)
         : look === 'raised' || look === 'block' ? '0 ' + u * 0.25 + 'px ' + u * 0.5 + 'px rgba(0,0,0,0.22)' : undefined;
+      if (dl) { dotBg = dl.bg; dotBorder = dl.border; dotShadow = dl.shadow; }
+      if (dl && dl.hand) children.push(mockyHand(nd.x, nd.y, nd.w, nd.h, true, look === 'chalk' ? c : mockyVisualMark(dark(c, 0.25), ground, ink, 3), key + 'hd', i));
       children.push(e('div', { key: key, style: Object.assign(base, { borderRadius: '50%', background: dotBg, color: dc, border: dotBorder, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: nd.w * 0.42, lineHeight: 1, boxShadow: dotShadow, textShadow: look === 'neon' ? '0 0 ' + u * 0.5 + 'px ' + c : undefined }) }, content || nd.t.num || null));
       return;
     }
@@ -1875,6 +2011,19 @@ function Visual(props) {
       var bd = look === 'gradient' ? 0 : Math.min(nd.h * 0.28, u * 0.5);
       var barBg = look === 'gradient' ? 'linear-gradient(90deg, ' + c + ', ' + light(c, 0.3) + ')' : nd.col ? 'linear-gradient(90deg, ' + c + ', ' + light(c, 0.18) + ')' : 'linear-gradient(180deg, ' + light(c, 0.18) + ', ' + c + ')';
       children.push(e('div', { key: key, style: Object.assign(base, { height: nd.col ? nd.h : nd.h - bd, borderRadius: nd.col ? corner(Math.min(nd.w / 4, u * 0.5)) + 'px ' + corner(Math.min(nd.w / 4, u * 0.5)) + 'px 0 0' : corner((nd.h - bd) / 2), background: barBg, boxShadow: bd ? '0 ' + bd + 'px 0 0 ' + dark(c, 0.3) : undefined }) }));
+      return;
+    }
+    if ((nd.kind === 'bar' || nd.kind === 'swatch') && (look === 'editorial' || look === 'brutal' || look === 'riso' || look === 'paper' || look === 'blueprint' || hand)) {
+      var barR = look === 'brutal' || look === 'editorial' ? 0 : nd.col ? corner(Math.min(nd.w / 4, u * 0.5)) + 'px ' + corner(Math.min(nd.w / 4, u * 0.5)) + 'px 0 0' : corner(nd.kind === 'bar' ? nd.h / 2 : nd.h * 0.25);
+      var bs = Object.assign({}, base, { borderRadius: barR, background: c });
+      var bLine = mockyVisualInkOn(ground, ['#0a0a0a', '#ffffff']);
+      if (look === 'brutal') { bs.border = Math.max(2, u * 0.16).toFixed(1) + 'px solid ' + bLine; bs.boxShadow = (u * 0.3).toFixed(1) + 'px ' + (u * 0.3).toFixed(1) + 'px 0 ' + bLine; }
+      if (look === 'riso') bs.background = mockyVisualPattern('dots', mockyVisualMix(c, '#000000', 0.35), 0.4, Math.max(4, u * 0.45)) + ', ' + c;
+      if (look === 'paper') bs.boxShadow = '0 ' + (u * 0.15).toFixed(1) + 'px ' + (u * 0.35).toFixed(1) + 'px rgba(0,0,0,0.22)';
+      if (look === 'blueprint') { bs.background = rgba(c, 0.35); bs.border = '1.5px solid ' + c; }
+      if (hand) { bs.background = mockyVisualPattern('hatch', c, look === 'chalk' ? 0.75 : 0.6, Math.max(5, u * 0.55)) + ', ' + (look === 'chalk' ? 'transparent' : mockyVisualMix(ground, c, 0.2)); bs.borderRadius = 0; }
+      children.push(e('div', { key: key, style: bs }));
+      if (hand) children.push(mockyHand(nd.x, nd.y, nd.w, nd.h, false, c, key + 'hd', i));
       return;
     }
     if (nd.kind === 'bar' || nd.kind === 'swatch') { children.push(e('div', { key: key, style: Object.assign(base, { borderRadius: nd.col ? corner(Math.min(nd.w / 4, u * 0.5)) + 'px ' + corner(Math.min(nd.w / 4, u * 0.5)) + 'px 0 0' : corner(nd.kind === 'bar' ? nd.h / 2 : nd.h * 0.25), background: c }) })); return; }
@@ -1972,12 +2121,51 @@ function Visual(props) {
         style.borderRadius = Math.min(u * 0.2, radius(nd));
       }
     }
+    // The looks that redraw a box's edge rather than its face.
+    var handBox = false;
+    if (nd.kind !== 'text' && !nd.plain && !nd.vertical) {
+      var rule = Math.max(2, u * 0.16);
+      if (look === 'editorial') {
+        style.border = 'none';
+        style.borderRadius = 0;
+        style.boxShadow = undefined;
+        style.borderTop = rule.toFixed(1) + 'px solid ' + (pnt.fill === 'transparent' ? pnt.mark : mockyVisualInkOn(ground, [ink]));
+      } else if (look === 'brutal') {
+        var bl = mockyVisualInkOn(ground, ['#0a0a0a', '#ffffff']);
+        style.border = Math.max(2, u * 0.2).toFixed(1) + 'px solid ' + bl;
+        style.borderRadius = rpx == null ? 0 : radius(nd);
+        style.boxShadow = (u * 0.42).toFixed(1) + 'px ' + (u * 0.42).toFixed(1) + 'px 0 ' + bl;
+      } else if (look === 'blueprint') {
+        style.border = '1.5px solid ' + (nd.star ? pnt.mark : rgba(ink, 0.8));
+        style.borderRadius = Math.min(radius(nd), 3);
+        style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      } else if (look === 'riso') {
+        style.border = 'none';
+        style.backgroundImage = mockyVisualPattern('dots', c, 0.3, Math.max(5, u * 0.55));
+        // The second ink, printed a hair off register.
+        children.push(e('div', { key: key + 'mis', 'aria-hidden': 'true', style: { position: 'absolute', left: nd.x + u * 0.22, top: nd.y + u * 0.16, width: nd.w, height: nd.h, boxSizing: 'border-box', borderRadius: radius(nd), border: Math.max(1.5, u * 0.12).toFixed(1) + 'px solid ' + tone(nd.tone + 1), opacity: 0.85, mixBlendMode: 'multiply', pointerEvents: 'none' } }));
+      } else if (look === 'paper') {
+        style.border = 'none';
+        style.borderRadius = Math.min(radius(nd), u * 0.3);
+        style.boxShadow = '0 ' + (u * 0.12).toFixed(1) + 'px 0 rgba(0,0,0,0.10), 0 ' + (u * 0.45).toFixed(1) + 'px ' + (u * 0.9).toFixed(1) + 'px rgba(0,0,0,0.22)';
+        // A second sheet behind, cut a little askew.
+        var tilt = ((((i * 37) % 5) - 2) * 0.8).toFixed(1);
+        children.push(e('div', { key: key + 'sheet', 'aria-hidden': 'true', style: { position: 'absolute', left: nd.x + u * 0.45, top: nd.y + u * 0.4, width: nd.w, height: nd.h, borderRadius: style.borderRadius, background: mockyVisualMix(pnt.fill === 'transparent' ? ground : pnt.fill, c, 0.5), transform: 'rotate(' + tilt + 'deg)', boxShadow: '0 ' + (u * 0.2).toFixed(1) + 'px ' + (u * 0.5).toFixed(1) + 'px rgba(0,0,0,0.15)', pointerEvents: 'none' } }));
+      } else if (hand) {
+        style.border = 'none';
+        style.boxShadow = undefined;
+        style.borderRadius = 0;
+        style.backgroundImage = mockyVisualPattern('hatch', c, look === 'chalk' ? 0.16 : 0.3, Math.max(6, u * 0.7));
+        handBox = true;
+      }
+    }
     if (nd.vertical) {
       children.push(e('div', { key: key, style: Object.assign({}, base, { display: 'flex', alignItems: 'center', justifyContent: 'center' }) },
         e('div', { style: { transform: 'rotate(-90deg)', whiteSpace: 'nowrap', fontSize: s.L, fontWeight: 600, color: muted } }, nd.t.label)));
       return;
     }
     children.push(e('div', { key: key, style: style }, runsOut));
+    if (handBox) children.push(mockyHand(nd.x, nd.y, nd.w, nd.h, false, look === 'chalk' ? c : mockyVisualMark(dark(c, 0.25), ground, ink, 3), key + 'hd', i));
     if (nd.neonStreaks) children.push.apply(children, nd.neonStreaks);
   }
 
@@ -2018,7 +2206,12 @@ function Visual(props) {
   var label = lay.doc.title || lay.doc.subtitle || undefined;
   return e('div', {
     ref: ref, role: 'group', 'aria-label': label, 'data-mocky-visual': lay.family, 'data-mocky-visual-motion': timing ? motion : undefined, className: p.className,
-    style: Object.assign({ position: 'relative', width: p.width ? p.width : '100%', height: p.height ? p.height : '100%', minHeight: size[2] ? H : undefined, color: ink, overflow: 'visible' }, p.style || {}),
+    // An imposed ground is painted by the visual itself, a little past its box
+    // (a spread shadow moves nothing), with a blueprint's grid on it.
+    style: Object.assign({ position: 'relative', width: p.width ? p.width : '100%', height: p.height ? p.height : '100%', minHeight: size[2] ? H : undefined, color: ink, overflow: 'visible' },
+      imposed ? { backgroundColor: ground, backgroundImage: imposed.grid ? mockyVisualPattern('grid', imposed.grid, 0.14, Math.max(12, u * 1.6)) : undefined, boxShadow: '0 0 0 ' + (u * 1.4).toFixed(1) + 'px ' + ground, borderRadius: (u * 0.3).toFixed(1) + 'px' } : null,
+      p.style || {}),
+    'data-mocky-visual-look': look !== 'flat' ? look : undefined,
   }, children);
 }
 `

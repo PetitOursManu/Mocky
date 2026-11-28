@@ -173,7 +173,7 @@ export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
  * pins), frosted glass, gradients. The model picks it from the request and the
  * project's direction; the person switches it in "Visual…" for free.
  */
-export const VISUAL_LOOKS = ['flat', 'raised', 'block', 'glass', 'gradient', 'neon'] as const
+export const VISUAL_LOOKS = ['flat', 'raised', 'block', 'glass', 'gradient', 'neon', 'editorial', 'sketch', 'brutal', 'riso', 'blueprint', 'paper', 'chalk'] as const
 export type VisualLook = (typeof VISUAL_LOOKS)[number]
 export function isVisualLook(v: unknown): v is VisualLook {
   return typeof v === 'string' && (VISUAL_LOOKS as readonly string[]).includes(v)
@@ -201,7 +201,7 @@ export function isVisualMotion(v: unknown): v is VisualMotion {
  */
 export const VISUAL_CREATIVE_SECTION = `CREATIVE DIAGRAMS — this project is in Creative mode, so a diagram must not look like an office-software chart:
 - Among the families the content allows, pick the most expressive one: a road for a plan (roadmap), a staircase or a snake for steps that climb or wind, a funnel, a pyramid or an onion for levels, a hub or a mind map for parts around a centre, a pictogram, a radar or big key figures for numbers — a plain row of boxes (steps), bars, columns or a checklist only when nothing else fits.
-- Never the flat look: set \`look\` to "block" (boxes with faces, columns as cylinders, a road with pins), "raised", "gradient", "glass" (on a dark ground) or "neon" (on a dark ground), whichever suits the direction — and \`variant\` "solid" for strong colour fields.
+- Never the flat look: set \`look\` to "block" (boxes with faces, columns as cylinders, a road with pins), "raised", "gradient", "glass" (on a dark ground), "neon" (on a dark ground), "editorial", "sketch", "brutal", "riso", "paper", "blueprint" or "chalk" (these two bring their own ground), whichever suits the direction and the subject — a magazine page is editorial, a workshop sketched, a concert riso, a tech brand brutal — and \`variant\` "solid" for strong colour fields.
 - Give it room and scale: it is a centrepiece of the page, not an illustration in a corner.
 - The palette, the typefaces and the figures stay exactly as given: bold in form, never in facts.`
 
