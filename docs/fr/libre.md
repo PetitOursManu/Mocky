@@ -1,7 +1,7 @@
 ---
 description: En mode Libre, le modèle écrit ses propres styles, animations, SVG et dessins sur canvas au lieu de choisir dans les catalogues de Mocky. L’aperçu reste isolé de la même façon.
 badge: Nouveau
-source_hash: 1d97d58bfee7
+source_hash: d9361f51f303
 ---
 
 # Le mode Libre
@@ -34,9 +34,11 @@ façon dont il a été fait.
   mise en page et aux espacements.
 - Il peut dessiner illustrations, motifs et décors en SVG, et animer un
   `<canvas>`. Les icônes viennent toujours du jeu d’icônes de Mocky.
-- Les instructions `import` ne sont toujours pas disponibles : l’aperçu n’a pas
-  encore de système de modules. Les bibliothèques par leur nom arrivent dans une
-  phase suivante.
+- Il peut importer deux bibliothèques par leur nom : **three** (`import * as
+  THREE from "three"`, le cœur, sans les extensions comme les contrôles ou les
+  chargeurs) et **Motion** (`import { motion, useScroll } from "motion/react"`).
+  Tout autre import est retiré. D’autres bibliothèques arrivent dans une phase
+  suivante.
 
 ## Ce qui ne change pas
 
@@ -44,6 +46,16 @@ L’aperçu est isolé exactement comme pour n’importe quel écran : une frame
 à sable, sans accès à votre compte, sans accès au réseau depuis la page, et des
 scripts uniquement servis par Mocky. Le mode Libre change ce à quoi un écran
 peut ressembler, pas ce qu’il peut atteindre.
+
+## 3D et WebGL
+
+Un navigateur ne garde qu’environ seize contextes WebGL vivants et tue sans
+prévenir le plus ancien au-delà ; une scène écrite par le modèle est donc
+rationnée comme les préréglages `<Scene3D>` : une seule scène vivante par écran,
+et seulement sur les écrans à qui le canevas l’accorde (ceux que vous regardez).
+Toutes les autres scènes se dessinent une fois puis restent une image fixe
+d’elles-mêmes jusqu’à leur tour. Le modèle a pour consigne de dessiner en boucle,
+pour qu’une scène reparte quand elle est rendue.
 
 ## Images fixes, captures et animations réduites
 

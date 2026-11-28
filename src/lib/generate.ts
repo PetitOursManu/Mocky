@@ -8,7 +8,7 @@ import { ULTRA_CLASSES } from './capabilities/snippets/Ultra'
 import { FLOW_RULES } from './capabilities/snippets/Flow'
 import { DOCUMENT_CAP, DOCUMENT_RULES } from './documentMode'
 import { FONTS_PROMPT } from './fonts'
-import { keepLibre, LIBRE_CAP, LIBRE_SECTION } from './libre'
+import { bindLibreImports, keepLibre, LIBRE_CAP, LIBRE_MODULES, LIBRE_SECTION } from './libre'
 
 /**
  * Last gate before generated code becomes a screen.
@@ -19,8 +19,10 @@ import { keepLibre, LIBRE_CAP, LIBRE_SECTION } from './libre'
  * it is removed here — and reported, because a silent rewrite of someone's
  * output is the kind of magic that makes a tool untrustworthy.
  */
-async function guardMotion(code: string): Promise<string> {
-  const out = await stripForbiddenMotion(code)
+async function guardMotion(code: string, caps?: Capability[]): Promise<string> {
+  // A Libre screen keeps the imports it may make by name (lib/libre.ts).
+  const libre = !!caps && caps.some((c) => c.id === LIBRE_CAP)
+  const out = await stripForbiddenMotion(code, libre ? { allow: Object.keys(LIBRE_MODULES) } : undefined)
   if (out.removed.length) {
     console.warn(
       `[mocky] raw Motion code removed from the generated screen (${out.removed.join(', ')}) — ` +
@@ -453,7 +455,7 @@ export async function generateComponent(
     onChunk ? (full) => onChunk(extractCode(full, { streaming: true })) : undefined,
     meta,
   )
-  return { ...(await finishGeneratedCode(content)), truncated: meta.truncated }
+  return { ...(await finishGeneratedCode(content, caps)), truncated: meta.truncated }
 }
 
 /**
@@ -487,8 +489,8 @@ export function buildGenerationMessages(
  * wrote the answer — Mocky's model, or an assistant's through MCP — it goes
  * through here and nowhere else.
  */
-export async function finishGeneratedCode(content: string): Promise<{ raw: string; code: string; componentName: string }> {
-  const code = await guardMotion(extractCode(content))
+export async function finishGeneratedCode(content: string, caps?: Capability[]): Promise<{ raw: string; code: string; componentName: string }> {
+  const code = await guardMotion(extractCode(content), caps)
   return { raw: content, code, componentName: detectComponentName(code) }
 }
 
@@ -883,7 +885,7 @@ export async function editComponent(
     meta,
     purpose,
   )
-  const kept = await keepLocks(existingCode, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(existingCode, await guardMotion(extractCode(content), caps))
   return { raw: content, ...kept, componentName: detectComponentName(kept.code), truncated: meta.truncated }
 }
 
@@ -1032,12 +1034,19 @@ export function detectComponentName(code: string): string {
  * - Side-effect imports: `import 'lib'`
  * - CommonJS require() leftovers after Babel transform
  * - export default / export named
+ *
+ * On a LIBRE screen (`opts.libre`), the imports of the libraries it may use by
+ * name (`LIBRE_MODULES`: three, Motion) are first rewritten as reads of the
+ * frame's globals (`bindLibreImports`), and every other import is stripped as
+ * before. Without the flag the function is what it always was (L1).
  */
-export function toPreviewModule(code: string): string {
+export function toPreviewModule(code: string, opts?: { libre?: boolean }): string {
   // Screens stored before the sentinel was cut tolerantly still carry their
   // mangled tail. Both the preview and the capture pipeline come through here,
   // so trimming it once heals them at render without rewriting storage.
   let out = stripTrailingSentinel(code)
+  if (opts?.libre) out = bindLibreImports(out)
+  out = out
     // `import ... from '...'` — [^;] spans newlines so multi-line specifier
     // lists are matched as a whole, including the closing `} from '...'`.
     .replace(/^[ \t]*import\b[^;]*?from\s*['"][^'"]+['"]\s*;?[ \t]*\r?\n?/gm, '')
@@ -1096,7 +1105,7 @@ export async function fixComponent(
     { role: 'system', content: system },
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'fix')
-  const kept = await keepLocks(brokenCode, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(brokenCode, await guardMotion(extractCode(content), caps))
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 
@@ -1161,7 +1170,7 @@ export async function polishComponent(
     { role: 'system', content: system },
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'polish')
-  const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(code, await guardMotion(extractCode(content), caps))
   await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
@@ -1224,7 +1233,7 @@ export async function auditFixComponent(
     { role: 'system', content: system },
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'audit-fix')
-  const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(code, await guardMotion(extractCode(content), caps))
   await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
@@ -1284,7 +1293,7 @@ export async function fitComponent(
     { role: 'system', content: system },
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'fit')
-  const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(code, await guardMotion(extractCode(content), caps))
   await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
@@ -1347,7 +1356,7 @@ export async function responsiveComponent(
     { role: 'system', content: system },
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'responsive')
-  const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(code, await guardMotion(extractCode(content), caps))
   await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }

@@ -50,6 +50,12 @@ export interface Capability {
    */
   drawsContent?: boolean
   /**
+   * Capabilities this one REPLACES when both are on a page: a full bundle and
+   * its partial twin set the same global at the same version, so loading both
+   * would ship the library twice for nothing (Libre's `three-full`, `motion-full`).
+   */
+  supersedes?: string[]
+  /**
    * Superseded, but still injected for screens that were generated with it.
    *
    * A retired capability has no triggers and is absent from the documentation

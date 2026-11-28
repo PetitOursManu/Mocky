@@ -441,6 +441,34 @@ export const CAPABILITIES: Capability[] = [
   },
   {
     /**
+     * The whole core of three and of Motion, for a LIBRE screen whose own code
+     * imports them by name (lib/libre.ts, LIBRE_MODULES). Never in `Screen.caps`
+     * and never in a prompt: added at render, off the code's imports, so an edit
+     * that adds an import loads its library with no bookkeeping. Each supersedes
+     * its partial twin (public/vendor/VENDOR.md).
+     */
+    id: 'three-full',
+    kind: 'cdn-script',
+    cdn: { url: '/vendor/three-full.js', global: 'THREE' },
+    globals: ['THREE'],
+    drawsContent: true,
+    supersedes: ['three-lib'],
+    triggers: { keywords: [], intents: [] },
+  },
+  {
+    id: 'motion-full',
+    kind: 'cdn-script',
+    cdn: { url: '/vendor/motion-full.js', global: 'Motion' },
+    globals: ['Motion'],
+    /* Not because Motion draws, but because a Libre screen that imports it
+       cannot render at all without it — the capture shell loads only the
+       bundles that carry this flag. */
+    drawsContent: true,
+    supersedes: ['motion-lib'],
+    triggers: { keywords: [], intents: [] },
+  },
+  {
+    /**
      * Libre mode (lib/libre.ts, ADR 002): not a vocabulary but a PERMISSION.
      * No snippet and no component — the still contract it owes the frame is
      * injected by Preview and the capture, never copied into an export. A

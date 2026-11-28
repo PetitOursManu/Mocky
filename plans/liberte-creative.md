@@ -112,4 +112,41 @@ Fait :
 - **Banc non lancé** : pas de clé de fournisseur sur cette machine. Les briefs
   de `bench/briefs/` restent à générer Libre activé et coupé, sur l'instance.
 
-Prochaine étape : la phase 2 (l'arbitre WebGL, `three` et `motion` par leur nom).
+## État au 28/11/2026 — phase 2 livrée
+
+Fait :
+
+- **Imports par leur nom** : `LIBRE_MODULES` (three, motion, motion/react,
+  framer-motion). Pas d'import map : la frame n'a pas de modules, et n'en a pas
+  besoin — `toPreviewModule(code, { libre })` réécrit ces imports en lectures
+  des globales (`bindLibreImports`, ligne pour ligne), le code source garde de
+  vrais imports. `guardMotion` les laisse passer en Libre (et `<motion.div>`),
+  retire le reste (`@react-three/*`).
+- **Bundles complets** : `three-full.js` (714 Ko, 188 Ko gzip) et
+  `motion-full.js` (191 Ko, 67 Ko gzip), `npm run vendor:libre`, épinglés dans
+  `VENDOR.md`. Chargés à l'affichage d'après les imports du code
+  (`renderCapabilities`), jamais dans `Screen.caps` ; chacun remplace son jumeau
+  partiel (`supersedes`). Les partiels auraient laissé `undefined` chaque classe
+  que le modèle connaît et que le catalogue n'utilisait pas.
+- **Arbitre WebGL** (L4) : `mockyLibreGL` enveloppe `getContext` dans une frame
+  Libre, partage le hub de `<Scene3D>` (même classement, recopié), gèle en
+  image fixe ce qui n'a pas la place, reprend un contexte tué par le navigateur.
+  `<Scene3D>` marque son renderer (`__mockySceneMaking`).
+- Mesuré dans Edge headless : 12 écrans Libre × 2 scènes three.js, 4 autorisés
+  → 4 contextes vivants, les 20 autres scènes en image fixe ; retrait puis
+  retour de l'autorisation → gel puis reprise. Le premier essai (gel à 600 ms,
+  sans reprise) perdait les 4 contextes autorisés dans le pic du chargement.
+- Tests : `src/lib/libreModules.test.ts`, `tests/libre-modules-off.test.js`.
+
+Écarts :
+
+- **Pas d'import map** (voir plus haut) ; la phase 3 élargira `LIBRE_MODULES`
+  avec le même mécanisme, et ses bundles pourront rester des IIFE.
+- **Le banc n'est toujours pas lancé** (pas de clé de fournisseur ici), et le
+  runner MCP n'envoie toujours pas `libre`.
+- La vignette d'une scène WebGL devrait sortir juste grâce à
+  `preserveDrawingBuffer` (le sérialiseur lit le canvas) : non vérifié dans
+  l'application, l'avis « approximatif » reste donc affiché pour WebGL.
+
+Prochaine étape : la phase 3 (`vendor:update`, d3, lottie-web, rough.js, ogl,
+lenis, la tâche hebdomadaire).

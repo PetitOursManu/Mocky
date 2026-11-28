@@ -44,9 +44,9 @@ describe('Libre off leaves everything as it was (L1)', () => {
   })
 
   it('touches the frame only for a screen that carries the capability', () => {
-    expect(indexesOf(preview, 'libreStillCall()')).toHaveLength(1)
-    expect(preview).toContain("const libreStill = isLibre(caps.map((c) => c.id)) ? libreStillCall() : ''")
-    expect(indexesOf(capture, 'libreStillCall()')).toHaveLength(1)
+    expect(indexesOf(preview, 'libreRuntimeCall()')).toHaveLength(1)
+    expect(preview).toContain("const libreStill = isLibre(caps.map((c) => c.id)) ? libreRuntimeCall() : ''")
+    expect(indexesOf(capture, 'libreRuntimeCall()')).toHaveLength(1)
     expect(capture).toContain('${isLibre(caps.map((c) => c.id)) ? `')
   })
 

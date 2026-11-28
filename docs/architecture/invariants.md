@@ -24,7 +24,7 @@ There are fourteen series:
 - **A1 to A4**, introduced by what a model makes for itself.
 - **S1 to S5**, introduced by interactive sites.
 - **G1 to G5**, introduced by visuals.
-- **L1 to L2**, introduced by Libre mode (L3 to L5 are planned in ADR 002).
+- **L1, L2 and L4**, introduced by Libre mode (L3 and L5 are planned in ADR 002).
 
 Plus two unnumbered rules that carry just as much weight: the SSRF guard, and the
 "no database, no native dependencies" posture.
@@ -1606,7 +1606,7 @@ whose contrast was measured. A decor half kept would be a drawing nobody chose.
 The model writing its own styles, keyframes, SVG and canvas instead of naming a
 preset. Decision record: [ADR 002](../adr/002-liberte-creative.md). User doc:
 [Libre mode](../libre.md). L3 to L5 belong to later phases and are written in
-the ADR; only what is implemented is here.
+the ADR; only what is implemented is here (L3 and L5 are not yet).
 
 ### L1. Libre off is byte-identical
 
@@ -1633,6 +1633,22 @@ never asked to write it.
 **What it protects.** U2 forbade a free `<style>` because a hand-written loop
 honours none of the three still paths. The guarantee moves from the source to
 the frame, where it does not depend on the model remembering a media query.
+
+### L4. No WebGL context outside the arbiter
+
+**The rule.** On a Libre frame `HTMLCanvasElement.prototype.getContext` is
+wrapped (`mockyLibreGL`, `src/lib/libre.ts`): every WebGL context the page's own
+code asks for is given with `preserveDrawingBuffer`, joins the page's scene hub
+(the one `<Scene3D>` joins, same ranking), and is frozen — its picture as the
+canvas's background, the context lost on purpose — whenever it does not hold the
+one live slot, its screen lost the canvas's grant (`__mockyGL`), or animations
+are off. A context the browser killed is asked for again by the holder once the
+load settles. `<Scene3D>`'s own renderer passes through (`__mockySceneMaking`).
+
+**What it protects.** The context budget (I, "3D in a generated page"): a scene
+nobody rations kills the oldest context on the canvas, which is a scene somebody
+is looking at. Measured in Edge with twelve Libre screens of two three.js scenes
+each and four grants: four live contexts, every other scene a still.
 
 ---
 

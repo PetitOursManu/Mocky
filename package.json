@@ -21,6 +21,7 @@
     "test:watch": "vitest",
     "check:vendor": "node scripts/check-vendor.mjs",
     "vendor:three": "node scripts/build-vendor-three.mjs",
+    "vendor:libre": "node scripts/build-vendor-libre.mjs",
     "vendor:fonts": "node scripts/vendor-fonts.mjs",
     "vendor:icons": "node scripts/vendor-icons.mjs",
     "gallery:visuals": "node scripts/visual-gallery.mjs",

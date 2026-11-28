@@ -21,13 +21,14 @@
  * the capture know a frame owes the contract. A screen without it builds the
  * request, the document and the checks it always built (L1).
  *
- * WHAT PHASE 1 DOES NOT DO
+ * LIBRARIES BY NAME (phase 2)
  *
- * There is no module system in the frame yet, so an `import` is still a hard
- * render failure and `stripForbiddenMotion` keeps removing the two it knows
- * (I1). The import map and the bare names come with the WebGL arbiter (phase 2)
- * and the vendored set (phase 3): opening imports before there is anything to
- * import would turn a removed line into a blank screen.
+ * The frame has no module system, and needs none for this: a Libre screen's
+ * imports of `LIBRE_MODULES` (three, Motion) are rewritten at render into reads
+ * of the globals their full bundles set (`bindLibreImports`), and those bundles
+ * are loaded off the code's own imports (`renderCapabilities`). The SOURCE keeps
+ * real imports, so the code a person exports is code a bundler understands.
+ * Any other import is removed as on every screen. Phase 3 widens the list.
  */
 import type { Project } from './project'
 import { loadTransform } from './sourceText'
@@ -64,7 +65,9 @@ export const LIBRE_SECTION = [
   '- You may draw: inline <svg> for illustration, patterns, shapes and decor (icons still come from Icon: "never hand-write an inline <svg>" is about icons only), and <canvas> drawn in useEffect with requestAnimationFrame. Keep path data short and meaningful; a scene is a few shapes composed with care, not hundreds of points.',
   '- The kits above (<Animated>, <Scene3D>, <Visual>, <ShapeFrame>, the Ultra classes) are SHORTCUTS, not the only way. Use one when it fits; write your own when the idea needs it.',
   '- Still states are Mocky\'s job: when animations are off, under reduced motion and in captures, the page gets html[data-mocky-still], every CSS animation and transition is run to its END, and requestAnimationFrame stops after a few frames. So make the END of every animation the readable, finished state, and never hide content until an animation reveals it unless its final keyframe shows it. Your canvas loop may read window.__mockyStill to draw one finished frame.',
-  '- Still forbidden: import statements (there is no module system), network access, external URLs, and anything that hides or blocks the content.',
+  '- You may import EXACTLY these libraries by name, and no other (this overrides "do not write any import statements"): three (r185 core: import * as THREE from "three" — no addons, so no OrbitControls, no loaders, no EffectComposer) and Motion (import { motion, AnimatePresence, useScroll, useTransform, useSpring, animate } from "motion/react"). Any other import is removed and leaves its names undefined.',
+  '- WebGL: at most ONE canvas with a WebGL context per screen, procedural only (no texture, model or HDRI file can be loaded). Mocky rations contexts: a canvas off screen or beyond the budget is frozen to a still picture of itself and restored later, so render continuously in a requestAnimationFrame loop (or renderer.setAnimationLoop) rather than once, and never rely on the context surviving. Size the renderer from its container, and dispose it in the effect cleanup.',
+  '- Still forbidden: network access, external URLs, and anything that hides or blocks the content.',
   '- The direction stays in charge: its palette, typefaces and tone. Your own CSS is a way to express it, never a reason to leave it.',
   '- When correcting or editing this screen, its <style> block, its keyframes, its SVG and its canvas are part of its design: keep them, and change them only where the request asks.',
 ].join('\n')
@@ -84,9 +87,8 @@ export const LIBRE_SECTION = [
  * - `requestAnimationFrame` keeps working for `STILL_FRAMES` callbacks and then
  *   stops scheduling: a canvas gets enough frames to draw itself once, and a
  *   loop does not run behind a still picture for ever;
- * - every `<video>` and `<audio>` is paused as it appears (a frame's CSP has no
- *   `media-src` today, so there is none to pause — this is for the day one is
- *   allowed, so the contract does not have to be remembered then).
+ * - every `<video>` and `<audio>` is paused as it appears (Mocky's own films
+ *   are allowed by the frame's `media-src`).
  *
  * Reduced motion is read live: a reader who turns it on mid-page gets the
  * stylesheet and the paused media, but not the rAF budget — a loop already
@@ -168,9 +170,6 @@ export function libreStillCall(): string {
   return '(' + mockyLibreStill.toString() + ')(window,' + STILL_FRAMES + ',' + JSON.stringify(LIBRE_STILL_CSS) + ');'
 }
 
-export function libreStillScript(): string {
-  return '<script data-mocky-libre>' + libreStillCall() + '</script>'
-}
 
 /** Whether a screen was made in Libre — the only thing Preview and the capture ask. */
 export function isLibre(caps: readonly string[] | undefined | null): boolean {
@@ -330,4 +329,317 @@ export async function keepLibre(before: string, after: string, caps: readonly { 
   if (!caps || !isLibre(caps.map((c) => c.id))) return
   const loss = await libreLoss(before, after)
   if (loss) throw new LibreLossError(loss, translate(getLang(), 'libre.passRefused', { what: describeLibreLoss(loss) }))
+}
+
+// ---------------------------------------------------------------------------
+// Libraries by name (phase 2, D5): three and Motion.
+// ---------------------------------------------------------------------------
+
+/**
+ * What a Libre screen may import, and where each lives in the frame: the global
+ * its vendored bundle sets, and the capability that loads that bundle. Closed —
+ * a module not named here is removed like any import on any screen, and the
+ * repair loop sees the name it left undefined. `framer-motion` is Motion's old
+ * name, and the one a model remembers half the time.
+ */
+export const LIBRE_MODULES: Readonly<Record<string, { global: string; cap: string }>> = {
+  three: { global: 'THREE', cap: 'three-full' },
+  motion: { global: 'Motion', cap: 'motion-full' },
+  'motion/react': { global: 'Motion', cap: 'motion-full' },
+  'framer-motion': { global: 'Motion', cap: 'motion-full' },
+}
+
+/*
+ * The same shape `toPreviewModule` strips imports by. It is a regex over
+ * import STATEMENTS, which sit at the top of a module and end at their own
+ * semicolon or line — the one place generated source is cut this way already,
+ * kept to that place: everything inside a statement is parsed below.
+ */
+const IMPORT_RE = /^[ \t]*import\b([^;]*?)from\s*['"]([^'"]+)['"]\s*;?[ \t]*$/gm
+
+/** The allowed modules this code imports, in order, once each. */
+export function libreImportsIn(code: string): string[] {
+  const out: string[] = []
+  for (const m of (code || '').matchAll(IMPORT_RE)) {
+    const name = m[2]
+    if (Object.prototype.hasOwnProperty.call(LIBRE_MODULES, name) && !out.includes(name)) out.push(name)
+  }
+  return out
+}
+
+/** The capabilities whose bundles these imports need. */
+export function libreModuleCaps(code: string): string[] {
+  return [...new Set(libreImportsIn(code).map((name) => LIBRE_MODULES[name].cap))]
+}
+
+const IDENT = /^[A-Za-z_$][\w$]*$/
+
+/**
+ * One import clause as bindings: `T`, `* as T`, `{ a, b as c }`, or a default
+ * followed by one of the other two. Null when it is none of them — the caller
+ * then leaves the statement for `toPreviewModule` to strip, as before.
+ */
+function clauseBindings(clause: string, ref: string): string[] | null {
+  let rest = clause.trim()
+  const out: string[] = []
+  const def = /^([A-Za-z_$][\w$]*)\s*(?:,\s*|$)/.exec(rest)
+  if (def && !rest.startsWith('{') && !rest.startsWith('*')) {
+    out.push(`${def[1]} = (${ref} && ${ref}.default) || ${ref}`)
+    rest = rest.slice(def[0].length).trim()
+  }
+  if (!rest) return out.length ? out : null
+  const ns = /^\*\s*as\s+([A-Za-z_$][\w$]*)$/.exec(rest)
+  if (ns) {
+    out.push(`${ns[1]} = ${ref}`)
+    return out
+  }
+  const named = /^\{([^}]*)\}$/.exec(rest)
+  if (!named) return null
+  for (const part of named[1].split(',')) {
+    const p = part.trim()
+    if (!p) continue
+    const m = /^([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?$/.exec(p)
+    if (!m) return null
+    const local = m[2] ?? m[1]
+    if (!IDENT.test(local)) return null
+    out.push(`${local} = ${ref}.${m[1]}`)
+  }
+  return out
+}
+
+/**
+ * The allowed imports rewritten as reads of the frame's globals, ON THEIR OWN
+ * LINES so every later line keeps its number (an error's line is what the
+ * repair loop is shown). `__mockyModule` is defined by the Libre runtime and
+ * throws a sentence that names the module when its bundle did not load. Every
+ * other import is left exactly where it was, for `toPreviewModule` to remove.
+ */
+export function bindLibreImports(code: string): string {
+  return (code || '').replace(IMPORT_RE, (whole, clause: string, name: string) => {
+    if (!Object.prototype.hasOwnProperty.call(LIBRE_MODULES, name)) return whole
+    const ref = `__mockyModule(${JSON.stringify(name)})`
+    const bindings = clauseBindings(clause, ref)
+    if (!bindings) return whole
+    const newlines = (whole.match(/\n/g) || []).length
+    return `var ${bindings.join(', ')};` + '\n'.repeat(newlines)
+  })
+}
+
+/**
+ * The frame's half of the imports: `__mockyModule(name)` hands back the global
+ * a bundle set, or throws a sentence a person and a repair can both act on.
+ * Self-contained, inlined after the still contract.
+ */
+export function mockyLibreModules(win: any, table: Record<string, string>) {
+  win.__mockyModule = function (name: string) {
+    var g = Object.prototype.hasOwnProperty.call(table, name) ? table[name] : ''
+    var m = g ? win[g] : null
+    if (!m) throw new Error('Module "' + name + '" is not available in the preview (available: ' + Object.keys(table).join(', ') + ').')
+    return m
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The WebGL arbiter (phase 2, D3, L4).
+// ---------------------------------------------------------------------------
+
+/**
+ * Every WebGL context a Libre page's OWN code asks for goes through here.
+ *
+ * WHY
+ *
+ * A browser keeps about sixteen live WebGL contexts per renderer process and
+ * kills the OLDEST past that, in silence. `<Scene3D>` was safe because it asks
+ * the canvas for a grant (`__mockyGL`, Canvas.tsx's GL_BUDGET) and the page's
+ * hub for its one live slot (`__mockySceneHub`, snippets/Scene3D.ts). A scene a
+ * model wrote with three asks nobody — so `getContext` itself is wrapped, and
+ * code that ignores the arbiter cannot hold a context it was not given.
+ *
+ * WHAT IT DOES
+ *
+ * - A context is always GIVEN, with `preserveDrawingBuffer` forced on: refusing
+ *   one makes three throw, which is a blank screen and a repair; and a kept
+ *   buffer is what lets the arbiter (and the capture's `toDataURL`) take a
+ *   picture of the canvas at any moment.
+ * - Each canvas joins the page's hub — the SAME object `<Scene3D>` joins, with
+ *   the same four rules (its ranking is copied below; the two must agree), so a
+ *   page with a kit scene and a free one still has ONE live scene.
+ * - A canvas that does not hold the slot, or whose screen lost the canvas's
+ *   grant, or that is on a still path (Sans animation, reduced motion), draws
+ *   for FREEZE_MS and is then FROZEN: its picture becomes its CSS background
+ *   and its context is lost on purpose (`WEBGL_lose_context`). Regaining the
+ *   slot restores it; three rebuilds its state on restore, and a canvas that
+ *   does not still shows its picture underneath.
+ * - The capture shell (`__mockyStill`) never freezes: it renders one frame in
+ *   one task, and the kept buffer is what its serialiser copies.
+ * - `<Scene3D>`'s own renderer is built under `__mockySceneMaking` and passes
+ *   straight through: it is already rationed.
+ *
+ * Self-contained and backtick-free: inlined into the frame by `.toString()`.
+ */
+export const FREEZE_MS = 250
+
+export function mockyLibreGL(win: any, settleMs: number, sticky: number, freezeMs: number) {
+  var Canvas = win.HTMLCanvasElement
+  var proto = Canvas && Canvas.prototype
+  if (!proto || proto.__mockyLibreGL) return
+  proto.__mockyLibreGL = true
+  var original = proto.getContext
+  var seats: any[] = []
+  function hub() {
+    if (!win.__mockySceneHub) win.__mockySceneHub = { seq: 0, scenes: [], holder: 0, timer: 0 }
+    return win.__mockySceneHub
+  }
+  /* snippets/Scene3D.ts's mockySceneRank, rule for rule. */
+  function rank(scenes: any[], holder: number) {
+    var best: any = null, current: any = null
+    for (var i = 0; i < scenes.length; i++) {
+      var s = scenes[i]
+      if (s.id === holder) current = s
+      if (s.seen > 0 && (!best || s.seen > best.seen)) best = s
+    }
+    if (!best) return current ? current.id : (scenes.length ? scenes[0].id : 0)
+    if (current && current !== best) {
+      if (current.seen < 0) return current.id
+      if (current.seen > 0 && best.seen < current.seen * sticky) return current.id
+    }
+    return best.id
+  }
+  /* A canvas that was on the page and is not any more has left: a re-render
+     builds a new one, and the old seat must not keep the slot from it. Only
+     this arbiter's seats carry a canvas — <Scene3D> leaves on its own. */
+  function prune(h: any) {
+    var kept: any[] = []
+    for (var i = 0; i < h.scenes.length; i++) {
+      var s = h.scenes[i]
+      if (s.canvas && s.wasIn && !s.canvas.isConnected) {
+        if (h.holder === s.id) h.holder = 0
+        continue
+      }
+      kept.push(s)
+    }
+    h.scenes = kept
+  }
+  function settle() {
+    var h = hub()
+    prune(h)
+    var next = rank(h.scenes, h.holder)
+    if (!next || next === h.holder) { refresh(); return }
+    var prev: any = null, won: any = null
+    for (var i = 0; i < h.scenes.length; i++) {
+      if (h.scenes[i].id === h.holder) prev = h.scenes[i]
+      if (h.scenes[i].id === next) won = h.scenes[i]
+    }
+    h.holder = next
+    if (prev) prev.onSlot(false)
+    if (won) won.onSlot(true)
+  }
+  function later() {
+    var h = hub()
+    if (h.timer) win.clearTimeout(h.timer)
+    h.timer = win.setTimeout(function () { h.timer = 0; settle() }, settleMs)
+  }
+  function quiet() {
+    var reduce = false
+    try { reduce = !!(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches) } catch (e) {}
+    return win.__mockyAnimations === false || reduce
+  }
+  function live(seat: any) {
+    return hub().holder === seat.id && win.__mockyGL !== false && !quiet()
+  }
+  function freeze(seat: any) {
+    if (seat.lost || !seat.ext) return
+    try {
+      var url = seat.canvas.toDataURL()
+      seat.canvas.style.backgroundImage = 'url("' + url + '")'
+      seat.canvas.style.backgroundSize = '100% 100%'
+    } catch (e) {}
+    /* Marked BEFORE the call: the lost event it fires must read as ours. */
+    seat.lost = true
+    try { seat.ext.loseContext() } catch (e) { seat.lost = false }
+  }
+  function thaw(seat: any) {
+    if (!seat.lost) return
+    try { seat.ext.restoreContext(); seat.lost = false } catch (e) {}
+  }
+  function apply(seat: any) {
+    if (win.__mockyStill === true) return
+    if (live(seat)) thaw(seat)
+    else if (seat.ready) freeze(seat)
+  }
+  function refresh() {
+    for (var i = 0; i < seats.length; i++) apply(seats[i])
+  }
+  var observer: any = null
+  try {
+    observer = new win.IntersectionObserver(function (entries: any[]) {
+      for (var i = 0; i < entries.length; i++) {
+        for (var j = 0; j < seats.length; j++) {
+          if (seats[j].canvas !== entries[i].target) continue
+          var r = entries[i].intersectionRect
+          seats[j].seen = r ? Math.max(0, r.width * r.height) : 0
+          if (seats[j].canvas.isConnected) seats[j].wasIn = true
+        }
+      }
+      later()
+    }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] })
+  } catch (e) {}
+  try { win.addEventListener('mocky:gl', refresh) } catch (e) {}
+  proto.getContext = function (this: any, type: any, attrs: any) {
+    var name = String(type)
+    var isGL = name === 'webgl' || name === 'webgl2' || name === 'experimental-webgl'
+    if (!isGL || win.__mockySceneMaking) return original.apply(this, arguments as any)
+    for (var i = 0; i < seats.length; i++) if (seats[i].canvas === this) return original.call(this, type, attrs)
+    var asked: any = {}
+    if (attrs) for (var k in attrs) asked[k] = attrs[k]
+    asked.preserveDrawingBuffer = true
+    var ctx = original.call(this, type, asked)
+    if (!ctx) return ctx
+    var h = hub()
+    prune(h)
+    var canvas = this
+    var seat: any = { id: ++h.seq, seen: -1, canvas: canvas, ext: null, lost: false, ready: false, wasIn: false }
+    try { seat.ext = ctx.getExtension('WEBGL_lose_context') } catch (e) {}
+    seat.onSlot = function () { apply(seat) }
+    if (!h.holder) h.holder = seat.id
+    h.scenes.push(seat)
+    seats.push(seat)
+    /* Without preventDefault a lost context can never be restored (WebGL).
+       And a loss that is NOT ours is the browser killing its oldest context —
+       which happens while a project with many Libre screens is loading, before
+       the frozen ones have given theirs back. The holder asks for it again
+       once the load has settled; everyone else stays lost until their turn. */
+    try {
+      canvas.addEventListener('webglcontextlost', function (e: any) {
+        e.preventDefault()
+        if (seat.lost) return
+        seat.lost = true
+        win.setTimeout(function () { apply(seat) }, settleMs)
+      }, false)
+    } catch (e) {}
+    try { if (observer) observer.observe(canvas) } catch (e) {}
+    /* A canvas without the slot still draws itself once, then stands still. */
+    win.setTimeout(function () { seat.ready = true; apply(seat) }, freezeMs)
+    return ctx
+  }
+}
+
+/** The scene hub's own numbers (snippets/Scene3D.ts), so the two arbiters agree. */
+const SCENE_SETTLE_MS = 300
+const SCENE_STICKY = 1.25
+
+/**
+ * Everything a Libre frame runs before its prelude, in order: the still
+ * contract (which wraps requestAnimationFrame first), the module table, and the
+ * WebGL arbiter. Inlined by Preview and the capture shell, from the functions'
+ * own text.
+ */
+export function libreRuntimeCall(): string {
+  const table: Record<string, string> = {}
+  for (const [name, m] of Object.entries(LIBRE_MODULES)) table[name] = m.global
+  return [
+    libreStillCall(),
+    '(' + mockyLibreModules.toString() + ')(window,' + JSON.stringify(table) + ');',
+    '(' + mockyLibreGL.toString() + ')(window,' + SCENE_SETTLE_MS + ',' + SCENE_STICKY + ',' + FREEZE_MS + ');',
+  ].join('\n')
 }

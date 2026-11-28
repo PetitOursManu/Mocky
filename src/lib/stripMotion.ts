@@ -64,8 +64,16 @@ export interface StripResult {
  * compiler downstream will report that syntax error far better than this can,
  * and swallowing the code here would turn a fixable error into an empty screen.
  */
-export async function stripForbiddenMotion(source: string): Promise<StripResult> {
+export async function stripForbiddenMotion(source: string, opts?: { allow?: readonly string[] }): Promise<StripResult> {
   if (!source || !/motion|three|@react-three/i.test(source)) return { code: source, removed: [] }
+  /*
+   * A Libre screen may import some of these by name (lib/libre.ts,
+   * LIBRE_MODULES): those imports stay, and so does `<motion.div>` when Motion
+   * is one of them. Everything else is removed as on any screen — notably
+   * `@react-three/*`, which no bundle provides.
+   */
+  const allow = new Set(opts?.allow ?? [])
+  const motionAllowed = [...allow].some((m) => MOTION_MODULE.test(m))
 
   const removed: string[] = []
   try {
@@ -78,6 +86,7 @@ export async function stripForbiddenMotion(source: string): Promise<StripResult>
         ImportDeclaration(path: any) {
           const name = String(path.node?.source?.value || '')
           if (!MOTION_MODULE.test(name) && !THREE_MODULE.test(name)) return
+          if (allow.has(name)) return
           removed.push(`import from "${name}"`)
           path.remove()
         },
@@ -85,6 +94,7 @@ export async function stripForbiddenMotion(source: string): Promise<StripResult>
         JSXMemberExpression(path: any) {
           const obj = path.node?.object
           if (!obj || obj.type !== 'JSXIdentifier' || obj.name !== 'motion') return
+          if (motionAllowed) return
           const tag = String(path.node?.property?.name || 'div')
           removed.push(`<motion.${tag}>`)
           path.replaceWith({ type: 'JSXIdentifier', name: /^[a-z]/.test(tag) ? tag : 'div' })

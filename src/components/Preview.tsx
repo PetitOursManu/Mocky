@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { isLibre, libreStillCall } from '../lib/libre'
+import { isLibre, libreRuntimeCall } from '../lib/libre'
 import { Icon, MockyLoader, ScreenSkeleton } from '../ui'
 import { useT } from '../i18n'
 import { detectComponentName, toPreviewModule } from '../lib/generate'
-import { resolveCapabilities } from '../lib/capabilities/select'
+import { renderCapabilities, resolveCapabilities } from '../lib/capabilities/select'
 import { buildPrelude } from '../lib/capabilities/prelude'
 import type { Capability } from '../lib/capabilities/types'
 import { DOC_PAGES_MESSAGE } from '../lib/pageFormats'
@@ -172,12 +172,14 @@ function utf8ToBase64(str: string): string {
  * gives it here, and its own policy below rather than an inherited one.
  */
 export function previewDocument(code: string, caps: string[], opts: { frameId: string; animations?: boolean }): string {
+  const libre = isLibre(caps)
+  const resolved = caps.length ? resolveCapabilities(caps) : []
   return buildSrcDoc(
-    toPreviewModule(code),
+    toPreviewModule(code, libre ? { libre } : undefined),
     detectComponentName(code),
     opts.frameId,
     false,
-    caps.length ? resolveCapabilities(caps) : [],
+    libre ? renderCapabilities(resolved, code) : resolved,
     false,
     opts.animations !== false,
   )
@@ -217,7 +219,7 @@ function buildSrcDoc(
    * the prelude and the screen run, so their first requestAnimationFrame is
    * already the wrapped one. Empty for every other screen (L1).
    */
-  const libreStill = isLibre(caps.map((c) => c.id)) ? libreStillCall() : ''
+  const libreStill = isLibre(caps.map((c) => c.id)) ? libreRuntimeCall() : ''
   const hideCss = hideScrollbars
     ? ' *{scrollbar-width:none;-ms-overflow-style:none} *::-webkit-scrollbar{display:none;width:0;height:0}'
     : ''
@@ -1115,7 +1117,10 @@ export default function Preview({
   useEffect(() => {
     if (!code || !code.trim()) return
     const timer = setTimeout(() => {
-      const previewCode = toPreviewModule(code)
+      // A Libre screen binds the libraries it imports and loads their bundles
+      // (lib/libre.ts); for every other screen both calls are what they were.
+      const libre = isLibre(caps)
+      const previewCode = toPreviewModule(code, libre ? { libre } : undefined)
       const name = detectComponentName(code)
       srcCodeRef.current = code
       setSrcDoc(
@@ -1124,7 +1129,7 @@ export default function Preview({
           name,
           frameId,
           !!hideScrollbars,
-          resolvedCaps,
+          libre ? renderCapabilities(resolvedCaps, code) : resolvedCaps,
           !!generating,
           animations !== false,
           flowRef.current ? flowStateScript(flowRef.current.state) : undefined,

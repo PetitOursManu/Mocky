@@ -1,5 +1,5 @@
 ---
-source_hash: 60b2147002b6
+source_hash: 4812250b05d4
 ---
 
 # Invariants
@@ -29,7 +29,7 @@ Il y a quatorze séries :
 - **A1 à A4**, introduites par ce qu’un modèle fabrique lui-même.
 - **S1 à S5**, apportées par les sites interactifs.
 - **G1 à G5**, apportées par les visuels.
-- **L1 à L2**, apportées par le mode Libre (L3 à L5 sont prévues dans l’ADR 002).
+- **L1, L2 et L4**, apportées par le mode Libre (L3 et L5 sont prévues dans l’ADR 002).
 
 Plus deux règles sans numéro qui comptent tout autant : la protection contre le
 SSRF, et la posture « pas de base de données, pas de dépendance native ».
@@ -1732,7 +1732,7 @@ un dessin que personne n’a choisi.
 Le modèle qui écrit ses propres styles, keyframes, SVG et canvas au lieu de
 nommer un préréglage. Décision : [ADR 002](../../adr/002-liberte-creative.md).
 Doc utilisateur : [Le mode Libre](../libre.md). L3 à L5 relèvent de phases
-suivantes et sont écrites dans l’ADR ; seul ce qui est en place figure ici.
+suivantes et sont écrites dans l’ADR ; seul ce qui est en place figure ici (pas encore L3 ni L5).
 
 ### L1. Libre coupé ne change rien, à l’octet près
 
@@ -1761,6 +1761,24 @@ existe ; on ne lui demande jamais de l’écrire.
 écrite à la main n’honore aucun des trois chemins figés. La garantie passe du
 code source à la frame, où elle ne dépend pas d’un modèle qui se souvient d’une
 media query.
+
+### L4. Aucun contexte WebGL hors de l’arbitre
+
+**La règle.** Dans une frame Libre, `HTMLCanvasElement.prototype.getContext` est
+enveloppé (`mockyLibreGL`, `src/lib/libre.ts`) : chaque contexte WebGL que le
+code de la page demande est accordé avec `preserveDrawingBuffer`, rejoint le hub
+des scènes de la page (celui que rejoint `<Scene3D>`, même classement), et est
+gelé — son image en fond du canvas, le contexte perdu exprès — dès qu’il ne
+tient pas l’unique place vivante, que son écran a perdu l’autorisation du
+canevas (`__mockyGL`), ou que les animations sont coupées. Un contexte tué par le
+navigateur est redemandé par le détenteur une fois le chargement passé. Le
+renderer de `<Scene3D>` passe tel quel (`__mockySceneMaking`).
+
+**Ce qu’elle protège.** Le budget de contextes (« 3D dans une page générée ») :
+une scène que personne ne rationne tue le plus ancien contexte du canevas, qui est
+une scène que quelqu’un regarde. Mesuré dans Edge avec douze écrans Libre de deux
+scènes three.js et quatre autorisations : quatre contextes vivants, toutes les
+autres scènes en image fixe.
 
 ---
 

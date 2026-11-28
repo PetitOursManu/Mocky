@@ -1,4 +1,5 @@
-import { isLibre, libreStillCall } from './libre'
+import { renderCapabilities } from './capabilities/select'
+import { isLibre, libreRuntimeCall } from './libre'
 import { detectComponentName, toPreviewModule } from './generate'
 import { buildPrelude } from './capabilities/prelude'
 import type { Capability } from './capabilities/types'
@@ -383,7 +384,7 @@ ${preludeTag}
   window.__mockyAnimations = false;` : ''}
   ${isLibre(caps.map((c) => c.id)) ? `/* A Libre screen's still contract (lib/libre.ts, L2): its own keyframes run to
      their end and its loops stop, as in Preview — after the flags it reads. */
-  ${libreStillCall()}` : ''}
+  ${libreRuntimeCall()}` : ''}
   function post(m){ var o={__mockyCap:true,id:${JSON.stringify(id)}}; for(var k in m) o[k]=m[k]; parent.postMessage(o,'*'); }
   // createRoot().render() commits asynchronously, so a render error is thrown
   // AFTER the synchronous try/catch below has already returned. Without this the
@@ -453,7 +454,10 @@ function renderLive(
   signal?: AbortSignal,
 ): Promise<LiveSnapshot> {
   const id = 'cap' + Math.random().toString(36).slice(2)
-  const previewCode = toPreviewModule(code)
+  // A Libre screen: its imports bound, their bundles loaded (lib/libre.ts).
+  const libre = isLibre(caps.map((c) => c.id))
+  if (libre) caps = renderCapabilities(caps, code)
+  const previewCode = toPreviewModule(code, libre ? { libre } : undefined)
   const componentName = detectComponentName(code)
   const viaBabel = () =>
     runLiveFrame(buildCaptureShell(id + 'b', true, utf8ToBase64(previewCode), componentName, caps, mode), id + 'b', width, height, signal)

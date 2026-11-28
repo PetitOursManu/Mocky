@@ -31,6 +31,8 @@ script tag reappears in the preview pipeline.
 | `daisyui.min.css` | daisyui | 4.12.10 | `36e28efcf6c4993c482e465b2cae3d63b2066f90ff91455d78bf3e9388af2925` | yes |
 | `motion.js` | motion | 12.43.0 | `be2986aae4824690b4b1b451725e811a08ac44d1100ea269a4692f49f1a0f4ad` | built |
 | `three.js` | three | 0.185.1 | `01940a583232ff8f1681548adbdeff74bb0e0ce83293cd9b5d1803cf8bace8bf` | built |
+| `three-full.js` | three | 0.185.1 | `cbdc69dc517b5373022fa1c1718d253adb295e6561a9d872adba3e7df5492f66` | built |
+| `motion-full.js` | motion | 12.43.0 | `0ae394e78b93fa439fa7a01c6c7585c82d151ad796fd8f91de7ede6f7364aa4d` | built |
 | `tegaki.js` | tegaki | 1.1.0 | `46b533b17993f9029be9c9c5654e1e69e926f2de74b9ea68ea7095db19353bbf` | built |
 | `tegaki-caveat.js` | tegaki | 1.1.0 | `6b525a59a296892e7df7bc32d96ddd52ffcffd34889f2b4df16880c7c26017ff` | built |
 | `tegaki-parisienne.js` | tegaki | 1.1.0 | `ad9ae0793beeaa0ea249f6f5d51c6196de83e6d6d0837ad15362318b8e70f1b2` | built |
@@ -87,6 +89,27 @@ the point: every byte the sandbox executes is a byte somebody chose.
 `connect-src 'none'`, so a glTF or an HDRI could not be fetched at all. Every
 scene in the catalogue is procedural for that reason, and that is a constraint
 the catalogue was designed around rather than one it works against.
+### `three-full.js` and `motion-full.js` are for Libre screens only
+
+In Libre mode (`src/lib/libre.ts`, ADR 002) the model writes three and Motion
+code itself, from memory, and a partial bundle turns every class it remembers
+and the catalogue never needed into `undefined`. So a Libre screen that imports
+`three` or `motion/react` gets the whole core of each:
+
+```bash
+node scripts/build-vendor-libre.mjs   # or: npm run vendor:libre
+```
+
+`three-full.js` is three's main entry (714 KB raw, 188 KB gzipped) — no addons:
+no loaders, which `connect-src 'none'` would refuse anyway, and no controls.
+`motion-full.js` is all of `motion/react` (191 KB, 67 KB gzipped), with React
+redirected to the shell's global for the reason given under `motion.js`. Same
+globals and same exact versions as the partial twins, so each is a superset: a
+page that loads the full one does not load the partial one (`supersedes` in the
+registry), and `<Scene3D>` or `<Animated>` on that page draw with it unchanged.
+They are loaded only by a Libre screen whose code imports them, never by the
+shell.
+
 ### `tegaki.js` and its fonts are built too, and split
 
 Tegaki (MIT) writes text by hand: `<Handwriting>` (`snippets/Handwriting.ts`)

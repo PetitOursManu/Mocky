@@ -29,8 +29,10 @@ project. It applies to new screens; a screen keeps the way it was made.
   animations. Tailwind is still used for layout and spacing.
 - It may draw illustration, patterns and decor in SVG, and animate a `<canvas>`.
   Icons still come from Mocky's icon set.
-- `import` statements are still not available: there is no module system in the
-  preview yet. Bare-name libraries come in a later phase.
+- It may import two libraries by name: **three** (`import * as THREE from
+  "three"`, the core, without addons such as controls or loaders) and
+  **Motion** (`import { motion, useScroll } from "motion/react"`). Any other
+  import is removed. More libraries come in a later phase.
 
 ## What stays the same
 
@@ -38,6 +40,15 @@ The preview is isolated exactly as for any other screen: a sandboxed frame with
 no access to your account, no network access from the page, and scripts only
 from Mocky's own server. Libre changes what a screen may look like, not what it
 may reach.
+
+## 3D and WebGL
+
+A browser keeps only about sixteen live WebGL contexts and silently kills the
+oldest past that, so a scene the model writes is rationed like the `<Scene3D>`
+presets are: one live scene per screen, and only on the screens the canvas
+grants it to (the ones you are looking at). Every other scene draws itself once
+and stands as a still picture of itself until its turn comes back. The model is
+told to render in a loop so that a scene picks up again when it is restored.
 
 ## Stills, captures and reduced motion
 
