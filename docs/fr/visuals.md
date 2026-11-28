@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: e22db34335f3
+source_hash: fae12ec10802
 ---
 
 # Visuels
@@ -361,8 +361,11 @@ projet, et `add_screen` avec le type `visual` en ajoute un à un projet existant
 
 ## Limites
 
-- Un visuel par écran est l’usage prévu ; un écran peut en contenir plusieurs, et
-  le dialogue les liste.
+- Le nombre de visuels par page dépend de la façon dont elle se lit : **un** sur
+  un post, une story, une slide, une carte ou un écran **Visuel**, qui se voient
+  d’un coup d’œil ; **jusqu’à trois** sur une page A4 ou plus grande, un
+  rapport, un article ou un mode d’emploi (deux sur un A5), jamais deux de la
+  même famille côte à côte. Le dialogue liste tous les visuels d’un écran.
 - La vérification des chiffres lit la demande que vous avez tapée. Un chiffre qui
   ne venait que d’une image ou d’un PDF joint n’est pas dans ce texte, et il est
   retiré.

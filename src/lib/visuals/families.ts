@@ -22,6 +22,8 @@
  * together — a bound retyped in a prompt is a bound that drifts.
  */
 
+import { PAGE_FORMATS } from '../pageFormats'
+
 /** The capability id of the `<Visual>` pack (capabilities/registry.ts). */
 export const VISUALS_CAP = 'visuals'
 
@@ -85,6 +87,33 @@ export function screenDrawsVisuals(theme: string | null | undefined, isDocument:
  * request gives are the diagrams' content; a diagram that repeats the page, or
  * has no structure to show, is not drawn at all.
  */
+/**
+ * How many <Visual> a PAGE of this format may hold — decided with the user
+ * (plans/visuels.md, lot 3): ONE on what is seen at a glance (a post, a story,
+ * a slide, a card), up to three on a page that is READ (an A4 or larger, a
+ * report, an article). A page with no format is a web page, read like a
+ * document. In between, an A5 holds two.
+ */
+export function visualsPerPage(page: string | null | undefined): 1 | 2 | 3 {
+  if (!page) return 3
+  const f = PAGE_FORMATS.find((x) => x.id === page)
+  if (!f || f.kind !== 'print') return 1
+  const share = (f.w * f.h) / (794 * 1123)
+  return share >= 0.9 ? 3 : share >= 0.45 ? 2 : 1
+}
+
+/** The sentence that bounds a page's diagrams, as the prompts say it. */
+export function visualsPerPageRule(page: string | null | undefined): string {
+  const n = visualsPerPage(page)
+  if (n === 1) return 'At most one <Visual> per page'
+  return 'Up to ' + (n === 2 ? 'two' : 'three') + " <Visual> per page — one for each body of information that has its own structure, never two of the same family side by side, each given at least a quarter of the page's height"
+}
+
+/** The DIAGRAMS section for a page of this format. */
+export function visualAskedSection(page: string | null | undefined): string {
+  return VISUAL_ASKED_SECTION.replace('At most one <Visual> per page', visualsPerPageRule(page))
+}
+
 export const VISUAL_ASKED_SECTION = `DIAGRAMS: the request asks for its information to be SHOWN as diagrams. The facts it gives — a programme, dates and times, steps, figures, prices, a comparison — are the diagrams' content: put them in the \`doc\` of a <Visual> and do NOT also write them out as text elsewhere on the page. A diagram never repeats what the page already says (a headline, a slogan, the price block), and never stands in for content it does not have: draw one only for information that has a structure (a sequence, parts of a whole, figures to compare, a timeline); what has none stays in the page's own layout. Draw each with the <Visual> component (a family from its card), never boxes, arrows, SVG or a chart of your own, and give it a real share of the page — about a third of its height or more, never a strip at the foot — because a diagram that is short of room drops its details first. Pass the page's own colours (\`colors\`, \`ink\`, \`ground\`). At most one <Visual> per page; the rest of the page keeps its own design.`
 
 export const VISUAL_FAMILIES = [

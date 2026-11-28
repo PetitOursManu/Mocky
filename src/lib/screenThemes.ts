@@ -266,7 +266,7 @@ export const SCREEN_THEMES: readonly ScreenTheme[] = [
 - A table of contents or reading-progress indicator on wide screens.
 - Share actions, tags, an author bio card, and 3 related articles as cards.
 - The writing is specific to the topic requested; no lorem ipsum anywhere.
-- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box (at most one per page) instead of laying the boxes out yourself.`,
+- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box instead of laying the boxes out yourself — up to three per page, one for each body of information with its own structure, never two of the same family side by side, each given at least a quarter of the page's height.`,
   },
   {
     id: 'portfolio',
@@ -325,7 +325,7 @@ export const SCREEN_THEMES: readonly ScreenTheme[] = [
 - A conclusions or recommendations page as a numbered list, and an optional appendix or methodology note.
 - Figures consistent from one page to the next — the summary quotes what the charts show — and realistic for the subject; never placeholders.
 - Usually four to eight pages, each composed on its own and never overfilled.
-- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box (at most one per page) instead of laying the boxes out yourself.`,
+- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box instead of laying the boxes out yourself — up to three per page, one for each body of information with its own structure, never two of the same family side by side, each given at least a quarter of the page's height.`,
   },
   {
     id: 'visual',
@@ -355,7 +355,7 @@ export const SCREEN_THEMES: readonly ScreenTheme[] = [
 - A reference table (parameters, options, shortcuts or specifications) with a header row.
 - A running header with the document's title and a footer with the version and the page number on every page after the first.
 - Accurate, specific content for the subject requested; no lorem ipsum.
-- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box (at most one per page) instead of laying the boxes out yourself.`,
+- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box instead of laying the boxes out yourself — up to three per page, one for each body of information with its own structure, never two of the same family side by side, each given at least a quarter of the page's height.`,
   },
   {
     id: 'resume',

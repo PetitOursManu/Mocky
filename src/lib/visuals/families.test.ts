@@ -107,3 +107,27 @@ describe('Créatif diagrams', () => {
     expect(creativeLookFor('red')).toBe('block')
   })
 })
+
+describe('how many diagrams a page holds', () => {
+  it('keeps one on what is seen at a glance, and three on a page that is read', async () => {
+    const { visualsPerPage, visualAskedSection } = await import('./families')
+    for (const page of ['social-square', 'social-portrait', 'social-story', 'slides', 'card', 'a6']) expect(visualsPerPage(page), page).toBe(1)
+    expect(visualsPerPage('a5')).toBe(2)
+    for (const page of ['a4', 'a4-landscape', 'a3', 'letter', null]) expect(visualsPerPage(page), String(page)).toBe(3)
+    expect(visualAskedSection('social-square')).toMatch(/At most one <Visual> per page/)
+    expect(visualAskedSection('a4')).toMatch(/Up to three <Visual> per page/)
+    expect(visualAskedSection('a4')).not.toMatch(/At most one/)
+    expect(visualAskedSection('a5')).toMatch(/Up to two/)
+  })
+
+  it('tells a report, an article and documentation three, and the posts and the visual type one', async () => {
+    const { SCREEN_THEMES } = await import('../screenThemes')
+    const brief = (id: string) => (SCREEN_THEMES as readonly { id: string; brief?: string }[]).find((t) => t.id === id)?.brief ?? ''
+    for (const id of ['report', 'article', 'documentation']) {
+      expect(brief(id), id).toMatch(/up to three per page/)
+      expect(brief(id), id).not.toMatch(/at most one per page/)
+    }
+    for (const id of ['instagram', 'facebook', 'linkedin']) expect(brief(id), id).toMatch(/at most one per page/)
+    expect(brief('visual')).toMatch(/ONE <Page>, and the page IS the visual/)
+  })
+})

@@ -104,7 +104,7 @@ import { buildBriefMediaSection, extractBriefMedia } from '../briefMedia'
 import { currentUsageRun, setUsageRun } from '../proxy'
 import { briefFixInstruction, briefImageCount, interactUnused, missingBriefImages } from '../briefCheck'
 import type { TranslationKey } from '../../i18n'
-import { VISUAL_THEME, VISUALS_CAP, VISUAL_ASKED_SECTION, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals } from '../visuals/families'
+import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals } from '../visuals/families'
 import { checkVisualFigures } from '../visuals/check'
 import { setVisualDirection } from '../visuals/read'
 import { readRadius } from '../designTokens'
@@ -1348,7 +1348,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // A flyer, a poster, a post… asked for a diagram: its brief does not say
     // when to use the kit, so the request's own wish is said here.
     if (!themeDrawsVisuals(runTheme) && pipe.document && diagramsAsked) {
-      planSection = [planSection, VISUAL_ASKED_SECTION].filter(Boolean).join('\n\n')
+      planSection = [planSection, visualAskedSection(runPage)].filter(Boolean).join('\n\n')
     }
     // Créatif and a diagram to draw: an expressive family, a look that is not
     // flat (lib/visuals/families.ts). Normal mode's request is unchanged.

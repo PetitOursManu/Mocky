@@ -339,8 +339,11 @@ and `add_screen` with the type `visual` adds one to an existing project.
 
 ## Limits
 
-- One visual per screen is the intended use; a screen may hold several, and the
-  dialog lists them.
+- How many visuals a page holds depends on how it is read: **one** on a post, a
+  story, a slide, a card or a **Visual** screen, which are seen at a glance;
+  **up to three** on an A4 or larger page, a report, an article or a user
+  guide (two on an A5), never two of the same family side by side. The dialog
+  lists every visual of a screen.
 - The figures check reads the request you typed. A figure that came only from a
   picture or a PDF you attached is not in that text, and is taken out.
 - A family draws at most a fixed number of items (twenty on a line chart, ten or

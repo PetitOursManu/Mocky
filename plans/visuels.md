@@ -17,6 +17,17 @@ assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
 Références et constat sur la galerie : `bench/visuels-references.md`.
 **Rien n'est codé** : ce plan attend sa validation.
 
+### État au 28/11/2026 — lot 3 livré (non commité)
+
+Commit du lot 2 : `e740df1`. `visualsPerPage(page)` dans `families.ts` :
+**1** sur un format social, une slide, une carte ou un A6 (ce qui se voit d'un
+coup d'œil), **2** sur un A5, **3** sur un A4 ou plus grand et sur une page web
+sans format. `visualAskedSection(page)` remplace la phrase de
+`VISUAL_ASKED_SECTION` ; les briefs du rapport, de l'article et de la
+documentation disent « jusqu'à trois », ceux des posts gardent « un ». Écart au
+plan : l'article est compté comme document (une page longue qu'on lit), le type
+« Visuel » reste à un (la page EST le visuel).
+
 ### État au 28/11/2026 — lot 2 livré (non commité)
 
 Commit des lots 0 et 1 : `7422872`.
