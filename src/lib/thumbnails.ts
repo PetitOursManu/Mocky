@@ -1,4 +1,5 @@
 import { captureRegion } from './capture'
+import { nativeCapture } from './nativeCapture'
 import { resolveCapabilities, selectCapabilities } from './capabilities/select'
 import type { Screen } from './project'
 import { thumbFrame } from './documentMode'
@@ -215,7 +216,10 @@ export async function captureThumb(screen: Screen): Promise<string | null> {
     // 480 px file — on a screen with a full-bleed background image that alone
     // was enough to hit the capture timeout.
     const scale = Math.min(2, Math.max(0.5, (MAX_WIDTH * 1.5) / w))
-    const raw = await captureRegion(screen.code, w, h, region, caps, scale)
+    // A Libre screen is photographed by a real browser when the instance has
+    // one (lib/nativeCapture.ts): html2canvas cannot paint WebGL, filters or
+    // blend modes. Every other screen, and every failure, is what it was.
+    const raw = (await nativeCapture(screen, w, h, region)) ?? (await captureRegion(screen.code, w, h, region, caps, scale))
     const small = await shrink(raw)
     putThumb(screen.id, screen.code, small)
     void uploadThumb(screen.id, hashCode(screen.code), small)

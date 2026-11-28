@@ -1,7 +1,7 @@
 ---
 description: En mode Libre, le modèle écrit ses propres styles, animations, SVG et dessins sur canvas au lieu de choisir dans les catalogues de Mocky. L’aperçu reste isolé de la même façon.
 badge: Nouveau
-source_hash: 035fb0c91f46
+source_hash: 60c8ee281b2a
 ---
 
 # Le mode Libre
@@ -81,14 +81,28 @@ to create and approve pull requests*.
 
 ## Vignettes et exports
 
-Un écran Libre porte un badge **Libre** sur le canevas. Ses vignettes et ses
-exports sont faits par la même capture que les autres écrans, qui ne dessine pas
-encore tout ce qu’une page Libre peut utiliser : WebGL, les filtres CSS, les
-filtres d’arrière-plan et les modes de fusion peuvent sortir un peu différents
-de l’aperçu. La boîte de téléchargement d’un document le dit quand la page en
-utilise un. Une capture prise par un vrai navigateur est prévue.
+Un écran Libre porte un badge **Libre** sur le canevas. Quand l’instance fait
+tourner le navigateur sans interface qu’utilise la connexion des assistants de
+Mocky (une adresse HTTPS et un Chromium dans l’image), la **vignette** d’un écran
+Libre est prise par ce navigateur : WebGL, les filtres, les modes de fusion et le
+texte découpé dans un dégradé sortent comme dans l’aperçu. Cela prend quelques
+secondes en arrière-plan (environ six pour la première, quatre pour les
+suivantes, rien pour un écran qui n’a pas changé). Sans ce navigateur, la
+vignette est dessinée comme celle de n’importe quel écran et peut différer un
+peu.
+
+Les **exports** d’un document sont toujours dessinés par la capture habituelle
+de Mocky, qui ne peint pas tout ce qu’une page Libre peut utiliser ; la boîte de
+téléchargement le dit quand la page utilise un de ces effets.
 
 ## Les corrections
+
+Sur un écran Libre, le polissage **mesure aussi la page rendue** : du contenu
+coupé par le bord ou qui fait défiler la page de côté, des textes dessinés les
+uns sur les autres, et du texte sous son contraste sur les pixels réellement
+derrière lui. Chacun devient un constat que le polissage corrige, puis mesure à
+nouveau. Le contraste n’est pas mesuré — et le rapport le dit — quand la page
+utilise un effet que le rendu de mesure ne sait pas peindre.
 
 Le polissage, la correction d’accessibilité, l’ajustement et la correction de la
 comparaison des tailles savent que les styles propres de la page font partie de

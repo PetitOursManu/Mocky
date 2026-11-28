@@ -3382,6 +3382,46 @@ const mcpRunner = createRunner({
   guard: assertSafeTargetResolved,
   config: () => ({ concurrency: 1 }),
 })
+/*
+ * The picture of a LIBRE screen, taken by a real browser (ADR 002, D4).
+ *
+ * html2canvas cannot paint what a Libre page may use — WebGL, filters, blend
+ * modes — so its thumbnail came out approximate. The runner's Chromium already
+ * renders model-written code on this server, under its own network rule (X6),
+ * for `get_screenshot`; this asks it for the same photograph of a screen the
+ * person is looking at. Bounded three ways, because each call is a page of a
+ * browser on the server: an account on the Libre list only, a screen that IS
+ * Libre only (the capability says so), and one capture per account at a time.
+ * No runner (no HTTPS origin, no Chromium, no build): 503 with the reason, and
+ * the browser falls back to html2canvas, as it always did.
+ */
+const nativeCaptures = new Set()
+app.post('/api/capture/native', requireUser, async (req, res) => {
+  if (!libreAllowed(loadConfig(), req.user)) return res.status(403).json({ error: 'Libre mode is not enabled for this account.' })
+  const { code, caps, w, h } = req.body || {}
+  if (typeof code !== 'string' || !code.trim() || code.length > 2_000_000) return res.status(400).json({ error: 'No code.' })
+  if (!Array.isArray(caps) || !caps.includes('libre') || caps.some((c) => typeof c !== 'string')) {
+    return res.status(400).json({ error: 'Only a Libre screen is captured natively.' })
+  }
+  const width = Math.round(Number(w))
+  const height = Math.round(Number(h))
+  if (!(width >= 200 && width <= 2400) || !(height >= 200 && height <= 6000)) return res.status(400).json({ error: 'Bad size.' })
+  const why = mcpRunner.availability()
+  if (!why.available) return res.status(503).json({ error: 'No runner.', reason: why.reason })
+  if (nativeCaptures.has(req.user.id)) return res.status(429).json({ error: 'A capture is already running.' })
+  nativeCaptures.add(req.user.id)
+  try {
+    const hash = await mcpRunner.photographCode({ code, w: width, h: height, caps: caps.slice(0, 40) })
+    const jpeg = mcpRunner.readShot(hash, 'jpg')
+    if (!jpeg) return res.status(500).json({ error: 'The capture produced no picture.' })
+    res.set('content-type', 'image/jpeg').set('cache-control', 'no-store').send(jpeg)
+  } catch (err) {
+    res.status(err?.code === 'no-chromium' ? 503 : 500).json({ error: 'The capture failed.', reason: err?.code || null })
+  } finally {
+    nativeCaptures.delete(req.user.id)
+  }
+})
+
 /**
  * A project audit for an assistant (audit_project): the Audit panel's engine,
  * run on the project as the server stores it. It reuses the grid and the last

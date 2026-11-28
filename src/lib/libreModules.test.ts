@@ -47,11 +47,22 @@ function glWindow(granted = true) {
     isConnected = true
     listeners: Record<string, (e: any) => void> = {}
     ctx: any = null
+    parentElement = {
+      style: {} as Record<string, string>,
+      clientLeft: 0,
+      clientTop: 0,
+      scrollLeft: 0,
+      scrollTop: 0,
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    }
+    getBoundingClientRect() {
+      return { left: 20, top: 40, width: 300, height: 200 }
+    }
     addEventListener(type: string, fn: (e: any) => void) {
       this.listeners[type] = fn
     }
     toDataURL() {
-      return 'data:image/png;base64,AAAA'
+      return 'data:image/png;base64,' + 'A'.repeat(64)
     }
   }
   ;(FakeCanvas.prototype as any).getContext = function (this: any, type: string, attrs: any) {
@@ -77,6 +88,11 @@ function glWindow(granted = true) {
     HTMLCanvasElement: FakeCanvas,
     __mockyGL: granted,
     matchMedia: () => ({ matches: false }),
+    getComputedStyle: () => ({ backgroundImage: 'none' }),
+    requestAnimationFrame: (fn: () => void) => {
+      timers.push(fn)
+      return timers.length
+    },
     setTimeout: (fn: () => void) => {
       timers.push(fn)
       return timers.length
@@ -106,7 +122,12 @@ describe('the WebGL arbiter (D3, L4)', () => {
     w.run()
     expect(ga.lost).toBe(false)
     expect(gb.lost).toBe(true)
-    expect(b.style.backgroundImage).toContain('data:image/png')
+    // The picture is the PARENT's, at the canvas's place: Chrome paints a lost
+    // context as a white box over anything the canvas itself carries.
+    expect(b.parentElement.style.backgroundImage).toContain('data:image/png')
+    expect(b.parentElement.style.backgroundPosition).toBe('20px 40px')
+    expect(b.parentElement.style.backgroundSize).toBe('300px 200px')
+    expect(b.style.visibility).toBe('hidden')
     // A 2D context is none of its business.
     const c = new w.FakeCanvas() as any
     expect(c.getContext('2d').attrs).toBeUndefined()
@@ -115,7 +136,8 @@ describe('the WebGL arbiter (D3, L4)', () => {
   it('freezes a screen the canvas took the grant from, and thaws it when given back', () => {
     const w = glWindow()
     mockyLibreGL(w.win, 300, 1.25, 250)
-    const ga = (new w.FakeCanvas() as any).getContext('webgl2')
+    const a = new w.FakeCanvas() as any
+    const ga = a.getContext('webgl2')
     w.run()
     w.win.__mockyGL = false
     w.win.__onGl()
@@ -123,6 +145,10 @@ describe('the WebGL arbiter (D3, L4)', () => {
     w.win.__mockyGL = true
     w.win.__onGl()
     expect(ga.lost).toBe(false)
+    w.run()
+    // Shown again, and the parent's backgrounds back as they were.
+    expect(a.style.visibility).toBeUndefined()
+    expect(a.parentElement.style.backgroundImage).toBeUndefined()
   })
 
   it('takes back a context the browser killed, once things settle', () => {

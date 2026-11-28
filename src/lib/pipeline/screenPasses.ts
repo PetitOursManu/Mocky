@@ -15,7 +15,8 @@
  */
 import { auditFixComponent, editComponent, polishComponent, type GeneratedComponent } from '../generate'
 import { capabilitiesFor, resolveCapabilities, selectCapabilities } from '../capabilities/select'
-import { documentPipeline, hintForScreen } from '../documentMode'
+import { documentPipeline, hintForScreen, thumbFrame } from '../documentMode'
+import { renderedFindings } from '../renderedChecks'
 import { VISUALS_CAP, requestAsksForVisual } from '../visuals/families'
 import { buildDesignPreamble } from '../design'
 import { checkQuality, type QualityFinding } from '../quality'
@@ -118,8 +119,8 @@ export async function polishScreenCode(req: {
   const outcome = await runPolishLoop(
     screen.code,
     {
-      check: (code) =>
-        checkQuality(code, {
+      check: async (code) => {
+        const report = await checkQuality(code, {
           // An established direction owns the palette and the typography,
           // so the rules about them become advice rather than corrections.
           hasDirection: Boolean(designMd && designMd.trim()),
@@ -130,7 +131,15 @@ export async function polishScreenCode(req: {
           ...(isLibre(capIds) ? { libre: true } : {}),
           settings,
           signal,
-        }),
+        })
+        // A Libre screen is also MEASURED on a render (lib/renderedChecks.ts):
+        // overflow, overlapping text, contrast on pixels — what its own CSS can
+        // break and its source cannot show. Every other screen: unchanged (L1).
+        if (!isLibre(capIds)) return report
+        const frame = thumbFrame(screen, { x: 0, y: 0, w: 1, h: 1 })
+        const rendered = await renderedFindings(code, frame.w, frame.h, caps)
+        return { ...report, findings: [...report.findings, ...rendered.findings], notices: [...report.notices, ...rendered.notes] }
+      },
       polish: async (code, findingsBlock) => {
         const res = await polishComponent(settings, code, findingsBlock, signal, caps)
         return res.code

@@ -123,3 +123,21 @@ describe('Libre access', () => {
     expect(otherId).toBeTruthy()
   })
 })
+
+describe('native capture (phase 4)', () => {
+  const screen = { code: 'export default function App(){ return <div>x</div> }', caps: ['icons', 'libre'], w: 1440, h: 900 }
+
+  it('is refused to an account off the list, and for a screen that is not Libre', async () => {
+    await admin('PUT', '/api/admin/config', { libre: { access: { mode: 'allowlist', userIds: [adminId] } } })
+    expect((await other('POST', '/api/capture/native', screen)).status).toBe(403)
+    expect((await admin('POST', '/api/capture/native', { ...screen, caps: ['icons'] })).status).toBe(400)
+    expect((await admin('POST', '/api/capture/native', { ...screen, w: 50 })).status).toBe(400)
+  })
+
+  it('says there is no runner rather than failing, so the browser falls back', async () => {
+    // No MOCKY_ORIGIN here: the runner is unavailable, which is an answer.
+    const r = await admin('POST', '/api/capture/native', screen)
+    expect(r.status).toBe(503)
+    expect(r.json.reason).toBe('no-origin')
+  })
+})

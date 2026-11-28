@@ -73,13 +73,26 @@ to create and approve pull requests*.
 
 ## Thumbnails and exports
 
-A Libre screen shows a **Libre** badge on the canvas. Thumbnails and exports are
-drawn by the same capture as other screens, which does not yet draw everything a
-Libre page can use: WebGL, CSS filters, backdrop filters and blend modes may come
-out slightly different from the preview. The download dialog of a document says
-so when the page uses one of them. A capture taken by a real browser is planned.
+A Libre screen shows a **Libre** badge on the canvas. When the instance runs the
+headless browser that Mocky's assistant connection uses (an HTTPS address and a
+Chromium in the image), a Libre screen's **thumbnail** is taken by that browser:
+WebGL, filters, blend modes and text clipped to a gradient come out as in the
+preview. It takes a few seconds in the background (about six for the first one,
+four for the next, nothing for a screen that has not changed). Without that
+browser, the thumbnail is drawn like any other screen's and may differ a little.
+
+**Exports** of a document are still drawn by Mocky's usual capture, which does
+not paint everything a Libre page can use; the download dialog says so when the
+page uses one of those effects.
 
 ## Corrections
+
+On a Libre screen, Polish also **measures the rendered page**: content cut by
+the edge or making the page scroll sideways, runs of text drawn over each other,
+and text below its contrast on the pixels actually behind it. Each is a finding
+Polish corrects, and measures again after the correction. The contrast is not
+measured — and the report says so — when the page uses an effect the measuring
+render cannot paint.
 
 Polish, the accessibility fix, Fit and the size comparison's correction are told
 that the page's own styles are part of its design. One of them whose answer

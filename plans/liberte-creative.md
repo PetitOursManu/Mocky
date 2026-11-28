@@ -185,4 +185,51 @@ Fait :
   ne déclenche pas la CI : la tâche lance elle-même tests et build avant de
   l'ouvrir.
 
-Prochaine étape : la phase 4 (capture native et mesures après rendu).
+## État au 29/11/2026 — phase 4 livrée
+
+Mesuré d'abord (serveur réel, runner sur Edge, un écran Libre avec une scène
+three.js, un titre en dégradé découpé, un halo et un mode de fusion) :
+
+| Capture | Délai | Taille |
+|---|---|---|
+| Première (Chromium démarre) | 6,2 s | 22 Ko (JPEG, haut de page) |
+| Suivante, autre code | 4,0 s | 22 Ko |
+| Même code | < 10 ms (déjà photographiée) | — |
+
+Tout ce que html2canvas manque sort juste. Assez pour les vignettes (prises en
+arrière-plan, une à la fois), trop pour ce qu'un clic attend : les exports de
+documents restent sur la capture habituelle.
+
+Fait :
+
+- `POST /api/capture/native` : liste Libre, écran Libre (la capacité), une
+  capture par compte à la fois ; sans runner, 503 avec la raison.
+  `lib/nativeCapture.ts` découpe la région de la vignette ; tout échec revient
+  à html2canvas, et un « pas de runner » n'est plus redemandé de la session.
+- **Le gel d'une scène est peint par le parent du canvas** : la première
+  capture native montrait un rectangle blanc au visage triste — Chrome dessine
+  ainsi un contexte WebGL perdu, PAR-DESSUS le fond du canvas (et
+  `content: url()` n'y change rien). Le canvas est masqué, le parent reçoit
+  l'image fixe à sa place exacte, et tout revient au dégel. Corrige aussi les
+  vignettes html2canvas des scènes gelées.
+- Polish sur un écran Libre ajoute trois constats mesurés sur un rendu
+  (`lib/renderedChecks.ts`) : `render-overflow` (`measureOverflowIn`),
+  `render-overlap` (deux textes qui se couvrent à plus de 30 %),
+  `render-contrast` (chaque texte sur ses pixels, sonde de lisibilité
+  généralisée). Contraste « non mesuré » si la page utilise un effet que
+  html2canvas ne peint pas (Q4). Sondes vérifiées dans Edge.
+- Tests : `renderedChecks.test.ts`, routes dans `server/libre-routes.test.js`,
+  gel par le parent dans `libreModules.test.ts`.
+
+Écarts / non vérifié :
+
+- **WebGL sur le serveur** : vérifié ici sur une machine avec GPU. Le Chromium
+  de l'image Docker, sans GPU, peut avoir besoin de SwiftShader
+  (`--enable-unsafe-swiftshader`) pour WebGL ; ce drapeau élargit la surface
+  d'attaque d'un navigateur qui exécute du code écrit par un modèle. **Non
+  activé** : à décider par l'utilisateur. Sans lui, la capture native d'une
+  page WebGL peut sortir sans sa scène, ou échouer et revenir à html2canvas ;
+  les pages sans WebGL ne sont pas concernées.
+- Exports de documents : toujours la capture habituelle (avis conservé).
+
+Prochaine étape : la phase 5 (créations élargies).

@@ -6,6 +6,7 @@ import type { Capability } from './capabilities/types'
 import { compileJsx } from './compile'
 import { legibilityVerdict, type LegibilityFinding } from './legibility'
 import { fontFaceCssFor } from './fonts'
+import { measureOverflowIn, type ViewOverflow } from './responsive'
 import {
   SERIALISE_SOURCE,
   keepScreenAddress,
@@ -53,7 +54,12 @@ import {
  * taken out, and hand each run's pixels to `legibilityVerdict`. See
  * src/lib/legibility.ts for why.
  */
-async function probeLegibility(win: Window, doc: Document, html2canvas: Html2Canvas): Promise<LegibilityFinding[]> {
+/**
+ * `everywhere`: every run of text, not only the ones laid over a picture — the
+ * Libre measures (`measureRendered`), where a ground may be a gradient, a blend
+ * or a canvas the source cannot say anything about.
+ */
+async function probeLegibility(win: Window, doc: Document, html2canvas: Html2Canvas, everywhere = false): Promise<LegibilityFinding[]> {
   const H = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight)
   const W = doc.documentElement.scrollWidth
   const grounds: { el: Element; r: DOMRect }[] = []
@@ -68,7 +74,7 @@ async function probeLegibility(win: Window, doc: Document, html2canvas: Html2Can
     const r = el.getBoundingClientRect()
     if (r.width >= 60 && r.height >= 40) grounds.push({ el, r })
   }
-  if (!grounds.length) return []
+  if (!grounds.length && !everywhere) return []
 
   const runs: { text: string; r: DOMRect; rgb: [number, number, number]; large: boolean }[] = []
   const seen = new Set<Element>()
@@ -86,7 +92,7 @@ async function probeLegibility(win: Window, doc: Document, html2canvas: Html2Can
     range.selectNodeContents(n)
     const rr = range.getBoundingClientRect()
     if (rr.width < 4 || rr.height < 4) continue
-    const over = grounds.some(
+    const over = everywhere || grounds.some(
       ({ el, r }) => !el.contains(host) && rr.left < r.right && rr.right > r.left && rr.top < r.bottom && rr.bottom > r.top,
     )
     if (!over) continue
@@ -618,6 +624,83 @@ export function checkLegibility(
 ): Promise<LegibilityFinding[]> {
   return renderLive(code, caps, width, height, 'picture').then((snapshot) =>
     onStillFrame(snapshot, width, height, probeLegibility),
+  )
+}
+
+/** Two runs of text drawn over each other. */
+export interface OverlapFinding {
+  a: string
+  b: string
+}
+
+/**
+ * Runs of text whose boxes cover each other by more than OVERLAP_SHARE of the
+ * smaller one. Measured on the rendered layout, because a Libre screen positions
+ * with its own CSS — absolute layers, negative margins, transforms — and two
+ * headlines stacked by accident are invisible in the source.
+ *
+ * Text only, and never a run inside the other's box: a caption ON a picture or
+ * a badge ON a card is a design; two words on top of each other never are.
+ */
+export const OVERLAP_SHARE = 0.3
+
+export function probeOverlaps(win: Window, doc: Document): OverlapFinding[] {
+  const runs: { host: Element; text: string; r: DOMRect }[] = []
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode(); n && runs.length < 200; n = walker.nextNode()) {
+    const text = (n.textContent || '').replace(/\s+/g, ' ').trim()
+    if (text.length < 2) continue
+    const host = n.parentElement
+    if (!host) continue
+    const cs = win.getComputedStyle(host)
+    if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) === 0) continue
+    const range = doc.createRange()
+    range.selectNodeContents(n)
+    const r = range.getBoundingClientRect()
+    if (r.width < 4 || r.height < 4) continue
+    runs.push({ host, text: text.slice(0, 60), r })
+  }
+  const out: OverlapFinding[] = []
+  for (let i = 0; i < runs.length && out.length < 8; i++) {
+    for (let j = i + 1; j < runs.length && out.length < 8; j++) {
+      const a = runs[i], b = runs[j]
+      if (a.host === b.host || a.host.contains(b.host) || b.host.contains(a.host)) continue
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left)
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
+      if (w <= 0 || h <= 0) continue
+      const smaller = Math.min(a.r.width * a.r.height, b.r.width * b.r.height)
+      if (w * h > OVERLAP_SHARE * smaller) out.push({ a: a.text, b: b.text })
+    }
+  }
+  return out
+}
+
+/** What a rendered screen measures (phase 4 of ADR 002, fed to Polish on a Libre screen). */
+export interface RenderedMeasure {
+  overflow: ViewOverflow
+  overlaps: OverlapFinding[]
+  /** Text that does not reach its contrast on the pixels behind it; null when not measured. */
+  contrast: LegibilityFinding[] | null
+}
+
+/**
+ * Render the screen once and measure what only a layout can say: content past
+ * the viewport (`measureOverflowIn`, the size comparison's own measure), runs of
+ * text drawn over each other, and the contrast of EVERY run on the pixels it is
+ * painted on. `pixels: false` skips the last — html2canvas paints the ground the
+ * contrast is read on, and it cannot paint filters or blend modes, so on such a
+ * page a contrast figure would be a guess (Q4: say "not measured").
+ */
+export function measureRendered(code: string, width: number, height: number, caps: Capability[] = [], pixels = true): Promise<RenderedMeasure> {
+  return renderLive(code, caps, width, height, 'picture').then((snapshot) =>
+    onStillFrame(snapshot, width, height, async (win, doc, html2canvas) => {
+      const pathOf = (el: Element) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '')
+      const overflow = measureOverflowIn(doc, win, pathOf)
+      const overlaps = probeOverlaps(win, doc)
+      // Last: it makes every glyph transparent to photograph the grounds.
+      const contrast = pixels ? await probeLegibility(win, doc, html2canvas, true) : null
+      return { overflow, overlaps, contrast }
+    }),
   )
 }
 

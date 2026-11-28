@@ -1368,7 +1368,14 @@ Three things:
    (`keepLibre`); edit and repair only report it.
 4. **A Libre frame wraps `getContext`** (`mockyLibreGL`, L4): one live WebGL
    scene per page, sharing `<Scene3D>`'s hub; `<Scene3D>` marks its own
-   renderer with `__mockySceneMaking` so it is not counted twice.
+   renderer with `__mockySceneMaking` so it is not counted twice. A frozen
+   scene's picture is painted by the canvas's PARENT: Chrome draws a lost
+   context as a white box with a sad face over the canvas's own background.
+5. **Native capture and rendered measures (phase 4).** A Libre screen's
+   thumbnail is taken by the MCP runner's Chromium when the instance has one
+   (`POST /api/capture/native`, `lib/nativeCapture.ts`, html2canvas otherwise);
+   Polish on a Libre screen adds `render-overflow`, `render-overlap` and
+   `render-contrast`, measured on a render (`lib/renderedChecks.ts`).
 
 ## What a model makes for itself
 

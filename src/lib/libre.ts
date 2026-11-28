@@ -578,20 +578,71 @@ export function mockyLibreGL(win: any, settleMs: number, sticky: number, freezeM
   function live(seat: any) {
     return hub().holder === seat.id && win.__mockyGL !== false && !quiet()
   }
+  /*
+   * The still is painted by the canvas's PARENT, not the canvas. A lost WebGL
+   * context is drawn by Chrome as a white box with a sad face, OVER anything
+   * the canvas itself carries — its background, `content: url()` — and that box
+   * is exactly what a frozen scene showed in the runner's first native capture.
+   * So the canvas is hidden (its box kept, so nothing moves) and the parent
+   * gets the picture as an extra background layer at the canvas's exact place,
+   * prepended to whatever backgrounds it already has; thawing takes both back.
+   * The parent may be React's, which is harmless: React writes only the style
+   * properties a component names, and these are put back as they were.
+   */
   function freeze(seat: any) {
     if (seat.lost || !seat.ext) return
+    var canvas = seat.canvas
+    var parent = canvas.parentElement
     try {
-      var url = seat.canvas.toDataURL()
-      seat.canvas.style.backgroundImage = 'url("' + url + '")'
-      seat.canvas.style.backgroundSize = '100% 100%'
+      var url = canvas.toDataURL()
+      if (parent && url && url.length > 32) {
+        var pr = parent.getBoundingClientRect(), cr = canvas.getBoundingClientRect()
+        var x = cr.left - pr.left - (parent.clientLeft || 0) + (parent.scrollLeft || 0)
+        var y = cr.top - pr.top - (parent.clientTop || 0) + (parent.scrollTop || 0)
+        var ps = parent.style
+        seat.was = { image: ps.backgroundImage, size: ps.backgroundSize, position: ps.backgroundPosition, repeat: ps.backgroundRepeat, visibility: canvas.style.visibility }
+        var cs = win.getComputedStyle(parent)
+        var layers = cs.backgroundImage && cs.backgroundImage !== 'none' ? cs.backgroundImage.split(/,(?![^(]*\))/).length : 0
+        var keep = function (value: string, fallback: string) {
+          var list = value && layers ? value.split(/,(?![^(]*\))/).slice(0, layers) : []
+          while (list.length < layers) list.push(fallback)
+          return list.length ? ', ' + list.join(', ') : ''
+        }
+        ps.backgroundImage = 'url("' + url + '")' + (layers ? ', ' + cs.backgroundImage : '')
+        ps.backgroundSize = cr.width + 'px ' + cr.height + 'px' + keep(cs.backgroundSize, 'auto')
+        ps.backgroundPosition = x + 'px ' + y + 'px' + keep(cs.backgroundPosition, '0% 0%')
+        ps.backgroundRepeat = 'no-repeat' + keep(cs.backgroundRepeat, 'repeat')
+        canvas.style.visibility = 'hidden'
+      }
     } catch (e) {}
     /* Marked BEFORE the call: the lost event it fires must read as ours. */
     seat.lost = true
     try { seat.ext.loseContext() } catch (e) { seat.lost = false }
   }
+  function unpaint(seat: any) {
+    var was = seat.was
+    var parent = seat.canvas.parentElement
+    if (!was) return
+    seat.was = null
+    try {
+      if (parent) {
+        parent.style.backgroundImage = was.image
+        parent.style.backgroundSize = was.size
+        parent.style.backgroundPosition = was.position
+        parent.style.backgroundRepeat = was.repeat
+      }
+      seat.canvas.style.visibility = was.visibility
+    } catch (e) {}
+  }
   function thaw(seat: any) {
     if (!seat.lost) return
-    try { seat.ext.restoreContext(); seat.lost = false } catch (e) {}
+    try {
+      seat.ext.restoreContext()
+      seat.lost = false
+      /* Shown again only once the page has drawn into it, so a restore never
+         flashes an empty canvas over the picture. */
+      win.requestAnimationFrame(function () { win.requestAnimationFrame(function () { unpaint(seat) }) })
+    } catch (e) {}
   }
   function apply(seat: any) {
     if (win.__mockyStill === true) return
