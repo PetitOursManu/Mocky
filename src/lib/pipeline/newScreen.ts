@@ -1496,16 +1496,19 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         // Q1: a check that cannot run is not a finding.
       }
     }
-    // A diagram follows the direction's corners and display face, written on
-    // the element by Mocky rather than asked of the model (lib/visuals/read.ts):
-    // on any screen that drew one, the assistant's code included.
-    if ((dir.markdown || creative) && result.code.includes('<Visual') && !result.truncated) {
+    // A diagram follows the direction's corners, display face and icon style,
+    // written on the element by Mocky rather than asked of the model
+    // (lib/visuals/read.ts): on any screen that drew one, the assistant's code
+    // included. The icon style is written with or without a direction — a new
+    // visual draws Phosphor's icons (lib/visuals/icons.ts).
+    if (result.code.includes('<Visual') && !result.truncated) {
       try {
         const next = await setVisualDirection(result.code, {
           radius: dir.markdown ? readRadius(dir.markdown) : null,
           headingFont: dir.markdown ? parseDesignSpec(dir.markdown).typography.display : null,
           // Créatif: a diagram left flat is given a bolder look.
           creative,
+          icons: true,
         })
         if (next) {
           result.code = next

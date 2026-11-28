@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { VISUAL_FAMILIES, VISUAL_LOOKS, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
 import { themeDocumentFormats } from '../lib/screenThemes'
 import type { PageFormatId } from '../lib/pageFormats'
-import { changeScreenVisual, findScreenVisuals, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
+import { changeScreenVisual, findScreenVisuals, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
+import { VISUAL_ICON_STYLES, isVisualIconStyle, type VisualIconStyle } from '../lib/visuals/icons'
+import VisualIconPicker from './VisualIconPicker'
 import { Banner, Button, Modal, Spinner } from '../ui'
 import { useT } from '../i18n'
 
@@ -130,6 +132,16 @@ export default function ScreenVisualDialog({
     onChange(next)
   }
 
+  async function pickIcon(index: number, item: number, icon: string) {
+    setError(null)
+    const next = await setVisualItemIcon(code, index, item, icon)
+    if (next == null) {
+      setError(t('visuals.cannotWrite'))
+      return
+    }
+    onChange(next)
+  }
+
   return (
     <Modal
       title={t('visuals.title', { name: screenName })}
@@ -245,6 +257,27 @@ export default function ScreenVisualDialog({
               })}
             </div>
             <p className="mt-1 text-caption text-ink-faint">{t('visuals.motion.help')}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-body-sm text-ink-muted">{t('visuals.iconStyle')}</span>
+              {VISUAL_ICON_STYLES.map((style: VisualIconStyle) => {
+                const on = v.iconStyle === style
+                return (
+                  <Button key={style} variant="ghost" active={on} size="sm" aria-pressed={on} onClick={() => !on && void apply(v.index, { iconStyle: style })}>
+                    {t(`visuals.iconStyle.${style}`)}
+                  </Button>
+                )
+              })}
+            </div>
+            {v.doc && v.doc.items.length > 0 && (
+              <details className="mt-3">
+                <summary className="cursor-pointer text-body-sm text-ink-muted">{t('visuals.icons')}</summary>
+                <VisualIconPicker
+                  doc={v.doc}
+                  style={isVisualIconStyle(v.iconStyle) ? v.iconStyle : 'line'}
+                  onPick={(item, icon) => void pickIcon(v.index, item, icon)}
+                />
+              </details>
+            )}
           </section>
         )
       })}

@@ -14,6 +14,7 @@
  * silent. Never a guess.
  */
 import { creativeLookFor, isVisualFamily, isVisualLook, isVisualMotion, isVisualVariant, type VisualDoc, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from './families'
+import { iconKey, iconStyleFor, isVisualIconStyle, type VisualIconStyle } from './icons'
 
 export const VISUAL_COMPONENT = 'Visual'
 
@@ -24,6 +25,8 @@ export interface ScreenVisual {
   variant: string | null
   look: string | null
   motion: string | null
+  /** Phosphor's style for its icons (lib/visuals/icons.ts); null draws the icons a visual drew before Phosphor. */
+  iconStyle: string | null
   /** The other families the generation proposed for this content, best first. */
   alternatives: VisualFamily[]
   doc: VisualDoc | null
@@ -34,6 +37,7 @@ export interface VisualChange {
   variant?: VisualVariant
   look?: VisualLook
   motion?: VisualMotion
+  iconStyle?: VisualIconStyle
 }
 
 type Edit = { start: number; end: number; text: string }
@@ -164,6 +168,7 @@ export async function findScreenVisuals(source: string): Promise<ScreenVisual[]>
       variant: literal(attrOf(opening, 'variant')),
       look: literal(attrOf(opening, 'look')),
       motion: literal(attrOf(opening, 'motion')),
+      iconStyle: literal(attrOf(opening, 'iconStyle')),
       alternatives: Array.isArray(altValue) ? altValue.filter((f): f is VisualFamily => isVisualFamily(f)) : [],
       doc: value === NOT_DATA ? null : asDoc(value),
     }
@@ -183,6 +188,7 @@ export async function changeScreenVisual(source: string, index: number, change: 
   if (change.variant !== undefined && !isVisualVariant(change.variant)) return null
   if (change.look !== undefined && !isVisualLook(change.look)) return null
   if (change.motion !== undefined && !isVisualMotion(change.motion)) return null
+  if (change.iconStyle !== undefined && !isVisualIconStyle(change.iconStyle)) return null
   const found = await visit(source)
   const el = found?.find((v) => v.index === index)
   if (!el || typeof el.opening?.name?.end !== 'number') return null
@@ -197,6 +203,7 @@ export async function changeScreenVisual(source: string, index: number, change: 
   set('variant', change.variant)
   set('look', change.look)
   set('motion', change.motion)
+  set('iconStyle', change.iconStyle)
   // The family it is leaving stays on offer: it was the generation's first
   // choice, and after one switch the dialog would otherwise forget it.
   const before = literal(attrOf(el.opening, 'family'))
@@ -294,7 +301,39 @@ export async function dropVisualValues(source: string, index: number, items: rea
   return out === source ? null : out
 }
 
-/** What a direction says about a visual's look: its corners, its display face. */
+/**
+ * The source with one item's `icon` set to a Phosphor name — what the icon
+ * picker of "Visual…" writes. The name is checked against Phosphor's list
+ * before anything is written, and only an item written as an object literal
+ * is edited: an item computed by the code is not ours to rewrite. Null when
+ * there is nothing to write.
+ */
+export async function setVisualItemIcon(source: string, index: number, item: number, icon: string): Promise<string | null> {
+  const key = iconKey(icon)
+  if (!key) return null
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const itemsProp = el?.docNode?.properties?.find(
+    (p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name === 'items' || p.key?.value === 'items'),
+  )
+  const obj = itemsProp?.value?.type === 'ArrayExpression' ? itemsProp.value.elements[item] : null
+  if (obj?.type !== 'ObjectExpression' || typeof obj.start !== 'number') return null
+  const props: any[] = obj.properties ?? []
+  const current = props.find((p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name ?? p.key?.value) === 'icon')
+  let edit: Edit
+  if (current) {
+    if (typeof current.value?.start !== 'number') return null
+    edit = { start: current.value.start, end: current.value.end, text: JSON.stringify(key) }
+  } else {
+    // After the item's last property, so its label stays first.
+    const last = props[props.length - 1]
+    edit = last ? { start: last.end, end: last.end, text: `, icon: ${JSON.stringify(key)}` } : { start: obj.start + 1, end: obj.start + 1, text: ` icon: ${JSON.stringify(key)} ` }
+  }
+  const out = apply(source, [edit])
+  return out === source ? null : out
+}
+
+/** What a direction says about a visual's look: its corners, its display face, its icons. */
 export interface VisualDirection {
   /** A length, as `readRadius` (designTokens.ts) states it: "0px", "14px". */
   radius?: string | null
@@ -305,6 +344,20 @@ export interface VisualDirection {
    * bolder one (`creativeLookFor`, by the ground it sits on).
    */
   creative?: boolean
+  /**
+   * Write an `iconStyle` on a visual that draws icons and does not say one —
+   * Phosphor's style for this direction (`iconStyleFor`). Without it a visual
+   * keeps the icons it drew before Phosphor.
+   */
+  icons?: boolean
+}
+
+/** Whether a visual draws icons: an item names one, or it is a pictogram (which draws people by default). */
+function drawsIcons(el: Visited): boolean {
+  if (literal(attrOf(el.opening, 'family')) === 'pictogram') return true
+  const value = el.docNode ? staticValue(el.docNode, el.consts) : NOT_DATA
+  const doc = value === NOT_DATA ? null : asDoc(value)
+  return !!doc && doc.items.some((it) => !!it && typeof it.icon === 'string' && it.icon.trim() !== '')
 }
 
 /**
@@ -319,7 +372,7 @@ export interface VisualDirection {
 export async function setVisualDirection(source: string, dir: VisualDirection): Promise<string | null> {
   const radius = typeof dir.radius === 'string' && /^\d+(?:\.\d+)?(?:px|rem)$/.test(dir.radius.trim()) ? dir.radius.trim() : null
   const face = typeof dir.headingFont === 'string' && /^[\p{L}\p{N} -]{1,48}$/u.test(dir.headingFont.trim()) ? dir.headingFont.trim() : null
-  if (!radius && !face && !dir.creative) return null
+  if (!radius && !face && !dir.creative && !dir.icons) return null
   const found = await visit(source)
   if (!found?.length) return null
   const edits: Edit[] = []
@@ -328,6 +381,9 @@ export async function setVisualDirection(source: string, dir: VisualDirection): 
     if (typeof at !== 'number') continue
     if (radius && !attrOf(el.opening, 'radius')) edits.push({ start: at, end: at, text: ` radius="${radius}"` })
     if (face && !attrOf(el.opening, 'headingFont')) edits.push({ start: at, end: at, text: ` headingFont="${face}"` })
+    if (dir.icons && !attrOf(el.opening, 'iconStyle') && drawsIcons(el)) {
+      edits.push({ start: at, end: at, text: ` iconStyle="${iconStyleFor({ radius, headingFont: face })}"` })
+    }
     if (dir.creative) {
       const lookAttr = attrOf(el.opening, 'look')
       const current = literal(lookAttr)

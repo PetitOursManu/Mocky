@@ -102,9 +102,8 @@ describe('the fonts reach every document a screen is drawn in', () => {
 
   it('the build copies them: prebuild runs the script, public/ becomes dist/', () => {
     const pkg = JSON.parse(read('package.json'))
-    expect(pkg.scripts.prebuild).toBe('npm run vendor:fonts')
-    expect(pkg.scripts.pretest).toBe('npm run vendor:fonts')
-    expect(pkg.scripts.predev).toBe('npm run vendor:fonts')
+    // The fonts first; Phosphor's icons (scripts/vendor-icons.mjs) ride the same hooks.
+    for (const hook of ['prebuild', 'pretest', 'predev']) expect(pkg.scripts[hook]).toMatch(/^npm run vendor:fonts(?: && |$)/)
     const docker = read('Dockerfile')
     // The builder installs devDependencies (plain `npm ci`) and then builds.
     expect(docker).toMatch(/RUN npm ci\n/)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeScreenVisual, dropVisualValues, findScreenVisuals, setDocFormat, setVisualDirection } from './read'
+import { changeScreenVisual, dropVisualValues, findScreenVisuals, setDocFormat, setVisualDirection, setVisualItemIcon } from './read'
 import { checkVisualFigures } from './check'
 
 const SCREEN = `export default function App() {
@@ -146,5 +146,38 @@ describe('Créatif, on the visuals', () => {
 
   it('changes nothing about the look in Normal mode', async () => {
     expect(await setVisualDirection(SCREEN, { creative: false })).toBeNull()
+  })
+})
+
+describe('icons, written without a model', () => {
+  const WITH_ICONS = SCREEN.replace('{ label: "Bénévoles", value: 38 }', '{ label: "Bénévoles", value: 38, icon: "Users" }')
+
+  it('writes an icon style on a visual that draws icons and says none', async () => {
+    const next = await setVisualDirection(WITH_ICONS, { icons: true })
+    expect(next).toContain('<Visual iconStyle="duotone"')
+    expect(await setVisualDirection(next!, { icons: true })).toBeNull()
+    // The direction decides which.
+    const bold = await setVisualDirection(WITH_ICONS, { icons: true, radius: '0px', headingFont: 'Archivo Black' })
+    expect(bold).toContain('iconStyle="fill"')
+  })
+
+  it('writes none on a visual that draws no icon', async () => {
+    expect(await setVisualDirection(SCREEN, { icons: true })).toBeNull()
+  })
+
+  it('switches the style from the dialog, and refuses a style it does not know', async () => {
+    const next = await changeScreenVisual(WITH_ICONS, 0, { iconStyle: 'thin' })
+    expect(next).toContain('<Visual iconStyle="thin"')
+    expect((await findScreenVisuals(next!))[0].iconStyle).toBe('thin')
+    expect(await changeScreenVisual(WITH_ICONS, 0, { iconStyle: 'light' as any })).toBeNull()
+  })
+
+  it('sets one item’s icon, replacing or adding it, and nothing else', async () => {
+    const replaced = await setVisualItemIcon(WITH_ICONS, 0, 1, 'HandHeart')
+    expect(replaced).toBe(WITH_ICONS.replace('icon: "Users"', 'icon: "hand-heart"'))
+    const added = await setVisualItemIcon(WITH_ICONS, 0, 0, 'student')
+    expect(added).toBe(WITH_ICONS.replace('unit: "élèves" }', 'unit: "élèves", icon: "student" }'))
+    expect(await setVisualItemIcon(WITH_ICONS, 0, 0, 'no-such-icon')).toBeNull()
+    expect(await setVisualItemIcon(WITH_ICONS, 0, 9, 'student')).toBeNull()
   })
 })

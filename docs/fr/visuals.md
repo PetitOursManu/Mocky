@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 0c8ce469bc15
+source_hash: d573e30600a1
 ---
 
 # Visuels
@@ -161,6 +161,31 @@ sous chaque option. Le même dialogue fait passer les cases de **Teintées** à
 Pour changer les mots, retouchez l’écran comme d’habitude : une phrase dans le
 composeur (« ajoute une étape après les tests », « passe-le en frise ») réécrit le
 contenu comme toute retouche, ou **Remplir…** change une valeur sans modèle.
+
+## Les icônes
+
+:::why
+Une icône par idée, c’est ce qui fait qu’un schéma se lit d’un coup d’œil ; et un
+jeu dessiné d’une seule main en plusieurs graisses permet aux icônes de suivre la
+page — une affiche en gras, une page éditoriale en trait fin — sans trois dessins
+différents côte à côte.
+:::
+
+Les icônes d’un visuel sont celles de [Phosphor](https://phosphoricons.com)
+(MIT) : environ 1 500, en cinq styles — **Trait**, **Fin**, **Gras**, **Plein**
+et **Deux tons**. La génération donne une icône à chaque élément, et Mocky choisit
+le style d’après la direction du projet : une police de titre épaisse ou des
+angles vifs donnent **Gras** ou **Plein**, une police fine ou à empattements
+**Fin**, tout le reste **Deux tons**.
+
+Dans **Visuel…**, la ligne **Icônes** change le style, et **Changer les icônes**
+liste les éléments : cliquez-en un, cherchez parmi les noms de Phosphor (en
+anglais : *heart*, *calendar*, *bus*) et choisissez. Rien n’est généré à nouveau.
+
+Un style est chargé la première fois qu’un visuel le dessine, puis gardé par le
+navigateur. Un visuel fait avant Phosphor garde ses anciennes icônes tant que
+vous ne choisissez pas de style. Un export de code emporte les icônes que ses
+écrans utilisent.
 
 ## Les chiffres
 

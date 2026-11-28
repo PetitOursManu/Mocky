@@ -205,7 +205,7 @@ export function isVisualVariant(v: unknown): v is VisualVariant {
 export interface VisualItem {
   label: string
   detail?: string
-  /** A name of the `Icon` namespace (snippets/Icons.ts). */
+  /** A Phosphor icon name (lib/visuals/icons.ts); the old `Icon` names still resolve. */
   icon?: string
   /** A figure TAKEN FROM THE TEXT — `numbers.ts` removes one it cannot find there. */
   value?: number

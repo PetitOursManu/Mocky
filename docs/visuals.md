@@ -152,6 +152,29 @@ To change the words, edit the screen as usual: a sentence in the composer ("add 
 step after testing", "make it a timeline") rewrites the content like any other
 edit, or **Fill…** changes a value without a model.
 
+## Icons
+
+:::why
+An icon per idea is what lets a diagram be read at a glance, and a set drawn by
+one hand in several weights lets the icons follow the page — a bold poster, a
+fine editorial page — without three different drawings side by side.
+:::
+
+A visual's icons are [Phosphor](https://phosphoricons.com)'s (MIT): about 1,500
+of them, in five styles — **Line**, **Thin**, **Bold**, **Filled** and
+**Duotone**. The generation gives each item an icon, and Mocky picks the style
+from your project's direction: a heavy display face or square corners give
+**Bold** or **Filled**, a light or serif face **Thin**, anything else
+**Duotone**.
+
+In **Visual…**, the **Icons** row switches the style, and **Change the icons**
+lists the items: click one, search Phosphor's names (in English: *heart*,
+*calendar*, *bus*) and pick. Nothing is generated again.
+
+A style is loaded the first time a visual draws it, then kept by the browser.
+A visual made before Phosphor keeps its old icons until you choose a style. A
+code export carries the icons its screens use.
+
 ## Figures
 
 :::why

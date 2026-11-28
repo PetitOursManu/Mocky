@@ -245,11 +245,26 @@ export function ornamentsJsx(): string {
 
 /**
  * src/components/ui/visuals.jsx — `<Visual family doc>`, a text as a diagram.
- * Plain React and the same layout arithmetic as in Mocky; its icons are the
- * exported icon pack's, imported here because in Mocky they are a global.
+ * Plain React and the same layout arithmetic as in Mocky; its old icons are
+ * the exported icon pack's, imported here because in Mocky they are a global.
+ *
+ * Its Phosphor icons (lib/visuals/icons.ts) are the ones the project's screens
+ * NAME, in the styles they draw them in, written into the file: in Mocky the
+ * frame loads a style from `/icons/`, which an exported project does not have.
+ * Phosphor is MIT; the notice travels with the data.
  */
-export function visualsJsx(): string {
-  return packJsx(VisualSource, VISUAL_EXPORTS, "import { Icon } from './icons'")
+export function visualsJsx(icons: Record<string, Record<string, string>> = {}): string {
+  const header = Object.keys(icons).length
+    ? `import { Icon } from './icons'
+
+/* Phosphor Icons (MIT, https://phosphoricons.com) — the icons these screens use. */
+const PHOSPHOR = ${JSON.stringify(icons)}
+if (typeof window !== 'undefined') {
+  window.MockyPhosphor = window.MockyPhosphor || {}
+  for (const style of Object.keys(PHOSPHOR)) window.MockyPhosphor[style] = Object.assign({}, window.MockyPhosphor[style], PHOSPHOR[style])
+}`
+    : "import { Icon } from './icons'"
+  return packJsx(VisualSource, VISUAL_EXPORTS, header)
 }
 
 /**
@@ -289,7 +304,7 @@ export interface UiFile {
  * not exist. `project.test.ts` derives the expected list from `CAPABILITIES`
  * instead of trusting this one.
  */
-export function uiFiles(opts: { three?: boolean; tegaki?: boolean } = {}): UiFile[] {
+export function uiFiles(opts: { three?: boolean; tegaki?: boolean; icons?: Record<string, Record<string, string>> } = {}): UiFile[] {
   const pack = (id: string, content: string, exports: readonly string[]): UiFile[] => [
     { path: `src/components/ui/${id}.jsx`, content },
     { path: `src/components/ui/${id}.d.ts`, content: packDts(exports) },
@@ -309,7 +324,7 @@ export function uiFiles(opts: { three?: boolean; tegaki?: boolean } = {}): UiFil
     ...pack('frames', framesJsx(), SHAPEFRAME_EXPORTS),
     ...pack('ornaments', ornamentsJsx(), ORNAMENT_EXPORTS),
     ...pack('handwriting', handwritingJsx(opts.tegaki === true), HANDWRITING_EXPORTS),
-    ...pack('visuals', visualsJsx(), VISUAL_EXPORTS),
+    ...pack('visuals', visualsJsx(opts.icons), VISUAL_EXPORTS),
     ...pack('flow', flowJsx(), FLOW_EXPORTS),
     ...pack('interact', interactJsx(), [...INTERACT_EXPORTS, ...INTERACT3D_EXPORTS]),
   ]

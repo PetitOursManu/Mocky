@@ -1,0 +1,29 @@
+var PALETTE = ['#2647A7', '#F04624', '#28945B', '#E0A800'];
+var state = { look: 'flat', variant: 'soft', motion: 'none', iconStyle: 'duotone' };
+var roots = [];
+function token(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function renderAll() {
+  var ground = token('--card') || '#ffffff', ink = token('--fg') || '#141416';
+  document.querySelectorAll('.mount').forEach(function (el, i) {
+    if (!roots[i]) roots[i] = ReactDOM.createRoot(el);
+    var fam = el.getAttribute('data-family');
+    // A new key on a motion change: the entrance plays again, on screen.
+    roots[i].render(React.createElement(Visual, {
+      key: fam + '-' + state.motion, family: fam, doc: SAMPLES[fam], colors: PALETTE, ink: ink, ground: ground,
+      look: state.look, variant: state.variant, motion: state.motion, iconStyle: state.iconStyle || undefined,
+    }));
+  });
+}
+document.querySelectorAll('.seg').forEach(function (seg) {
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    state[seg.getAttribute('data-ctl')] = b.getAttribute('data-v');
+    seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    renderAll();
+  });
+});
+// Follow the viewer's theme: the visuals measure their ink against the card.
+try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll); } catch (e) {}
+new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+renderAll();

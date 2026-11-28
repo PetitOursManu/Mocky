@@ -1,0 +1,497 @@
+<meta charset="utf-8">
+<title>Schémas de Mocky</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Mocky's own surfaces and lime, a gallery of specimens on a quiet ground. */
+:root {
+  --bg: #ececef; --card: #ffffff; --line: #d6d6dc; --fg: #141416; --muted: #55555e; --faint: #69697a;
+  --accent: #547800; --accent-ink: #4a6a00; --on-accent: #ffffff; --sel: #eaf5c8;
+  --sans: 'Inter', ui-sans-serif, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b0b0d; --card: #121214; --line: #2b2b31; --fg: #efeff2; --muted: #a0a0aa; --faint: #85858f;
+  --accent: #d4ff46; --accent-ink: #d4ff46; --on-accent: #100e15; --sel: #242918; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0b0b0d; --card: #121214; --line: #2b2b31; --fg: #efeff2; --muted: #a0a0aa; --faint: #85858f;
+  --accent: #d4ff46; --accent-ink: #d4ff46; --on-accent: #100e15; --sel: #242918; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.kicker { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); margin: 0; }
+h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.05; letter-spacing: -.03em; margin: 10px 0 12px; text-wrap: balance; }
+.lede { max-width: 66ch; color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0; }
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin: 28px 0 8px; padding: 12px;
+  display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 12px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.ctl { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.ctl-label { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
+.seg button { font: 500 13px/1 var(--sans); color: var(--muted); background: none; border: 0; border-radius: 7px; padding: 7px 10px; cursor: pointer; }
+.seg button:hover { color: var(--fg); }
+.seg button[aria-pressed="true"] { background: var(--sel); color: var(--accent-ink); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.note { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--faint); }
+.index { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; }
+.index li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-size: 13px; }
+.index li span { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); min-width: 13ch; }
+.index a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+.index a:hover { color: var(--fg); border-color: var(--accent); }
+.group { margin-top: 48px; }
+.group h2 { font-size: 20px; letter-spacing: -.01em; margin: 0 0 16px; display: flex; align-items: baseline; gap: 10px; }
+.count { font: 500 12px/1 var(--mono); color: var(--faint); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; scroll-margin-top: 120px; }
+.card header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.card h3 { margin: 0; font-size: 16px; }
+.card code { font: 500 11px/1 var(--mono); color: var(--faint); }
+.card p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.stage { position: relative; aspect-ratio: 16 / 10; max-width: 100%; overflow: hidden; }
+.mount { position: absolute; inset: 0; }
+@media (max-width: 640px) { .controls { position: static; } .stage { aspect-ratio: 4 / 3; } }
+footer { margin-top: 56px; font-size: 12px; color: var(--faint); line-height: 1.6; max-width: 70ch; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <p class="kicker">Mocky · Visuels</p>
+  <h1>Les schémas de Mocky</h1>
+  <p class="lede">Chaque famille dessinée par le vrai composant <code>&lt;Visual&gt;</code>, avec un exemple sur un même sujet : le festival Plein Son. Le modèle choisit la famille et écrit le contenu ; la mise en page, les tailles de texte et les contrastes sont calculés par Mocky. Changez le rendu, les cases ou l’animation : toute la page se redessine.</p>
+
+  <div class="controls">
+    
+  <div class="ctl">
+    <span class="ctl-label" id="look-label">Rendu</span>
+    <div class="seg" role="group" aria-labelledby="look-label" data-ctl="look">
+      <button type="button" data-v="flat" aria-pressed="true">Plat</button><button type="button" data-v="raised" aria-pressed="false">Relief</button><button type="button" data-v="block" aria-pressed="false">3D</button><button type="button" data-v="glass" aria-pressed="false">Verre</button><button type="button" data-v="gradient" aria-pressed="false">Dégradé</button><button type="button" data-v="neon" aria-pressed="false">Néon</button>
+    </div>
+  </div>
+    
+  <div class="ctl">
+    <span class="ctl-label" id="variant-label">Cases</span>
+    <div class="seg" role="group" aria-labelledby="variant-label" data-ctl="variant">
+      <button type="button" data-v="soft" aria-pressed="true">Teintées</button><button type="button" data-v="solid" aria-pressed="false">Pleines</button><button type="button" data-v="outline" aria-pressed="false">Contour</button>
+    </div>
+  </div>
+    
+  <div class="ctl">
+    <span class="ctl-label" id="motion-label">Animation</span>
+    <div class="seg" role="group" aria-labelledby="motion-label" data-ctl="motion">
+      <button type="button" data-v="none" aria-pressed="true">Aucune</button><button type="button" data-v="reveal" aria-pressed="false">Apparition</button><button type="button" data-v="flow" aria-pressed="false">Flux</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="ctl-label" id="icon-label">Icônes</span>
+    <div class="seg" role="group" aria-labelledby="icon-label" data-ctl="iconStyle">
+      <button type="button" data-v="" aria-pressed="false">Anciennes</button><button type="button" data-v="line" aria-pressed="false">Trait</button><button type="button" data-v="thin" aria-pressed="false">Fin</button><button type="button" data-v="bold" aria-pressed="false">Gras</button><button type="button" data-v="fill" aria-pressed="false">Plein</button><button type="button" data-v="duotone" aria-pressed="true">Deux tons</button>
+    </div>
+  </div>
+    <p class="note">Le verre et le néon sont faits pour un fond sombre. L’animation ne se joue que sur une page web, à l’arrivée à l’écran.</p>
+  </div>
+
+  <ul class="index" aria-label="Toutes les familles"><li><span>Suites et parcours</span><a href="#steps">Étapes</a><a href="#cycle">Cycle</a><a href="#timeline">Frise</a><a href="#snake">Serpentin</a><a href="#staircase">Escalier</a><a href="#roadmap">Feuille de route</a><a href="#winding-road">Route sinueuse</a><a href="#switchback">Route en lacets</a><a href="#gantt">Gantt</a><a href="#flow">Logigramme</a><a href="#decision-tree">Arbre de décision</a><a href="#user-journey">Parcours client</a></li><li><span>Structures et listes</span><a href="#pyramid">Pyramide</a><a href="#tree">Arbre</a><a href="#onion">Oignon</a><a href="#layers">Pile de couches</a><a href="#hub">Moyeu</a><a href="#mindmap">Carte mentale</a><a href="#concept-map">Carte conceptuelle</a><a href="#card-grid">Grille de cartes</a><a href="#zigzag">Liste alternée</a><a href="#checklist">Liste à cocher</a><a href="#kanban">Kanban</a></li><li><span>Comparer et décider</span><a href="#comparison">Comparaison</a><a href="#pros-cons">Pour et contre</a><a href="#comparison-table">Tableau comparatif</a><a href="#before-after">Avant / après</a><a href="#matrix">Matrice</a><a href="#quadrant-chart">Positionnement</a><a href="#swot">SWOT</a><a href="#force-field">Champ de forces</a><a href="#venn">Venn</a><a href="#equation">Équation</a><a href="#converging">Convergence</a><a href="#diverging">Divergence</a><a href="#fishbone">Arête de poisson</a></li><li><span>Chiffres</span><a href="#stats">Chiffres clés</a><a href="#bars">Barres</a><a href="#columns">Histogramme</a><a href="#line">Courbe</a><a href="#donut">Anneau</a><a href="#treemap">Treemap</a><a href="#radar">Radar</a><a href="#progress">Jauges</a><a href="#pictogram">Pictogramme</a><a href="#funnel">Entonnoir</a></li></ul>
+
+  
+  <section class="group" aria-labelledby="g0">
+    <h2 id="g0">Suites et parcours <span class="count">12</span></h2>
+    <div class="grid">
+      
+      <article class="card" id="steps">
+        <header>
+          <h3>Étapes</h3>
+          <code>steps</code>
+        </header>
+        <p>Un processus dans l’ordre</p>
+        <div class="stage"><div class="mount" data-family="steps"></div></div>
+      </article>
+      <article class="card" id="cycle">
+        <header>
+          <h3>Cycle</h3>
+          <code>cycle</code>
+        </header>
+        <p>Un processus qui revient à son début</p>
+        <div class="stage"><div class="mount" data-family="cycle"></div></div>
+      </article>
+      <article class="card" id="timeline">
+        <header>
+          <h3>Frise</h3>
+          <code>timeline</code>
+        </header>
+        <p>Des dates ou des phases</p>
+        <div class="stage"><div class="mount" data-family="timeline"></div></div>
+      </article>
+      <article class="card" id="snake">
+        <header>
+          <h3>Serpentin</h3>
+          <code>snake</code>
+        </header>
+        <p>Un long processus en rangées qui tournent</p>
+        <div class="stage"><div class="mount" data-family="snake"></div></div>
+      </article>
+      <article class="card" id="staircase">
+        <header>
+          <h3>Escalier</h3>
+          <code>staircase</code>
+        </header>
+        <p>Une progression qui monte</p>
+        <div class="stage"><div class="mount" data-family="staircase"></div></div>
+      </article>
+      <article class="card" id="roadmap">
+        <header>
+          <h3>Feuille de route</h3>
+          <code>roadmap</code>
+        </header>
+        <p>Des jalons sur une route</p>
+        <div class="stage"><div class="mount" data-family="roadmap"></div></div>
+      </article>
+      <article class="card" id="winding-road">
+        <header>
+          <h3>Route sinueuse</h3>
+          <code>winding-road</code>
+        </header>
+        <p>Des jalons sur une route qui serpente</p>
+        <div class="stage"><div class="mount" data-family="winding-road"></div></div>
+      </article>
+      <article class="card" id="switchback">
+        <header>
+          <h3>Route en lacets</h3>
+          <code>switchback</code>
+        </header>
+        <p>De grands virages, du haut au bas</p>
+        <div class="stage"><div class="mount" data-family="switchback"></div></div>
+      </article>
+      <article class="card" id="gantt">
+        <header>
+          <h3>Gantt</h3>
+          <code>gantt</code>
+        </header>
+        <p>Un planning avec des durées</p>
+        <div class="stage"><div class="mount" data-family="gantt"></div></div>
+      </article>
+      <article class="card" id="flow">
+        <header>
+          <h3>Logigramme</h3>
+          <code>flow</code>
+        </header>
+        <p>Des chemins, des choix, des retours</p>
+        <div class="stage"><div class="mount" data-family="flow"></div></div>
+      </article>
+      <article class="card" id="decision-tree">
+        <header>
+          <h3>Arbre de décision</h3>
+          <code>decision-tree</code>
+        </header>
+        <p>Des questions oui/non jusqu’aux issues</p>
+        <div class="stage"><div class="mount" data-family="decision-tree"></div></div>
+      </article>
+      <article class="card" id="user-journey">
+        <header>
+          <h3>Parcours client</h3>
+          <code>user-journey</code>
+        </header>
+        <p>Les étapes et ce qu’on ressent</p>
+        <div class="stage"><div class="mount" data-family="user-journey"></div></div>
+      </article>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="g1">
+    <h2 id="g1">Structures et listes <span class="count">11</span></h2>
+    <div class="grid">
+      
+      <article class="card" id="pyramid">
+        <header>
+          <h3>Pyramide</h3>
+          <code>pyramid</code>
+        </header>
+        <p>Une hiérarchie, le sommet d’abord</p>
+        <div class="stage"><div class="mount" data-family="pyramid"></div></div>
+      </article>
+      <article class="card" id="tree">
+        <header>
+          <h3>Arbre</h3>
+          <code>tree</code>
+        </header>
+        <p>Une hiérarchie qui se ramifie</p>
+        <div class="stage"><div class="mount" data-family="tree"></div></div>
+      </article>
+      <article class="card" id="onion">
+        <header>
+          <h3>Oignon</h3>
+          <code>onion</code>
+        </header>
+        <p>Des couches autour d’un cœur</p>
+        <div class="stage"><div class="mount" data-family="onion"></div></div>
+      </article>
+      <article class="card" id="layers">
+        <header>
+          <h3>Pile de couches</h3>
+          <code>layers</code>
+        </header>
+        <p>Une architecture, couche par couche</p>
+        <div class="stage"><div class="mount" data-family="layers"></div></div>
+      </article>
+      <article class="card" id="hub">
+        <header>
+          <h3>Moyeu</h3>
+          <code>hub</code>
+        </header>
+        <p>Une idée centrale et ce qui l’entoure</p>
+        <div class="stage"><div class="mount" data-family="hub"></div></div>
+      </article>
+      <article class="card" id="mindmap">
+        <header>
+          <h3>Carte mentale</h3>
+          <code>mindmap</code>
+        </header>
+        <p>Un sujet, ses branches et leurs points</p>
+        <div class="stage"><div class="mount" data-family="mindmap"></div></div>
+      </article>
+      <article class="card" id="concept-map">
+        <header>
+          <h3>Carte conceptuelle</h3>
+          <code>concept-map</code>
+        </header>
+        <p>Des notions et leurs liens nommés</p>
+        <div class="stage"><div class="mount" data-family="concept-map"></div></div>
+      </article>
+      <article class="card" id="card-grid">
+        <header>
+          <h3>Grille de cartes</h3>
+          <code>card-grid</code>
+        </header>
+        <p>Des points égaux, avec icônes</p>
+        <div class="stage"><div class="mount" data-family="card-grid"></div></div>
+      </article>
+      <article class="card" id="zigzag">
+        <header>
+          <h3>Liste alternée</h3>
+          <code>zigzag</code>
+        </header>
+        <p>Des points clés, à gauche puis à droite</p>
+        <div class="stage"><div class="mount" data-family="zigzag"></div></div>
+      </article>
+      <article class="card" id="checklist">
+        <header>
+          <h3>Liste à cocher</h3>
+          <code>checklist</code>
+        </header>
+        <p>Des choses à faire ou à avoir</p>
+        <div class="stage"><div class="mount" data-family="checklist"></div></div>
+      </article>
+      <article class="card" id="kanban">
+        <header>
+          <h3>Kanban</h3>
+          <code>kanban</code>
+        </header>
+        <p>Le travail par statut</p>
+        <div class="stage"><div class="mount" data-family="kanban"></div></div>
+      </article>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="g2">
+    <h2 id="g2">Comparer et décider <span class="count">13</span></h2>
+    <div class="grid">
+      
+      <article class="card" id="comparison">
+        <header>
+          <h3>Comparaison</h3>
+          <code>comparison</code>
+        </header>
+        <p>Deux ou trois options point par point</p>
+        <div class="stage"><div class="mount" data-family="comparison"></div></div>
+      </article>
+      <article class="card" id="pros-cons">
+        <header>
+          <h3>Pour et contre</h3>
+          <code>pros-cons</code>
+        </header>
+        <p>Avantages et inconvénients</p>
+        <div class="stage"><div class="mount" data-family="pros-cons"></div></div>
+      </article>
+      <article class="card" id="comparison-table">
+        <header>
+          <h3>Tableau comparatif</h3>
+          <code>comparison-table</code>
+        </header>
+        <p>Des options × des critères</p>
+        <div class="stage"><div class="mount" data-family="comparison-table"></div></div>
+      </article>
+      <article class="card" id="before-after">
+        <header>
+          <h3>Avant / après</h3>
+          <code>before-after</code>
+        </header>
+        <p>Un changement d’un état à l’autre</p>
+        <div class="stage"><div class="mount" data-family="before-after"></div></div>
+      </article>
+      <article class="card" id="matrix">
+        <header>
+          <h3>Matrice</h3>
+          <code>matrix</code>
+        </header>
+        <p>Une grille 2 × 2 et ses deux axes</p>
+        <div class="stage"><div class="mount" data-family="matrix"></div></div>
+      </article>
+      <article class="card" id="quadrant-chart">
+        <header>
+          <h3>Positionnement</h3>
+          <code>quadrant-chart</code>
+        </header>
+        <p>Des éléments placés sur deux axes</p>
+        <div class="stage"><div class="mount" data-family="quadrant-chart"></div></div>
+      </article>
+      <article class="card" id="swot">
+        <header>
+          <h3>SWOT</h3>
+          <code>swot</code>
+        </header>
+        <p>Forces, faiblesses, opportunités, menaces</p>
+        <div class="stage"><div class="mount" data-family="swot"></div></div>
+      </article>
+      <article class="card" id="force-field">
+        <header>
+          <h3>Champ de forces</h3>
+          <code>force-field</code>
+        </header>
+        <p>Les forces pour et contre</p>
+        <div class="stage"><div class="mount" data-family="force-field"></div></div>
+      </article>
+      <article class="card" id="venn">
+        <header>
+          <h3>Venn</h3>
+          <code>venn</code>
+        </header>
+        <p>Des ensembles et ce qu’ils partagent</p>
+        <div class="stage"><div class="mount" data-family="venn"></div></div>
+      </article>
+      <article class="card" id="equation">
+        <header>
+          <h3>Équation</h3>
+          <code>equation</code>
+        </header>
+        <p>A + B = C</p>
+        <div class="stage"><div class="mount" data-family="equation"></div></div>
+      </article>
+      <article class="card" id="converging">
+        <header>
+          <h3>Convergence</h3>
+          <code>converging</code>
+        </header>
+        <p>Plusieurs causes, un résultat</p>
+        <div class="stage"><div class="mount" data-family="converging"></div></div>
+      </article>
+      <article class="card" id="diverging">
+        <header>
+          <h3>Divergence</h3>
+          <code>diverging</code>
+        </header>
+        <p>Une source, plusieurs effets</p>
+        <div class="stage"><div class="mount" data-family="diverging"></div></div>
+      </article>
+      <article class="card" id="fishbone">
+        <header>
+          <h3>Arête de poisson</h3>
+          <code>fishbone</code>
+        </header>
+        <p>Les causes d’un problème</p>
+        <div class="stage"><div class="mount" data-family="fishbone"></div></div>
+      </article>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="g3">
+    <h2 id="g3">Chiffres <span class="count">10</span></h2>
+    <div class="grid">
+      
+      <article class="card" id="stats">
+        <header>
+          <h3>Chiffres clés</h3>
+          <code>stats</code>
+        </header>
+        <p>Quelques chiffres et ce qu’ils mesurent</p>
+        <div class="stage"><div class="mount" data-family="stats"></div></div>
+      </article>
+      <article class="card" id="bars">
+        <header>
+          <h3>Barres</h3>
+          <code>bars</code>
+        </header>
+        <p>Des quantités à comparer</p>
+        <div class="stage"><div class="mount" data-family="bars"></div></div>
+      </article>
+      <article class="card" id="columns">
+        <header>
+          <h3>Histogramme</h3>
+          <code>columns</code>
+        </header>
+        <p>Des quantités en colonnes</p>
+        <div class="stage"><div class="mount" data-family="columns"></div></div>
+      </article>
+      <article class="card" id="line">
+        <header>
+          <h3>Courbe</h3>
+          <code>line</code>
+        </header>
+        <p>Une tendance dans le temps</p>
+        <div class="stage"><div class="mount" data-family="line"></div></div>
+      </article>
+      <article class="card" id="donut">
+        <header>
+          <h3>Anneau</h3>
+          <code>donut</code>
+        </header>
+        <p>Les parts d’un tout</p>
+        <div class="stage"><div class="mount" data-family="donut"></div></div>
+      </article>
+      <article class="card" id="treemap">
+        <header>
+          <h3>Treemap</h3>
+          <code>treemap</code>
+        </header>
+        <p>Les parts d’un tout, à l’échelle</p>
+        <div class="stage"><div class="mount" data-family="treemap"></div></div>
+      </article>
+      <article class="card" id="radar">
+        <header>
+          <h3>Radar</h3>
+          <code>radar</code>
+        </header>
+        <p>Un profil sur plusieurs axes</p>
+        <div class="stage"><div class="mount" data-family="radar"></div></div>
+      </article>
+      <article class="card" id="progress">
+        <header>
+          <h3>Jauges</h3>
+          <code>progress</code>
+        </header>
+        <p>Des taux d’atteinte</p>
+        <div class="stage"><div class="mount" data-family="progress"></div></div>
+      </article>
+      <article class="card" id="pictogram">
+        <header>
+          <h3>Pictogramme</h3>
+          <code>pictogram</code>
+        </header>
+        <p>« 7 sur 10 » en icônes</p>
+        <div class="stage"><div class="mount" data-family="pictogram"></div></div>
+      </article>
+      <article class="card" id="funnel">
+        <header>
+          <h3>Entonnoir</h3>
+          <code>funnel</code>
+        </header>
+        <p>Ce qui se réduit d’étape en étape</p>
+        <div class="stage"><div class="mount" data-family="funnel"></div></div>
+      </article>
+    </div>
+  </section>
+
+  <footer>Les couleurs des exemples viennent de la direction du flyer Plein Son (corail, bleu scène, vert prairie, soleil). Dans Mocky, un visuel prend les couleurs du projet ; le menu « Visuel… » d’un écran change la famille, le rendu, les cases et l’animation sans nouvelle génération.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+/*@@SCRIPT@@*/
+</script>

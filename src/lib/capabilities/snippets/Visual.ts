@@ -1,5 +1,6 @@
 import { VISUAL_BOUNDS, VISUAL_FAMILIES } from '../../visuals/families'
 import { PAGE_FORMAT_IDS, typeFloorFor } from '../../pageFormats'
+import { ICON_ALIASES, VISUAL_ICON_STYLES } from '../../visuals/icons'
 
 /** The type floor of every page format, by id: the document's own rule (pageFormats.ts). */
 const FLOORS = Object.fromEntries(PAGE_FORMAT_IDS.map((id) => [id, typeFloorFor(id)]))
@@ -1295,6 +1296,72 @@ function mockyVisualFace(v) {
   return typeof v === 'string' && /^[\\p{L}\\p{N} -]{1,48}$/u.test(v.trim()) ? '"' + v.trim() + '", ui-sans-serif, system-ui, sans-serif' : undefined;
 }
 
+/*
+ * Phosphor's icons (MIT, https://phosphoricons.com), in the style \`iconStyle\`
+ * names — lib/visuals/icons.ts. The path data is one script per style under
+ * /icons/ (scripts/vendor-icons.mjs), loaded here the first time a visual
+ * needs it: the frame's CSP refuses fetch, and putting 1,512 icons in every
+ * preview to draw a dozen would make every visual a megabyte. The space an
+ * icon takes is reserved by the layout whether or not the file has arrived, so
+ * its arrival redraws nothing but the icon. On a still path (a capture, "Sans
+ * animation") the load holds \`__mockyStillPending\`, as the handwriting fonts do.
+ *
+ * With NO \`iconStyle\`, a name the old \`Icon\` namespace knows is drawn by it,
+ * exactly as before: a screen made before Phosphor keeps its icons. Any other
+ * name is drawn by Phosphor's line style — before, it drew an empty slot.
+ */
+var MOCKY_VISUAL_ICON_STYLES = ${JSON.stringify(VISUAL_ICON_STYLES)};
+var MOCKY_VISUAL_ICON_ALIASES = ${JSON.stringify(ICON_ALIASES)};
+var mockyVisualIconWaits = {};
+function mockyVisualIconSet(style) {
+  try { var d = window.MockyPhosphor; return (d && d[style]) || null; } catch (err) { return null; }
+}
+function mockyVisualIconKey(name, set) {
+  if (typeof name !== 'string' || !name.trim()) return '';
+  var k = name.trim().replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Za-z])([0-9])/g, '$1-$2').replace(/[\\s_]+/g, '-').toLowerCase();
+  if (set && set[k]) return k;
+  return MOCKY_VISUAL_ICON_ALIASES[k] || MOCKY_VISUAL_ICON_ALIASES[k.replace(/-(\\d)/g, '$1')] || k;
+}
+function mockyVisualLegacyIcon(name) {
+  return typeof Icon !== 'undefined' && Icon && typeof name === 'string' && name && typeof Icon[name] === 'function' ? Icon[name] : null;
+}
+/** The style this visual has to load, or '' when it draws no Phosphor icon. */
+function mockyVisualIconNeed(doc, style, family) {
+  var items = doc && Array.isArray(doc.items) ? doc.items : [];
+  // A pictogram draws 'Users' for an item that names no icon.
+  var any = family === 'pictogram', legacyMiss = false;
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    if (!it || typeof it.icon !== 'string' || !it.icon) continue;
+    any = true;
+    if (!mockyVisualLegacyIcon(it.icon)) legacyMiss = true;
+  }
+  if (style) return any ? style : '';
+  return legacyMiss ? 'line' : '';
+}
+function mockyVisualIconLoad(style, done) {
+  if (mockyVisualIconSet(style)) { done(); return; }
+  var waits = mockyVisualIconWaits[style];
+  if (waits === 'failed') { done(); return; }
+  if (waits) { waits.push(done); return; }
+  waits = mockyVisualIconWaits[style] = [done];
+  var held = mockyVisualStill();
+  if (held) { try { window.__mockyStillPending = (window.__mockyStillPending || 0) + 1; } catch (err) {} }
+  var settle = function (ok) {
+    if (held) { held = false; try { window.__mockyStillPending = Math.max(0, (window.__mockyStillPending || 0) - 1); } catch (err) {} }
+    mockyVisualIconWaits[style] = ok ? null : 'failed';
+    for (var i = 0; i < waits.length; i++) { try { waits[i](); } catch (err) {} }
+  };
+  try {
+    var tag = document.createElement('script');
+    tag.src = '/icons/phosphor-' + style + '.js';
+    tag.async = true;
+    tag.onload = function () { settle(!!mockyVisualIconSet(style)); };
+    tag.onerror = function () { settle(false); };
+    document.head.appendChild(tag);
+  } catch (err) { settle(false); }
+}
+
 function Visual(props) {
   var p = props || {};
   var e = React.createElement;
@@ -1355,6 +1422,17 @@ function Visual(props) {
     ro.observe(el);
     return function () { ro.disconnect(); };
   }, []);
+
+  // The icons' style, and the file it needs — a hook before any return, every render.
+  var iconStyle = MOCKY_VISUAL_ICON_STYLES.indexOf(p.iconStyle) >= 0 ? p.iconStyle : '';
+  var iconNeed = mockyVisualIconNeed(p.doc, iconStyle, p.family);
+  var iconTick = React.useState(0);
+  React.useEffect(function () {
+    if (!iconNeed || mockyVisualIconSet(iconNeed)) return undefined;
+    var live = true;
+    mockyVisualIconLoad(iconNeed, function () { if (live) iconTick[1](function (n) { return n + 1; }); });
+    return function () { live = false; };
+  }, [iconNeed]);
 
   var W = size[0], H = size[1];
   var look = ['raised', 'block', 'glass', 'gradient', 'neon'].indexOf(p.look) >= 0 ? p.look : 'flat';
@@ -1430,8 +1508,17 @@ function Visual(props) {
     return rpx == null ? Math.min(u * 0.8, nd.h / 4, nd.w / 4) : Math.min(rpx, nd.h / 2, nd.w / 2);
   }
   function iconOf(name, sz, color) {
-    var Ico = typeof Icon !== 'undefined' && Icon && name ? Icon[name] : null;
-    return Ico ? e(Ico, { size: sz, strokeWidth: 2, style: { color: color, width: sz, height: sz, display: 'block' } }) : null;
+    var Ico = iconStyle ? null : mockyVisualLegacyIcon(name);
+    if (Ico) return e(Ico, { size: sz, strokeWidth: 2, style: { color: color, width: sz, height: sz, display: 'block' } });
+    var set = mockyVisualIconSet(iconStyle || 'line');
+    var key = set ? mockyVisualIconKey(name, set) : '';
+    var inner = key && set[key];
+    if (!inner) return null;
+    return e('svg', {
+      xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 256 256', width: sz, height: sz, fill: color, 'aria-hidden': 'true',
+      'data-mocky-icon': key, style: { color: color, width: sz, height: sz, display: 'block' },
+      dangerouslySetInnerHTML: { __html: inner },
+    });
   }
 
   var children = [];

@@ -1,0 +1,1218 @@
+{
+  "steps": {
+    "title": "Venir au festival",
+    "items": [
+      {
+        "label": "Réserver",
+        "detail": "Billet en ligne ou à l’entrée",
+        "icon": "Ticket"
+      },
+      {
+        "label": "Recevoir le billet",
+        "detail": "Un QR code par e-mail",
+        "icon": "Mail"
+      },
+      {
+        "label": "Venir au parc",
+        "detail": "Navette depuis la gare",
+        "icon": "Bus"
+      },
+      {
+        "label": "Profiter",
+        "detail": "Trois scènes jusqu’à minuit",
+        "icon": "Music"
+      }
+    ]
+  },
+  "cycle": {
+    "title": "Une année de festival",
+    "items": [
+      {
+        "label": "Programmer",
+        "detail": "Choisir les artistes",
+        "icon": "users-three"
+      },
+      {
+        "label": "Annoncer",
+        "detail": "Affiches et réseaux",
+        "icon": "megaphone"
+      },
+      {
+        "label": "Accueillir",
+        "detail": "Le jour J",
+        "icon": "tent"
+      },
+      {
+        "label": "Bilan",
+        "detail": "Écouter le public",
+        "icon": "chat-circle"
+      }
+    ]
+  },
+  "timeline": {
+    "title": "Le samedi 20 juin",
+    "items": [
+      {
+        "label": "14 h",
+        "detail": "Ouverture des portes",
+        "icon": "door-open"
+      },
+      {
+        "label": "16 h",
+        "detail": "Fanfare des Quais",
+        "icon": "music-notes"
+      },
+      {
+        "label": "18 h",
+        "detail": "Scène découverte",
+        "icon": "star"
+      },
+      {
+        "label": "21 h",
+        "detail": "Tête d’affiche",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "23 h 30",
+        "detail": "DJ set de clôture",
+        "icon": "vinyl-record"
+      }
+    ]
+  },
+  "funnel": {
+    "title": "De l’affiche au billet",
+    "items": [
+      {
+        "label": "Ont vu l’affiche",
+        "value": 12000,
+        "icon": "eye"
+      },
+      {
+        "label": "Ont visité le site",
+        "value": 4800,
+        "icon": "globe"
+      },
+      {
+        "label": "Ont ouvert la billetterie",
+        "value": 1900,
+        "icon": "ticket"
+      },
+      {
+        "label": "Ont acheté un billet",
+        "value": 1500,
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "pyramid": {
+    "title": "L’affiche du samedi",
+    "items": [
+      {
+        "label": "Tête d’affiche",
+        "detail": "Grande scène, 21 h",
+        "icon": "crown"
+      },
+      {
+        "label": "Trois groupes confirmés",
+        "detail": "Scène du parc",
+        "icon": "users-three"
+      },
+      {
+        "label": "Scène découverte",
+        "detail": "Six jeunes talents",
+        "icon": "sparkle"
+      },
+      {
+        "label": "Fanfares et DJ",
+        "detail": "Toute la journée",
+        "icon": "music-note"
+      }
+    ]
+  },
+  "comparison": {
+    "title": "Choisir son pass",
+    "items": [
+      {
+        "label": "Pass journée",
+        "detail": "12 €",
+        "children": [
+          "Accès aux trois scènes",
+          "Navette comprise",
+          "Sortie définitive"
+        ],
+        "icon": "sun"
+      },
+      {
+        "label": "Pass soirée",
+        "detail": "8 € après 19 h",
+        "children": [
+          "Têtes d’affiche",
+          "Navette du retour",
+          "Gobelet offert"
+        ],
+        "icon": "moon"
+      }
+    ]
+  },
+  "pros-cons": {
+    "title": "Un festival sans voitures ?",
+    "items": [
+      {
+        "label": "Pour",
+        "children": [
+          "Moins de bruit pour les riverains",
+          "Bilan carbone réduit",
+          "Navettes gratuites"
+        ],
+        "icon": "thumbs-up"
+      },
+      {
+        "label": "Contre",
+        "children": [
+          "Accès plus long",
+          "Navettes à organiser"
+        ],
+        "icon": "thumbs-down"
+      }
+    ]
+  },
+  "matrix": {
+    "title": "Où mettre l’effort",
+    "axes": {
+      "x": "Coût",
+      "y": "Effet sur le public"
+    },
+    "items": [
+      {
+        "label": "Navettes",
+        "detail": "Effet fort, coût élevé",
+        "icon": "bus"
+      },
+      {
+        "label": "Fontaines à eau",
+        "detail": "Effet fort, coût faible",
+        "icon": "drop"
+      },
+      {
+        "label": "Écrans géants",
+        "detail": "Effet faible, coût élevé",
+        "icon": "monitor"
+      },
+      {
+        "label": "Fléchage",
+        "detail": "Effet faible, coût faible",
+        "icon": "signpost"
+      }
+    ]
+  },
+  "hub": {
+    "title": "Autour de la scène",
+    "items": [
+      {
+        "label": "Plein Son",
+        "emphasis": true,
+        "icon": "music-notes"
+      },
+      {
+        "label": "Restauration",
+        "detail": "Producteurs locaux",
+        "icon": "fork-knife"
+      },
+      {
+        "label": "Espace enfants",
+        "detail": "Ateliers et casques",
+        "icon": "baby"
+      },
+      {
+        "label": "Point infos",
+        "detail": "Objets trouvés",
+        "icon": "info"
+      },
+      {
+        "label": "Bar",
+        "detail": "Gobelets consignés",
+        "icon": "beer-stein"
+      }
+    ]
+  },
+  "mindmap": {
+    "title": "Organiser Plein Son",
+    "items": [
+      {
+        "label": "Artistes",
+        "children": [
+          "Contrats",
+          "Fiches techniques"
+        ],
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "Public",
+        "children": [
+          "Billetterie",
+          "Accessibilité"
+        ],
+        "icon": "users"
+      },
+      {
+        "label": "Site",
+        "children": [
+          "Scènes",
+          "Sécurité"
+        ],
+        "icon": "map-trifold"
+      },
+      {
+        "label": "Communication",
+        "children": [
+          "Affiches",
+          "Réseaux"
+        ],
+        "icon": "megaphone"
+      }
+    ]
+  },
+  "flow": {
+    "title": "L’entrée sur le site",
+    "items": [
+      {
+        "label": "Arrivée",
+        "icon": "person-simple-walk"
+      },
+      {
+        "label": "Billet valide ?",
+        "icon": "question"
+      },
+      {
+        "label": "Contrôle des sacs",
+        "icon": "backpack"
+      },
+      {
+        "label": "Billetterie sur place",
+        "icon": "ticket"
+      },
+      {
+        "label": "Entrée",
+        "icon": "door-open"
+      }
+    ],
+    "relations": [
+      {
+        "from": 0,
+        "to": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "label": "oui"
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "label": "non"
+      },
+      {
+        "from": 3,
+        "to": 2
+      },
+      {
+        "from": 2,
+        "to": 4
+      }
+    ]
+  },
+  "stats": {
+    "title": "Plein Son en chiffres",
+    "items": [
+      {
+        "label": "artistes",
+        "value": 12,
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "scènes",
+        "value": 3,
+        "icon": "speaker-high"
+      },
+      {
+        "label": "places",
+        "value": 4500,
+        "icon": "users-three"
+      },
+      {
+        "label": "l’entrée",
+        "value": 12,
+        "unit": "€",
+        "icon": "currency-eur"
+      }
+    ]
+  },
+  "bars": {
+    "title": "Billets vendus par semaine",
+    "source": "Source : billetterie",
+    "items": [
+      {
+        "label": "Semaine 1",
+        "value": 180
+      },
+      {
+        "label": "Semaine 2",
+        "value": 260
+      },
+      {
+        "label": "Semaine 3",
+        "value": 410
+      },
+      {
+        "label": "Semaine 4",
+        "value": 650
+      }
+    ]
+  },
+  "donut": {
+    "title": "D’où vient le public",
+    "items": [
+      {
+        "label": "La ville",
+        "value": 55,
+        "unit": "%"
+      },
+      {
+        "label": "Le département",
+        "value": 30,
+        "unit": "%"
+      },
+      {
+        "label": "Ailleurs",
+        "value": 15,
+        "unit": "%"
+      }
+    ]
+  },
+  "checklist": {
+    "title": "Dans le sac",
+    "items": [
+      {
+        "label": "Le billet",
+        "icon": "ticket"
+      },
+      {
+        "label": "Une gourde",
+        "icon": "drop"
+      },
+      {
+        "label": "Des bouchons d’oreilles",
+        "icon": "ear"
+      },
+      {
+        "label": "Un pull pour le soir",
+        "icon": "hoodie"
+      },
+      {
+        "label": "De la crème solaire",
+        "icon": "sun"
+      }
+    ]
+  },
+  "venn": {
+    "title": "Le public de Plein Son",
+    "items": [
+      {
+        "label": "Familles",
+        "icon": "baby"
+      },
+      {
+        "label": "Étudiants",
+        "icon": "student"
+      },
+      {
+        "label": "Mélomanes",
+        "icon": "headphones"
+      }
+    ]
+  },
+  "swot": {
+    "title": "Plein Son, troisième édition",
+    "items": [
+      {
+        "label": "Forces",
+        "children": [
+          "Prix bas",
+          "Lieu central"
+        ],
+        "icon": "barbell"
+      },
+      {
+        "label": "Faiblesses",
+        "children": [
+          "Une seule journée"
+        ],
+        "icon": "warning"
+      },
+      {
+        "label": "Opportunités",
+        "children": [
+          "Partenaires locaux"
+        ],
+        "icon": "handshake"
+      },
+      {
+        "label": "Menaces",
+        "children": [
+          "La météo"
+        ],
+        "icon": "cloud-rain"
+      }
+    ]
+  },
+  "before-after": {
+    "title": "Le parc ce jour-là",
+    "items": [
+      {
+        "label": "Avant",
+        "detail": "Une pelouse calme le samedi matin",
+        "icon": "tree"
+      },
+      {
+        "label": "Après",
+        "detail": "Trois scènes et 4 500 personnes le soir",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "tree": {
+    "title": "L’équipe",
+    "items": [
+      {
+        "label": "Direction",
+        "children": [
+          "Programmation",
+          "Budget"
+        ],
+        "icon": "crown"
+      },
+      {
+        "label": "Production",
+        "children": [
+          "Technique",
+          "Sécurité"
+        ],
+        "icon": "gear"
+      },
+      {
+        "label": "Accueil",
+        "children": [
+          "Bénévoles",
+          "Billetterie"
+        ],
+        "icon": "hand-heart"
+      }
+    ]
+  },
+  "onion": {
+    "title": "Les cercles du festival",
+    "items": [
+      {
+        "label": "Les artistes",
+        "icon": "guitar"
+      },
+      {
+        "label": "Les bénévoles",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "Le public",
+        "icon": "users-three"
+      },
+      {
+        "label": "Le quartier",
+        "icon": "house-line"
+      }
+    ]
+  },
+  "snake": {
+    "title": "Monter le festival",
+    "items": [
+      {
+        "label": "Trouver le lieu",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Fixer la date",
+        "icon": "calendar"
+      },
+      {
+        "label": "Programmer",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Demander les autorisations",
+        "icon": "file-text"
+      },
+      {
+        "label": "Ouvrir la billetterie",
+        "icon": "ticket"
+      },
+      {
+        "label": "Recruter les bénévoles",
+        "icon": "users"
+      },
+      {
+        "label": "Monter les scènes",
+        "icon": "hammer"
+      }
+    ]
+  },
+  "staircase": {
+    "title": "Trois éditions",
+    "items": [
+      {
+        "label": "2024",
+        "detail": "1 200 personnes",
+        "icon": "plant"
+      },
+      {
+        "label": "2025",
+        "detail": "2 800 personnes",
+        "icon": "tree"
+      },
+      {
+        "label": "2026",
+        "detail": "4 500 places",
+        "icon": "mountains"
+      }
+    ]
+  },
+  "converging": {
+    "title": "Pourquoi ça marche",
+    "items": [
+      {
+        "label": "Un prix bas",
+        "icon": "currency-eur"
+      },
+      {
+        "label": "Un lieu central",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Des artistes locaux",
+        "icon": "guitar"
+      },
+      {
+        "label": "Un public fidèle",
+        "icon": "heart"
+      }
+    ]
+  },
+  "diverging": {
+    "title": "Ce que le festival apporte",
+    "items": [
+      {
+        "label": "Plein Son",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Des commerces animés",
+        "icon": "storefront"
+      },
+      {
+        "label": "Des artistes révélés",
+        "icon": "star"
+      },
+      {
+        "label": "Un quartier qui se retrouve",
+        "icon": "house-line"
+      }
+    ]
+  },
+  "equation": {
+    "title": "La recette",
+    "items": [
+      {
+        "label": "De la musique",
+        "icon": "music-note"
+      },
+      {
+        "label": "Un parc",
+        "icon": "tree"
+      },
+      {
+        "label": "Un samedi de juin",
+        "icon": "sun"
+      },
+      {
+        "label": "Plein Son",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "decision-tree": {
+    "title": "Quel billet ?",
+    "items": [
+      {
+        "label": "Vous venez toute la journée ?"
+      },
+      {
+        "label": "Pass journée"
+      },
+      {
+        "label": "Vous arrivez après 19 h ?"
+      },
+      {
+        "label": "Pass soirée"
+      },
+      {
+        "label": "Pass journée"
+      }
+    ],
+    "relations": [
+      {
+        "from": 0,
+        "to": 1,
+        "label": "oui"
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "label": "non"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "label": "oui"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "label": "non"
+      }
+    ]
+  },
+  "user-journey": {
+    "title": "La journée d’un spectateur",
+    "items": [
+      {
+        "label": "Arrivée",
+        "y": 0,
+        "icon": "bus"
+      },
+      {
+        "label": "File d’attente",
+        "y": -1,
+        "icon": "hourglass"
+      },
+      {
+        "label": "Premier concert",
+        "y": 2,
+        "icon": "music-notes"
+      },
+      {
+        "label": "Repas",
+        "y": 1,
+        "icon": "pizza"
+      },
+      {
+        "label": "Retour",
+        "y": -1,
+        "icon": "moon"
+      }
+    ]
+  },
+  "fishbone": {
+    "title": "Pourquoi l’attente à l’entrée",
+    "items": [
+      {
+        "label": "Trop d’attente",
+        "emphasis": true
+      },
+      {
+        "label": "Personnel",
+        "children": [
+          "Deux contrôleurs seulement"
+        ]
+      },
+      {
+        "label": "Billets",
+        "children": [
+          "QR codes illisibles"
+        ]
+      },
+      {
+        "label": "Lieu",
+        "children": [
+          "Une seule porte"
+        ]
+      }
+    ]
+  },
+  "treemap": {
+    "title": "Le budget",
+    "items": [
+      {
+        "label": "Artistes",
+        "value": 45,
+        "unit": "%"
+      },
+      {
+        "label": "Technique",
+        "value": 25,
+        "unit": "%"
+      },
+      {
+        "label": "Sécurité",
+        "value": 15,
+        "unit": "%"
+      },
+      {
+        "label": "Communication",
+        "value": 10,
+        "unit": "%"
+      },
+      {
+        "label": "Divers",
+        "value": 5,
+        "unit": "%"
+      }
+    ]
+  },
+  "layers": {
+    "title": "La grande scène",
+    "items": [
+      {
+        "label": "Éclairage",
+        "detail": "Ponts et projecteurs",
+        "icon": "lightbulb"
+      },
+      {
+        "label": "Son",
+        "detail": "Façade et retours",
+        "icon": "speaker-high"
+      },
+      {
+        "label": "Plateau",
+        "detail": "Instruments",
+        "icon": "guitar"
+      },
+      {
+        "label": "Structure",
+        "detail": "Scène de 12 m",
+        "icon": "stack"
+      }
+    ]
+  },
+  "concept-map": {
+    "title": "Le festival et ses partenaires",
+    "items": [
+      {
+        "label": "Plein Son",
+        "icon": "music-notes"
+      },
+      {
+        "label": "La mairie",
+        "icon": "bank"
+      },
+      {
+        "label": "Les commerçants",
+        "icon": "storefront"
+      },
+      {
+        "label": "Les associations",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "Le public",
+        "icon": "users-three"
+      }
+    ],
+    "relations": [
+      {
+        "from": 1,
+        "to": 0,
+        "label": "prête le parc"
+      },
+      {
+        "from": 2,
+        "to": 0,
+        "label": "tiennent les stands"
+      },
+      {
+        "from": 3,
+        "to": 0,
+        "label": "fournissent les bénévoles"
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "label": "accueille"
+      }
+    ]
+  },
+  "force-field": {
+    "title": "Passer à deux jours ?",
+    "items": [
+      {
+        "label": "Pour",
+        "children": [
+          "Plus de public",
+          "Plus d’artistes"
+        ]
+      },
+      {
+        "label": "Contre",
+        "children": [
+          "Budget doublé",
+          "Fatigue des bénévoles"
+        ]
+      }
+    ]
+  },
+  "quadrant-chart": {
+    "title": "Les artistes",
+    "axes": {
+      "x": "Notoriété",
+      "y": "Prix"
+    },
+    "quadrants": [
+      "Coups de cœur",
+      "Têtes d’affiche",
+      "Découvertes",
+      "Valeurs sûres"
+    ],
+    "items": [
+      {
+        "label": "Groupe A",
+        "x": 8,
+        "y": 8
+      },
+      {
+        "label": "Groupe B",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "label": "Groupe C",
+        "x": 6,
+        "y": 4
+      },
+      {
+        "label": "Groupe D",
+        "x": 2,
+        "y": 7
+      }
+    ]
+  },
+  "comparison-table": {
+    "title": "Les trois scènes",
+    "criteria": [
+      "Capacité",
+      "Horaires",
+      "Style"
+    ],
+    "items": [
+      {
+        "label": "Grande scène",
+        "children": [
+          "3 000",
+          "18 h – minuit",
+          "Têtes d’affiche"
+        ]
+      },
+      {
+        "label": "Scène du parc",
+        "children": [
+          "1 000",
+          "14 h – 23 h",
+          "Groupes"
+        ]
+      },
+      {
+        "label": "Scène découverte",
+        "children": [
+          "500",
+          "15 h – 21 h",
+          "Jeunes talents"
+        ]
+      }
+    ]
+  },
+  "radar": {
+    "title": "L’avis du public",
+    "items": [
+      {
+        "label": "Musique",
+        "value": 9
+      },
+      {
+        "label": "Accueil",
+        "value": 8
+      },
+      {
+        "label": "Prix",
+        "value": 9
+      },
+      {
+        "label": "Restauration",
+        "value": 6
+      },
+      {
+        "label": "Accès",
+        "value": 5
+      }
+    ]
+  },
+  "columns": {
+    "title": "Le public par édition",
+    "items": [
+      {
+        "label": "2024",
+        "value": 1200
+      },
+      {
+        "label": "2025",
+        "value": 2800
+      },
+      {
+        "label": "2026",
+        "value": 4500
+      }
+    ]
+  },
+  "line": {
+    "title": "Arrivées au fil de la journée",
+    "items": [
+      {
+        "label": "14 h",
+        "value": 300
+      },
+      {
+        "label": "16 h",
+        "value": 900
+      },
+      {
+        "label": "18 h",
+        "value": 1800
+      },
+      {
+        "label": "20 h",
+        "value": 3600
+      },
+      {
+        "label": "22 h",
+        "value": 4300
+      }
+    ]
+  },
+  "progress": {
+    "title": "Les préparatifs",
+    "items": [
+      {
+        "label": "Billets vendus",
+        "value": 72,
+        "unit": "%"
+      },
+      {
+        "label": "Bénévoles recrutés",
+        "value": 90,
+        "unit": "%"
+      },
+      {
+        "label": "Budget engagé",
+        "value": 64,
+        "unit": "%"
+      }
+    ]
+  },
+  "pictogram": {
+    "title": "Le public",
+    "items": [
+      {
+        "label": "viennent à pied ou en navette",
+        "value": 7,
+        "total": 10,
+        "icon": "Footprints"
+      },
+      {
+        "label": "reviennent d’une édition à l’autre",
+        "value": 6,
+        "total": 10,
+        "icon": "User"
+      }
+    ]
+  },
+  "card-grid": {
+    "title": "Sur place",
+    "items": [
+      {
+        "label": "Trois scènes",
+        "icon": "Music"
+      },
+      {
+        "label": "Restauration locale",
+        "icon": "Utensils"
+      },
+      {
+        "label": "Espace enfants",
+        "icon": "Baby"
+      },
+      {
+        "label": "Gobelets consignés",
+        "icon": "Recycle"
+      },
+      {
+        "label": "Accès PMR",
+        "icon": "Accessibility"
+      },
+      {
+        "label": "Navettes gratuites",
+        "icon": "Bus"
+      }
+    ]
+  },
+  "gantt": {
+    "title": "Le planning",
+    "axes": {
+      "x": "Semaines"
+    },
+    "items": [
+      {
+        "label": "Programmation",
+        "start": 1,
+        "end": 6
+      },
+      {
+        "label": "Communication",
+        "start": 4,
+        "end": 12
+      },
+      {
+        "label": "Billetterie",
+        "start": 6,
+        "end": 12
+      },
+      {
+        "label": "Montage",
+        "start": 11,
+        "end": 12
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "Vers l’édition 2026",
+    "items": [
+      {
+        "label": "Janvier",
+        "detail": "Lieu confirmé",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Mars",
+        "detail": "Affiche dévoilée",
+        "icon": "image"
+      },
+      {
+        "label": "Avril",
+        "detail": "Billetterie ouverte",
+        "icon": "ticket"
+      },
+      {
+        "label": "Juin",
+        "detail": "Le festival",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "kanban": {
+    "title": "Les tâches de la semaine",
+    "items": [
+      {
+        "label": "À faire",
+        "children": [
+          "Commander les gobelets",
+          "Plan du site"
+        ],
+        "icon": "list-checks"
+      },
+      {
+        "label": "En cours",
+        "children": [
+          "Affiches",
+          "Contrats artistes"
+        ],
+        "icon": "spinner"
+      },
+      {
+        "label": "Fait",
+        "children": [
+          "Lieu",
+          "Date"
+        ],
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "zigzag": {
+    "title": "Pourquoi venir",
+    "items": [
+      {
+        "label": "Douze artistes",
+        "detail": "Du jazz à l’électro",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "Un parc en ville",
+        "detail": "À dix minutes de la gare",
+        "icon": "tree"
+      },
+      {
+        "label": "12 € seulement",
+        "detail": "Gratuit pour les moins de 12 ans",
+        "icon": "currency-eur"
+      }
+    ]
+  },
+  "winding-road": {
+    "title": "Le chemin du festival",
+    "items": [
+      {
+        "label": "L’idée",
+        "detail": "2023",
+        "icon": "lightbulb"
+      },
+      {
+        "label": "Première édition",
+        "detail": "2024",
+        "icon": "flag"
+      },
+      {
+        "label": "Deux scènes",
+        "detail": "2025",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Trois scènes",
+        "detail": "2026",
+        "icon": "star"
+      }
+    ]
+  },
+  "switchback": {
+    "title": "Le montage du site",
+    "items": [
+      {
+        "label": "Mercredi",
+        "detail": "Scènes",
+        "icon": "hammer"
+      },
+      {
+        "label": "Jeudi",
+        "detail": "Son et lumière",
+        "icon": "speaker-high"
+      },
+      {
+        "label": "Vendredi",
+        "detail": "Stands et balisage",
+        "icon": "storefront"
+      }
+    ]
+  }
+}

@@ -343,3 +343,53 @@ describe('<Visual> inside a document and under a direction', () => {
     expect(hostile).not.toContain('body{')
   })
 })
+
+describe('<Visual> icons (Phosphor)', () => {
+  const PATH = '<path d="M10 10h20v20z"/>'
+  // A second copy of the snippet with an old `Icon` namespace in scope, as the
+  // preview has when the icons pack is loaded.
+  const withLegacy = new Function(
+    'React',
+    `var Icon = { Ticket: function (p) { return React.createElement('svg', { 'data-legacy': 'Ticket', width: p.size }); } };\n${VisualSource}\nreturn { Visual: Visual };`,
+  )(React) as { Visual: React.FC<Record<string, unknown>> }
+  const html = (props: Record<string, unknown>, C: React.FC<Record<string, unknown>> = lib.Visual) =>
+    renderToStaticMarkup(React.createElement(C, { width: 1180, height: 620, ...props }))
+  const doc = { title: 'Venir', items: [{ label: 'Réserver', icon: 'Ticket' }, { label: 'Recevoir', icon: 'Mail' }, { label: 'Profiter', icon: 'music-notes' }] }
+  afterEach(() => {
+    delete (globalThis as any).window
+  })
+
+  it('draws the style it names, by Phosphor name, the old names through their alias', () => {
+    ;(globalThis as any).window = { MockyPhosphor: { duotone: { ticket: PATH, envelope: PATH, 'music-notes': PATH } } }
+    const out = html({ family: 'steps', doc, iconStyle: 'duotone' })
+    expect(out).toContain('data-mocky-icon="ticket"')
+    expect(out).toContain('data-mocky-icon="envelope"')
+    expect(out).toContain('data-mocky-icon="music-notes"')
+    expect(out).toContain('viewBox="0 0 256 256"')
+  })
+
+  it('draws nothing in the slot, and does not throw, until the style has arrived', () => {
+    ;(globalThis as any).window = {}
+    const out = html({ family: 'steps', doc, iconStyle: 'bold' })
+    expect(out).not.toContain('data-mocky-icon')
+    expect(out).toContain('Réserver')
+  })
+
+  it('keeps the old icon of a visual that names no style, and draws Phosphor once a style is set', () => {
+    ;(globalThis as any).window = { MockyPhosphor: { line: { envelope: PATH }, fill: { ticket: PATH, envelope: PATH } } }
+    const before = html({ family: 'steps', doc }, withLegacy.Visual)
+    expect(before).toContain('data-legacy="Ticket"')
+    // A name the old set never had is no longer an empty slot.
+    expect(before).toContain('data-mocky-icon="envelope"')
+    const after = html({ family: 'steps', doc, iconStyle: 'fill' }, withLegacy.Visual)
+    expect(after).not.toContain('data-legacy')
+    expect(after).toContain('data-mocky-icon="ticket"')
+  })
+
+  it('ignores a style it does not know', () => {
+    ;(globalThis as any).window = { MockyPhosphor: { line: { ticket: PATH } } }
+    const out = html({ family: 'steps', doc, iconStyle: 'neon"><script>' })
+    expect(out).toContain('data-mocky-icon="ticket"')
+    expect(out).not.toContain('<script')
+  })
+})
