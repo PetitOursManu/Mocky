@@ -163,6 +163,11 @@ export const VISUAL_FAMILIES = [
   'zigzag',
   'winding-road',
   'switchback',
+  'hero-stat',
+  'quote-stat',
+  'big-list',
+  'iceberg',
+  'target',
 ] as const
 
 export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
@@ -329,6 +334,8 @@ export interface FamilyBounds {
   scores?: true
   /** Every item carries `start` and `end` (a Gantt chart). */
   spans?: true
+  /** At least one item carries a `value` (a quotation against a figure). */
+  someValue?: true
 }
 
 export const VISUAL_BOUNDS: Record<VisualFamily, FamilyBounds> = {
@@ -378,6 +385,11 @@ export const VISUAL_BOUNDS: Record<VisualFamily, FamilyBounds> = {
   zigzag: { min: 3, max: 8 },
   'winding-road': { min: 3, max: 6 },
   switchback: { min: 3, max: 5 },
+  'hero-stat': { min: 1, max: 3, values: true },
+  'quote-stat': { min: 2, max: 2, exact: true, someValue: true },
+  'big-list': { min: 3, max: 6 },
+  iceberg: { min: 2, max: 6 },
+  target: { min: 2, max: 5 },
 }
 
 /** The most items any family draws; the schema refuses more. */
@@ -437,6 +449,11 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   zigzag: 'a short list of key points read in turn, alternating left and right of a line',
   'winding-road': 'a journey of milestones drawn as a winding road with pins (a product roadmap, the stages of a project, a career path): the date or period in the label, three to six stops',
   switchback: 'a journey with big ups and downs drawn as a mountain road in wide bends, from the top of the frame to the bottom (a project with its hard and easy stretches, a climb towards a goal): three to five stops, the date or period in the label',
+  'hero-stat': 'ONE figure that is the point of the text, set huge with what it measures and a sentence on why it matters (a record, a result, a share): the first item or the one marked `emphasis` is the figure, up to two more as small supporting figures — only figures the text states',
+  'quote-stat': 'a quotation set against one figure (a testimony and its result, a promise and its proof): exactly two items, the quote as the `detail` of one (its `label` the person or the source) and the figure as the `value` of the other',
+  'big-list': 'a few key points set as a typographic list with large numerals (the reasons to come, the rules, the essentials) — for points read in turn whose order is a reading order, not a process',
+  iceberg: 'what shows and what lies beneath (the visible part of a problem and its hidden causes, a price and its hidden costs): the FIRST item is what shows above the water, the others are hidden beneath it',
+  target: 'a goal and what surrounds it, from the bullseye outwards (an aim and its means, a core audience and its circles): the FIRST item is the bullseye, the others the rings around it, outermost last — not for nested layers of a system (that is an onion)',
 }
 
 export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans'
@@ -450,6 +467,7 @@ export function familyRefusal(family: VisualFamily, doc: VisualDoc | null): { re
   if (n < b.min) return { reason: 'tooFew', n: b.min }
   if (n > b.max) return { reason: 'tooMany', n: b.max }
   if (b.values && !items.every((it) => typeof it.value === 'number' && Number.isFinite(it.value))) return { reason: 'values', n: 0 }
+  if (b.someValue && !items.some((it) => typeof it.value === 'number' && Number.isFinite(it.value))) return { reason: 'values', n: 0 }
   if (b.children && !items.every((it) => Array.isArray(it.children) && it.children.length > 0)) return { reason: 'children', n: 0 }
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
   if (b.relations && !(Array.isArray(doc?.relations) && doc!.relations.length > 0)) return { reason: 'relations', n: 0 }

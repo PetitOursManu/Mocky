@@ -17,6 +17,24 @@ assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
 Références et constat sur la galerie : `bench/visuels-references.md`.
 **Rien n'est codé** : ce plan attend sa validation.
 
+### État au 28/11/2026 — lot 7 livré (non commité)
+
+Commit du lot 6 : `5666cd6`. Cinq familles éditoriales : `hero-stat` (un
+chiffre en très grand — la vedette ou le premier — sa phrase à côté, jusqu'à
+deux chiffres en pied ; seule famille avec `pictogram` à accepter un seul
+élément), `quote-stat` (exactement deux éléments, la citation dans le
+`detail` de l'un, le chiffre dans la `value` de l'autre — nouvelle condition
+`someValue`), `big-list` (grands numéros, filets, deux colonnes au-delà de
+trois points sur un format large), `iceberg` (l'eau en fond, la pointe et la
+masse en formes remplies, le premier élément au-dessus de la ligne, les autres
+dessous), `target` (anneaux translucides, flèche en plein cœur, étiquettes à
+droite comme l'oignon). Bornes, usages, miroir MCP, noms FR/EN, pictos du
+dialogue, section « Éditorial » de la galerie. Les tests de géométrie
+existants couvrent les cinq (dans le cadre, sans chevauchement, mots longs).
+
+Limite vue : à la taille de la galerie, la cible et la liste numérotée perdent
+leurs détails, comme les autres familles serrées.
+
 ### État au 28/11/2026 — lot 6 livré (non commité)
 
 Commit du lot 5 : `0f47212`. `decor` sur `<Visual>` : du SVG dans un repère

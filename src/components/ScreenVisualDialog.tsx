@@ -81,6 +81,11 @@ export function FamilyGlyph({ family, className }: { family: VisualFamily; class
     switchback: [line('M2 6H8C13 6 13 6 13 11V29C13 34 13 34 18 34H22C27 34 27 34 27 29V11C27 6 27 6 32 6H36C41 6 41 6 41 11V34H46', 'r'), dot(6, 3, 2.4, 'a'), dot(20, 31, 2.4, 'b'), dot(34, 3, 2.4, 'c')],
     'winding-road': [line('M2 22C10 22 10 8 17 8S24 32 31 32S38 14 46 14', 'r'), dot(17, 5, 2.6, 'a'), dot(31, 28, 2.6, 'b'), dot(43, 11, 2.6, 'c')],
     donut: [<circle key="r" cx={14} cy={20} r={10} className={G} fill="none" strokeWidth={6} strokeOpacity={0.35} />, <path key="s" d="M14 10a10 10 0 0 1 9.5 13" className={G} fill="none" strokeWidth={6} />, line('M31 13h14M31 20h12M31 27h10', 'l')],
+    'hero-stat': [<path key="n" d="M4 8h6v24M16 8h10l-10 24h10M32 8h10v12H32v12h10" className={G} fill="none" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />, line('M4 36h40', 'u')],
+    'quote-stat': [<path key="q" d="M4 10c0-4 4-6 6-6M12 10c0-4 4-6 6-6" className={G} fill="none" strokeWidth={2.5} strokeLinecap="round" />, line('M4 18h18M4 24h16M4 30h12', 'l'), box(28, 10, 18, 20, 'f')],
+    'big-list': [0, 1, 2].flatMap((i) => [<text key={`n${i}`} x={2} y={13 + i * 12} fontSize={11} fontWeight={800} className="fill-current">{`0${i + 1}`}</text>, line(`M18 ${9 + i * 12}h28`, `l${i}`)]),
+    iceberg: [line('M2 14h44', 'w'), <path key="t" d="M14 14l5-10 6 5 4 5Z" className={`${G} fill-current`} fillOpacity={0.3} strokeWidth={1.5} />, <path key="b" d="M9 14h24l3 12-8 12H14L8 26Z" className={`${G} fill-current`} fillOpacity={0.15} strokeWidth={1.5} />],
+    target: [<circle key="o" cx={20} cy={20} r={17} className={G} fill="none" strokeWidth={1.5} />, <circle key="m" cx={20} cy={20} r={11} className={G} fill="none" strokeWidth={1.5} />, <circle key="i" cx={20} cy={20} r={5} className="fill-current" />, line('M20 20L46 4', 'a')],
   }
   return (
     <svg viewBox="0 0 48 40" className={className} aria-hidden="true">

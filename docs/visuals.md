@@ -74,6 +74,11 @@ would be a call for nothing.
 | Zigzag list | Key points, left then right of a line |
 | Winding road | Milestones on a road that winds, every turn rounded |
 | Switchback road | A mountain road in wide bends, from the top of the frame to the bottom, the texts in the pockets it leaves |
+| Big figure | One figure that is the point, set huge, with a sentence on why it matters and up to two smaller figures |
+| Quote and figure | A quotation set against one figure: a testimony and its proof |
+| Numbered list | A few points read in turn, with large numerals |
+| Iceberg | What shows above the water, and what lies beneath |
+| Target | A goal at the centre and the circles around it, with an arrow in its heart |
 
 :::why
 The forty-six families were chosen from what the tools of this kind draw —

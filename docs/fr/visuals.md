@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 3c9ff7d081c9
+source_hash: 9421549b5061
 ---
 
 # Visuels
@@ -77,6 +77,11 @@ image, le dossier serait un appel pour rien.
 | Liste alternée | Des points clés, à gauche puis à droite d’une ligne |
 | Route sinueuse | Des jalons sur une route qui serpente, tous les virages arrondis |
 | Route en lacets | Une route de montagne en grands virages, du haut au bas du cadre, les textes dans les poches qu’elle laisse |
+| Grand chiffre | Un chiffre qui est le message, en très grand, avec une phrase sur ce qu’il veut dire et jusqu’à deux chiffres plus petits |
+| Citation et chiffre | Une citation face à un chiffre : un témoignage et sa preuve |
+| Liste numérotée | Quelques points à lire dans l’ordre, avec de grands numéros |
+| Iceberg | Ce qui se voit au-dessus de l’eau, et ce qui est caché dessous |
+| Cible | Un objectif au centre et les cercles qui l’entourent, une flèche en plein cœur |
 
 :::why
 Les quarante-six familles ont été choisies parmi ce que dessinent les outils de

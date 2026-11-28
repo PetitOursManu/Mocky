@@ -9,8 +9,8 @@ describe('the visual families', () => {
   it('bound every family sensibly', () => {
     for (const f of VISUAL_FAMILIES) {
       const b = VISUAL_BOUNDS[f]
-      // A pictogram may make ONE proportion its whole point.
-      expect(b.min, f).toBeGreaterThanOrEqual(f === 'pictogram' ? 1 : 2)
+      // A pictogram may make ONE proportion its whole point, a big figure ONE figure.
+      expect(b.min, f).toBeGreaterThanOrEqual(f === 'pictogram' || f === 'hero-stat' ? 1 : 2)
       expect(b.max, f).toBeGreaterThanOrEqual(b.min)
       if (b.exact) expect(b.max, f).toBe(b.min)
     }

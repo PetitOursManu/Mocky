@@ -853,6 +853,98 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       var ang = -Math.PI / 2.6 + (Math.PI / 1.3) * (n > 1 ? oi / (n - 1) : 0.5);
       links.push({ points: [[ocx + rMid * Math.cos(ang), ocy + rMid * Math.sin(ang)], [olx - u * 0.6, ry2 + orow / 2]], arrow: false });
     }
+  } else if (fam === 'hero-stat') {
+    // ONE figure set huge — the star, else the first — what it measures under
+    // it, its sentence beside it; up to two more figures small along the foot.
+    var hsI = centerIdx >= 0 && centerIdx < n ? centerIdx : 0, hsIt = items[hsI];
+    var hsRest = items.map(function (it, i) { return i; }).filter(function (i) { return i !== hsI; });
+    var hsBand = hsRest.length ? Math.min(bh * 0.28, u * 8) : 0;
+    var hsMain = bh - hsBand - (hsBand ? u * 1.6 : 0);
+    var hsFig = { value: hsIt.value != null ? mockyVisualNum(hsIt.value, hsIt.unit) : '', label: hsIt.label };
+    if (wide) {
+      var hsW = hsIt.detail ? bw * 0.58 : bw;
+      node('text', bx, by, hsW, hsMain, 'giant', hsFig, hsI, { align: 'left', pad: 0, padY: 0, valueScale: 3.4 });
+      if (hsIt.detail) node('card', bx + hsW + u * 2, by, bw - hsW - u * 2, hsMain, 'cdetail', { detail: hsIt.detail }, hsI, { plain: true, align: 'left', pad: 0, padY: 0 });
+    } else {
+      var hsTop = hsIt.detail ? hsMain * 0.62 : hsMain;
+      node('text', bx, by, bw, hsTop, 'giant', hsFig, hsI, { align: 'left', valign: 'end', pad: 0, padY: 0, valueScale: 3.4 });
+      if (hsIt.detail) node('card', bx, by + hsTop + u, bw, hsMain - hsTop - u, 'cdetail', { detail: hsIt.detail }, hsI, { plain: true, align: 'left', valign: 'start', pad: 0, padY: 0 });
+    }
+    if (hsRest.length) {
+      var hsY = by + bh - hsBand, hsCw = (bw - u * 1.6 * (hsRest.length - 1)) / hsRest.length;
+      links.push({ points: [[bx, hsY - u * 0.8], [bx + bw, hsY - u * 0.8]], arrow: false, faint: true });
+      hsRest.forEach(function (ri, k) { node('card', bx + k * (hsCw + u * 1.6), hsY, hsCw, hsBand, 'card', runs(items[ri], { value: true }), ri, { plain: true, align: 'left', valueScale: 1.7 }); });
+    }
+  } else if (fam === 'quote-stat') {
+    // A quotation and a figure: the item with a value is the figure, the
+    // other the quote — its detail the words, its label who said them.
+    var qsFig = -1, qsQuote = -1;
+    items.forEach(function (it, i) { if (it.value != null && qsFig < 0) qsFig = i; else if (qsQuote < 0) qsQuote = i; });
+    if (qsFig < 0) qsFig = n > 1 ? 1 : 0;
+    if (qsQuote < 0) qsQuote = qsFig === 0 && n > 1 ? 1 : 0;
+    var qIt = items[qsQuote], fIt = items[qsFig];
+    var qWords = '“' + (qIt.detail || qIt.label) + '”', qWho = qIt.detail ? '— ' + qIt.label : '';
+    var qWhoH = qWho ? u * 2.4 : 0;
+    if (wide) {
+      var qW = bw * 0.58, fW = bw - qW - u * 2.4, fH = Math.min(bh, fW * 1.05);
+      node('text', bx, by, qW, bh - qWhoH, 'quote', { label: qWords }, qsQuote, { align: 'left', pad: 0, padY: 0 });
+      if (qWho) node('text', bx, by + bh - qWhoH, qW, qWhoH, 'tick', { label: qWho }, qsQuote, { align: 'left', pad: 0, padY: 0 });
+      node('card', bx + qW + u * 2.4, by + (bh - fH) / 2, fW, fH, 'hero', runs(fIt, { value: true, icon: true }), qsFig, { valueScale: 2.6, solid: true });
+    } else {
+      var qH = bh * 0.52;
+      node('text', bx, by, bw, qH - qWhoH, 'quote', { label: qWords }, qsQuote, { align: 'left', pad: 0, padY: 0 });
+      if (qWho) node('text', bx, by + qH - qWhoH, bw, qWhoH, 'tick', { label: qWho }, qsQuote, { align: 'left', pad: 0, padY: 0 });
+      node('card', bx, by + qH + u * 1.4, bw, bh - qH - u * 1.4, 'hero', runs(fIt, { value: true, icon: true }), qsFig, { valueScale: 2.6, solid: true });
+    }
+  } else if (fam === 'big-list') {
+    // A typographic list: large numerals in the first colour, the words
+    // beside them, a hairline between the rows.
+    var blTwo = wide && n >= 4, blPer = blTwo ? Math.ceil(n / 2) : n, blG = u * 2;
+    var blCol = blTwo ? (bw - blG) / 2 : bw, blGap = u * 1.1, blRow = (bh - blGap * (blPer - 1)) / blPer;
+    var blNum = Math.min(blCol * 0.24, u * 6.5);
+    for (var bl = 0; bl < n; bl++) {
+      var blC = Math.floor(bl / blPer), blR = bl % blPer;
+      var blX = bx + blC * (blCol + blG), blY = by + blR * (blRow + blGap);
+      node('text', blX, blY, blNum, blRow, 'numeral', { value: (bl + 1 < 10 ? '0' : '') + (bl + 1) }, bl, { align: 'left', valign: 'start', pad: 0, padY: 0, valueScale: 2.2 });
+      node('card', blX + blNum + u * 0.6, blY, blCol - blNum - u * 0.6, blRow, 'card', runs(items[bl], { icon: true }), bl, { plain: true, align: 'left', valign: 'start', pad: 0, padY: u * 0.25 });
+      if (blR > 0) links.push({ points: [[blX, blY - blGap / 2], [blX + blCol, blY - blGap / 2]], arrow: false, faint: true });
+    }
+  } else if (fam === 'iceberg') {
+    // What shows and what lies beneath: the berg as two filled shapes cut by
+    // the waterline, the first item above it, the others below.
+    var waterY = by + bh * 0.34, ibW = bw * (wide ? 0.38 : 0.42), icx = bx + ibW / 2;
+    var tipW = ibW * 0.46, tipH = Math.max(u, Math.min(waterY - by - u * 0.5, bh * 0.3));
+    var deep = by + bh - waterY;
+    // The water first, the full width under the line; then the berg, one ice
+    // for the tip and the mass, its outline irregular as ice is.
+    links.push({ points: [[bx, waterY], [bx + bw, waterY], [bx + bw, by + bh], [bx, by + bh]], arrow: false, fill: true, tone: 1, nostroke: true });
+    var massPts = [[icx - tipW * 0.62, waterY], [icx + tipW * 0.66, waterY], [icx + ibW * 0.38, waterY + deep * 0.16], [bx + ibW, waterY + deep * 0.38], [icx + ibW * 0.4, waterY + deep * 0.62], [icx + ibW * 0.3, waterY + deep * 0.86], [icx + ibW * 0.06, by + bh - u * 0.4], [icx - ibW * 0.2, waterY + deep * 0.9], [icx - ibW * 0.42, waterY + deep * 0.7], [bx, waterY + deep * 0.44], [icx - ibW * 0.36, waterY + deep * 0.18]];
+    links.push({ points: massPts, arrow: false, fill: true, tone: 0 });
+    links.push({ points: [[icx - tipW / 2, waterY], [icx - tipW * 0.12, waterY - tipH], [icx + tipW * 0.14, waterY - tipH * 0.72], [icx + tipW / 2, waterY]], arrow: false, fill: true, tone: 0 });
+    links.push({ points: [[bx, waterY], [bx + bw, waterY]], arrow: false, tone: 1, thick: true });
+    var icX = bx + ibW + u * 1.8, icW = bw - ibW - u * 1.8;
+    node('card', icX, by, icW, waterY - by - u * 0.9, 'card', runs(items[0], { icon: true }), 0, { align: 'left', valign: 'end', plain: true });
+    var hidN = n - 1, hidG = u * 0.7, hidH = (by + bh - waterY - u * 0.9 - hidG * (hidN - 1)) / Math.max(1, hidN);
+    for (var hk = 1; hk < n; hk++) node('card', icX, waterY + u * 0.9 + (hk - 1) * (hidH + hidG), icW, hidH, 'card', runs(items[hk], { icon: true }), hk, { align: 'left' });
+  } else if (fam === 'target') {
+    // A bullseye: rings from the aim outwards, an arrow in its heart, the
+    // labels beside it with their leader lines — outermost first, as an onion,
+    // so the lines never cross.
+    var Dt = Math.min(bh, bw * 0.46), tcx = bx + Dt / 2, tcy = by + bh / 2;
+    for (var tr = n - 1; tr >= 0; tr--) {
+      var rT = Dt / 2 * (tr + 1) / n;
+      // Translucent, so the rings deepen towards the aim and the arrow shows through.
+      node('disc', tcx - rT, tcy - rT, rT * 2, rT * 2, 'none', {}, tr, { shape: 'circle', alpha: true });
+    }
+    links.push({ points: [[tcx + Dt * 0.44, tcy - Dt * 0.44], [tcx + Dt * 0.04, tcy - Dt * 0.04]], arrow: true, thick: true, tone: 0 });
+    var tlx = bx + Dt + u * 3, tlw = bw - Dt - u * 3, tg = u * 0.7;
+    var trow = Math.min(u * 6, (bh - tg * (n - 1)) / n), ttop = by + (bh - (trow * n + tg * (n - 1))) / 2;
+    for (var ti = 0; ti < n; ti++) {
+      var tl2 = n - 1 - ti, tY = ttop + ti * (trow + tg);
+      node('card', tlx, tY, tlw, trow, 'card', runs(items[tl2], { icon: true }), tl2, { align: 'left', solid: tl2 === 0 });
+      var tMid = Dt / 2 * (tl2 + 0.5) / n, tAng = -Math.PI / 3 + (2 * Math.PI / 3) * (n > 1 ? ti / (n - 1) : 0.5);
+      links.push({ points: [[tcx + tMid * Math.cos(tAng), tcy + tMid * Math.sin(tAng)], [tlx - u * 0.6, tY + trow / 2]], arrow: false, faint: true });
+    }
   } else if (fam === 'snake') {
     // A long process in rows that turn back on themselves, like a board game.
     var perRow = Math.max(2, Math.min(n, Math.floor(bw / (u * 13))));
@@ -1353,7 +1445,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
    * Growing is the one way the star moves anything, and it is measured here, in
    * the layout, so every look draws the same rectangles (G1).
    */
-  var STAR_PLACE = { hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
+  var STAR_PLACE = { 'hero-stat': 1, 'quote-stat': 1, target: 1, hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
   var STAR_FOCUS = { bars: 1, columns: 1, line: 1, donut: 1, treemap: 1, progress: 1, pictogram: 1, stats: 1, funnel: 1 };
   var star = centerIdx >= 0 && centerIdx < n && !STAR_PLACE[fam] ? centerIdx : -1;
   var frame = { x: box.x, y: box.y, w: box.w, h: box.h };
@@ -1503,7 +1595,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   // ---- one size per role ----
   var groups = {};
   nodes.forEach(function (nd) { if (nd.g && nd.g !== 'none' && nd.g !== 'dot') (groups[nd.g] = groups[nd.g] || []).push(nd); });
-  var maxByRole = { card: u * 2.1, head: u * 2.0, row: u * 1.6, band: u * 1.9, centre: u * 2.5, axis: u * 1.2, barlabel: u * 1.6, barvalue: u * 1.7, legend: u * 1.6, vlabel: u * 1.8, vcore: u * 1.3, op: u * 3.2, cell: u * 1.35, tick: u * 1.0, plabel: u * 1.05, gvalue: u * 2.4, note: u * 1.05, hero: u * 2.6, cdetail: u * 1.3 };
+  var maxByRole = { card: u * 2.1, head: u * 2.0, row: u * 1.6, band: u * 1.9, centre: u * 2.5, axis: u * 1.2, barlabel: u * 1.6, barvalue: u * 1.7, legend: u * 1.6, vlabel: u * 1.8, vcore: u * 1.3, op: u * 3.2, cell: u * 1.35, tick: u * 1.0, plabel: u * 1.05, gvalue: u * 2.4, note: u * 1.05, hero: u * 2.6, cdetail: u * 1.3, giant: u * 2.2, quote: u * 2.1, numeral: u * 1.7 };
   var type = {};
   Object.keys(groups).forEach(function (gk) {
     var list = groups[gk];

@@ -51,6 +51,11 @@ export const VISUAL_FAMILY_USES = {
   zigzag: 'a short list of key points read in turn, alternating left and right of a line',
   'winding-road': 'a journey of milestones drawn as a winding road with pins (a product roadmap, the stages of a project, a career path): the date or period in the label, three to six stops',
   switchback: 'a journey with big ups and downs drawn as a mountain road in wide bends, from the top of the frame to the bottom (a project with its hard and easy stretches, a climb towards a goal): three to five stops, the date or period in the label',
+  'hero-stat': 'ONE figure that is the point of the text, set huge with what it measures and a sentence on why it matters (a record, a result, a share): the first item or the one marked `emphasis` is the figure, up to two more as small supporting figures — only figures the text states',
+  'quote-stat': 'a quotation set against one figure (a testimony and its result, a promise and its proof): exactly two items, the quote as the `detail` of one (its `label` the person or the source) and the figure as the `value` of the other',
+  'big-list': 'a few key points set as a typographic list with large numerals (the reasons to come, the rules, the essentials) — for points read in turn whose order is a reading order, not a process',
+  iceberg: 'what shows and what lies beneath (the visible part of a problem and its hidden causes, a price and its hidden costs): the FIRST item is what shows above the water, the others are hidden beneath it',
+  target: 'a goal and what surrounds it, from the bullseye outwards (an aim and its means, a core audience and its circles): the FIRST item is the bullseye, the others the rings around it, outermost last — not for nested layers of a system (that is an onion)',
 }
 
 export const VISUAL_FAMILY_IDS = Object.keys(VISUAL_FAMILY_USES)

@@ -1214,5 +1214,119 @@
         "icon": "storefront"
       }
     ]
+  },
+  "hero-stat": {
+    "title": "Le record de l’édition 2026",
+    "items": [
+      {
+        "label": "spectateurs sur la journée",
+        "value": 4500,
+        "icon": "users-three",
+        "detail": "Presque quatre fois le public de la première édition, en 2024."
+      },
+      {
+        "label": "artistes",
+        "value": 12
+      },
+      {
+        "label": "scènes",
+        "value": 3
+      }
+    ]
+  },
+  "quote-stat": {
+    "title": "Ce qu’en dit le public",
+    "items": [
+      {
+        "label": "Léa, 24 ans",
+        "detail": "Le seul festival où l’on vient à pied et où l’on repart avec des amis."
+      },
+      {
+        "label": "des spectateurs reviendraient",
+        "value": 94,
+        "unit": "%",
+        "icon": "heart"
+      }
+    ]
+  },
+  "big-list": {
+    "title": "Cinq raisons de venir",
+    "items": [
+      {
+        "label": "Douze artistes",
+        "detail": "Du jazz à l’électro, sur trois scènes.",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Un parc en ville",
+        "detail": "À dix minutes à pied de la gare.",
+        "icon": "tree"
+      },
+      {
+        "label": "12 € seulement",
+        "detail": "Gratuit pour les moins de 12 ans.",
+        "icon": "ticket"
+      },
+      {
+        "label": "Des producteurs locaux",
+        "detail": "Pour manger et boire sur place.",
+        "icon": "fork-knife"
+      },
+      {
+        "label": "Zéro déchet",
+        "detail": "Gobelets consignés, tri sur place.",
+        "icon": "recycle"
+      }
+    ]
+  },
+  "iceberg": {
+    "title": "Ce que paie un billet à 12 €",
+    "items": [
+      {
+        "label": "Les artistes sur scène",
+        "detail": "Ce que le public voit",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "La technique",
+        "detail": "Son, lumière, scènes",
+        "icon": "speaker-high"
+      },
+      {
+        "label": "La sécurité",
+        "detail": "Agents et secours",
+        "icon": "first-aid"
+      },
+      {
+        "label": "Le nettoyage",
+        "detail": "Le parc rendu propre le dimanche",
+        "icon": "recycle"
+      }
+    ]
+  },
+  "target": {
+    "title": "Qui vise le festival",
+    "items": [
+      {
+        "label": "Le quartier",
+        "detail": "Le cœur du public",
+        "icon": "house"
+      },
+      {
+        "label": "La ville",
+        "detail": "À une navette du parc",
+        "icon": "buildings"
+      },
+      {
+        "label": "Le département",
+        "detail": "Une journée de sortie",
+        "icon": "map-trifold"
+      },
+      {
+        "label": "Les curieux d’ailleurs",
+        "detail": "Venus pour une tête d’affiche",
+        "icon": "airplane"
+      }
+    ]
   }
 }
