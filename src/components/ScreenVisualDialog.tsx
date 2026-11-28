@@ -85,6 +85,12 @@ export function FamilyGlyph({ family, className }: { family: VisualFamily; class
     'quote-stat': [<path key="q" d="M4 10c0-4 4-6 6-6M12 10c0-4 4-6 6-6" className={G} fill="none" strokeWidth={2.5} strokeLinecap="round" />, line('M4 18h18M4 24h16M4 30h12', 'l'), box(28, 10, 18, 20, 'f')],
     'big-list': [0, 1, 2].flatMap((i) => [<text key={`n${i}`} x={2} y={13 + i * 12} fontSize={11} fontWeight={800} className="fill-current">{`0${i + 1}`}</text>, line(`M18 ${9 + i * 12}h28`, `l${i}`)]),
     iceberg: [line('M2 14h44', 'w'), <path key="t" d="M14 14l5-10 6 5 4 5Z" className={`${G} fill-current`} fillOpacity={0.3} strokeWidth={1.5} />, <path key="b" d="M9 14h24l3 12-8 12H14L8 26Z" className={`${G} fill-current`} fillOpacity={0.15} strokeWidth={1.5} />],
+    waterfall: [line('M2 36h44', 'b'), box(4, 10, 7, 26, 0, 1), box(13, 4, 7, 8, 1, 1), box(22, 12, 7, 10, 2, 1), box(31, 16, 7, 20, 3, 1), line('M11 10h2M20 12h2M29 22h2', 'c')],
+    slope: [line('M8 4v32M40 4v32', 'a'), line('M8 26L40 8M8 14L40 30M8 20L40 22', 'l'), dot(8, 26, 2.5, 'a1'), dot(40, 8, 2.5, 'a2'), dot(8, 14, 2.5, 'b1'), dot(40, 30, 2.5, 'b2')],
+    bullet: [box(2, 6, 44, 8, 'r', 1), box(2, 8, 30, 4, 'v', 0), line('M38 4v12', 't'), box(2, 24, 44, 8, 'r2', 1), box(2, 26, 40, 4, 'v2', 0), line('M34 22v12', 't2')],
+    gauge: [<path key="t" d="M6 34a18 18 0 0 1 36 0" className={G} fill="none" strokeWidth={6} strokeOpacity={0.25} strokeLinecap="round" />, <path key="v" d="M6 34a18 18 0 0 1 28-15" className={G} fill="none" strokeWidth={6} strokeLinecap="round" />, line('M24 34L34 20', 'n')],
+    bubbles: [<circle key="a" cx={16} cy={20} r={13} className={`${G} fill-current`} fillOpacity={0.25} strokeWidth={1.5} />, <circle key="b" cx={36} cy={14} r={8} className={`${G} fill-current`} fillOpacity={0.25} strokeWidth={1.5} />, <circle key="c" cx={36} cy={31} r={6} className={`${G} fill-current`} fillOpacity={0.25} strokeWidth={1.5} />],
+    sankey: [box(2, 4, 4, 32, 'a', 0), box(42, 2, 4, 14, 'b', 0), box(42, 20, 4, 18, 'c', 0), <path key="f1" d="M6 4C24 4 24 2 42 2V16C24 16 24 18 6 18Z" className="fill-current" fillOpacity={0.25} />, <path key="f2" d="M6 18C24 18 24 20 42 20V38C24 38 24 36 6 36Z" className="fill-current" fillOpacity={0.15} />],
     target: [<circle key="o" cx={20} cy={20} r={17} className={G} fill="none" strokeWidth={1.5} />, <circle key="m" cx={20} cy={20} r={11} className={G} fill="none" strokeWidth={1.5} />, <circle key="i" cx={20} cy={20} r={5} className="fill-current" />, line('M20 20L46 4', 'a')],
   }
   return (

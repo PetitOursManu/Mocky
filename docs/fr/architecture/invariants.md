@@ -1,5 +1,5 @@
 ---
-source_hash: 51dee09f2c9c
+source_hash: 480f2a26fec1
 ---
 
 # Invariants
@@ -1683,7 +1683,9 @@ Un changement qui régénérerait coûterait un appel et pourrait changer les mo
 **La règle.** Après la génération d’un écran **Visuel**, chaque `value` est
 cherchée dans la demande (`lib/visuals/numbers.ts`) ; celle qui n’y est pas est retirée du code,
 son élément gardé, et un avis la nomme. Une ligne `reference` (un objectif sur un
-graphique) est un chiffre aussi, retirée entière quand le texte ne la donne pas.
+graphique) est un chiffre aussi, retirée entière quand le texte ne la donne pas ;
+de même le `from` d’une pente, le `total` d’un objectif et le débit d’une liaison
+de flux. Le signe est la lecture de la famille : « une baisse de 80 » donne -80.
 Aucun modèle n’est interrogé.
 
 **Ce qu’elle protège.** Un visuel se lit comme un fait. Un nombre plausible que le

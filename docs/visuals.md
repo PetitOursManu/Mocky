@@ -79,6 +79,12 @@ would be a call for nothing.
 | Numbered list | A few points read in turn, with large numerals |
 | Iceberg | What shows above the water, and what lies beneath |
 | Target | A goal at the centre and the circles around it, with an arrow in its heart |
+| Waterfall | How one total becomes another: what adds and what takes away, step by step |
+| Slope | Figures at two moments, one line per series: who rises, who falls |
+| Target and actual | What was reached against the goal, a bar and a tick |
+| Gauge | One to three rates on a dial |
+| Bubbles | Quantities of the same kind compared by their area |
+| Flows (Sankey) | What goes from where to where, and how much |
 
 :::why
 The forty-six families were chosen from what the tools of this kind draw —
@@ -263,7 +269,9 @@ A visual shows only the figures your text gives. After the generation of a
 figure in the visual is looked for in your text, under the forms a writer uses
 for it (1 200 and 1,2 k, 12 % and 0.12). One that cannot be found is taken out of
 the visual, its item kept, and a notice names it; a reference line whose value
-the text never gave goes whole. Figures written in words
+the text never gave goes whole, and so does the flow of a Sankey link (the link
+stays). A fall the text gives as a size ("a fall of 80") counts for the -80 of
+a waterfall. Figures written in words
 ("twelve") are not recognised: write them in digits.
 
 Positions are not figures: the score of a thing on a positioning chart, how a

@@ -168,6 +168,12 @@ export const VISUAL_FAMILIES = [
   'big-list',
   'iceberg',
   'target',
+  'waterfall',
+  'slope',
+  'bullet',
+  'gauge',
+  'bubbles',
+  'sankey',
 ] as const
 
 export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
@@ -286,8 +292,10 @@ export interface VisualItem {
   /** A Gantt bar's span, in the unit of `axes.x` (week 1 to week 4). */
   start?: number
   end?: number
-  /** What `value` is a part of, for a pictogram ("7 out of 10"). */
+  /** What `value` is a part of, for a pictogram ("7 out of 10"); a bullet chart's target. */
   total?: number
+  /** The EARLIER figure of a slope chart (`value` is the later one), checked like `value`. */
+  from?: number
 }
 
 /** The content, the same for every family. */
@@ -296,7 +304,7 @@ export interface VisualDoc {
   subtitle?: string
   items: VisualItem[]
   /** Arrows between items, by their index in `items` (a flowchart's paths). */
-  relations?: { from: number; to: number; label?: string }[]
+  relations?: { from: number; to: number; label?: string; value?: number }[]
   /** A matrix's two axes. */
   axes?: { x?: string; y?: string }
   /** "Source: …" under a chart. */
@@ -336,6 +344,12 @@ export interface FamilyBounds {
   spans?: true
   /** At least one item carries a `value` (a quotation against a figure). */
   someValue?: true
+  /** Every item carries `from`, its earlier figure (a slope chart). */
+  froms?: true
+  /** Every item carries `total`, its target (a bullet chart). */
+  totals?: true
+  /** Every relation carries the flow as its `value` (a Sankey). */
+  flows?: true
 }
 
 export const VISUAL_BOUNDS: Record<VisualFamily, FamilyBounds> = {
@@ -390,6 +404,12 @@ export const VISUAL_BOUNDS: Record<VisualFamily, FamilyBounds> = {
   'big-list': { min: 3, max: 6 },
   iceberg: { min: 2, max: 6 },
   target: { min: 2, max: 5 },
+  waterfall: { min: 3, max: 10, values: true },
+  slope: { min: 2, max: 8, values: true, froms: true },
+  bullet: { min: 1, max: 6, values: true, totals: true },
+  gauge: { min: 1, max: 3, values: true },
+  bubbles: { min: 2, max: 8, values: true },
+  sankey: { min: 3, max: 10, relations: true, flows: true },
 }
 
 /** The most items any family draws; the schema refuses more. */
@@ -454,9 +474,15 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   'big-list': 'a few key points set as a typographic list with large numerals (the reasons to come, the rules, the essentials) — for points read in turn whose order is a reading order, not a process',
   iceberg: 'what shows and what lies beneath (the visible part of a problem and its hidden causes, a price and its hidden costs): the FIRST item is what shows above the water, the others are hidden beneath it',
   target: 'a goal and what surrounds it, from the bullseye outwards (an aim and its means, a core audience and its circles): the FIRST item is the bullseye, the others the rings around it, outermost last — not for nested layers of a system (that is an onion)',
+  waterfall: 'how one total becomes another (a budget from planned to spent, revenue down to profit): the FIRST item is the starting total and the LAST the end total, both drawn from zero; the items between are what adds (a positive value) or takes away (a negative value) — every figure from the text',
+  slope: 'figures that changed between two moments, compared side by side (each team, product or region before and after): each item a series with `from` its earlier figure and `value` its later one, the two moments named in `axes` (`x` the earlier, `y` the later)',
+  bullet: 'results against their targets (sales against the goal, progress against a plan): each item a measure, `value` what was reached and `total` the target, in the same unit',
+  gauge: 'one to three rates on a dial (a satisfaction score, a share of a goal reached): each item a value, a percentage when the unit is "%", else `total` is the maximum',
+  bubbles: 'quantities of the same kind compared by area when there is no order between them (market shares, audiences, budgets of several projects): every item a value in the same unit — not for a few close values (that is bars)',
+  sankey: 'how quantities flow from sources to destinations (a budget split into uses, visitors from channels to outcomes): an item per node, `relations` from a node to the next carrying the flow as `value` — every flow from the text',
 }
 
-export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans'
+export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans' | 'froms' | 'totals' | 'flows'
 
 /** Why a family cannot draw this document, or null when it can. */
 export function familyRefusal(family: VisualFamily, doc: VisualDoc | null): { reason: RefusalReason; n: number } | null {
@@ -474,6 +500,9 @@ export function familyRefusal(family: VisualFamily, doc: VisualDoc | null): { re
   if (b.positions && !items.every((it) => isNum(it.x) && isNum(it.y))) return { reason: 'positions', n: 0 }
   if (b.scores && !items.every((it) => isNum(it.y))) return { reason: 'scores', n: 0 }
   if (b.spans && !items.every((it) => isNum(it.start) && isNum(it.end))) return { reason: 'spans', n: 0 }
+  if (b.froms && !items.every((it) => isNum(it.from))) return { reason: 'froms', n: 0 }
+  if (b.totals && !items.every((it) => isNum(it.total) && (it.total as number) > 0)) return { reason: 'totals', n: 0 }
+  if (b.flows && !(doc?.relations ?? []).every((r) => isNum(r?.value) && (r.value as number) > 0)) return { reason: 'flows', n: 0 }
   return null
 }
 

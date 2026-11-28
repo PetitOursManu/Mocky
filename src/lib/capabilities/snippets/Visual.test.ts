@@ -52,6 +52,7 @@ function docFor(family: VisualFamily, count: number, long = false): VisualDoc {
     start: i * 2,
     end: i * 2 + 3,
     total: 10,
+    ...(family === 'slope' ? { from: (i + 1) * 9 } : {}),
   }))
   return {
     title: 'Notre méthode en quelques étapes',
@@ -62,6 +63,8 @@ function docFor(family: VisualFamily, count: number, long = false): VisualDoc {
     ...(family === 'comparison-table' ? { criteria: ['Prix', 'Délai', 'Support'] } : {}),
     ...(family === 'decision-tree' ? { relations: Array.from({ length: count - 1 }, (_, i) => ({ from: Math.floor(i / 2), to: i + 1, label: i % 2 ? 'Non' : 'Oui' })) } : {}),
     ...(family === 'concept-map' ? { relations: Array.from({ length: count - 1 }, (_, i) => ({ from: i, to: i + 1, label: 'mène à' })) } : {}),
+    // A Sankey as a tree of flows, two to four columns deep, as real ones are.
+    ...(family === 'sankey' ? { relations: Array.from({ length: count - 1 }, (_, i) => ({ from: Math.floor(i / 2), to: i + 1, value: 10 + i })) } : {}),
     ...(family === 'flow' ? { relations: [{ from: 0, to: 1 }, ...(count > 2 ? [{ from: 0, to: 2, label: 'non' }, { from: count - 1, to: 0, label: 'retour' }] : [])] } : {}),
     source: 'Source : étude interne, 2025',
   }
@@ -70,6 +73,9 @@ function docFor(family: VisualFamily, count: number, long = false): VisualDoc {
 const BOXES = new Set(['card', 'band', 'centre', 'dot', 'text', 'swatch', 'donut'])
 
 function overlaps(a: Node, b: Node) {
+  // Two discs (packed bubbles) overlap when their centres are closer than their radii,
+  // not when their bounding squares meet.
+  if ((a as any).shape === 'circle' && (b as any).shape === 'circle') return Math.hypot(a.x + a.w / 2 - b.x - b.w / 2, a.y + a.h / 2 - b.y - b.h / 2) < (a.w + b.w) / 2 - 0.5
   return a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5
 }
 

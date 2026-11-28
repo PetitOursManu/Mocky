@@ -56,6 +56,12 @@ export const VISUAL_FAMILY_USES = {
   'big-list': 'a few key points set as a typographic list with large numerals (the reasons to come, the rules, the essentials) — for points read in turn whose order is a reading order, not a process',
   iceberg: 'what shows and what lies beneath (the visible part of a problem and its hidden causes, a price and its hidden costs): the FIRST item is what shows above the water, the others are hidden beneath it',
   target: 'a goal and what surrounds it, from the bullseye outwards (an aim and its means, a core audience and its circles): the FIRST item is the bullseye, the others the rings around it, outermost last — not for nested layers of a system (that is an onion)',
+  waterfall: 'how one total becomes another (a budget from planned to spent, revenue down to profit): the FIRST item is the starting total and the LAST the end total, both drawn from zero; the items between are what adds (a positive value) or takes away (a negative value) — every figure from the text',
+  slope: 'figures that changed between two moments, compared side by side (each team, product or region before and after): each item a series with `from` its earlier figure and `value` its later one, the two moments named in `axes` (`x` the earlier, `y` the later)',
+  bullet: 'results against their targets (sales against the goal, progress against a plan): each item a measure, `value` what was reached and `total` the target, in the same unit',
+  gauge: 'one to three rates on a dial (a satisfaction score, a share of a goal reached): each item a value, a percentage when the unit is "%", else `total` is the maximum',
+  bubbles: 'quantities of the same kind compared by area when there is no order between them (market shares, audiences, budgets of several projects): every item a value in the same unit — not for a few close values (that is bars)',
+  sankey: 'how quantities flow from sources to destinations (a budget split into uses, visitors from channels to outcomes): an item per node, `relations` from a node to the next carrying the flow as `value` — every flow from the text',
 }
 
 export const VISUAL_FAMILY_IDS = Object.keys(VISUAL_FAMILY_USES)

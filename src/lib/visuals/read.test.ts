@@ -243,3 +243,30 @@ describe('the decor, checked without a model', () => {
     expect(out.code).toBe(SCREEN)
   })
 })
+
+describe('the figures of the data families', () => {
+  const SLOPE = `export default () => <Visual family="slope" doc={{ items: [{ label: "Nord", from: 120, value: 180 }, { label: "Sud", from: 90, value: 75 }] }} />`
+  const SANKEY = `export default () => <Visual family="sankey" doc={{ items: [{ label: "A" }, { label: "B" }, { label: "C" }], relations: [{ from: 0, to: 1, value: 40 }, { from: 0, to: 2, value: 60 }] }} />`
+
+  it('checks a slope’s earlier figure like its later one, and takes both out together', async () => {
+    const kept = await checkVisualFigures(SLOPE, 'Nord passe de 120 à 180, Sud de 90 à 75.')
+    expect(kept.code).toBe(SLOPE)
+    const out = await checkVisualFigures(SLOPE, 'Nord passe de 120 à 180, Sud de 90 à 70.')
+    expect(out.code).toContain('{ label: "Sud" }')
+    expect(out.code).toContain('from: 120, value: 180')
+  })
+
+  it('reads a fall the text gives as a size: "a fall of 80" is the -80 of a waterfall', async () => {
+    const WF = `export default () => <Visual family="waterfall" doc={{ items: [{ label: "Début", value: 200 }, { label: "Baisse", value: -80 }, { label: "Fin", value: 120 }] }} />`
+    expect((await checkVisualFigures(WF, 'De 200, une baisse de 80, à 120.')).code).toBe(WF)
+  })
+
+  it('takes out a flow the text never gave, and keeps the link', async () => {
+    const kept = await checkVisualFigures(SANKEY, 'A envoie 40 vers B et 60 vers C.')
+    expect(kept.code).toBe(SANKEY)
+    const out = await checkVisualFigures(SANKEY, 'A envoie 40 vers B.')
+    expect(out.code).toContain('{ from: 0, to: 2 }')
+    expect(out.code).toContain('{ from: 0, to: 1, value: 40 }')
+    expect(out.dropped.map((d) => d.value)).toEqual([60])
+  })
+})

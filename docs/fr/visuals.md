@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 9421549b5061
+source_hash: fb134dd26910
 ---
 
 # Visuels
@@ -82,6 +82,12 @@ image, le dossier serait un appel pour rien.
 | Liste numérotée | Quelques points à lire dans l’ordre, avec de grands numéros |
 | Iceberg | Ce qui se voit au-dessus de l’eau, et ce qui est caché dessous |
 | Cible | Un objectif au centre et les cercles qui l’entourent, une flèche en plein cœur |
+| Cascade | Comment un total devient un autre : ce qui s’ajoute, ce qui se retire, pas à pas |
+| Pente | Des chiffres à deux moments, une ligne par série : qui monte, qui descend |
+| Objectif et réel | Ce qui est atteint face à l’objectif, une barre et un trait |
+| Cadran | Un à trois taux sur une jauge |
+| Bulles | Des quantités de même nature comparées par leur aire |
+| Flux (Sankey) | Ce qui va d’où à où, et combien |
 
 :::why
 Les quarante-six familles ont été choisies parmi ce que dessinent les outils de
@@ -278,7 +284,9 @@ Un visuel ne montre que les chiffres de votre texte. Après la génération d’
 chiffre du visuel est cherché dans votre texte, sous les formes qu’on lui donne
 en écrivant (1 200 et 1,2 k, 12 % et 0,12). Celui qu’on ne trouve pas est retiré
 du visuel, son élément gardé, et un avis le nomme ; une ligne de repère dont le
-texte ne donne pas la valeur part entière. Les chiffres écrits en lettres
+texte ne donne pas la valeur part entière, comme le débit d’une liaison de flux
+(la liaison reste). Une baisse que le texte donne comme une taille (« une baisse
+de 80 ») vaut pour le -80 d’une cascade. Les chiffres écrits en lettres
 (« douze ») ne sont pas reconnus : écrivez-les en chiffres.
 
 Les positions ne sont pas des chiffres : la note d’un élément sur un

@@ -1328,5 +1328,179 @@
         "icon": "airplane"
       }
     ]
+  },
+  "waterfall": {
+    "title": "Le budget a fini 2 000 € au-dessus",
+    "items": [
+      {
+        "label": "Budget prévu",
+        "value": 120000,
+        "unit": "€"
+      },
+      {
+        "label": "Mécénat",
+        "value": 15000,
+        "unit": "€"
+      },
+      {
+        "label": "Sécurité renforcée",
+        "value": -9000,
+        "unit": "€"
+      },
+      {
+        "label": "Bâches (pluie)",
+        "value": -4000,
+        "unit": "€"
+      },
+      {
+        "label": "Budget final",
+        "value": 122000,
+        "unit": "€"
+      }
+    ]
+  },
+  "slope": {
+    "title": "Le public de chaque scène",
+    "axes": {
+      "x": "2025",
+      "y": "2026"
+    },
+    "items": [
+      {
+        "label": "Grande scène",
+        "from": 2000,
+        "value": 3000
+      },
+      {
+        "label": "Scène du parc",
+        "from": 600,
+        "value": 1000
+      },
+      {
+        "label": "Découverte",
+        "from": 500,
+        "value": 450
+      }
+    ]
+  },
+  "bullet": {
+    "title": "Les préparatifs, à un mois",
+    "items": [
+      {
+        "label": "Billets vendus",
+        "value": 3200,
+        "total": 4500
+      },
+      {
+        "label": "Bénévoles",
+        "value": 90,
+        "total": 100
+      },
+      {
+        "label": "Partenaires",
+        "value": 7,
+        "total": 6
+      }
+    ]
+  },
+  "gauge": {
+    "title": "Ce qu’en pense le public",
+    "items": [
+      {
+        "label": "ont aimé la programmation",
+        "value": 91,
+        "unit": "%"
+      },
+      {
+        "label": "ont trouvé l’accès facile",
+        "value": 68,
+        "unit": "%"
+      }
+    ]
+  },
+  "bubbles": {
+    "title": "D’où viennent les recettes",
+    "items": [
+      {
+        "label": "Billetterie",
+        "value": 54000,
+        "unit": "€"
+      },
+      {
+        "label": "Bar",
+        "value": 31000,
+        "unit": "€"
+      },
+      {
+        "label": "Subventions",
+        "value": 20000,
+        "unit": "€"
+      },
+      {
+        "label": "Mécénat",
+        "value": 15000,
+        "unit": "€"
+      },
+      {
+        "label": "Restauration",
+        "value": 9000,
+        "unit": "€"
+      }
+    ]
+  },
+  "sankey": {
+    "title": "Comment le public arrive",
+    "items": [
+      {
+        "label": "Gare"
+      },
+      {
+        "label": "Centre-ville"
+      },
+      {
+        "label": "Navette"
+      },
+      {
+        "label": "À pied"
+      },
+      {
+        "label": "Entrée nord"
+      },
+      {
+        "label": "Entrée sud"
+      }
+    ],
+    "relations": [
+      {
+        "from": 0,
+        "to": 2,
+        "value": 1800
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "value": 400
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "value": 1500
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "value": 300
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "value": 2100
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "value": 1900
+      }
+    ]
   }
 }

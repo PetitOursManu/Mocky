@@ -17,6 +17,26 @@ assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
 Références et constat sur la galerie : `bench/visuels-references.md`.
 **Rien n'est codé** : ce plan attend sa validation.
 
+### État au 28/11/2026 — lot 8 livré (non commité)
+
+Commit du lot 7 : `d8a53a4`. Six familles de données : `waterfall` (premier
+et dernier éléments = totaux depuis zéro, les autres = hausses et baisses en
+couleurs de sens), `slope` (champ `from` nouveau : le chiffre d'avant, les
+deux moments dans `axes`), `bullet` (`total` = l'objectif, un trait à
+l'encre), `gauge` (demi-cercle, `%` ou `total` comme maximum), `bubbles`
+(aires, empilement glouton dans les proportions du cadre ; plus petite bulle à
+42 % du diamètre de la plus grande, pour que ses mots tiennent — c'est un écart
+assumé à l'exactitude des aires, le chiffre reste écrit), `sankey` (colonnes
+par profondeur, rubans à l'échelle des `value` portées par les `relations`).
+
+G3 étendu : `from`, `total` et la `value` d'une relation sont vérifiés ; une
+baisse se lit en taille (« une baisse de 80 » vaut -80). Corrigé en route : le
+retrait de chiffres laissait une virgule orpheline en fin d'objet. Le test de
+chevauchement compare deux disques comme des disques.
+
+Limites vues : les étiquettes de la cascade se coupent dans un cadre étroit ;
+les étiquettes du flux sont posées sur les rubans (avec un fond).
+
 ### État au 28/11/2026 — lot 7 livré (non commité)
 
 Commit du lot 6 : `5666cd6`. Cinq familles éditoriales : `hero-stat` (un

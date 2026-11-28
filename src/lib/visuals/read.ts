@@ -296,16 +296,18 @@ export async function dropVisualValues(source: string, index: number, items: rea
     const obj = list[i]
     if (obj?.type !== 'ObjectExpression') continue
     const props: any[] = obj.properties ?? []
-    props.forEach((p: any, k: number) => {
+    const gone = props.map((p: any) => {
       const key = p.type === 'ObjectProperty' && !p.computed ? (p.key?.name ?? p.key?.value) : null
-      if (key !== 'value' && key !== 'unit') return
+      return key === 'value' || key === 'unit' || key === 'from' || key === 'total'
+    })
+    const lastKept = gone.lastIndexOf(false)
+    props.forEach((p: any, k: number) => {
+      if (!gone[k]) return
       // From this property to the next one, so its comma goes with it; the
-      // last one takes the comma BEFORE it instead.
-      const next = props[k + 1]
-      const prev = props[k - 1]
-      if (next) edits.push({ start: p.start, end: next.start, text: '' })
-      else if (prev) edits.push({ start: prev.end, end: p.end, text: '' })
-      else edits.push({ start: p.start, end: p.end, text: '' })
+      // ones after the last property kept go with the comma BEFORE them.
+      if (k < lastKept) edits.push({ start: p.start, end: props[k + 1].start, text: '' })
+      else if (lastKept >= 0) edits.push({ start: props[lastKept].end, end: p.end, text: '' })
+      else edits.push({ start: props[0].start, end: props[props.length - 1].end, text: '' })
     })
   }
   if (!edits.length) return null
@@ -335,6 +337,30 @@ export async function dropVisualDecor(source: string, index: number): Promise<st
   // With the space before it, so the tag reads as if it had never had one.
   const start = source.charAt(attr.start - 1) === ' ' ? attr.start - 1 : attr.start
   const out = apply(source, [{ start, end: attr.end, text: '' }])
+  return out === source ? null : out
+}
+
+/**
+ * The source with the flow `value` of some relations taken out — a Sankey's
+ * figures the text never gave. The relation stays (the text named the link);
+ * it is then drawn at a neutral width. Null when nothing changes.
+ */
+export async function dropVisualFlowValues(source: string, index: number, relations: readonly number[]): Promise<string | null> {
+  if (!relations.length) return null
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const relProp = el?.docNode ? propOf(el.docNode, 'relations') : null
+  const list: any[] | null = relProp?.value?.type === 'ArrayExpression' ? relProp.value.elements : null
+  if (!list) return null
+  const edits: Edit[] = []
+  for (const i of relations) {
+    const obj = list[i]
+    if (obj?.type !== 'ObjectExpression') continue
+    const prop = propOf(obj, 'value')
+    if (prop) edits.push(removal(obj, prop))
+  }
+  if (!edits.length) return null
+  const out = apply(source, edits)
   return out === source ? null : out
 }
 

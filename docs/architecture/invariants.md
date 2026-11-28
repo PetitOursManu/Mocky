@@ -1562,7 +1562,9 @@ A switch that regenerated would cost a call and could change the words.
 **The rule.** After the generation of a **Visual** screen, every `value` is looked
 for in the request (`lib/visuals/numbers.ts`); one that is not there is taken out of the code,
 its item kept, and a notice names it. A `reference` line (a target on a chart) is a
-figure too, and goes whole when the text never gave it. No model is asked.
+figure too, and goes whole when the text never gave it; so are a slope's `from`, a
+target's `total` and a Sankey link's flow. A sign is the family's reading: "a fall
+of 80" gives the -80. No model is asked.
 
 **What it protects.** A visual reads as a fact. A plausible number the text never
 gave is the defect this kind of tool is known for. Not on a report or a post that

@@ -7,9 +7,9 @@
  * chart) then draws a bar of nothing for it, which is the honest picture of a
  * text that did not say — and the dialog offers the families that need none.
  */
-import { findScreenVisuals, dropVisualDecor, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
+import { findScreenVisuals, dropVisualDecor, dropVisualFlowValues, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
 import { cleanVisualDecor } from './decor'
-import { inventedReference, inventedValues } from './numbers'
+import { inventedFlows, inventedReference, inventedValues } from './numbers'
 
 export interface DroppedFigure {
   label: string
@@ -33,6 +33,15 @@ export async function checkVisualFigures(code: string, text: string): Promise<{ 
       if (next != null) {
         out = next
         dropped.unshift({ label: ref.label || 'reference', value: ref.value })
+      }
+    }
+    // A Sankey's flows are figures too: one the text never gave loses its value.
+    const flows = inventedFlows(v.doc, text)
+    if (flows.length) {
+      const next = await dropVisualFlowValues(out, v.index, flows)
+      if (next != null) {
+        out = next
+        dropped.unshift(...flows.map((r) => ({ label: v.doc!.relations![r].label || 'flow', value: v.doc!.relations![r].value as number })))
       }
     }
     const bad = inventedValues(v.doc, text)

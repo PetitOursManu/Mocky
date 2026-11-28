@@ -319,7 +319,7 @@ function mockyVisualClean(doc) {
       icon: typeof it.icon === 'string' ? it.icon : '',
       value: typeof it.value === 'number' && isFinite(it.value) ? it.value : null,
       unit: str(it.unit),
-      x: num(it.x), y: num(it.y), start: num(it.start), end: num(it.end), total: num(it.total),
+      x: num(it.x), y: num(it.y), start: num(it.start), end: num(it.end), total: num(it.total), from: num(it.from),
       emphasis: !!it.emphasis,
       note: str(it.note).slice(0, 140),
       children: (Array.isArray(it.children) ? it.children : []).map(function (c) {
@@ -335,7 +335,7 @@ function mockyVisualClean(doc) {
     quadrants: (Array.isArray(d.quadrants) ? d.quadrants : []).map(str).slice(0, 4),
     relations: (Array.isArray(d.relations) ? d.relations : []).filter(function (r) {
       return r && typeof r.from === 'number' && typeof r.to === 'number' && r.from !== r.to && r.from >= 0 && r.to >= 0 && r.from < items.length && r.to < items.length;
-    }).map(function (r) { return { from: Math.round(r.from), to: Math.round(r.to), label: str(r.label) }; }),
+    }).map(function (r) { return { from: Math.round(r.from), to: Math.round(r.to), label: str(r.label), value: num(r.value) }; }),
     items: items,
   };
 }
@@ -945,6 +945,195 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       var tMid = Dt / 2 * (tl2 + 0.5) / n, tAng = -Math.PI / 3 + (2 * Math.PI / 3) * (n > 1 ? ti / (n - 1) : 0.5);
       links.push({ points: [[tcx + tMid * Math.cos(tAng), tcy + tMid * Math.sin(tAng)], [tlx - u * 0.6, tY + trow / 2]], arrow: false, faint: true });
     }
+  } else if (fam === 'waterfall') {
+    // How one total becomes another: the first and the last items are totals
+    // drawn from zero, the ones between float on the running sum. A total is
+    // in the first colour, a rise in the second, a fall in the third.
+    var wfRun = [], wfAcc = 0;
+    items.forEach(function (it, i) {
+      var v = it.value != null ? it.value : 0;
+      if (i === 0) { wfRun.push([0, v]); wfAcc = v; }
+      else if (i === n - 1) wfRun.push([0, v]);
+      else { wfRun.push([wfAcc, wfAcc + v]); wfAcc += v; }
+    });
+    var wfAll = [0];
+    wfRun.forEach(function (r) { wfAll.push(r[0], r[1]); });
+    var wfLo = Math.min.apply(null, wfAll), wfHi = Math.max.apply(null, wfAll);
+    if (wfHi === wfLo) wfHi += 1;
+    var wfLab = u * 2.8, wfVal = u * 2.4, wfTop = by + wfVal, wfPlot = bh - wfVal - wfLab, wfSlot = bw / n;
+    var wfY = function (v) { return wfTop + (1 - (v - wfLo) / (wfHi - wfLo)) * wfPlot; };
+    links.push({ points: [[bx, wfY(0)], [bx + bw, wfY(0)]], arrow: false });
+    for (var wf = 0; wf < n; wf++) {
+      var wfA = wfRun[wf][0], wfB = wfRun[wf][1], wfTopY = wfY(Math.max(wfA, wfB)), wfH = Math.max(1, Math.abs(wfY(wfA) - wfY(wfB)));
+      var wfX = bx + wfSlot * wf + wfSlot * 0.19, wfW = wfSlot * 0.62, wfTotal = wf === 0 || wf === n - 1;
+      var wfV = items[wf].value != null ? items[wf].value : 0;
+      node('bar', wfX, wfTopY, wfW, wfH, 'none', {}, wfTotal ? 0 : wfV >= 0 ? 1 : 2, { col: true, item: wf, semantic: true });
+      var wfTxt = wfTotal ? mockyVisualNum(wfV, items[wf].unit) : (wfV >= 0 ? '+' : '−') + mockyVisualNum(Math.abs(wfV), items[wf].unit);
+      node('text', bx + wfSlot * wf, wfTopY - wfVal, wfSlot, wfVal, 'barvalue', { value: wfTxt }, wf, { pad: 0, padY: 0, valueScale: 1 });
+      node('text', bx + wfSlot * wf, by + bh - wfLab + u * 0.4, wfSlot, wfLab - u * 0.4, 'barlabel', { label: items[wf].label }, wf, { pad: 0, padY: 0 });
+      // The step to the next bar, at the level this one leaves.
+      if (wf < n - 1) links.push({ points: [[wfX + wfW, wfY(wfB)], [bx + wfSlot * (wf + 1) + wfSlot * 0.19, wfY(wfB)]], arrow: false, faint: true });
+    }
+  } else if (fam === 'slope') {
+    // Two moments, one line per series: the earlier figure on the left axis,
+    // the later on the right; labels pushed apart when figures are close, the
+    // dots staying where the figures put them.
+    var slAx = doc.axes || {}, slHead = slAx.x || slAx.y ? u * 2.6 : 0;
+    var slCol = Math.min(bw * 0.36, u * 17), slColR = Math.min(bw * 0.16, u * 7), slL = bx + slCol, slR = bx + bw - slColR;
+    // Room under the lowest point for its figure, which is centred on it.
+    var slTop = by + slHead + u * 1.2, slBot = by + bh - u * 1.4;
+    var slVals = [];
+    items.forEach(function (it) { if (it.from != null) slVals.push(it.from); if (it.value != null) slVals.push(it.value); });
+    var slLo = slVals.length ? Math.min.apply(null, slVals) : 0, slHi = slVals.length ? Math.max.apply(null, slVals) : 1;
+    if (slHi === slLo) { slHi += 1; slLo -= 1; }
+    var slY = function (v) { return slTop + (1 - (v - slLo) / (slHi - slLo)) * (slBot - slTop); };
+    if (slHead) {
+      node('text', slL - slCol, by, slCol * 2 > bw / 2 ? bw / 2 - u : slCol * 2, slHead, 'axis', { label: slAx.x || '' }, 0, { pad: 0, padY: 0 });
+      node('text', slR - slColR, by, slColR * 2, slHead, 'axis', { label: slAx.y || '' }, 0, { pad: 0, padY: 0 });
+    }
+    links.push({ points: [[slL, slTop - u * 0.5], [slL, slBot]], arrow: false, faint: true });
+    links.push({ points: [[slR, slTop - u * 0.5], [slR, slBot]], arrow: false, faint: true });
+    var slLh = Math.min(u * 2.3, (slBot - slTop) / Math.max(1, n));
+    var spread = function (ys) {
+      // Labels in order, never closer than a line, then kept inside the plot.
+      var order = ys.map(function (y, i) { return { y: y, i: i }; }).sort(function (a, b) { return a.y - b.y; });
+      for (var k = 1; k < order.length; k++) if (order[k].y < order[k - 1].y + slLh) order[k].y = order[k - 1].y + slLh;
+      var over = order.length ? order[order.length - 1].y + slLh / 2 - slBot : 0;
+      if (over > 0) for (var j = order.length - 1; j >= 0; j--) { order[j].y -= over; if (j > 0 && order[j - 1].y > order[j].y - slLh) order[j - 1].y = order[j].y - slLh; }
+      var lift = order.length ? slTop - (order[0].y - slLh / 2) : 0;
+      if (lift > 0) order.forEach(function (o) { o.y += lift; });
+      var out = [];
+      order.forEach(function (o) { out[o.i] = o.y; });
+      return out;
+    };
+    var slA = items.map(function (it) { return slY(it.from != null ? it.from : slLo); });
+    var slB = items.map(function (it) { return slY(it.value != null ? it.value : slLo); });
+    var slAL = spread(slA), slBL = spread(slB), slD = Math.min(u * 1.3, slLh * 0.6);
+    items.forEach(function (it, i) {
+      links.push({ points: [[slL, slA[i]], [slR, slB[i]]], arrow: false, tone: i, thick: true });
+      node('dot', slL - slD / 2, slA[i] - slD / 2, slD, slD, 'dot', { num: '' }, i, { shape: 'circle', pad: 0, padY: 0 });
+      node('dot', slR - slD / 2, slB[i] - slD / 2, slD, slD, 'dot', { num: '' }, i, { shape: 'circle', pad: 0, padY: 0 });
+      node('text', bx, slAL[i] - slLh / 2, slCol - slD, slLh, 'legend', { value: it.from != null ? mockyVisualNum(it.from, it.unit) : '', label: it.label }, i, { align: 'right', pad: 0, padY: 0, valueScale: 1.1, inline: true });
+      node('text', slR + slD, slBL[i] - slLh / 2, slColR - slD, slLh, 'barvalue', { value: it.value != null ? mockyVisualNum(it.value, it.unit) : '' }, i, { align: 'left', pad: 0, padY: 0, valueScale: 1 });
+    });
+  } else if (fam === 'bullet') {
+    // Reached against the target: a light range, the result as a bar, the
+    // target as a tick across it; each row on its own scale.
+    var buLabW = bw * 0.26, buValW = u * 7.5, buX = bx + buLabW + u, buW = Math.max(u, bw - buLabW - u - buValW - u * 0.6);
+    var buRow = bh / Math.max(1, n), buH = Math.min(buRow * 0.5, u * 3);
+    for (var bu = 0; bu < n; bu++) {
+      var buIt = items[bu], buV = buIt.value || 0, buT = buIt.total || 0, buMax = Math.max(buV, buT, 1e-9) * 1.12;
+      var buY = by + bu * buRow, buMid = buY + buRow / 2;
+      node('text', bx, buY, buLabW, buRow, 'barlabel', { label: buIt.label }, bu, { align: 'right', pad: 0, padY: 0 });
+      node('track', buX, buMid - buH / 2, buW, buH, 'none', {}, bu, { shape: 'pill' });
+      if (buV > 0) node('bar', buX, buMid - buH * 0.22, buW * buV / buMax, buH * 0.44, 'none', {}, bu, { shape: 'pill' });
+      if (buT > 0) node('bar', buX + buW * buT / buMax - Math.max(2, u * 0.18) / 2, buMid - buH * 0.62, Math.max(2, u * 0.18), buH * 1.24, 'none', {}, bu, { tickMark: true });
+      node('text', buX + buW + u * 0.6, buY, buValW, buRow, 'barvalue', { value: mockyVisualNum(buV, buIt.unit), label: buT ? '/ ' + mockyVisualNum(buT, buIt.unit) : '' }, bu, { align: 'left', pad: 0, padY: 0, valueScale: 1, inline: true });
+    }
+  } else if (fam === 'gauge') {
+    // A dial per rate: a half ring, the share filled in the item's colour,
+    // the figure in its middle and what it measures under it.
+    var gaG = u * 2, gaW = (bw - gaG * (n - 1)) / n, gaLab = u * 3.4;
+    var gaR = Math.max(u * 2, Math.min(gaW * 0.42, (bh - gaLab - u) * 0.62)), gaTh = Math.max(4, gaR * 0.2);
+    for (var ga = 0; ga < n; ga++) {
+      var gaIt = items[ga], gaV = gaIt.value || 0;
+      var gaMax = gaIt.unit === '%' ? 100 : gaIt.total && gaIt.total > 0 ? gaIt.total : Math.max(gaV, 1e-9);
+      var gaF = Math.max(0, Math.min(1, gaV / gaMax));
+      var gaCx = bx + ga * (gaW + gaG) + gaW / 2, gaCy = by + (bh - gaLab) / 2 + gaR * 0.45;
+      var arc = function (f0, f1) { var pts = []; for (var q = 0; q <= 40; q++) { var a = Math.PI + Math.PI * (f0 + (f1 - f0) * q / 40); pts.push([gaCx + gaR * Math.cos(a), gaCy + gaR * Math.sin(a)]); } return pts; };
+      links.push({ points: arc(0, 1), arrow: false, tone: ga, soft: true, w: gaTh });
+      if (gaF > 0.005) links.push({ points: arc(0, gaF), arrow: false, tone: ga, w: gaTh });
+      node('text', gaCx - gaR * 0.75, gaCy - gaR * 0.62, gaR * 1.5, gaR * 0.62, 'gvalue', { value: mockyVisualNum(gaV, gaIt.unit) }, ga, { pad: 0, padY: 0, valueScale: 1 });
+      node('text', gaCx - gaW / 2, gaCy + gaTh / 2 + u * 0.6, gaW, gaLab, 'plabel', { label: gaIt.label }, ga, { pad: 0, padY: 0, valign: 'start' });
+    }
+  } else if (fam === 'bubbles') {
+    // Quantities as areas, packed: the largest in the middle, each next one
+    // laid against the others where it lands nearest the centre. The smallest
+    // are never drawn under two fifths of the largest's width, so their words fit.
+    var buMaxV = 0;
+    items.forEach(function (it) { if ((it.value || 0) > buMaxV) buMaxV = it.value || 0; });
+    var circ = items.map(function (it, i) { return { i: i, r: Math.max(0.42, Math.sqrt(Math.max(0, it.value || 0) / (buMaxV || 1))) }; });
+    var bAsp = Math.max(0.5, Math.min(2.5, bw / Math.max(1, bh)));
+    var order2 = circ.slice().sort(function (a, b) { return b.r - a.r; }), gapB = 0.06, placed = [];
+    order2.forEach(function (c) {
+      if (!placed.length) { c.x = 0; c.y = 0; placed.push(c); return; }
+      var best = null, bd = Infinity;
+      placed.forEach(function (p) {
+        for (var k = 0; k < 36; k++) {
+          var a = k / 36 * Math.PI * 2, px = p.x + (p.r + c.r + gapB) * Math.cos(a), py = p.y + (p.r + c.r + gapB) * Math.sin(a);
+          if (placed.some(function (o) { return Math.hypot(o.x - px, o.y - py) < o.r + c.r + gapB - 1e-6; })) continue;
+          // Nearest the centre in the frame's own proportions, so a wide frame packs wide.
+          var d = px * px / bAsp + py * py * bAsp;
+          if (d < bd) { bd = d; best = [px, py]; }
+        }
+      });
+      c.x = best ? best[0] : 0; c.y = best ? best[1] : 0;
+      placed.push(c);
+    });
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    placed.forEach(function (c) { minX = Math.min(minX, c.x - c.r); maxX = Math.max(maxX, c.x + c.r); minY = Math.min(minY, c.y - c.r); maxY = Math.max(maxY, c.y + c.r); });
+    var scB = Math.min(bw / (maxX - minX), bh / (maxY - minY)) * 0.98;
+    var offX = bx + (bw - (maxX - minX) * scB) / 2 - minX * scB, offY = by + (bh - (maxY - minY) * scB) / 2 - minY * scB;
+    placed.forEach(function (c) {
+      var d = c.r * 2 * scB;
+      node('card', offX + (c.x - c.r) * scB, offY + (c.y - c.r) * scB, d, d, 'card', runs(items[c.i], { value: true, noDetail: true }), c.i, { shape: 'circle', pad: d * 0.16, padY: d * 0.16, valueScale: 1.25 });
+    });
+  } else if (fam === 'sankey') {
+    // Flows from sources to destinations: nodes in columns by their depth,
+    // each as tall as what passes through it, the ribbons as wide as their
+    // flow. A flow the text gave no figure for is drawn at a neutral width.
+    var skRels = doc.relations.filter(function (r) { return r.from < n && r.to < n; });
+    var flowOf = function (r) { return typeof r.value === 'number' && r.value > 0 ? r.value : 1; };
+    var skLvl = items.map(function () { return 0; });
+    for (var pass2 = 0; pass2 < n; pass2++) skRels.forEach(function (r) { if (r.to !== r.from && skLvl[r.to] < skLvl[r.from] + 1 && skLvl[r.from] + 1 < n) skLvl[r.to] = skLvl[r.from] + 1; });
+    var skL = Math.max.apply(null, skLvl) + 1;
+    var skIn = items.map(function () { return 0; }), skOut = items.map(function () { return 0; });
+    skRels.forEach(function (r) { skOut[r.from] += flowOf(r); skIn[r.to] += flowOf(r); });
+    var skT = items.map(function (it, i) { return Math.max(skIn[i], skOut[i], 1e-6); });
+    var skGap = u * 1.2, skBarW = Math.max(6, u * 0.9);
+    var skCols = [];
+    for (var lv = 0; lv < skL; lv++) skCols.push(items.map(function (it, i) { return i; }).filter(function (i) { return skLvl[i] === lv; }));
+    var skScale = Infinity;
+    skCols.forEach(function (col) {
+      var tot = col.reduce(function (a, i) { return a + skT[i]; }, 0);
+      if (col.length && tot > 0) skScale = Math.min(skScale, (bh - skGap * (col.length - 1)) / tot);
+    });
+    if (!isFinite(skScale)) skScale = 1;
+    // Every label to the right of its bar, the last column's to the left: the
+    // last gap holds two labels, so that is what sets their width.
+    var skSp = skL > 1 ? (bw - skBarW) / (skL - 1) : bw;
+    var skLabW = Math.max(u * 3, Math.min(u * 13, bw * 0.24, skL > 1 ? (skSp - skBarW - u) / 2 : bw / 2 - skBarW));
+    var skX = function (lv) { return skL > 1 ? bx + skSp * lv : bx + bw / 2 - skBarW / 2; };
+    var skBox = [];
+    skCols.forEach(function (col, lv) {
+      var hs = col.map(function (i) { return Math.max(u * 0.6, skT[i] * skScale); });
+      var tot = hs.reduce(function (a, h) { return a + h; }, 0) + skGap * (col.length - 1);
+      var yy = by + (bh - tot) / 2;
+      col.forEach(function (i, k) { skBox[i] = { x: skX(lv), y: yy, w: skBarW, h: hs[k], lv: lv }; yy += hs[k] + skGap; });
+    });
+    var skOutY = skBox.map(function (b) { return b ? b.y : 0; }), skInY = skBox.map(function (b) { return b ? b.y : 0; });
+    skRels.slice().sort(function (a, b) { return skBox[a.to].y - skBox[b.to].y; }).forEach(function (r) {
+      var s = skBox[r.from], t = skBox[r.to];
+      if (!s || !t || s.lv >= t.lv) return;
+      var th = flowOf(r) * skScale, y0 = skOutY[r.from], y1 = skInY[r.to];
+      skOutY[r.from] += th; skInY[r.to] += th;
+      var x0 = s.x + s.w, x1 = t.x, top = [], bot = [];
+      for (var q = 0; q <= 24; q++) {
+        var f = q / 24, e2 = f * f * (3 - 2 * f), xq = x0 + (x1 - x0) * f;
+        top.push([xq, y0 + (y1 - y0) * e2]);
+        bot.unshift([xq, y0 + th + (y1 - y0) * e2]);
+      }
+      links.push({ points: top.concat(bot), arrow: false, fill: true, nostroke: true, tone: r.from });
+    });
+    items.forEach(function (it, i) {
+      var b = skBox[i];
+      if (!b) return;
+      node('swatch', b.x, b.y, b.w, b.h, 'none', {}, i, {});
+      // Its label as tall as the bar and half the gaps around it, cut at the frame.
+      var last = b.lv === skL - 1 && skL > 1, lTop = Math.max(by, b.y - skGap * 0.25), lh = Math.min(by + bh, b.y + b.h + skGap * 0.25) - lTop;
+      var lx = last ? b.x - skLabW - u * 0.4 : b.x + b.w + u * 0.4;
+      node('text', Math.max(bx, lx), lTop, skLabW, lh, 'legend', { label: it.label, value: it.value != null ? mockyVisualNum(it.value, it.unit) : '' }, i, { align: last ? 'right' : 'left', pad: 0, padY: 0, valueScale: 1.1, inline: true, halo: true });
+    });
   } else if (fam === 'snake') {
     // A long process in rows that turn back on themselves, like a board game.
     var perRow = Math.max(2, Math.min(n, Math.floor(bw / (u * 13))));
@@ -1446,7 +1635,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
    * the layout, so every look draws the same rectangles (G1).
    */
   var STAR_PLACE = { 'hero-stat': 1, 'quote-stat': 1, target: 1, hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
-  var STAR_FOCUS = { bars: 1, columns: 1, line: 1, donut: 1, treemap: 1, progress: 1, pictogram: 1, stats: 1, funnel: 1 };
+  var STAR_FOCUS = { waterfall: 1, bullet: 1, gauge: 1, bubbles: 1, bars: 1, columns: 1, line: 1, donut: 1, treemap: 1, progress: 1, pictogram: 1, stats: 1, funnel: 1 };
   var star = centerIdx >= 0 && centerIdx < n && !STAR_PLACE[fam] ? centerIdx : -1;
   var frame = { x: box.x, y: box.y, w: box.w, h: box.h };
   var inFrame = function (r) { return r.x >= frame.x - 0.5 && r.y >= frame.y - 0.5 && r.x + r.w <= frame.x + frame.w + 0.5 && r.y + r.h <= frame.y + frame.h + 0.5; };
@@ -1880,7 +2069,8 @@ function Visual(props) {
      like any mark; anywhere else an item keeps its own colour. */
   var focusGrey = lay.focus ? mockyVisualMark(mockyVisualMix(ink, ground, 0.62), ground, ink, 3) : null;
   var toneOf = function (i) { return !focusGrey ? tone(i) : i === lay.star ? tone(0) : focusGrey; };
-  var itemTone = function (nd) { return toneOf(Math.max(0, nd.item != null ? nd.item : nd.tone)); };
+  // A part whose colour MEANS something (a waterfall's rise or fall) keeps it, unless a star greys the rest.
+  var itemTone = function (nd) { return nd.semantic && !focusGrey ? tone(nd.tone) : toneOf(Math.max(0, nd.item != null ? nd.item : nd.tone)); };
   var muted = mockyVisualMix(ink, ground, 0.35);
   var line = mockyVisualMix(ink, ground, 0.55);
   var stroke = Math.max(1.5, u * 0.14);
@@ -2019,11 +2209,12 @@ function Visual(props) {
     return flatY ? { h: true, a: a0, b: a1 } : flatX ? { h: false, a: a0, b: a1 } : null;
   };
   var linkCol = function (l) {
+    if (l.soft) return mockyVisualMix(ground, tone(l.tone != null ? l.tone : 0), 0.18);
     if (look === 'neon') return light(tone(l.tone != null ? l.tone : 0), l.faint ? 0.1 : 0.3);
-    if (look === 'brutal' && !l.faint) return mockyVisualInkOn(ground, ['#0a0a0a', '#ffffff']);
+    if (look === 'brutal' && !l.faint && l.tone == null) return mockyVisualInkOn(ground, ['#0a0a0a', '#ffffff']);
     return l.tone != null ? mockyVisualMark(tone(l.tone), ground, ink, 3) : l.faint ? mockyVisualMix(line, ground, 0.55) : line;
   };
-  var linkW = function (l) { return (l.road ? stroke * 2.6 : l.thick ? stroke * 1.6 : l.faint ? Math.max(1, stroke * 0.7) : stroke) * (look === 'brutal' && !l.faint ? 1.6 : 1); };
+  var linkW = function (l) { if (l.w) return l.w; return (l.road ? stroke * 2.6 : l.thick ? stroke * 1.6 : l.faint ? Math.max(1, stroke * 0.7) : stroke) * (look === 'brutal' && !l.faint ? 1.6 : 1); };
   drawn.forEach(function (l, i) {
     var st = straightOf(l);
     // A dashed line (a chart's reference) stays SVG: a dash is not a shape. So
@@ -2173,6 +2364,8 @@ function Visual(props) {
       return;
     }
     if (nd.kind === 'track') { children.push(e('div', { key: key, style: Object.assign(base, { borderRadius: corner(nd.h / 2), background: mockyVisualMix(ground, c, 0.12) }) })); return; }
+    // A bullet chart's target: a tick in the ink, whatever the look.
+    if (nd.tickMark) { children.push(e('div', { key: key, style: Object.assign(base, { background: mockyVisualInkOn(ground, [ink]), borderRadius: 1 }) })); return; }
     if (nd.kind === 'bar' && nd.col && look === 'block') {
       // A column as a cylinder: a lit body and the ellipse of its top.
       var eh = Math.min(nd.w * 0.32, u * 1.6, nd.h);
@@ -2257,6 +2450,8 @@ function Visual(props) {
       padding: nd.padY + 'px ' + nd.pad + 'px', background: pnt.fill, border: pnt.border, borderRadius: radius(nd), color: pnt.text,
       overflowWrap: 'break-word', boxShadow: nd.ring || (nd.star && variant === 'solid') ? '0 0 0 ' + Math.max(2, u * 0.2) + 'px ' + mockyVisualMark(c, ground, ink, 3) : undefined,
     });
+    // A label laid over ribbons (a Sankey's) sits on a patch of the ground it was measured on.
+    if (nd.halo) { style.background = ground; style.borderRadius = Math.max(2, u * 0.3); }
     var face = pnt.fill === 'transparent' ? null : pnt.fill;
     var edgeBase = face === ground && !nd.solid ? c : face;
     var dep = nd.depth || 0;
@@ -2311,7 +2506,7 @@ function Visual(props) {
       } else if (look === 'brutal') {
         var bl = mockyVisualInkOn(ground, ['#0a0a0a', '#ffffff']);
         style.border = Math.max(2, u * 0.2).toFixed(1) + 'px solid ' + bl;
-        style.borderRadius = rpx == null ? 0 : radius(nd);
+        style.borderRadius = nd.shape === 'circle' || rpx != null ? radius(nd) : 0;
         style.boxShadow = (u * 0.42).toFixed(1) + 'px ' + (u * 0.42).toFixed(1) + 'px 0 ' + bl;
       } else if (look === 'blueprint') {
         style.border = '1.5px solid ' + (nd.star ? pnt.mark : rgba(ink, 0.8));
