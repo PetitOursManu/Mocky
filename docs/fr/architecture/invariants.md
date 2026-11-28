@@ -1,5 +1,5 @@
 ---
-source_hash: 4812250b05d4
+source_hash: 24e3ac268b14
 ---
 
 # Invariants
@@ -29,7 +29,7 @@ Il y a quatorze séries :
 - **A1 à A4**, introduites par ce qu’un modèle fabrique lui-même.
 - **S1 à S5**, apportées par les sites interactifs.
 - **G1 à G5**, apportées par les visuels.
-- **L1, L2 et L4**, apportées par le mode Libre (L3 et L5 sont prévues dans l’ADR 002).
+- **L1 à L4**, apportées par le mode Libre (L5 est prévue dans l’ADR 002).
 
 Plus deux règles sans numéro qui comptent tout autant : la protection contre le
 SSRF, et la posture « pas de base de données, pas de dépendance native ».
@@ -1732,7 +1732,7 @@ un dessin que personne n’a choisi.
 Le modèle qui écrit ses propres styles, keyframes, SVG et canvas au lieu de
 nommer un préréglage. Décision : [ADR 002](../../adr/002-liberte-creative.md).
 Doc utilisateur : [Le mode Libre](../libre.md). L3 à L5 relèvent de phases
-suivantes et sont écrites dans l’ADR ; seul ce qui est en place figure ici (pas encore L3 ni L5).
+suivantes et sont écrites dans l’ADR ; seul ce qui est en place figure ici (pas encore L5).
 
 ### L1. Libre coupé ne change rien, à l’octet près
 
@@ -1761,6 +1761,22 @@ existe ; on ne lui demande jamais de l’écrire.
 écrite à la main n’honore aucun des trois chemins figés. La garantie passe du
 code source à la frame, où elle ne dépend pas d’un modèle qui se souvient d’une
 media query.
+
+### L3. Chaque bibliothèque est locale, épinglée et sa licence contrôlée
+
+**La règle.** Un écran Libre n’importe que ce que liste
+`src/lib/libreLibraries.json`. Chacune est un IIFE sous `/vendor`, construit par
+`npm run vendor:update` depuis un paquet épinglé à la version exacte, son
+SHA-256 dans `public/vendor/VENDOR.md` (`check:vendor`), et chaque paquet
+qu’esbuild y a mis est lu pour sa licence — tout ce qui sort de la liste
+permissive arrête le script avant qu’un fichier soit écrit. La tâche hebdomadaire
+ne fait qu’ouvrir une pull request. `tests/libre-libraries.test.js` tient
+ensemble le manifeste, le registre, VENDOR.md et package.json.
+
+**Ce qu’elle protège.** La moitié « intégrité » d’I3, inchangée : le bac à sable
+n’exécute aucun octet qui n’ait été choisi, épinglé et relu. Ce qui change, c’est
+qui fait le travail — un script et une tâche planifiée au lieu d’une personne
+qui doit s’en souvenir.
 
 ### L4. Aucun contexte WebGL hors de l’arbitre
 

@@ -1,0 +1,84 @@
+name: Libre libraries — weekly update
+
+# The libraries a Libre screen may import by name (ADR 002, D5), kept up to date
+# without a person remembering to: once a week this moves the Libre-only ones
+# (d3, lottie-web, roughjs, ogl, lenis — see src/lib/libreLibraries.json) to
+# their latest version, rebuilds and re-pins the bundles, runs the suite and the
+# build, and opens a pull request.
+#
+# It NEVER merges. A person reads the pull request and merges it — the user's
+# rule, and the reason the job stops at "opened". three and Motion are not
+# moved here: they share their version with the kit's partial bundles and are
+# updated by hand, both at once (scripts/vendor-update.mjs says why).
+#
+# A licence that is no longer GPLv3-compatible fails `vendor:update` before
+# anything is written, and the job ends red with no pull request.
+
+on:
+  schedule:
+    - cron: '17 5 * * 1' # Mondays, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: vendor-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Move the Libre-only libraries to their latest version, rebuild and re-pin
+        run: npm run vendor:update -- --bump
+      - name: Anything to propose?
+        id: diff
+        run: |
+          if git diff --quiet -- package.json package-lock.json public/vendor; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.diff.outputs.changed == 'true'
+        run: npm run check:vendor
+      - if: steps.diff.outputs.changed == 'true'
+        run: npm run build
+      - if: steps.diff.outputs.changed == 'true'
+        run: npm test
+      - name: Open the pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          branch="vendor-update/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add package.json package-lock.json public/vendor
+          git commit -m "chore(vendor): weekly update of the Libre libraries"
+          git push --force -u origin "$branch"
+          if gh pr view "$branch" >/dev/null 2>&1; then
+            echo "A pull request for $branch is already open."
+          else
+            {
+              echo "Weekly update of the libraries a Libre screen may import by name (ADR 002, D5)."
+              echo
+              echo "Rebuilt and re-pinned by \`npm run vendor:update -- --bump\`; every bundled package's licence was checked. The suite and the build passed in this job."
+              echo
+              echo '```'
+              git diff HEAD~1 -- public/vendor/VENDOR.md | grep '^[-+]|' || true
+              echo '```'
+              echo
+              echo "Before merging: open a Libre screen that uses each changed library. Nothing here merges on its own."
+            } > body.md
+            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$branch" \
+              --title "chore(vendor): weekly update of the Libre libraries" --body-file body.md
+          fi

@@ -33,6 +33,38 @@
 import type { Project } from './project'
 import { loadTransform } from './sourceText'
 import { getLang, translate } from '../i18n'
+import libraries from './libreLibraries.json'
+
+/**
+ * One library a Libre screen may import by name (phase 3, D5). The list is
+ * src/lib/libreLibraries.json, read by `scripts/vendor-update.mjs` too: what is
+ * built, pinned and licence-checked is exactly what the frame binds and the
+ * prompt offers, from one file.
+ */
+export interface LibreLibrary {
+  /** The npm package, pinned exactly in package.json. */
+  package: string
+  /** Its bundle under /vendor (an IIFE). */
+  file: string
+  /** What esbuild bundles. */
+  entry: string
+  /** The global the bundle sets: a namespace, or `{ default }` for a default export. */
+  global: string
+  /** The names an import may use for it. */
+  modules: string[]
+  /** The capability that loads it (registry). */
+  cap: string
+  /** A partial twin this replaces on a page (three.js, motion.js). */
+  supersedes?: string[]
+  /** Also the kit's library: moved by hand, never by the weekly job. */
+  withKit?: boolean
+  /** Built with React redirected to the shell's global. */
+  react?: boolean
+  /** One line for the model: what it is for and how to import it. */
+  hint: string
+}
+
+export const LIBRE_LIBRARIES = libraries as LibreLibrary[]
 
 /** The capability id a Libre screen carries in `Screen.caps`. */
 export const LIBRE_CAP = 'libre'
@@ -65,7 +97,9 @@ export const LIBRE_SECTION = [
   '- You may draw: inline <svg> for illustration, patterns, shapes and decor (icons still come from Icon: "never hand-write an inline <svg>" is about icons only), and <canvas> drawn in useEffect with requestAnimationFrame. Keep path data short and meaningful; a scene is a few shapes composed with care, not hundreds of points.',
   '- The kits above (<Animated>, <Scene3D>, <Visual>, <ShapeFrame>, the Ultra classes) are SHORTCUTS, not the only way. Use one when it fits; write your own when the idea needs it.',
   '- Still states are Mocky\'s job: when animations are off, under reduced motion and in captures, the page gets html[data-mocky-still], every CSS animation and transition is run to its END, and requestAnimationFrame stops after a few frames. So make the END of every animation the readable, finished state, and never hide content until an animation reveals it unless its final keyframe shows it. Your canvas loop may read window.__mockyStill to draw one finished frame.',
-  '- You may import EXACTLY these libraries by name, and no other (this overrides "do not write any import statements"): three (r185 core: import * as THREE from "three" — no addons, so no OrbitControls, no loaders, no EffectComposer) and Motion (import { motion, AnimatePresence, useScroll, useTransform, useSpring, animate } from "motion/react"). Any other import is removed and leaves its names undefined.',
+  '- You may import EXACTLY these libraries by name, and no other (this overrides "do not write any import statements"). Reach for one only when the idea needs it — each is a download for the page:',
+  ...LIBRE_LIBRARIES.map((lib) => `  • ${lib.hint}`),
+  '  Any other import is removed and leaves its names undefined.',
   '- WebGL: at most ONE canvas with a WebGL context per screen, procedural only (no texture, model or HDRI file can be loaded). Mocky rations contexts: a canvas off screen or beyond the budget is frozen to a still picture of itself and restored later, so render continuously in a requestAnimationFrame loop (or renderer.setAnimationLoop) rather than once, and never rely on the context surviving. Size the renderer from its container, and dispose it in the effect cleanup.',
   '- Still forbidden: network access, external URLs, and anything that hides or blocks the content.',
   '- The direction stays in charge: its palette, typefaces and tone. Your own CSS is a way to express it, never a reason to leave it.',
@@ -342,12 +376,9 @@ export async function keepLibre(before: string, after: string, caps: readonly { 
  * repair loop sees the name it left undefined. `framer-motion` is Motion's old
  * name, and the one a model remembers half the time.
  */
-export const LIBRE_MODULES: Readonly<Record<string, { global: string; cap: string }>> = {
-  three: { global: 'THREE', cap: 'three-full' },
-  motion: { global: 'Motion', cap: 'motion-full' },
-  'motion/react': { global: 'Motion', cap: 'motion-full' },
-  'framer-motion': { global: 'Motion', cap: 'motion-full' },
-}
+export const LIBRE_MODULES: Readonly<Record<string, { global: string; cap: string }>> = Object.fromEntries(
+  LIBRE_LIBRARIES.flatMap((lib) => lib.modules.map((name) => [name, { global: lib.global, cap: lib.cap }])),
+)
 
 /*
  * The same shape `toPreviewModule` strips imports by. It is a regex over

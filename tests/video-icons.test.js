@@ -65,7 +65,12 @@ describe('the animated icons', () => {
     expect(BLOCK_KINDS).toContain('animatedIcon')
     const root = JSON.parse(read('package.json'))
     const deps = { ...root.dependencies, ...root.devDependencies, ...root.optionalDependencies }
-    expect(Object.keys(deps)).not.toContain('lottie-web')
+    // lottie-web is a DEV dependency of Mocky since Libre mode: it is built
+    // into public/vendor/lottie.js for a Libre screen that imports it
+    // (src/lib/libreLibraries.json), and nothing Mocky runs imports it. The
+    // films' icons still come from the worker's own copy.
+    expect(Object.keys({ ...root.dependencies, ...root.optionalDependencies })).not.toContain('lottie-web')
+    expect(read('src/lib/libreLibraries.json')).toContain('"package": "lottie-web"')
     expect(Object.keys(deps)).not.toContain('react-useanimations')
     const worker = JSON.parse(read('worker/video/package.json'))
     expect(worker.dependencies['lottie-web']).toBeTruthy()

@@ -29,10 +29,11 @@ project. It applies to new screens; a screen keeps the way it was made.
   animations. Tailwind is still used for layout and spacing.
 - It may draw illustration, patterns and decor in SVG, and animate a `<canvas>`.
   Icons still come from Mocky's icon set.
-- It may import two libraries by name: **three** (`import * as THREE from
-  "three"`, the core, without addons such as controls or loaders) and
-  **Motion** (`import { motion, useScroll } from "motion/react"`). Any other
-  import is removed. More libraries come in a later phase.
+- It may import seven libraries by name: **three** (the core, without addons
+  such as controls or loaders), **Motion**, **d3**, **lottie-web** (with the
+  animation written in the page: a file cannot be fetched), **rough.js**,
+  **OGL** and **Lenis**. Any other import is removed. Each is loaded only by a
+  screen that imports it.
 
 ## What stays the same
 
@@ -58,6 +59,17 @@ setting, and in every thumbnail and export, the page is held at rest: every
 animation and transition jumps to its end, a canvas loop stops after a few
 frames, and videos are paused. The model is told to make the end of each
 animation the finished, readable state.
+
+## Keeping the libraries up to date
+
+The libraries are files on Mocky's own server, pinned by their fingerprint:
+nothing is fetched from elsewhere when a screen renders. Once a week a job on
+GitHub moves d3, lottie-web, rough.js, OGL and Lenis to their latest version,
+checks every licence, runs the tests and the build, and opens a pull request. It
+never merges: a person does. three and Motion are also used by Mocky's own
+components and are updated by hand. For the job to open its pull request, the
+repository must allow it: *Settings → Actions → General → Allow GitHub Actions
+to create and approve pull requests*.
 
 ## Thumbnails and exports
 

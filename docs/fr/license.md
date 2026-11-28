@@ -1,6 +1,6 @@
 ---
 description: Mocky est sous AGPL-3.0-or-later, avec deux exceptions — l’usage de Remotion par le worker vidéo, et tout ce que Mocky produit pour vous.
-source_hash: e1ac48b0c448
+source_hash: b95bedb1450f
 ---
 
 # Licence
@@ -120,6 +120,7 @@ supposée compatible.
 |---|---|---|
 | Dépendances npm de Mocky (382 paquets dans `package-lock.json`) | MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, CC0-1.0, MIT AND Zlib ; CC-BY-4.0 pour un paquet de données ; MPL-2.0 pour `lightningcss`, un outil de compilation | Oui |
 | Bundles navigateur de `public/vendor/` | React, ReactDOM, Babel standalone, html2canvas, Tailwind, daisyUI, Motion, three.js — tous MIT | Oui |
+| Bibliothèques qu’un écran Libre importe par leur nom ([mode Libre](libre.md)) | three, Motion, lottie-web, rough.js, Lenis : MIT ; d3 : ISC (et BSD-3-Clause à l’intérieur) ; OGL : Unlicense. Construites dans `public/vendor/` par `npm run vendor:update`, qui lit la licence de chaque paquet mis dans un bundle et refuse tout ce qui sort d’une liste permissive avant d’écrire un fichier | Oui |
 | Détection de qualité | `impeccable`, Apache-2.0 | Oui : du code Apache-2.0 peut entrer dans une œuvre GPLv3 |
 | Lecture d’un PDF importé | `pdfjs-dist` (pdf.js de Mozilla), Apache-2.0, intégré à l’application et chargé au premier import | Oui, pour la même raison |
 | Écriture manuscrite (`<Handwriting>`, le chargeur) | `tegaki`, MIT : embarqué dans `public/vendor/tegaki*.js` avec sa notice, et dépendance d’un projet exporté qui écrit à la main. Ses polices : SIL OFL 1.1, et les conditions des polices Hershey pour Hershey Script | Oui |

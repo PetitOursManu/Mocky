@@ -148,5 +148,41 @@ Fait :
   `preserveDrawingBuffer` (le sérialiseur lit le canvas) : non vérifié dans
   l'application, l'avis « approximatif » reste donc affiché pour WebGL.
 
-Prochaine étape : la phase 3 (`vendor:update`, d3, lottie-web, rough.js, ogl,
-lenis, la tâche hebdomadaire).
+## État au 28/11/2026 — phase 3 livrée
+
+Fait :
+
+- **Manifeste unique** `src/lib/libreLibraries.json` : sept bibliothèques
+  (three, Motion, d3 7.9.2, lottie-web 5.13.0, roughjs 4.6.6, ogl 1.0.11,
+  lenis 1.3.29), lu par le navigateur (`LIBRE_MODULES`, le registre, la
+  section du prompt) ET par le script. three est maintenant épinglé exact.
+- **`npm run vendor:update`** (`scripts/vendor-update.mjs`, remplace
+  `build-vendor-libre.mjs`) : construit chaque IIFE, lit la licence de CHAQUE
+  paquet mis dans un bundle (métafichier d'esbuild) et refuse tout ce qui sort
+  d'une liste permissive avant d'écrire, réécrit les lignes de `VENDOR.md`.
+  `--bump` passe d'abord les bibliothèques propres à Libre à leur dernière
+  version.
+- **Tâche hebdomadaire** `.github/workflows/vendor-update.yml` (lundi 05:17
+  UTC, et à la main) : `--bump`, `check:vendor`, build, tests, puis une PR par
+  `gh pr create`. Ne fusionne jamais ; ne touche pas three ni Motion (partagés
+  avec le kit, mis à jour à la main avec leurs jumeaux partiels).
+- Vérifié dans Edge sous la CSP de l'aperçu : d3 (une échelle et trois barres),
+  lottie (animation en ligne), rough.js (un rectangle SVG), OGL (un pixel rouge
+  lu dans le tampon), Lenis (instancié puis détruit), sans erreur.
+- Invariant L3 (EN/FR), `tests/libre-libraries.test.js`, licences dans
+  `docs/license.md`.
+
+Écarts :
+
+- **Pas d'import map ni d'ESM** : les bundles restent des IIFE liées par
+  `bindLibreImports` (phase 2) ; un nouvel élément du manifeste n'a besoin de
+  rien d'autre.
+- **Les licences copyleft sont refusées même compatibles** (MPL-2.0, GPL) :
+  un bundle peut finir dans le projet exporté d'une personne, que NOTICE lui
+  laisse libre.
+- **À faire par l'utilisateur** : autoriser GitHub Actions à créer des pull
+  requests (Settings → Actions → General). Une PR ouverte avec `GITHUB_TOKEN`
+  ne déclenche pas la CI : la tâche lance elle-même tests et build avant de
+  l'ouvrir.
+
+Prochaine étape : la phase 4 (capture native et mesures après rendu).

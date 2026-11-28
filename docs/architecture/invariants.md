@@ -24,7 +24,7 @@ There are fourteen series:
 - **A1 to A4**, introduced by what a model makes for itself.
 - **S1 to S5**, introduced by interactive sites.
 - **G1 to G5**, introduced by visuals.
-- **L1, L2 and L4**, introduced by Libre mode (L3 and L5 are planned in ADR 002).
+- **L1 to L4**, introduced by Libre mode (L5 is planned in ADR 002).
 
 Plus two unnumbered rules that carry just as much weight: the SSRF guard, and the
 "no database, no native dependencies" posture.
@@ -1606,7 +1606,7 @@ whose contrast was measured. A decor half kept would be a drawing nobody chose.
 The model writing its own styles, keyframes, SVG and canvas instead of naming a
 preset. Decision record: [ADR 002](../adr/002-liberte-creative.md). User doc:
 [Libre mode](../libre.md). L3 to L5 belong to later phases and are written in
-the ADR; only what is implemented is here (L3 and L5 are not yet).
+the ADR; only what is implemented is here (L5 is not yet).
 
 ### L1. Libre off is byte-identical
 
@@ -1633,6 +1633,20 @@ never asked to write it.
 **What it protects.** U2 forbade a free `<style>` because a hand-written loop
 honours none of the three still paths. The guarantee moves from the source to
 the frame, where it does not depend on the model remembering a media query.
+
+### L3. Every library is local, pinned and licence-checked
+
+**The rule.** A Libre screen imports only what `src/lib/libreLibraries.json`
+lists. Each is an IIFE under `/vendor`, built by `npm run vendor:update` from an
+exactly pinned package, its SHA-256 in `public/vendor/VENDOR.md`
+(`check:vendor`), and every package esbuild put into it read for its licence —
+anything outside the permissive list stops the script before a file is written.
+The weekly workflow only opens a pull request. `tests/libre-libraries.test.js`
+holds the manifest, the registry, VENDOR.md and package.json together.
+
+**What it protects.** I3's integrity half, unchanged: the sandbox runs no byte
+that was not chosen, pinned and reviewed. What changed is who does the work —
+a script and a scheduled job instead of a person remembering to.
 
 ### L4. No WebGL context outside the arbiter
 

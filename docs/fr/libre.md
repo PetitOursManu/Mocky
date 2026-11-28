@@ -1,7 +1,7 @@
 ---
 description: En mode Libre, le modèle écrit ses propres styles, animations, SVG et dessins sur canvas au lieu de choisir dans les catalogues de Mocky. L’aperçu reste isolé de la même façon.
 badge: Nouveau
-source_hash: d9361f51f303
+source_hash: 035fb0c91f46
 ---
 
 # Le mode Libre
@@ -34,11 +34,11 @@ façon dont il a été fait.
   mise en page et aux espacements.
 - Il peut dessiner illustrations, motifs et décors en SVG, et animer un
   `<canvas>`. Les icônes viennent toujours du jeu d’icônes de Mocky.
-- Il peut importer deux bibliothèques par leur nom : **three** (`import * as
-  THREE from "three"`, le cœur, sans les extensions comme les contrôles ou les
-  chargeurs) et **Motion** (`import { motion, useScroll } from "motion/react"`).
-  Tout autre import est retiré. D’autres bibliothèques arrivent dans une phase
-  suivante.
+- Il peut importer sept bibliothèques par leur nom : **three** (le cœur, sans
+  les extensions comme les contrôles ou les chargeurs), **Motion**, **d3**,
+  **lottie-web** (avec l’animation écrite dans la page : aucun fichier ne peut
+  être téléchargé), **rough.js**, **OGL** et **Lenis**. Tout autre import est
+  retiré. Chacune n’est chargée que par un écran qui l’importe.
 
 ## Ce qui ne change pas
 
@@ -66,6 +66,18 @@ tenue au repos : chaque animation et chaque transition sautent à leur fin, une
 boucle sur canvas s’arrête après quelques images, et les vidéos sont mises en
 pause. Le modèle a pour consigne de faire de la fin de chaque animation l’état
 fini et lisible.
+
+## Garder les bibliothèques à jour
+
+Les bibliothèques sont des fichiers sur le serveur de Mocky, épinglés par leur
+empreinte : rien n’est téléchargé ailleurs quand un écran s’affiche. Chaque
+semaine, une tâche sur GitHub passe d3, lottie-web, rough.js, OGL et Lenis à
+leur dernière version, contrôle chaque licence, lance les tests et la
+construction, et ouvre une pull request. Elle ne fusionne jamais : c’est une
+personne qui le fait. three et Motion servent aussi aux composants de Mocky et
+sont mis à jour à la main. Pour que la tâche puisse ouvrir sa pull request, le
+dépôt doit l’autoriser : *Settings → Actions → General → Allow GitHub Actions
+to create and approve pull requests*.
 
 ## Vignettes et exports
 

@@ -1,5 +1,5 @@
 import type { Capability } from './types'
-import { LIBRE_CAP } from '../libre'
+import { LIBRE_CAP, LIBRE_LIBRARIES } from '../libre'
 import { ChartsSource, CHARTS_EXPORTS } from './snippets/Charts'
 import { IconsSource, ICONS_EXPORTS } from './snippets/Icons'
 import { MotionSource, MOTION_EXPORTS } from './snippets/Motion'
@@ -439,34 +439,28 @@ export const CAPABILITIES: Capability[] = [
       },
     ],
   },
-  {
-    /**
-     * The whole core of three and of Motion, for a LIBRE screen whose own code
-     * imports them by name (lib/libre.ts, LIBRE_MODULES). Never in `Screen.caps`
-     * and never in a prompt: added at render, off the code's imports, so an edit
-     * that adds an import loads its library with no bookkeeping. Each supersedes
-     * its partial twin (public/vendor/VENDOR.md).
-     */
-    id: 'three-full',
-    kind: 'cdn-script',
-    cdn: { url: '/vendor/three-full.js', global: 'THREE' },
-    globals: ['THREE'],
-    drawsContent: true,
-    supersedes: ['three-lib'],
-    triggers: { keywords: [], intents: [] },
-  },
-  {
-    id: 'motion-full',
-    kind: 'cdn-script',
-    cdn: { url: '/vendor/motion-full.js', global: 'Motion' },
-    globals: ['Motion'],
-    /* Not because Motion draws, but because a Libre screen that imports it
-       cannot render at all without it — the capture shell loads only the
-       bundles that carry this flag. */
-    drawsContent: true,
-    supersedes: ['motion-lib'],
-    triggers: { keywords: [], intents: [] },
-  },
+  /*
+   * The libraries a LIBRE screen may import by name (lib/libre.ts,
+   * src/lib/libreLibraries.json), one capability each. Never in `Screen.caps`
+   * and never in a prompt: added at render off the code's own imports
+   * (`renderCapabilities`), so an edit that adds an import loads its library
+   * with no bookkeeping. three and Motion supersede their partial twins.
+   *
+   * `drawsContent` on all of them, Lenis included: not because each one draws,
+   * but because a Libre screen that imports one cannot render at all without
+   * it, and the capture shell loads only the bundles that carry the flag.
+   */
+  ...LIBRE_LIBRARIES.map(
+    (lib): Capability => ({
+      id: lib.cap,
+      kind: 'cdn-script',
+      cdn: { url: `/vendor/${lib.file}`, global: lib.global },
+      globals: [lib.global],
+      drawsContent: true,
+      ...(lib.supersedes ? { supersedes: lib.supersedes } : {}),
+      triggers: { keywords: [], intents: [] },
+    }),
+  ),
   {
     /**
      * Libre mode (lib/libre.ts, ADR 002): not a vocabulary but a PERMISSION.

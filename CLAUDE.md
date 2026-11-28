@@ -24,7 +24,7 @@ Dockerfile).
 
 | Document | Why |
 |---|---|
-| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I10 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G5 (visuals), L1, L2, L4 (Libre mode). Each exists because a specific bug happened. |
+| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I10 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G5 (visuals), L1–L4 (Libre mode). Each exists because a specific bug happened. |
 | `docs/architecture/overview.md` | How the pieces fit. |
 | `docs/adr/001-muse.md` | Why Muse is shaped the way it is. A historical record — do not "correct" it when the code moves on. |
 | `docs/DESIGN-SYSTEM.md` | Mocky's own visual language. |
@@ -1344,7 +1344,7 @@ Three things that will bite you:
 ## Libre mode
 
 The model writes its own `<style>`, keyframes, SVG and canvas (ADR 002,
-`plans/liberte-creative.md`, invariants L1, L2, L4, user doc `docs/libre.md`).
+`plans/liberte-creative.md`, invariants L1–L4, user doc `docs/libre.md`).
 `src/lib/libre.ts` holds all of it; access is `server/libre.js`, a closed list.
 Three things:
 
@@ -1356,11 +1356,14 @@ Three things:
 2. **The still contract is injected, never asked** (L2): `mockyLibreStill` runs
    right after `__mockyAnimations` is set, before the prelude, and is
    `.toString()`-inlined — keep it self-contained and backtick-free.
-3. **Imports by name are a rewrite, not a module system**: `LIBRE_MODULES`
-   (three, Motion) are bound to globals at render (`bindLibreImports` in
-   `toPreviewModule`), their FULL bundles (`three-full.js`, `motion-full.js`)
-   loaded off the code's imports (`renderCapabilities`), superseding the
-   partial twins. The source keeps real imports. The four "change nothing
+3. **Imports by name are a rewrite, not a module system**: the libraries of
+   `src/lib/libreLibraries.json` (three, Motion, d3, lottie-web, rough.js,
+   OGL, Lenis) are bound to globals at render (`bindLibreImports` in
+   `toPreviewModule`), their bundles loaded off the code's imports
+   (`renderCapabilities`); three and Motion's full bundles supersede the
+   partial twins. A library is added in the JSON and built by
+   `npm run vendor:update` (licences checked, VENDOR.md rewritten), never by
+   hand. The weekly workflow bumps all but three and Motion and only opens a PR. The source keeps real imports. The four "change nothing
    else" passes REFUSE an answer that lost a `<style>` or a keyframe
    (`keepLibre`); edit and repair only report it.
 4. **A Libre frame wraps `getContext`** (`mockyLibreGL`, L4): one live WebGL
