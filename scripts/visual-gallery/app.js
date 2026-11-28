@@ -1,5 +1,15 @@
 var PALETTE = ['#2647A7', '#F04624', '#28945B', '#E0A800'];
-var state = { look: 'flat', variant: 'soft', motion: 'none', iconStyle: 'duotone' };
+var state = { look: 'flat', variant: 'soft', motion: 'none', iconStyle: 'duotone', star: 'on' };
+/* The star, its notes, a reference line and a title that concludes (STARS,
+   scripts/visual-gallery/stars.json), laid over the samples when "Vedette" is on. */
+function sampleFor(fam) {
+  var base = SAMPLES[fam], add = STARS[fam];
+  if (state.star !== 'on' || !add) return base;
+  var doc = Object.assign({}, base, { items: base.items.map(function (it, i) { return add.items && add.items[i] ? Object.assign({}, it, add.items[i]) : it; }) });
+  if (add.title) doc.title = add.title;
+  if (add.reference) doc.reference = add.reference;
+  return doc;
+}
 var roots = [];
 function token(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 function renderAll() {
@@ -9,7 +19,7 @@ function renderAll() {
     var fam = el.getAttribute('data-family');
     // A new key on a motion change: the entrance plays again, on screen.
     roots[i].render(React.createElement(Visual, {
-      key: fam + '-' + state.motion, family: fam, doc: SAMPLES[fam], colors: PALETTE, ink: ink, ground: ground,
+      key: fam + '-' + state.motion, family: fam, doc: sampleFor(fam), colors: PALETTE, ink: ink, ground: ground,
       look: state.look, variant: state.variant, motion: state.motion, iconStyle: state.iconStyle || undefined,
     }));
   });

@@ -1561,7 +1561,8 @@ A switch that regenerated would cost a call and could change the words.
 
 **The rule.** After the generation of a **Visual** screen, every `value` is looked
 for in the request (`lib/visuals/numbers.ts`); one that is not there is taken out of the code,
-its item kept, and a notice names it. No model is asked.
+its item kept, and a notice names it. A `reference` line (a target on a chart) is a
+figure too, and goes whole when the text never gave it. No model is asked.
 
 **What it protects.** A visual reads as a fact. A plausible number the text never
 gave is the defect this kind of tool is known for. Not on a report or a post that

@@ -92,3 +92,10 @@ export function inventedValues(doc: VisualDoc | null, text: string): number[] {
   })
   return out
 }
+
+/** Whether the doc's `reference` line carries a figure the text never gave. */
+export function inventedReference(doc: VisualDoc | null, text: string): boolean {
+  const v = doc?.reference?.value
+  if (typeof v !== 'number' || !Number.isFinite(v)) return false
+  return !figureInText(v, numbersIn(text))
+}

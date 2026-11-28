@@ -11,7 +11,7 @@ import { VISUAL_BOUNDS, VISUAL_FAMILIES, type VisualDoc, type VisualFamily } fro
  * smallest and the largest document it accepts, with long words.
  */
 
-type Node = { kind: string; x: number; y: number; w: number; h: number; g: string; t: Record<string, unknown> }
+type Node = { kind: string; x: number; y: number; w: number; h: number; g: string; t: Record<string, unknown>; star?: boolean; starText?: boolean; note?: boolean }
 type Layout = { nodes: Node[]; links: { points: number[][] }[]; type: Record<string, { s: { L: number; D: number; V: number }; detail: boolean; fits: boolean }>; header: { h: number } }
 
 const lib = new Function(
@@ -391,5 +391,80 @@ describe('<Visual> icons (Phosphor)', () => {
     const out = html({ family: 'steps', doc, iconStyle: 'neon"><script>' })
     expect(out).toContain('data-mocky-icon="ticket"')
     expect(out).not.toContain('<script')
+  })
+})
+
+describe('<Visual> star, notes and reference', () => {
+  const html = (props: Record<string, unknown>) => renderToStaticMarkup(React.createElement(lib.Visual, { width: 1180, height: 620, ...props }))
+  const PLACE = new Set(['hub', 'mindmap', 'tree', 'fishbone', 'venn', 'converging', 'diverging', 'equation', 'comparison', 'comparison-table'])
+  const starred = (family: VisualFamily, count: number, at: number) => {
+    const doc = docFor(family, count)
+    doc.items = doc.items.map((it, i) => (i === at ? { ...it, emphasis: true } : it))
+    return doc
+  }
+
+  it('grows the star inside the frame and never over a neighbour, in every family and frame', () => {
+    for (const family of VISUAL_FAMILIES) {
+      if (PLACE.has(family)) continue
+      const b = VISUAL_BOUNDS[family]
+      const count = b.exact ? b.min : Math.min(b.max, 4)
+      for (const [W, H] of FRAMES) {
+        const lay = lib.layout(family, starred(family, count, 1), W, H) as Layout & { star: number; nodes: (Node & { star?: boolean; tone: number })[] }
+        expect(lay.star, family).toBe(1)
+        const stars = lay.nodes.filter((nd) => nd.star || (nd as any).starText)
+        // A donut's star is its slice's colour, not a box.
+        if (family !== 'donut') expect(stars.length, `${family} ${W}×${H}`).toBeGreaterThan(0)
+        for (const s of stars.filter((nd) => nd.star)) {
+          expect(s.x, family).toBeGreaterThanOrEqual(-0.5)
+          expect(s.x + s.w, family).toBeLessThanOrEqual(W + 0.5)
+          expect(s.y + s.h, family).toBeLessThanOrEqual(H + 0.5)
+          // A star that grew did not cover a box it did not already touch.
+          const plain = lib.layout(family, docFor(family, count), W, H).nodes
+          for (const o of lay.nodes) {
+            if (o.star || o.kind === 'track' || !BOXES.has(o.kind)) continue
+            const before = plain.find((p) => p.kind === o.kind && Math.abs(p.x - o.x) < 0.01 && Math.abs(p.y - o.y) < 0.01)
+            const was = plain.find((p) => p.kind === s.kind && (p as any).tone === (s as any).tone)
+            if (before && was && !overlaps(was, before)) expect(overlaps(s, o), `${family}: star over ${o.kind}`).toBe(false)
+          }
+        }
+      }
+    }
+  })
+
+  it('fills the star and, on a chart, turns every other bar grey', () => {
+    const doc = { title: 'Le public a presque quadruplé', items: [{ label: '2024', value: 1200 }, { label: '2025', value: 2800 }, { label: '2026', value: 4500, emphasis: true }] }
+    const out = html({ family: 'columns', doc, colors: ['#e11d48', '#2563eb', '#16a34a'], ink: '#111827', ground: '#ffffff' })
+    const fills = [...out.matchAll(/background:(#[0-9a-f]{6})/g)].map((m) => m[1])
+    expect(fills).toContain('#e11d48')
+    expect(fills).not.toContain('#2563eb')
+    expect(fills).not.toContain('#16a34a')
+    // Without a star, the chart is the one it always was.
+    const plain = html({ family: 'columns', doc: { ...doc, items: doc.items.map(({ emphasis, ...it }) => it) }, colors: ['#e11d48', '#2563eb', '#16a34a'], ink: '#111827', ground: '#ffffff' })
+    expect(plain).toContain('#2563eb')
+  })
+
+  it('lays a note beside its item with a hairline, or in its box when there is no room', () => {
+    const chart = { items: [{ label: 'Semaine 1', value: 180 }, { label: 'Semaine 2', value: 260, note: 'Après l’annonce de la tête d’affiche' }, { label: 'Semaine 3', value: 650 }] }
+    const lay = lib.layout('bars', chart, 1180, 620) as Layout & { nodes: (Node & { note?: boolean })[] }
+    const note = lay.nodes.find((nd) => nd.note)
+    expect(note).toBeTruthy()
+    for (const o of lay.nodes) if (o !== note && o.kind !== 'track') expect(overlaps(note!, o), o.kind).toBe(false)
+    expect(lay.links.some((l: any) => l.leader)).toBe(true)
+    expect(html({ family: 'bars', doc: chart })).toContain('Après l’annonce')
+    // Steps fill their frame: the note goes in the card.
+    const steps = { items: [{ label: 'Écouter' }, { label: 'Cadrer', note: 'La moitié du projet se joue ici' }, { label: 'Livrer' }] }
+    const out = html({ family: 'steps', doc: steps })
+    expect(out).toContain('La moitié du projet se joue ici')
+  })
+
+  it('draws a reference line on bars, columns and a line, and makes room for it on the scale', () => {
+    for (const family of ['bars', 'columns', 'line'] as const) {
+      const doc = { items: [{ label: 'A', value: 120 }, { label: 'B', value: 180 }, { label: 'C', value: 240 }], reference: { value: 300, label: 'Objectif' } }
+      const out = html({ family, doc })
+      expect(out, family).toContain('data-mocky-visual-reference')
+      expect(out, family).toContain('Objectif')
+      expect(out, family).not.toMatch(/NaN|undefined|Infinity/)
+    }
+    expect(html({ family: 'steps', doc: { items: [{ label: 'A' }, { label: 'B' }], reference: { value: 3 } } })).not.toContain('data-mocky-visual-reference')
   })
 })

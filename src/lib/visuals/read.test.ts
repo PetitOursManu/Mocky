@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeScreenVisual, dropVisualValues, findScreenVisuals, setDocFormat, setVisualDirection, setVisualItemIcon } from './read'
+import { changeScreenVisual, dropVisualReference, dropVisualValues, findScreenVisuals, setDocFormat, setVisualDirection, setVisualEmphasis, setVisualItemIcon } from './read'
 import { checkVisualFigures } from './check'
 
 const SCREEN = `export default function App() {
@@ -179,5 +179,30 @@ describe('icons, written without a model', () => {
     expect(added).toBe(WITH_ICONS.replace('unit: "élèves" }', 'unit: "élèves", icon: "student" }'))
     expect(await setVisualItemIcon(WITH_ICONS, 0, 0, 'no-such-icon')).toBeNull()
     expect(await setVisualItemIcon(WITH_ICONS, 0, 9, 'student')).toBeNull()
+  })
+})
+
+describe('the star and the reference, written without a model', () => {
+  it('marks one item, and takes the mark off every other', async () => {
+    const one = await setVisualEmphasis(SCREEN, 0, 2)
+    expect(one).toBe(SCREEN.replace('detail: "au brevet" }', 'detail: "au brevet", emphasis: true }'))
+    const moved = await setVisualEmphasis(one!, 0, 0)
+    expect((await findScreenVisuals(moved!))[0].doc!.items.map((it) => !!it.emphasis)).toEqual([true, false, false])
+    const none = await setVisualEmphasis(moved!, 0, null)
+    expect(none).toBe(SCREEN)
+    expect(await setVisualEmphasis(SCREEN, 0, null)).toBeNull()
+    expect(await setVisualEmphasis(SCREEN, 0, 7)).toBeNull()
+  })
+
+  it('takes out a reference line whose figure the text never gave, and keeps a stated one', async () => {
+    const withRef = SCREEN.replace('title: "Une année en chiffres",', 'title: "Une année en chiffres", reference: { value: 300, label: "Objectif" },')
+    const without = await dropVisualReference(withRef, 0)
+    expect(without).not.toContain('reference')
+    expect((await findScreenVisuals(without!))[0].doc).toEqual((await findScreenVisuals(SCREEN))[0].doc)
+    const kept = await checkVisualFigures(withRef, 'Nous suivons 240 élèves avec 38 bénévoles, 92 % de réussite, objectif 300 élèves.')
+    expect(kept.code).toBe(withRef)
+    const dropped = await checkVisualFigures(withRef, 'Nous suivons 240 élèves avec 38 bénévoles, 92 % de réussite.')
+    expect(dropped.code).not.toContain('reference')
+    expect(dropped.dropped).toEqual([{ label: 'Objectif', value: 300 }])
   })
 })

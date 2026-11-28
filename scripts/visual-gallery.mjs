@@ -51,10 +51,11 @@ const tmp = join(tmpdir(), `mocky-gallery-${process.pid}.mjs`)
 await writeFile(tmp, bundled.outputFiles[0].text)
 const { VisualSource, IconsSource, iconKeysIn } = await import(pathToFileURL(tmp).href)
 
-const [page, app, samplesText] = await Promise.all([
+const [page, app, samplesText, starsText] = await Promise.all([
   readFile(join(here, 'page.html'), 'utf8'),
   readFile(join(here, 'app.js'), 'utf8'),
   readFile(join(here, 'samples.json'), 'utf8'),
+  readFile(join(here, 'stars.json'), 'utf8'),
 ])
 const samples = JSON.parse(samplesText)
 
@@ -76,6 +77,7 @@ const script = [
   ...iconScripts,
   VisualSource,
   `var SAMPLES = ${JSON.stringify(samples)};`,
+  `var STARS = ${JSON.stringify(JSON.parse(starsText))};`,
   app,
 ].join('\n\n')
 

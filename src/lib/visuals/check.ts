@@ -7,8 +7,8 @@
  * chart) then draws a bar of nothing for it, which is the honest picture of a
  * text that did not say — and the dialog offers the families that need none.
  */
-import { findScreenVisuals, dropVisualValues, VISUAL_COMPONENT } from './read'
-import { inventedValues } from './numbers'
+import { findScreenVisuals, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
+import { inventedReference, inventedValues } from './numbers'
 
 export interface DroppedFigure {
   label: string
@@ -24,6 +24,16 @@ export async function checkVisualFigures(code: string, text: string): Promise<{ 
   // From the last visual back, so a removal never moves an earlier one; each
   // rewrite is parsed again, since offsets move with every edit.
   for (const v of [...visuals].reverse()) {
+    // A reference line (a target, an average) is a figure too: one the text
+    // never gave goes whole, label and all — a line at nothing is no reference.
+    if (inventedReference(v.doc, text)) {
+      const ref = v.doc!.reference!
+      const next = await dropVisualReference(out, v.index)
+      if (next != null) {
+        out = next
+        dropped.unshift({ label: ref.label || 'reference', value: ref.value })
+      }
+    }
     const bad = inventedValues(v.doc, text)
     if (!bad.length) continue
     const next = await dropVisualValues(out, v.index, bad)

@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: d573e30600a1
+source_hash: e22db34335f3
 ---
 
 # Visuels
@@ -187,6 +187,34 @@ navigateur. Un visuel fait avant Phosphor garde ses anciennes icônes tant que
 vous ne choisissez pas de style. Un export de code emporte les icônes que ses
 écrans utilisent.
 
+## L’élément en vedette et les notes
+
+:::why
+Un schéma où toutes les cases pèsent pareil ne dit rien en particulier, et un
+graphique avec une couleur par barre se lit comme un tableur. Un visuel a
+quelque chose à dire : un élément ressort, quelques mots expliquent pourquoi.
+:::
+
+La génération met en vedette l’élément que le texte place en premier — l’étape
+qui compte le plus, le chiffre dont il est question. Quand la famille lui donne
+une place (le centre d’un moyeu, la racine d’un arbre, l’intersection d’un
+Venn), il la prend ; ailleurs, sa case **grandit** dans la place libre autour
+d’elle, sans jamais recouvrir une voisine, et se **remplit** de votre première
+couleur. Sur un graphique (barres, colonnes, courbe, anneau, treemap, jauges,
+chiffres clés…), les autres éléments passent en **gris**, comme dans la presse.
+Dans **Visuel…**, **En vedette** choisit un autre élément, ou aucun.
+
+Un élément peut porter une **note** : quelques mots de votre texte posés à côté
+de lui, reliés par un trait fin, dans la place libre du dessin — jamais sur une
+autre case ni sur un trait. Faute de place, la note s’écrit dans la case de
+l’élément.
+
+Un graphique en barres, en colonnes ou une courbe peut tracer une **ligne de
+repère** : un objectif ou une moyenne que votre texte donne, en pointillé sur le
+graphique avec son nom. Sa valeur est un chiffre comme les autres et elle est
+vérifiée de la même façon (ci-dessous). Et sur un graphique, le titre dit la
+conclusion (« Le public a presque quadruplé en deux ans ») plutôt que le sujet.
+
 ## Les chiffres
 
 :::why
@@ -199,7 +227,8 @@ Un visuel ne montre que les chiffres de votre texte. Après la génération d’
 écran **Visuel**, chaque
 chiffre du visuel est cherché dans votre texte, sous les formes qu’on lui donne
 en écrivant (1 200 et 1,2 k, 12 % et 0,12). Celui qu’on ne trouve pas est retiré
-du visuel, son élément gardé, et un avis le nomme. Les chiffres écrits en lettres
+du visuel, son élément gardé, et un avis le nomme ; une ligne de repère dont le
+texte ne donne pas la valeur part entière. Les chiffres écrits en lettres
 (« douze ») ne sont pas reconnus : écrivez-les en chiffres.
 
 Les positions ne sont pas des chiffres : la note d’un élément sur un

@@ -1,5 +1,5 @@
 ---
-source_hash: 26f5a93b59de
+source_hash: d430bb1b4d0e
 ---
 
 # Invariants
@@ -1681,7 +1681,9 @@ Un changement qui régénérerait coûterait un appel et pourrait changer les mo
 
 **La règle.** Après la génération d’un écran **Visuel**, chaque `value` est
 cherchée dans la demande (`lib/visuals/numbers.ts`) ; celle qui n’y est pas est retirée du code,
-son élément gardé, et un avis la nomme. Aucun modèle n’est interrogé.
+son élément gardé, et un avis la nomme. Une ligne `reference` (un objectif sur un
+graphique) est un chiffre aussi, retirée entière quand le texte ne la donne pas.
+Aucun modèle n’est interrogé.
 
 **Ce qu’elle protège.** Un visuel se lit comme un fait. Un nombre plausible que le
 texte n’a jamais donné est le défaut connu de ce genre d’outil. Pas sur un rapport

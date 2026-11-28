@@ -1,0 +1,20 @@
+{
+  "steps": { "items": { "3": { "emphasis": true } } },
+  "timeline": { "items": { "3": { "emphasis": true, "note": "Le nom reste secret jusqu’en avril" } } },
+  "staircase": { "title": "Le festival a presque quadruplé", "items": { "2": { "emphasis": true } } },
+  "roadmap": { "items": { "3": { "emphasis": true } } },
+  "funnel": { "items": { "3": { "emphasis": true, "note": "Un visiteur du site sur trois" } } },
+  "card-grid": { "items": { "0": { "emphasis": true } } },
+  "stats": { "items": { "2": { "emphasis": true } } },
+  "bars": { "title": "Les ventes ont décollé en semaine 4", "items": { "3": { "emphasis": true, "note": "Après l’annonce de la tête d’affiche" } } },
+  "columns": { "title": "Le public a presque quadruplé en deux ans", "reference": { "value": 4000, "label": "Jauge 2025" }, "items": { "2": { "emphasis": true } } },
+  "line": { "title": "Le parc se remplit après 18 h", "reference": { "value": 3000, "label": "Seuil de sécurité" }, "items": { "3": { "emphasis": true, "note": "La tête d’affiche monte sur scène" } } },
+  "donut": { "title": "Plus de la moitié du public vient de la ville", "items": { "0": { "emphasis": true } } },
+  "treemap": { "title": "Les artistes, près de la moitié du budget", "items": { "0": { "emphasis": true } } },
+  "progress": { "items": { "1": { "emphasis": true } } },
+  "radar": { "items": { "2": { "emphasis": true } } },
+  "pyramid": { "items": { "0": { "emphasis": true } } },
+  "checklist": { "items": { "0": { "emphasis": true, "note": "Sans lui, pas d’entrée" } } },
+  "zigzag": { "items": { "2": { "emphasis": true } } },
+  "user-journey": { "items": { "1": { "emphasis": true, "note": "À corriger en premier" } } }
+}

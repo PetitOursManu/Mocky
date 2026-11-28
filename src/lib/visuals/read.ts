@@ -301,6 +301,71 @@ export async function dropVisualValues(source: string, index: number, items: rea
   return out === source ? null : out
 }
 
+/** A property of an object literal, by key; null when absent or computed. */
+function propOf(obj: any, key: string): any {
+  return (obj?.properties ?? []).find((p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name ?? p.key?.value) === key) ?? null
+}
+
+/** The edit that removes one property of an object literal, its comma with it. */
+function removal(obj: any, prop: any): Edit {
+  const props: any[] = obj.properties ?? []
+  const k = props.indexOf(prop)
+  const next = props[k + 1]
+  const prev = props[k - 1]
+  if (next) return { start: prop.start, end: next.start, text: '' }
+  if (prev) return { start: prev.end, end: prop.end, text: '' }
+  return { start: prop.start, end: prop.end, text: '' }
+}
+
+/**
+ * The source with one visual's `reference` line taken out — the check of a
+ * figure the text never gave (`inventedReference`), like `dropVisualValues`.
+ * Null when there is no such literal to edit.
+ */
+export async function dropVisualReference(source: string, index: number): Promise<string | null> {
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const prop = el?.docNode ? propOf(el.docNode, 'reference') : null
+  if (!prop || typeof prop.start !== 'number') return null
+  const out = apply(source, [removal(el!.docNode, prop)])
+  return out === source ? null : out
+}
+
+/**
+ * The source with ONE item marked `emphasis` — the star — or none when `item`
+ * is null: every other item's `emphasis` is taken out, so there is never two.
+ * What "Visual…" writes; no model. Null when the doc is not a literal this can
+ * edit, or nothing changes.
+ */
+export async function setVisualEmphasis(source: string, index: number, item: number | null): Promise<string | null> {
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const itemsProp = el?.docNode ? propOf(el.docNode, 'items') : null
+  const list: any[] | null = itemsProp?.value?.type === 'ArrayExpression' ? itemsProp.value.elements : null
+  if (!list) return null
+  if (item != null && list[item]?.type !== 'ObjectExpression') return null
+  const edits: Edit[] = []
+  list.forEach((obj, i) => {
+    if (obj?.type !== 'ObjectExpression') return
+    const prop = propOf(obj, 'emphasis')
+    if (i === item) {
+      if (prop) {
+        if (prop.value?.type === 'BooleanLiteral' && prop.value.value === true) return
+        edits.push({ start: prop.value.start, end: prop.value.end, text: 'true' })
+      } else {
+        const props: any[] = obj.properties ?? []
+        const last = props[props.length - 1]
+        edits.push(last ? { start: last.end, end: last.end, text: ', emphasis: true' } : { start: obj.start + 1, end: obj.start + 1, text: ' emphasis: true ' })
+      }
+    } else if (prop) {
+      edits.push(removal(obj, prop))
+    }
+  })
+  if (!edits.length) return null
+  const out = apply(source, edits)
+  return out === source ? null : out
+}
+
 /**
  * The source with one item's `icon` set to a Phosphor name — what the icon
  * picker of "Visual…" writes. The name is checked against Phosphor's list

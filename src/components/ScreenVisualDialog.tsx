@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { VISUAL_FAMILIES, VISUAL_LOOKS, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
 import { themeDocumentFormats } from '../lib/screenThemes'
 import type { PageFormatId } from '../lib/pageFormats'
-import { changeScreenVisual, findScreenVisuals, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
+import { changeScreenVisual, findScreenVisuals, setVisualEmphasis, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
 import { VISUAL_ICON_STYLES, isVisualIconStyle, type VisualIconStyle } from '../lib/visuals/icons'
 import VisualIconPicker from './VisualIconPicker'
 import { Banner, Button, Modal, Spinner } from '../ui'
@@ -125,6 +125,16 @@ export default function ScreenVisualDialog({
   async function apply(index: number, change: VisualChange) {
     setError(null)
     const next = await changeScreenVisual(code, index, change)
+    if (next == null) {
+      setError(t('visuals.cannotWrite'))
+      return
+    }
+    onChange(next)
+  }
+
+  async function pickStar(index: number, item: number | null) {
+    setError(null)
+    const next = await setVisualEmphasis(code, index, item)
     if (next == null) {
       setError(t('visuals.cannotWrite'))
       return
@@ -268,6 +278,22 @@ export default function ScreenVisualDialog({
                 )
               })}
             </div>
+            {v.doc && v.doc.items.length > 0 && (
+              <div className="mt-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-body-sm text-ink-muted">{t('visuals.star')}</span>
+                  <Button variant="ghost" size="sm" active={!v.doc.items.some((it) => it.emphasis)} aria-pressed={!v.doc.items.some((it) => it.emphasis)} onClick={() => void pickStar(v.index, null)}>
+                    {t('visuals.star.none')}
+                  </Button>
+                  {v.doc.items.map((it, i) => (
+                    <Button key={i} variant="ghost" size="sm" active={!!it.emphasis} aria-pressed={!!it.emphasis} onClick={() => !it.emphasis && void pickStar(v.index, i)}>
+                      <span className="max-w-[12rem] truncate">{it.label}</span>
+                    </Button>
+                  ))}
+                </div>
+                <p className="mt-1 text-caption text-ink-faint">{t('visuals.star.help')}</p>
+              </div>
+            )}
             {v.doc && v.doc.items.length > 0 && (
               <details className="mt-3">
                 <summary className="cursor-pointer text-body-sm text-ink-muted">{t('visuals.icons')}</summary>

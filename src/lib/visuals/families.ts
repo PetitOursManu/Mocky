@@ -211,8 +211,14 @@ export interface VisualItem {
   value?: number
   unit?: string
   children?: (string | { label: string; detail?: string })[]
-  /** The centre of a hub, the item a comparison recommends. One per document. */
+  /**
+   * The item the visual is ABOUT. One per document. Where the family gives it a
+   * place (a hub's centre, a tree's root, a Venn's overlap) it takes that place;
+   * elsewhere its box grows and is filled, and on a chart the others turn grey.
+   */
   emphasis?: boolean
+  /** A short annotation from the text, laid beside the item with a hairline. */
+  note?: string
   /** A position, not a figure: a quadrant chart's x and y, a journey's feeling (y, −2 to 2). */
   x?: number
   y?: number
@@ -234,6 +240,11 @@ export interface VisualDoc {
   axes?: { x?: string; y?: string }
   /** "Source: …" under a chart. */
   source?: string
+  /**
+   * A reference line across a bar, column or line chart — a target, an average.
+   * Its value is a figure, checked against the text like an item's (G3).
+   */
+  reference?: { value: number; label?: string }
   /** A comparison table's rows; each option's children are its cells, in this order. */
   criteria?: string[]
   /** A quadrant chart's four zones, top-left, top-right, bottom-left, bottom-right. */

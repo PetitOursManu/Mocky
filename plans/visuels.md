@@ -17,6 +17,35 @@ assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
 Références et constat sur la galerie : `bench/visuels-references.md`.
 **Rien n'est codé** : ce plan attend sa validation.
 
+### État au 28/11/2026 — lot 2 livré (non commité)
+
+Commit des lots 0 et 1 : `7422872`.
+
+**Vedette.** Un post-traitement de la mise en page (`mockyVisualLayout`) : l'élément
+`emphasis` garde la place que lui donne sa famille (moyeu, arbre, Venn,
+convergence, comparaison…) ; ailleurs sa case grandit (×1,12 / 1,07 / 1,035,
+la première qui tient dans le cadre sans toucher une voisine), elle est remplie
+de sa couleur, et ses mots à côté d'un graphique passent en couleur et en gras
+(mesurés à 4,5:1). Sur un graphique (`STAR_FOCUS` : barres, colonnes, courbe,
+anneau, treemap, jauges, pictogramme, chiffres clés, entonnoir) les autres
+passent en un gris mesuré à 3:1. Sans `emphasis`, le dessin est celui d'avant.
+
+**Notes.** `note` sur un élément (140 caractères au plus) : posée à côté de sa
+case ou de sa barre, sinon dans la place libre la plus proche (balayage du
+cadre), jamais sur une case ni sur un trait, avec un trait fin ; faute de place,
+écrite dans la case après le détail. Trois au plus par visuel.
+
+**Ligne de repère.** `reference: { value, label }` sur barres, colonnes et
+courbe : pointillé en SVG (un pointillé n'est pas une forme .pptx), étiquette
+au bout libre de la ligne, l'échelle l'inclut. G3 l'étend : `inventedReference`
++ `dropVisualReference`, retirée entière.
+
+Écarts au plan : **pas de champ `takeaway`** — la fiche demande que le
+`title` d'un graphique dise la conclusion, ce qui donne le même résultat sans
+nouveau champ ; **pas de mode `focus` à part** — il découle de la vedette sur
+un graphique. « Visuel… » gagne « En vedette » (`setVisualEmphasis`). La
+galerie gagne « Vedette : avec / sans » (`scripts/visual-gallery/stars.json`).
+
 ### État au 28/11/2026 — lots 0 et 1 livrés (non commités)
 
 **Lot 0.** `npm run gallery:visuals` (`scripts/visual-gallery.mjs`) régénère

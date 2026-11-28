@@ -175,6 +175,33 @@ A style is loaded the first time a visual draws it, then kept by the browser.
 A visual made before Phosphor keeps its old icons until you choose a style. A
 code export carries the icons its screens use.
 
+## The highlighted item and the notes
+
+:::why
+A diagram where every box weighs the same says nothing in particular, and a
+chart with one colour per bar reads as a spreadsheet. A visual has a point to
+make: one item stands out, a few words explain why.
+:::
+
+The generation marks the item the text puts first — the step that matters
+most, the figure the point is about. Where the family gives that item a place
+(the centre of a hub, the root of a tree, the overlap of a Venn) it takes it;
+anywhere else its box **grows** into the room around it, never over a
+neighbour, and is **filled** with your first colour. On a chart (bars,
+columns, line, donut, treemap, gauges, key figures…) the other items turn
+**grey**, as the press does. In **Visual…**, **Highlight** picks another item,
+or none.
+
+An item may carry a **note**: a few words from your text laid beside it with a
+hairline, in the free room of the drawing — never over another box or over a
+line. When there is no room, the note is written in the item's own box.
+
+A bar, column or line chart may draw a **reference line**: a target or an
+average your text gives, dashed across the chart with its label. Its value is a
+figure like the others and is checked the same way (below). And on a chart the
+title states the conclusion ("The audience almost quadrupled in two years")
+rather than the topic.
+
 ## Figures
 
 :::why
@@ -186,7 +213,8 @@ A visual shows only the figures your text gives. After the generation of a
 **Visual** screen, every
 figure in the visual is looked for in your text, under the forms a writer uses
 for it (1 200 and 1,2 k, 12 % and 0.12). One that cannot be found is taken out of
-the visual, its item kept, and a notice names it. Figures written in words
+the visual, its item kept, and a notice names it; a reference line whose value
+the text never gave goes whole. Figures written in words
 ("twelve") are not recognised: write them in digits.
 
 Positions are not figures: the score of a thing on a positioning chart, how a

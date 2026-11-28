@@ -155,6 +155,8 @@ function mockyVisualStackH(n, s, showDetail) {
   if (t.value) { lines = mockyVisualLines(t.value, s.V, w, 1.08); if (!isFinite(lines)) return Infinity; h += lines * s.V * 1.08; parts++; }
   if (t.label) { lines = mockyVisualLines(t.label, s.L, w, 1.07); if (!isFinite(lines)) return Infinity; h += lines * s.L * 1.2; parts++; }
   if (showDetail && t.detail) { lines = mockyVisualLines(t.detail, s.D, w, 1); if (!isFinite(lines)) return Infinity; h += lines * s.D * 1.35; parts++; }
+  // A note that found no room outside its box is written in it, after the detail.
+  if (showDetail && t.note) { lines = mockyVisualLines(t.note, s.D, w, 1); if (!isFinite(lines)) return Infinity; h += lines * s.D * 1.35; parts++; }
   if (showDetail && t.list) {
     for (var i = 0; i < t.list.length; i++) {
       lines = mockyVisualLines(t.list[i], s.D, w - s.D, 1);
@@ -178,7 +180,7 @@ function mockyVisualFitGroup(nodes, maxL, minL, valueScale, floorD) {
     for (var i = 0; i < nodes.length; i++) if (mockyVisualStackH(nodes[i], s, showDetail) > (nodes[i].vertical ? nodes[i].w : nodes[i].h) - (nodes[i].depth || 0) + 0.5) return false;
     return true;
   }
-  var hasDetail = nodes.some(function (n) { return n.t.detail || (n.t.list && n.t.list.length); });
+  var hasDetail = nodes.some(function (n) { return n.t.detail || n.t.note || (n.t.list && n.t.list.length); });
   var floorWithDetail = hasDetail ? Math.max(minL, maxL * 0.45) : minL;
   for (var L = maxL; L >= floorWithDetail - 0.01; L *= 0.94) if (fits(sizes(L), true)) return { s: sizes(L), detail: true, fits: true };
   if (hasDetail) for (L = maxL; L >= minL - 0.01; L *= 0.94) if (fits(sizes(L), false)) return { s: sizes(L), detail: false, fits: true };
@@ -254,6 +256,7 @@ function mockyVisualClean(doc) {
       unit: str(it.unit),
       x: num(it.x), y: num(it.y), start: num(it.start), end: num(it.end), total: num(it.total),
       emphasis: !!it.emphasis,
+      note: str(it.note).slice(0, 140),
       children: (Array.isArray(it.children) ? it.children : []).map(function (c) {
         return typeof c === 'string' ? c.trim() : c && typeof c === 'object' ? [str(c.label), str(c.detail)].filter(Boolean).join(' — ') : '';
       }).filter(Boolean),
@@ -261,6 +264,7 @@ function mockyVisualClean(doc) {
   });
   return {
     title: str(d.title), subtitle: str(d.subtitle), source: str(d.source),
+    reference: d.reference && typeof d.reference === 'object' && num(d.reference.value) != null ? { value: num(d.reference.value), label: str(d.reference.label).slice(0, 40) } : null,
     axes: d.axes && typeof d.axes === 'object' ? { x: str(d.axes.x), y: str(d.axes.y) } : { x: '', y: '' },
     criteria: (Array.isArray(d.criteria) ? d.criteria : []).map(str).slice(0, 10),
     quadrants: (Array.isArray(d.quadrants) ? d.quadrants : []).map(str).slice(0, 4),
@@ -588,7 +592,12 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     var rowB = bh / Math.max(1, n), labelW = bw * 0.28;
     var max = 0;
     items.forEach(function (it) { if (it.value != null && it.value > max) max = it.value; });
+    var refB = doc.reference && doc.reference.value > 0 ? doc.reference : null;
+    if (refB && refB.value > max) max = refB.value;
     var valueW = u * 6.5, trackX = bx + labelW + u, trackW = Math.max(u, bw - labelW - u - valueW);
+    // A reference (a target, an average) is a dashed line across every bar,
+    // its label above the rows it measures — which takes a row's worth of room.
+    if (refB) { by += u * 2.2; bh -= u * 2.2; rowB = bh / Math.max(1, n); }
     var barH = Math.min(rowB * 0.62, u * 3.2);
     for (var bi = 0; bi < n; bi++) {
       var ry = by + bi * rowB, mid = ry + rowB / 2;
@@ -597,6 +606,11 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       node('track', trackX, mid - barH / 2, trackW, barH, 'none', {}, bi, { shape: 'pill' });
       if (len > 0) node('bar', trackX, mid - barH / 2, len, barH, 'none', {}, bi, { shape: 'pill' });
       node('text', trackX + len + u * 0.6, ry, Math.max(u, bw - (trackX + len + u * 0.6 - bx)), rowB, 'barvalue', { value: mockyVisualNum(items[bi].value, items[bi].unit) }, bi, { align: 'left', pad: 0, padY: 0, valueScale: 1 });
+    }
+    if (refB) {
+      var rxB = trackX + trackW * refB.value / max, rlW = Math.min(bw * 0.45, u * 16);
+      links.push({ points: [[rxB, by - u * 0.4], [rxB, by + bh]], arrow: false, dash: true });
+      node('text', Math.max(bx, Math.min(bx + bw - rlW, rxB - rlW / 2)), by - u * 2.2, rlW, u * 1.8, 'tick', { label: (refB.label ? refB.label + ' \\u00b7 ' : '') + mockyVisualNum(refB.value, items[0] ? items[0].unit : '') }, 0, { pad: 0, padY: 0, reference: true });
     }
   } else if (fam === 'donut') {
     var dia = Math.min(bh, bw * 0.46);
@@ -988,7 +1002,8 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     }
   } else if (fam === 'columns' || fam === 'line') {
     var vs2 = items.map(function (it) { return it.value != null ? it.value : 0; });
-    var vmax = Math.max.apply(null, vs2), vmin = Math.min.apply(null, vs2);
+    var refC = doc.reference;
+    var vmax = Math.max.apply(null, vs2.concat(refC ? [refC.value] : [])), vmin = Math.min.apply(null, vs2.concat(refC ? [refC.value] : []));
     var lowV = fam === 'columns' ? Math.min(0, vmin) : vmin - (vmax - vmin) * 0.15, highV = fam === 'columns' ? Math.max(0, vmax) : vmax + (vmax - vmin) * 0.15;
     if (highV === lowV) { highV += 1; lowV -= fam === 'columns' ? 0 : 1; }
     var labH = u * 2.8, valH = u * 2.4, plotTop = by + valH, plotH = bh - valH - labH, slot2 = bw / n;
@@ -1012,9 +1027,15 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       links.push({ points: linePts, arrow: false, tone: 0, thick: true });
       var dL = Math.min(u * 1.2, slot2 * 0.4);
       linePts.forEach(function (p, i) {
-        node('dot', p[0] - dL / 2, p[1] - dL / 2, dL, dL, 'dot', { num: '' }, 0, { shape: 'circle', pad: 0, padY: 0 });
+        node('dot', p[0] - dL / 2, p[1] - dL / 2, dL, dL, 'dot', { num: '' }, 0, { shape: 'circle', pad: 0, padY: 0, item: i });
         if (showVal) node('text', p[0] - slot2 / 2, p[1] - dL / 2 - valH, slot2, valH - u * 0.2, 'barvalue', { value: mockyVisualNum(items[i].value, items[i].unit) }, 0, { pad: 0, padY: 0, valueScale: 1 });
       });
+    }
+    if (refC) {
+      // The reference across the whole plot, its label at its right end, above.
+      var ryC = yOf(refC.value), rlC = Math.min(bw * 0.4, u * 15);
+      links.push({ points: [[bx, ryC], [bx + bw, ryC]], arrow: false, dash: true });
+      node('text', bx + bw - rlC, Math.max(by, ryC - u * 1.9), rlC, u * 1.7, 'tick', { label: (refC.label ? refC.label + ' \\u00b7 ' : '') + mockyVisualNum(refC.value, items[0] ? items[0].unit : '') }, 0, { align: 'right', pad: 0, padY: 0, reference: true, refY: ryC });
     }
   } else if (fam === 'progress') {
     var colsP = n <= 4 ? n : 3, rowsP = Math.ceil(n / colsP), gP = u * 1.2;
@@ -1176,6 +1197,151 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     });
   }
 
+  /*
+   * The STAR: the one item marked \`emphasis\` is what the visual is about, and it
+   * has to read that way at a glance — before this, every box had the same
+   * weight and a chart coloured each bar its own colour, the spreadsheet look
+   * the person kept naming. Where the family already gives emphasis a PLACE (a
+   * hub's centre, a Venn's overlap, a tree's root…) that place is the treatment.
+   * Elsewhere its box grows into the room around it — never over a neighbour,
+   * never out of the frame, tried at three sizes — and is painted solid in the
+   * first colour; on a chart the others turn grey (\`focus\`), the press's habit.
+   * Growing is the one way the star moves anything, and it is measured here, in
+   * the layout, so every look draws the same rectangles (G1).
+   */
+  var STAR_PLACE = { hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
+  var STAR_FOCUS = { bars: 1, columns: 1, line: 1, donut: 1, treemap: 1, progress: 1, pictogram: 1, stats: 1, funnel: 1 };
+  var star = centerIdx >= 0 && centerIdx < n && !STAR_PLACE[fam] ? centerIdx : -1;
+  var frame = { x: box.x, y: box.y, w: box.w, h: box.h };
+  var inFrame = function (r) { return r.x >= frame.x - 0.5 && r.y >= frame.y - 0.5 && r.x + r.w <= frame.x + frame.w + 0.5 && r.y + r.h <= frame.y + frame.h + 0.5; };
+  var itemOf = function (nd) { return nd.item != null ? nd.item : nd.tone; };
+  var STAR_KINDS = { card: 1, band: 1, centre: 1, bar: 1, dot: 1, gauge: 1, icon: 0 };
+  if (star >= 0) {
+    nodes.forEach(function (nd) {
+      if (itemOf(nd) !== star || nd.g === 'row') return;
+      if (fam === 'line' && nd.item == null && nd.kind !== 'text') return;
+      // Its own words beside a chart (a bar's label, a radar's legend) are set
+      // in its colour and heavier: on a radar that is all the star has.
+      if (nd.kind === 'text' && nd.t && nd.t.label && !nd.note) { nd.starText = true; return; }
+      if (STAR_KINDS[nd.kind]) nd.star = true;
+    });
+    var others = nodes.filter(function (o) { return !o.star && o.kind !== 'track'; });
+    nodes.forEach(function (nd) {
+      if (!nd.star || nd.kind === 'bar' || nd.kind === 'gauge') return;
+      // Neighbours it already touches (a pin on its card) are not in the way.
+      var clear = others.filter(function (o) { return !mockyVisualOverlap(nd, o, 0); });
+      var grows = nd.kind === 'dot' ? [1.45, 1.25] : [1.12, 1.07, 1.035];
+      for (var gi = 0; gi < grows.length; gi++) {
+        var f = grows[gi], gw = nd.w * f, gh = nd.h * f;
+        var r = { x: nd.x - (gw - nd.w) / 2, y: nd.y - (gh - nd.h) / 2, w: gw, h: gh };
+        if (!inFrame(r) || clear.some(function (o) { return mockyVisualOverlap(r, o, u * 0.25); })) continue;
+        nd.x = r.x; nd.y = r.y; nd.w = r.w; nd.h = r.h; nd.grown = f;
+        break;
+      }
+    });
+  }
+
+  /*
+   * NOTES: a short annotation on an item (\`note\`), laid in the room beside its
+   * box with a hairline to it — a chart's free space above its short bars, the
+   * margin of a timeline. Never over another box; when nothing is free the note
+   * is written in the box itself, after its detail, and goes with the details
+   * when the box is short of room.
+   */
+  /* The free rectangle of this size nearest to a point: a scan of the frame
+     on a grid of half a unit, clear of every box and of what was placed. */
+  var placedExtra = [];
+  /* Whether a rectangle crosses a drawn line — a curve, a reference, an axis:
+     words laid over a line are words nobody reads. Sampled along each segment. */
+  var linkDots = [];
+  links.forEach(function (l) {
+    if (!l.points || l.fill || l.leader) return;
+    for (var k = 1; k < l.points.length; k++) {
+      var a = l.points[k - 1], b = l.points[k], len = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.ceil(len / (u * 0.6)));
+      for (var q = 0; q <= steps; q++) linkDots.push([a[0] + (b[0] - a[0]) * q / steps, a[1] + (b[1] - a[1]) * q / steps]);
+    }
+  });
+  var crossesLine = function (r) {
+    var m = u * 0.25;
+    return linkDots.some(function (p) { return p[0] > r.x - m && p[0] < r.x + r.w + m && p[1] > r.y - m && p[1] < r.y + r.h + m; });
+  };
+  function freeSpot(w, h, px, py) {
+    var best = null, bd = Infinity, step = Math.max(4, u * 0.5);
+    var avoid = nodes.filter(function (o) { return o.kind !== 'track'; }).concat(placedExtra);
+    for (var yy = frame.y; yy + h <= frame.y + frame.h + 0.5; yy += step) {
+      for (var xx = frame.x; xx + w <= frame.x + frame.w + 0.5; xx += step) {
+        var r = { x: xx, y: yy, w: w, h: h };
+        var cx = xx + w / 2, cy = yy + h / 2, d = (cx - px) * (cx - px) + (cy - py) * (cy - py);
+        if (d >= bd) continue;
+        if (avoid.some(function (o) { return mockyVisualOverlap(r, o, u * 0.3); }) || crossesLine(r)) continue;
+        best = r; bd = d;
+      }
+    }
+    return best;
+  }
+
+  // A reference's label sits on its line, at whichever end is clear of the boxes.
+  nodes.forEach(function (rn) {
+    if (!rn.reference || rn.refY == null) return;
+    var tries = [[frame.x + frame.w - rn.w, rn.refY - rn.h - u * 0.15, 'right'], [frame.x, rn.refY - rn.h - u * 0.15, 'left'], [frame.x + frame.w - rn.w, rn.refY + u * 0.15, 'right'], [frame.x, rn.refY + u * 0.15, 'left']];
+    for (var q = 0; q < tries.length; q++) {
+      var r = { x: tries[q][0], y: Math.max(frame.y, Math.min(frame.y + frame.h - rn.h, tries[q][1])), w: rn.w, h: rn.h };
+      if (nodes.some(function (o) { return o !== rn && o.kind !== 'track' && mockyVisualOverlap(r, o, u * 0.15); })) continue;
+      rn.x = r.x; rn.y = r.y; rn.align = tries[q][2];
+      break;
+    }
+  });
+
+  var notesPlaced = [];
+  items.forEach(function (it, i) {
+    if (!it.note || notesPlaced.length >= 3) return;
+    // Its box with words first (a note can fall back into it), else its mark.
+    var anchor = null, mark = null;
+    nodes.forEach(function (nd) {
+      if (itemOf(nd) !== i || (fam === 'line' && nd.item == null)) return;
+      if (!anchor && (nd.kind === 'card' || nd.kind === 'band' || nd.kind === 'centre') && nd.g !== 'row') anchor = nd;
+      if (!mark && (nd.kind === 'bar' || nd.kind === 'dot' || nd.kind === 'gauge')) mark = nd;
+    });
+    // On a chart the note points at the bar or the point, never at a legend.
+    if (STAR_FOCUS[fam] && mark) anchor = mark;
+    anchor = anchor || mark;
+    if (!anchor) return;
+    var fs = Math.max(minLabel, Math.min(u * 1.05, 22));
+    var nw = Math.min(frame.w * 0.3, u * 15);
+    var nl = mockyVisualLines(it.note, fs, nw, 1);
+    var nh = isFinite(nl) ? nl * fs * 1.3 : Infinity;
+    var gp = u * 1.1, A = anchor, placed = null;
+    if (isFinite(nh)) {
+      var tries = [
+        [A.x + A.w + gp, A.y + A.h / 2 - nh / 2], [A.x + A.w / 2 - nw / 2, A.y - gp - nh],
+        [A.x - gp - nw, A.y + A.h / 2 - nh / 2], [A.x + A.w / 2 - nw / 2, A.y + A.h + gp],
+        [A.x + A.w + gp, A.y - nh - gp * 0.5], [A.x - gp - nw, A.y - nh - gp * 0.5],
+      ];
+      for (var q = 0; q < tries.length && !placed; q++) {
+        var r = { x: Math.max(frame.x, Math.min(frame.x + frame.w - nw, tries[q][0])), y: Math.max(frame.y, Math.min(frame.y + frame.h - nh, tries[q][1])), w: nw, h: nh };
+        var hit = nodes.some(function (o) { return mockyVisualOverlap(r, o, u * 0.3); }) || notesPlaced.some(function (o) { return mockyVisualOverlap(r, o, u * 0.3); }) || crossesLine(r);
+        if (!hit) placed = r;
+      }
+      // Nothing free right beside it: the nearest free room in the frame, as
+      // long as the hairline stays short enough to read as pointing at it.
+      if (!placed) {
+        placedExtra = notesPlaced;
+        var spot = freeSpot(nw, nh, A.x + A.w / 2, A.y + A.h / 2);
+        if (spot && Math.hypot(spot.x + nw / 2 - (A.x + A.w / 2), spot.y + nh / 2 - (A.y + A.h / 2)) < Math.max(frame.w, frame.h) * 0.45) placed = spot;
+      }
+    }
+    if (placed) {
+      var nd = node('text', placed.x, placed.y, placed.w, placed.h, 'note', { label: it.note }, i, { align: placed.x >= A.x + A.w ? 'left' : placed.x + placed.w <= A.x ? 'right' : 'center', pad: 0, padY: 0, note: true });
+      notesPlaced.push(nd);
+      // The hairline, between the nearest points of the two rectangles.
+      var px = Math.max(placed.x, Math.min(A.x + A.w / 2, placed.x + placed.w)), py = Math.max(placed.y, Math.min(A.y + A.h / 2, placed.y + placed.h));
+      var ax = Math.max(A.x, Math.min(px, A.x + A.w)), ay = Math.max(A.y, Math.min(py, A.y + A.h));
+      if (Math.hypot(px - ax, py - ay) > u * 0.4) links.push({ points: [[px, py], [ax, ay]], arrow: false, faint: true, leader: true });
+    } else if (anchor.t && (anchor.kind === 'card' || anchor.kind === 'band' || anchor.kind === 'centre')) {
+      anchor.t.note = it.note;
+    }
+  });
+
   // A box in relief keeps the same rectangle and gives part of it to its edge:
   // the text is then fitted in the face that is left, so the look changes
   // nothing about where anything stands.
@@ -1186,7 +1352,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   // ---- one size per role ----
   var groups = {};
   nodes.forEach(function (nd) { if (nd.g && nd.g !== 'none' && nd.g !== 'dot') (groups[nd.g] = groups[nd.g] || []).push(nd); });
-  var maxByRole = { card: u * 2.1, head: u * 2.0, row: u * 1.6, band: u * 1.9, centre: u * 2.5, axis: u * 1.2, barlabel: u * 1.6, barvalue: u * 1.7, legend: u * 1.6, vlabel: u * 1.8, vcore: u * 1.3, op: u * 3.2, cell: u * 1.35, tick: u * 1.0, plabel: u * 1.05, gvalue: u * 2.4 };
+  var maxByRole = { card: u * 2.1, head: u * 2.0, row: u * 1.6, band: u * 1.9, centre: u * 2.5, axis: u * 1.2, barlabel: u * 1.6, barvalue: u * 1.7, legend: u * 1.6, vlabel: u * 1.8, vcore: u * 1.3, op: u * 3.2, cell: u * 1.35, tick: u * 1.0, plabel: u * 1.05, gvalue: u * 2.4, note: u * 1.05 };
   var type = {};
   Object.keys(groups).forEach(function (gk) {
     var list = groups[gk];
@@ -1209,6 +1375,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
 
   return {
     family: fam, W: W, H: H, u: u, doc: doc, nodes: nodes, links: links, type: type,
+    star: star, focus: star >= 0 && !!STAR_FOCUS[fam],
     header: { title: title, T: T, subtitle: doc.subtitle, S: S, h: headerH },
     footer: doc.source ? { text: doc.source, F: F, y: H - footH + u * 0.6 } : null,
   };
@@ -1450,6 +1617,12 @@ function Visual(props) {
   var colors = (Array.isArray(p.colors) ? p.colors : []).filter(function (c) { return mockyVisualRgb(c); });
   if (!colors.length) colors = mockyVisualRgb(p.color) ? [p.color] : MOCKY_VISUAL_DEFAULT_COLORS;
   var tone = function (i) { return colors[((i % colors.length) + colors.length) % colors.length]; };
+  /* The colour of an ITEM's parts. On a chart with a star (\`lay.focus\`) the star
+     takes the first colour and the rest one grey, measured at 3:1 on the ground
+     like any mark; anywhere else an item keeps its own colour. */
+  var focusGrey = lay.focus ? mockyVisualMark(mockyVisualMix(ink, ground, 0.62), ground, ink, 3) : null;
+  var toneOf = function (i) { return !focusGrey ? tone(i) : i === lay.star ? tone(0) : focusGrey; };
+  var itemTone = function (nd) { return toneOf(Math.max(0, nd.item != null ? nd.item : nd.tone)); };
   var muted = mockyVisualMix(ink, ground, 0.35);
   var line = mockyVisualMix(ink, ground, 0.55);
   var stroke = Math.max(1.5, u * 0.14);
@@ -1469,8 +1642,9 @@ function Visual(props) {
   var rise = { '--mocky-vz-rise': Math.max(6, u * 0.6).toFixed(1) + 'px' };
 
   function paint(nd) {
-    var c = tone(Math.max(0, nd.tone));
-    var solid = nd.solid || variant === 'solid';
+    var c = itemTone(nd);
+    // The star is filled with its colour whatever the variant.
+    var solid = nd.solid || variant === 'solid' || (nd.star && !nd.plain);
     var fill, border = 'none', text, mark;
     // Glass is a tinted pane whatever the variant: the text is measured on the
     // tint it really shows, the colour carried by the rim and the glow. Neon
@@ -1551,7 +1725,8 @@ function Visual(props) {
   var linkW = function (l) { return l.road ? stroke * 2.6 : l.thick ? stroke * 1.6 : l.faint ? Math.max(1, stroke * 0.7) : stroke; };
   drawn.forEach(function (l, i) {
     var st = straightOf(l);
-    if (!st || l.fill) return;
+    // A dashed line (a chart's reference) stays SVG: a dash is not a shape.
+    if (!st || l.fill || l.dash) return;
     var col = linkCol(l), strokeW = linkW(l);
     var x0 = Math.min(st.a[0], st.b[0]), y0 = Math.min(st.a[1], st.b[1]);
     var len = st.h ? Math.abs(st.b[0] - st.a[0]) : Math.abs(st.b[1] - st.a[1]);
@@ -1594,6 +1769,7 @@ function Visual(props) {
       }
       if (l.fill) return e('path', { key: i, d: mockyVisualPath(l.points) + ' Z', fill: mockyVisualMix(ground, l.tone != null ? tone(l.tone) : ink, 0.22), stroke: l.nostroke ? 'none' : col, strokeWidth: sw, strokeLinejoin: 'round' });
       var st = straightOf(l);
+      if (l.dash) return e('path', { key: i, d: mockyVisualPath(l.points), fill: 'none', stroke: mockyVisualMark(muted, ground, ink, 3), strokeWidth: Math.max(1.5, sw), strokeDasharray: (u * 0.7).toFixed(1) + ' ' + (u * 0.5).toFixed(1), 'data-mocky-visual-reference': '' });
       if (st && !l.arrow) return null;
       if (st) {
         // The tip alone: a hair of path whose only visible part is its marker.
@@ -1635,7 +1811,7 @@ function Visual(props) {
   function drawNode(nd, i) {
     var key = 'n' + i;
     var base = { position: 'absolute', left: nd.x, top: nd.y, width: nd.w, height: nd.h, boxSizing: 'border-box' };
-    var c = tone(Math.max(0, nd.tone));
+    var c = itemTone(nd);
     if (nd.kind === 'dot') {
       var dc = mockyVisualInkOn(c, [ground, ink]);
       var content = nd.t.icon ? iconOf(nd.t.icon, nd.w * 0.5, dc) : null;
@@ -1712,7 +1888,7 @@ function Visual(props) {
             ? mockyVisualDonutPath(cx, cx, r0, r1, a0, a0 + Math.PI) + ' ' + mockyVisualDonutPath(cx, cx, r0, r1, a0 + Math.PI, a0 + 2 * Math.PI - 1e-4)
             : sweep > gapA * 2 ? mockyVisualDonutPath(cx, cx, r0, r1, a0 + gapA, a0 + sweep - gapA) : '';
           a0 += sweep;
-          return d ? e('path', { key: j, d: d, fill: tone(pt.tone) }) : null;
+          return d ? e('path', { key: j, d: d, fill: toneOf(pt.tone) }) : null;
         })));
       return;
     }
@@ -1727,17 +1903,23 @@ function Visual(props) {
     if (nd.t.icon) { var ic = iconOf(nd.t.icon, s.L * 1.15, pnt.mark); if (ic) runsOut.push(e('div', { key: 'i', style: { marginBottom: s.L * 0.3 } }, ic)); }
     if (nd.t.value && !nd.inline) runsOut.push(e('div', { key: 'v', style: { fontSize: s.V, lineHeight: 1.08, fontWeight: 800, fontFamily: headFace, color: pnt.mark, letterSpacing: '-0.02em' } }, nd.t.value));
     if (nd.t.label) {
-      var labelColor = nd.t.kicker ? pnt.mark : pnt.text;
+      // The star's own words are text, so measured at 4.5:1 rather than as a mark.
+      var starInk = nd.starText ? mockyVisualMark(c, pnt.fill === 'transparent' ? ground : pnt.fill, ink, 4.5) : null;
+      var labelColor = starInk || (nd.t.kicker ? pnt.mark : pnt.text);
       if (nd.inline) {
-        runsOut.push(e('div', { key: 'l', style: { fontSize: s.L, lineHeight: 1.25, color: pnt.text } },
-          nd.t.value ? e('span', { style: { fontWeight: 800, color: pnt.text, marginRight: s.L * 0.5 } }, nd.t.value) : null,
-          e('span', { style: { fontWeight: 500 } }, nd.t.label)));
+        runsOut.push(e('div', { key: 'l', style: { fontSize: s.L, lineHeight: 1.25, color: starInk || pnt.text } },
+          nd.t.value ? e('span', { style: { fontWeight: 800, color: starInk || pnt.text, marginRight: s.L * 0.5 } }, nd.t.value) : null,
+          e('span', { style: { fontWeight: starInk ? 800 : 500 } }, nd.t.label)));
+      } else if (nd.note) {
+        // An annotation: lighter than any label, in italics, measured like a detail.
+        runsOut.push(e('div', { key: 'l', 'data-mocky-visual-note': '', style: { fontSize: s.L, lineHeight: 1.3, fontWeight: 500, fontStyle: 'italic', color: pnt.sub } }, nd.t.label));
       } else {
-        runsOut.push(e('div', { key: 'l', style: { fontSize: s.L, lineHeight: 1.2, fontWeight: nd.g === 'axis' || nd.g === 'barlabel' || nd.g === 'row' ? 600 : 700, fontFamily: nd.g === 'axis' || nd.g === 'barlabel' || nd.g === 'row' ? undefined : headFace, color: nd.g === 'axis' ? muted : labelColor, marginTop: runsOut.length ? s.L * 0.35 : 0 } },
+        runsOut.push(e('div', { key: 'l', style: { fontSize: s.L, lineHeight: 1.2, fontWeight: starInk ? 800 : nd.g === 'axis' || nd.g === 'barlabel' || nd.g === 'row' ? 600 : 700, fontFamily: nd.g === 'axis' || nd.g === 'barlabel' || nd.g === 'row' ? undefined : headFace, color: nd.g === 'axis' ? muted : labelColor, marginTop: runsOut.length ? s.L * 0.35 : 0 } },
           nd.t.mark ? e('span', { style: { fontWeight: 800, color: pnt.mark, marginRight: s.L * 0.45 } }, nd.t.mark) : null, nd.t.label));
       }
     }
     if (showDetail && nd.t.detail) runsOut.push(e('div', { key: 'd', style: { fontSize: s.D, lineHeight: 1.35, color: pnt.sub, marginTop: s.L * 0.35 } }, nd.t.detail));
+    if (showDetail && nd.t.note) runsOut.push(e('div', { key: 'nt', 'data-mocky-visual-note': '', style: { fontSize: s.D, lineHeight: 1.35, fontStyle: 'italic', color: pnt.sub, marginTop: s.L * 0.35 } }, nd.t.note));
     if (showDetail && nd.t.list && nd.t.list.length) {
       runsOut.push(e('ul', { key: 'ls', style: { listStyle: 'none', margin: s.L * 0.35 + 'px 0 0', padding: 0, fontSize: s.D, lineHeight: 1.35, color: pnt.sub } },
         nd.t.list.map(function (x, j) { return e('li', { key: j, style: { paddingLeft: s.D, position: 'relative', marginTop: j ? s.D * 0.25 : 0 } }, e('span', { 'aria-hidden': 'true', style: { position: 'absolute', left: 0, color: pnt.mark } }, '\\u2022'), x); })));
@@ -1746,7 +1928,7 @@ function Visual(props) {
       display: 'flex', flexDirection: 'column', justifyContent: nd.valign === 'end' ? 'flex-end' : nd.valign === 'start' ? 'flex-start' : 'center',
       alignItems: align, textAlign: nd.align === 'left' ? 'left' : nd.align === 'right' ? 'right' : 'center',
       padding: nd.padY + 'px ' + nd.pad + 'px', background: pnt.fill, border: pnt.border, borderRadius: radius(nd), color: pnt.text,
-      overflowWrap: 'break-word', boxShadow: nd.ring ? '0 0 0 ' + Math.max(2, u * 0.2) + 'px ' + mockyVisualMark(c, ground, ink, 3) : undefined,
+      overflowWrap: 'break-word', boxShadow: nd.ring || (nd.star && variant === 'solid') ? '0 0 0 ' + Math.max(2, u * 0.2) + 'px ' + mockyVisualMark(c, ground, ink, 3) : undefined,
     });
     var face = pnt.fill === 'transparent' ? null : pnt.fill;
     var edgeBase = face === ground && !nd.solid ? c : face;
