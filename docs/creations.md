@@ -40,6 +40,17 @@ written by a model does not run there.
 A creation that fails any step is dropped and the screen is generated without it.
 A review that errors or answers something unreadable counts as a refusal.
 
+## On a Libre screen
+
+A [Libre](libre.md) screen may already write its own styles, SVG and canvas,
+and runs in the same sandbox as every screen. So a creation made for it does not
+need the reviewer's approval to serve **that screen**: when the review cannot
+answer, or judges the creation unsound, the screen still uses it, and a notice
+says it was made for this screen only. It is **not** added to your library —
+what later screens are offered is still only what the review approved. A
+creation the review calls malicious is never used, Libre or not, and the rules
+and the test render still come first.
+
 ## What this does and does not protect you from
 
 The protection is the preview's sandbox: generated code cannot read your account

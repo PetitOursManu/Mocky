@@ -1391,9 +1391,12 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           save: saveCreation,
           render: renderInSandbox,
           ask: askModel(settings, signal),
-        })
+        // A Libre screen may keep, for itself alone, a creation the review did
+        // not approve for the library (lib/creations/stage.ts, ADR 002 phase 5).
+        }, { libre: !!req.libre })
         creations = stage.offered
         if (stage.made.length) hooks.notice(t('library.creations.made', { names: stage.made.join(', ') }))
+        if (stage.screenOnly?.length) hooks.notice(t('library.creations.screenOnly', { names: stage.screenOnly.join(', ') }))
         if (stage.refused.length) hooks.notice(t('library.creations.refused', { names: stage.refused.map((r) => r.name).join(', ') }))
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') throw err

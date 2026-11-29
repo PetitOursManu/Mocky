@@ -1394,7 +1394,10 @@ server/creations.js             per account, and only ever offered back to that 
 Three things that will bite you:
 
 1. **The review fails closed, the generation does not** (A1). Do not "degrade" a
-   review that errored into keeping the creation.
+   review that errored into keeping the creation. The one exception is a Libre
+   screen (`runCreationStage(…, { libre })`): an unavailable or unsound review
+   still lets THAT screen use it (`screenOnly`), never the library; "malicious"
+   is never overridden.
 2. **The review call is alone on purpose** (A2): fixed prompt, comments stripped,
    none of the request. Do not pass it context to make it smarter.
 3. **A creation is copied INTO each screen, after its code.** That is what keeps

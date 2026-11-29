@@ -168,9 +168,30 @@ export interface StageResult {
   offered: Creation[]
   made: string[]
   refused: { name: string; reason: string }[]
+  /**
+   * Made for THIS screen only, on a Libre screen, and not added to the library:
+   * the review did not approve it for reuse (it could not answer, or found it
+   * unsound). Absent on every other screen.
+   */
+  screenOnly?: string[]
 }
 
-export async function runCreationStage(brief: string, deps: StageDeps): Promise<StageResult> {
+/** Review outcomes a Libre screen may still use for itself — never "malicious". */
+const SCREEN_ONLY_REASONS = new Set(['review-unavailable', 'review-unsound'])
+
+/**
+ * `opts.libre` (ADR 002, phase 5): the screen is Libre, so its own code may
+ * already write anything a creation could be — a <style>, an SVG, a canvas —
+ * and runs under I2 like any screen (A4). A creation made for it therefore needs
+ * no reviewer's word to serve THAT screen; what still needs one is REUSE. So on
+ * a Libre screen a creation the review did not approve, because it could not
+ * answer or judged it unsound, is still offered to the screen it was made for,
+ * and never saved: the library, which every later screen of the account is
+ * offered, keeps A1–A3 whole. A verdict of "malicious" is never overridden, and
+ * the rules and the render still run first — they are about whether the code
+ * works at all, not about trust.
+ */
+export async function runCreationStage(brief: string, deps: StageDeps, opts: { libre?: boolean } = {}): Promise<StageResult> {
   const library = await deps.list().catch(() => [] as Creation[])
   const known = new Set(library.map((c) => c.name))
   const out: StageResult = { offered: library.slice(0, MAX_OFFERED), made: [], refused: [] }
@@ -201,12 +222,17 @@ export async function runCreationStage(brief: string, deps: StageDeps): Promise<
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') throw err
     }
-    if (!verdict) {
-      out.refused.push({ name: built.name, reason: 'review-unavailable' })
+    const reason = !verdict ? 'review-unavailable' : verdict.malicious ? 'review-malicious' : !verdict.sound ? 'review-unsound' : null
+    if (reason && opts.libre && SCREEN_ONLY_REASONS.has(reason)) {
+      out.offered = [
+        { id: built.name, createdAt: Date.now(), kind: built.kind, name: built.name, description: built.description, usage: built.usage, source: built.source, review: '' },
+        ...out.offered,
+      ].slice(0, MAX_OFFERED)
+      out.screenOnly = [...(out.screenOnly ?? []), built.name]
       continue
     }
-    if (verdict.malicious || !verdict.sound) {
-      out.refused.push({ name: built.name, reason: verdict.malicious ? 'review-malicious' : 'review-unsound' })
+    if (reason || !verdict) {
+      out.refused.push({ name: built.name, reason: reason ?? 'review-unavailable' })
       continue
     }
     const saved = await deps

@@ -1,5 +1,5 @@
 ---
-source_hash: 24e3ac268b14
+source_hash: 980218eb2d31
 ---
 
 # Invariants
@@ -1543,7 +1543,12 @@ que `lib/creations` est le seul endroit où un modèle peut y ajouter quelque ch
 ### A1. Une création échoue fermée
 
 **La règle.** Une relecture en erreur, expirée ou illisible vaut refus. La création
-n’est pas gardée, et l’écran est généré sans elle.
+n’est pas gardée, et l’écran est généré sans elle. Une exception, qui concerne
+l’écran et jamais la bibliothèque : sur un écran Libre (ADR 002, phase 5), une
+création dont la relecture n’a pu répondre, ou qu’elle a jugée bancale, sert
+quand même l’écran pour lequel elle a été faite — dont le propre code aurait pu
+être le même — et n’est jamais enregistrée. « Malveillante » n’est jamais
+outrepassé.
 
 **Ce que cela protège.** « Dégrader, ne jamais échouer » convient à un contrôle sur
 un écran que la personne regarde. Ici, l’échec reviendrait à garder du code de

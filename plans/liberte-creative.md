@@ -234,4 +234,22 @@ Fait :
   SwiftShader effectif) ; **pas encore dans l'image Docker Linux**.
 - Exports de documents : toujours la capture habituelle (avis conservé).
 
-Prochaine étape : la phase 5 (créations élargies).
+## État au 29/11/2026 — phase 5 livrée
+
+- `runCreationStage(brief, deps, { libre })` : sur un écran Libre, une
+  création dont la relecture n'a pas répondu (`review-unavailable`) ou qu'elle a
+  jugée bancale (`review-unsound`) est proposée À CET ÉCRAN seulement
+  (`screenOnly`, avis `library.creations.screenOnly`) et jamais enregistrée ;
+  `review-malicious` reste refusé ; règles (`check.ts`) et rendu d'essai
+  passent toujours avant. Hors Libre, rien ne change (A1 entier).
+- `creations.test.ts` tient les deux chemins (Libre et non Libre). A1 (EN/FR)
+  nomme l'exception ; doc Créations (EN/FR).
+
+Écart : la relecture n'est PAS supprimée en Libre — c'est elle qui décide
+de l'entrée dans la bibliothèque, et la supprimer aurait fermé le réemploi.
+Ce qui change, c'est qu'elle ne peut plus priver l'écran de sa création.
+Les règles de `check.ts` restent les mêmes : une création enregistrée peut être
+proposée à un écran non Libre.
+
+Prochaine étape : la phase 6 (scènes de film libres, dans le bac à sable du
+worker).

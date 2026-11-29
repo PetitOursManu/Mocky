@@ -1436,6 +1436,10 @@ Everything else in Mocky's kit is a closed catalogue. These rules exist because
 
 **The rule.** A review that errors, times out or answers something unreadable is
 a refusal. The creation is not kept, and the screen is generated without it.
+One exception, and it concerns the screen, never the library: on a Libre screen
+(ADR 002, phase 5) a creation the review could not answer for, or judged
+unsound, still serves the screen it was made for — whose own code could have
+been the same — and is never saved. "Malicious" is never overridden.
 
 **What it protects.** "Degrade, never fail" is right for a check on a screen the
 person is looking at. Here the failure would be keeping model code for reuse on
