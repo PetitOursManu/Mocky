@@ -376,8 +376,12 @@ the rename.
 Turns a list of image ids into an .mp4. **The model never writes Remotion code**
 — it writes one JSON object validated by `src/lib/video/timeline.ts`, and
 hand-written compositions consume it. That is the founding rule, not a phase.
-The ONE exception is a Libre account's **free scene** (ADR 002 D6, L5,
-`worker/video/freeScene.js`, `server/video/free.js`): never a VideoTimeline,
+The ONE exception is the **free scene** (ADR 002 D6, L5,
+`worker/video/freeScene.js`, `server/video/free.js`) — every account with films
+since 2026-11-29, and the FIRST try for the page's opening film and the Motion
+Ultra video background (`writeFreeFilm`, catalogue as fallback), with the page's
+pictures as `window.MOCKY_PICTURES` (bytes beside the scene, `data:` inside):
+never a VideoTimeline,
 its own routes (`/api/video/free/*`, the worker's `/render-free`), HyperFrames
 only, in a sandboxed iframe that talks over a private `MessageChannel` (the
 runtime swallows window messages) and is looked up through capture-phase

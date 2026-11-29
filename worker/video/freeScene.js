@@ -33,6 +33,17 @@ export const FREE_SCENE_FPS = 30
 /** How long one frame may take to draw, from the seek to the scene's answer. */
 export const FRAME_BUDGET_MS = 1_500
 export const FREE_SCENE_RATIOS = { '16:9': [1920, 1080], '9:16': [1080, 1920], '1:1': [1080, 1080], '4:5': [1080, 1350] }
+/**
+ * The page's own pictures a scene may draw (since 2026-11-29: the opening film
+ * of a page and a Motion Ultra video background are free scenes, and both used
+ * to be BUILT from the page's pictures). They travel beside the scene as bytes,
+ * like a timeline's (`collectImages`), and enter its sandbox as `data:` images:
+ * the scene still reaches no address.
+ */
+export const FREE_SCENE_MAX_PICTURES = 6
+/** One picture's base64 (about 9 MB of file). Six of them stay under the worker's 80 MB body. */
+export const FREE_SCENE_MAX_PICTURE_B64 = 12_000_000
+const PICTURE_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 
 /**
  * The request, refused whole when anything is off: a worker on a network does
@@ -56,6 +67,40 @@ export function validateFreeScene(body) {
   const outputFormat = s.outputFormat === undefined ? 'mp4' : s.outputFormat
   if (outputFormat !== 'mp4' && outputFormat !== 'webm') return { ok: false, message: 'outputFormat must be mp4 or webm' }
   return { ok: true, scene: { html: s.html, durationMs, aspectRatio, outputFormat } }
+}
+
+/**
+ * The pictures beside a scene, refused whole when anything is off. Absent is
+ * none: a scene written in the panel has no pictures.
+ * @returns {{ok:true, images:Array<{mime:string, base64:string}>} | {ok:false, message:string}}
+ */
+export function validateFreeImages(body) {
+  const list = body && typeof body === 'object' ? body.images : undefined
+  if (list === undefined || list === null) return { ok: true, images: [] }
+  if (!Array.isArray(list)) return { ok: false, message: 'images must be a list' }
+  if (list.length > FREE_SCENE_MAX_PICTURES) return { ok: false, message: `at most ${FREE_SCENE_MAX_PICTURES} pictures` }
+  const images = []
+  for (const im of list) {
+    if (!im || typeof im !== 'object') return { ok: false, message: 'a picture is not an object' }
+    if (!PICTURE_MIMES.has(im.mime)) return { ok: false, message: `a picture's type must be one of ${[...PICTURE_MIMES].join(', ')}` }
+    if (typeof im.base64 !== 'string' || !im.base64 || im.base64.length > FREE_SCENE_MAX_PICTURE_B64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(im.base64)) {
+      return { ok: false, message: 'a picture is not base64, or is too large' }
+    }
+    images.push({ mime: im.mime, base64: im.base64 })
+  }
+  return { ok: true, images }
+}
+
+/*
+ * The pictures, as the scene finds them: hidden <img> elements that the page's
+ * `load` waits for — so `ready` is never said before they are decoded — and
+ * `window.MOCKY_PICTURES`, the same elements in order. Before the model's code,
+ * so its first line can read them. Only base64 the validator accepted goes in.
+ */
+export function freePicturesMarkup(images = []) {
+  const tags = images.map((im, i) => `<img data-mocky-picture="${i}" alt="" src="data:${im.mime};base64,${im.base64}">`).join('')
+  return `<div id="mocky-pictures" hidden aria-hidden="true">${tags}</div>
+<script>window.MOCKY_PICTURES=Array.prototype.slice.call(document.querySelectorAll('#mocky-pictures img'));</script>`
 }
 
 export function freeSceneMetadata(scene) {
@@ -215,20 +260,21 @@ export function freeSceneDriver(win, budgetMs) {
 
 const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
-/** The scene's own document: its policy, the bootstrap, then the model's code. */
-export function freeSceneDocument(scene) {
+/** The scene's own document: its policy, the bootstrap, the pictures, then the model's code. */
+export function freeSceneDocument(scene, images = []) {
   const { width, height } = freeSceneMetadata(scene)
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${SCENE_CSP}">
 <style>html,body{margin:0;padding:0;width:${width}px;height:${height}px;overflow:hidden;background:#000}</style>
 <script>(${freeSceneBootstrap.toString()})(window);</script>
 </head><body>
+${freePicturesMarkup(images)}
 ${scene.html}
 </body></html>`
 }
 
 /** The page HyperFrames renders: a root it can read, the sandboxed scene, the driver. */
-export function freeScenePage(scene) {
+export function freeScenePage(scene, images = []) {
   const meta = freeSceneMetadata(scene)
   const seconds = meta.durationInFrames / meta.fps
   return `<!doctype html>
@@ -245,7 +291,7 @@ html, body { margin: 0; padding: 0; background: #000; }
 </head>
 <body>
 <div id="root" data-composition-id="mocky-free" data-start="0" data-duration="${seconds}" data-width="${meta.width}" data-height="${meta.height}" data-fps="${meta.fps}">
-<iframe id="mocky-free-scene" sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="${escapeAttr(freeSceneDocument(scene))}"></iframe>
+<iframe id="mocky-free-scene" sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="${escapeAttr(freeSceneDocument(scene, images))}"></iframe>
 </div>
 <script>(${freeSceneDriver.toString()})(window, ${FRAME_BUDGET_MS});</script>
 </body>

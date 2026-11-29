@@ -15,7 +15,8 @@ import { createVideos } from './videos/index.js'
 import { PUBLIC_VIDEO_PATH } from './videos/routes.js'
 import { VideoConfigStore, ultraSeriesRefusal } from './video/config.js'
 import { VideoQueue } from './video/queue.js'
-import { createVideoWorker, collectImages } from './video/worker.js'
+import { createVideoWorker, collectImages, collectImageIds } from './video/worker.js'
+import { sceneForWorker } from './video/free.js'
 import { VideoExportStore } from './video/store.js'
 import { totalDurationMs } from './video/timeline.js'
 import { createVideoRouter, createVideoAdminRouter } from './video/routes.js'
@@ -209,12 +210,14 @@ const videoQueue = new VideoQueue({
     try {
       /*
        * A FREE SCENE (ADR 002 D6): the model's own page, rendered in the
-       * worker's sandbox by HyperFrames alone, through its own route. No picture
-       * travels with it — it reaches none — and it lands in the same store,
-       * owned the same way, as any film.
+       * worker's sandbox by HyperFrames alone, through its own route. The
+       * pictures it names travel as bytes beside it, like a timeline's — it
+       * still reaches no address — and it lands in the same store, owned the
+       * same way, as any film.
        */
       if (job.free) {
-        const out = await videoWorker.renderFree(job.free, { signal })
+        const pictures = collectImageIds(images.library, job.free.pictures || [])
+        const out = await videoWorker.renderFree(sceneForWorker(job.free), { images: pictures, signal })
         const stored = videoExports.put(out.buffer, {
           owner: job.userId,
           project: job.projectId || undefined,

@@ -1,5 +1,5 @@
 ---
-source_hash: 23a6c8521dac
+source_hash: a2bc40f07f51
 ---
 
 # Motion Ultra — films
@@ -2767,11 +2767,18 @@ rogner est une réparation, et l’appelant est un modèle à qui l’on peut le
 L’utilisateur a choisi de rouvrir les films au code propre du modèle (ADR 002, D6). La règle fondatrice ci-dessus était une règle de sécurité autant que de qualité — le rendu tourne sur un serveur — elle se rouvre donc à un seul endroit, derrière le même mur que l’aperçu, et nulle part ailleurs.
 :::
 
-Pour un compte de la liste [Libre](libre.md) qui peut aussi exporter des films,
-le panneau a un second onglet, **Scène libre** : le modèle écrit UNE scène sous
-la forme d’une petite page HTML avec sa propre `render(t)`, elle est
-prévisualisée en direct dans une frame en bac à sable, et le worker la filme
-image par image.
+Pour tout compte qui peut exporter des films (depuis 2026-11-29 ; avant,
+seulement la liste [Libre](libre.md)), le panneau a un second onglet, **Scène
+libre** : le modèle écrit UNE scène sous la forme d’une petite page HTML avec sa
+propre `render(t)`, elle est prévisualisée en direct dans une frame en bac à
+sable, et le worker la filme image par image.
+
+**Et deux films sont faits ainsi d’eux-mêmes** : le film d’ouverture d’une page
+(la Vidéo · Motion de Muse, découpée en séquence au scroll) et le fond vidéo de
+Motion Ultra. Chacun est d’abord demandé au modèle comme scène libre
+(`writeFreeFilm` dans `src/lib/pipeline/newScreen.ts`) ; quand cette scène ne
+peut pas être écrite ou rendue, le film est composé à partir du catalogue de
+blocs comme avant — la scène libre est le premier essai, jamais le seul.
 
 - **Pas une VideoTimeline.** Une scène libre n’est ni un modèle, ni un bloc, ni
   un champ de l’un d’eux : elle a sa propre requête
@@ -2795,6 +2802,12 @@ image par image.
 - **Bornes**, les mêmes des deux côtés (`server/video/free.js` recopie celles du
   worker, `tests/free-scene.test.js` les tient ensemble) : 60 000 caractères, de 2
   à 20 secondes, 16:9, 9:16, 1:1 ou 4:5.
+- **Les images de la page.** Une scène peut nommer jusqu’à six images de la
+  bibliothèque, par id (`pictures`). Le serveur vérifie qu’elles sont sur le
+  disque, les lit, et les envoie au worker en octets à côté de la scène — jamais
+  les ids, que le worker refuse. Elles entrent dans le bac à sable comme images
+  `data:` cachées que le `load` de la page attend, et la scène les lit dans
+  `window.MOCKY_PICTURES[i]` : elle n’atteint toujours aucune adresse.
 - **Testé de bout en bout.** `tests/free-scene-isolation-e2e.test.js` fait tourner,
   dans un vrai navigateur, une scène qui essaie toutes les sorties face à un
   serveur témoin ; le témoin n’entend rien. `worker/video/freeScene.render.test.js`

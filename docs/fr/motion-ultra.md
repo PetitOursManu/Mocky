@@ -1,5 +1,5 @@
 ---
-source_hash: 203ad2fadd73
+source_hash: c78d84f02e4c
 ---
 
 # Motion Ultra — pages
@@ -110,7 +110,10 @@ le reste :
 
 **Éteint**, et depuis 2026-11 il ne s'allume plus depuis le composer : il vivait
 dans le contrôle Motion Ultra, qui a disparu. Un projet enregistré avec lui allumé
-le garde. Allumé, une section de chaque nouvel écran reçoit un fond qui bouge :
+le garde. Son film est d'abord ÉCRIT par le modèle comme scène libre, avec les
+images de la série ([Export vidéo](video-export.md#free-scenes)), et composé à
+partir du catalogue quand cela échoue. Allumé, une section de chaque nouvel écran
+reçoit un fond qui bouge :
 
 - Le storyboard choisit la section — la première construite sur un fond plein
   cadre (une ouverture, un bandeau, un appel final, le panneau expressif d'une

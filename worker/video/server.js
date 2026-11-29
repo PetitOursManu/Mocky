@@ -23,7 +23,7 @@ import { validateRenderRequest } from './validate.js'
 import { COMPOSITIONS, LOOP_BLEND_MS, compositionIdFor, filmMetadata } from './remotion/composition.js'
 import { checkFilm } from './qc.js'
 import { enginesFor, loadEngine, renderWithFallback, warmUpEngines } from './engine.js'
-import { freeSceneMetadata, validateFreeScene } from './freeScene.js'
+import { freeSceneMetadata, validateFreeImages, validateFreeScene } from './freeScene.js'
 
 const pkg = createRequire(import.meta.url)('./package.json')
 
@@ -261,6 +261,8 @@ export function createApp({ version = VERSION, renderVideo, renderFreeScene, tim
     }
     const parsed = validateFreeScene(req.body)
     if (!parsed.ok) return fail(res, 400, `The free scene was refused: ${parsed.message}`)
+    const pictures = validateFreeImages(req.body)
+    if (!pictures.ok) return fail(res, 400, `The free scene's pictures were refused: ${pictures.message}`)
     busy = true
     const budgetMs = typeof timeoutMs === 'number' ? timeoutMs : renderBudgetMs(parsed.scene.durationMs)
     const controller = new AbortController()
@@ -270,7 +272,7 @@ export function createApp({ version = VERSION, renderVideo, renderFreeScene, tim
       timer.unref?.()
     })
     try {
-      const running = Promise.resolve().then(() => renderFree({ scene: parsed.scene, signal: controller.signal }))
+      const running = Promise.resolve().then(() => renderFree({ scene: parsed.scene, images: pictures.images, signal: controller.signal }))
       const outcome = await Promise.race([running.then((value) => ({ value })), expired])
       if (outcome.timedOut) {
         controller.abort()

@@ -149,14 +149,14 @@ export function createVideoWorker({ config, fetchImpl = fetch, guard = assertWor
    * route, so nothing of it can reach the compositions, and no licence key: the
    * one engine that draws it has none, and the scene's page must hold no secret.
    */
-  async function renderFree(scene, { signal } = {}) {
+  async function renderFree(scene, { images = [], signal } = {}) {
     const t = await target()
     if (!t.url) {
       const err = new Error(t.detail)
       err.code = t.reason
       throw err
     }
-    return send(t, '/render-free', { scene }, signal)
+    return send(t, '/render-free', { scene, ...(images.length ? { images } : {}) }, signal)
   }
 
   async function send(t, route, body, signal) {
@@ -269,7 +269,11 @@ export function collectImages(library, timeline) {
   // pictures at all, and the inline version handed this loop `[undefined]` — a
   // text-only film would have failed with "Image undefined is no longer in the
   // library", which is true of nothing and points at nothing.
-  const ids = timelineImageIds(timeline || { scenes: [] })
+  return collectImageIds(library, timelineImageIds(timeline || { scenes: [] }))
+}
+
+/** The same, for a list of ids — a free scene's pictures, in the order it names them. */
+export function collectImageIds(library, ids) {
   return ids.map((id) => {
     const file = library.filePath(id)
     if (!file || !library.fileExists(id)) {

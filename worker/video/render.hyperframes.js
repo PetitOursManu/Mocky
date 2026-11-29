@@ -156,13 +156,13 @@ html, body { margin: 0; padding: 0; background: #000; }
  * scene reaches nothing, so nothing is put where it could. HyperFrames only —
  * this is the one render Remotion is never asked for.
  */
-export async function renderFreeScene({ scene, signal } = {}) {
+export async function renderFreeScene({ scene, images = [], signal } = {}) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'mocky-free-'))
   const format = scene.outputFormat === 'webm' ? 'webm' : 'mp4'
   const output = path.join(os.tmpdir(), `mocky-free-${crypto.randomBytes(8).toString('hex')}.${format}`)
   const meta = freeSceneMetadata(scene)
   try {
-    await fs.writeFile(path.join(dir, 'scene.html'), freeScenePage(scene))
+    await fs.writeFile(path.join(dir, 'scene.html'), freeScenePage(scene, images))
     const job = createRenderJob({
       fps: meta.fps,
       quality: 'high',

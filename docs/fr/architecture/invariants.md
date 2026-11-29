@@ -1,5 +1,5 @@
 ---
-source_hash: fd9daf709f1a
+source_hash: d8cd8e26d356
 ---
 
 # Invariants
@@ -1831,7 +1831,7 @@ autres scènes en image fixe.
 
 ### L5. Le code d’un modèle ne tourne jamais avec les droits du serveur
 
-**La règle.** Une scène de film libre (`worker/video/freeScene.js`) est le seul code écrit par un modèle que le worker de rendu exécute, et elle ne tourne que dans une `<iframe sandbox="allow-scripts">` d’une page qui ne contient rien d’autre, sous `connect-src 'none'` et aucune adresse hors `data:`, dessinée par HyperFrames seul, image par image et sous un budget de temps. Le serveur de Mocky ne l’évalue jamais : il la rend comme une donnée. `tests/free-scene-isolation-e2e.test.js` et `worker/video/freeScene.render.test.js` font tourner une scène qui essaie toutes les sorties face à un témoin ; le témoin ne doit rien entendre.
+**La règle.** Une scène de film libre (`worker/video/freeScene.js`) est le seul code écrit par un modèle que le worker de rendu exécute, et elle ne tourne que dans une `<iframe sandbox="allow-scripts">` d’une page qui ne contient rien d’autre, sous `connect-src 'none'` et aucune adresse hors `data:`, dessinée par HyperFrames seul, image par image et sous un budget de temps. Les images de la page qu’elle peut dessiner (depuis 2026-11-29) l’atteignent de la même façon : en octets que le serveur a lus dans la bibliothèque et que le worker a écrits dans le bac à sable en images `data:` — jamais en adresse. Le serveur de Mocky ne l’évalue jamais : il la rend comme une donnée. `tests/free-scene-isolation-e2e.test.js` et `worker/video/freeScene.render.test.js` font tourner une scène qui essaie toutes les sorties face à un témoin ; le témoin ne doit rien entendre.
 
 **Ce qu’elle protège.** La règle fondatrice des films était une règle de sécurité : le rendu tourne sur un serveur. Rouvrir les films au code du modèle était le choix de l’utilisateur, et voici la condition qui l’accompagnait — le même mur que l’aperçu, reconstruit là où le code tourne.
 

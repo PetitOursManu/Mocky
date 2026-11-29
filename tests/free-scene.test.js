@@ -17,6 +17,32 @@ describe('the two ends bound a free scene alike', () => {
     expect(server.FREE_SCENE_MIN_MS).toBe(worker.FREE_SCENE_MIN_MS)
     expect(server.FREE_SCENE_MAX_MS).toBe(worker.FREE_SCENE_MAX_MS)
     expect(server.FREE_SCENE_RATIOS).toEqual(Object.keys(worker.FREE_SCENE_RATIOS))
+    expect(server.FREE_SCENE_MAX_PICTURES).toBe(worker.FREE_SCENE_MAX_PICTURES)
+  })
+
+  it("names pictures by library id on Mocky's side, and sends the worker none of the ids", () => {
+    const ok = server.cleanFreeScene({ html: 'x', durationMs: 4000, pictures: ['abc123def', 'xyz789uvw'] })
+    expect(ok.ok && ok.scene.pictures).toEqual(['abc123def', 'xyz789uvw'])
+    // The worker's validator refuses a key it does not know: the ids stay here.
+    expect(worker.validateFreeScene({ scene: server.sceneForWorker(ok.scene) }).ok).toBe(true)
+    expect(worker.validateFreeScene({ scene: ok.scene }).ok).toBe(false)
+    for (const pictures of [['https://example.com/a.jpg'], Array.from({ length: 7 }, (_, i) => `picture${i}`), 'abc123def']) {
+      expect(server.cleanFreeScene({ html: 'x', durationMs: 4000, pictures }).ok).toBe(false)
+    }
+  })
+
+  it('lets the pictures into the scene as data: images, and nothing else', () => {
+    const png = Buffer.from('fake').toString('base64')
+    expect(worker.validateFreeImages({}).ok).toBe(true)
+    expect(worker.validateFreeImages({ images: [{ mime: 'image/png', base64: png }] }).ok).toBe(true)
+    for (const images of [[{ mime: 'text/html', base64: png }], [{ mime: 'image/png', base64: 'not base64!' }], Array.from({ length: 7 }, () => ({ mime: 'image/png', base64: png }))]) {
+      expect(worker.validateFreeImages({ images }).ok).toBe(false)
+    }
+    const doc = worker.freeSceneDocument({ html: '<p>scene</p>', durationMs: 4000, aspectRatio: '16:9' }, [{ mime: 'image/png', base64: png }])
+    expect(doc).toContain(`src="data:image/png;base64,${png}"`)
+    // Before the model's code, so its first line can read them.
+    expect(doc.indexOf('window.MOCKY_PICTURES')).toBeLessThan(doc.indexOf('<p>scene</p>'))
+    expect(doc).toContain("img-src data: blob:")
   })
 
   it('accepts on one side exactly what the other accepts', () => {
@@ -49,11 +75,25 @@ describe('composeFreeScene', () => {
     const html = '<canvas id="c"></canvas><script>window.render = function (t) {}</script>'
     const out = await server.composeFreeScene(llm({ html }), { brief: 'Un logo qui se dessine', direction: 'Palette: #112233', durationMs: 5000, aspectRatio: '9:16' })
     expect(out.scene).toEqual({ kind: 'free-scene', html, durationMs: 5000, aspectRatio: '9:16', outputFormat: 'mp4' })
+    expect(asked.at(-1).system).not.toContain('MOCKY_PICTURES')
     const req = asked.at(-1)
     expect(req.system).toContain('1080×1920')
     expect(req.system).not.toContain('Un logo qui se dessine')
     expect(req.user).toContain('Un logo qui se dessine')
     expect(req.user).toContain('#112233')
+  })
+
+  it("offers the page's pictures, by id in the scene and by words in the user turn", async () => {
+    const html = '<script>window.render = function (t) {}</script>'
+    const out = await server.composeFreeScene(llm({ html }), {
+      brief: 'Ouverture',
+      pictures: [{ id: 'hero1234', label: 'A rider at noon' }, { id: 'https://x.y/z', label: 'refused' }],
+    })
+    expect(out.scene.pictures).toEqual(['hero1234'])
+    const req = asked.at(-1)
+    expect(req.system).toContain('MOCKY_PICTURES')
+    expect(req.user).toContain('0 — A rider at noon')
+    expect(req.user).not.toContain('refused')
   })
 
   it('degrades to a notice, never a throw', async () => {
@@ -84,7 +124,7 @@ describe('who may ask for a free scene', () => {
           },
         },
         worker: { health: async () => ({ available: true }) },
-        imageLibrary: {},
+        imageLibrary: { fileExists: (id) => id === 'onDisk123', pendingAmong: () => [] },
         store: null,
         budget: { wouldExceed: () => false, usage: () => ({}) },
         resolveTarget: () => null,
@@ -105,12 +145,12 @@ describe('who may ask for a free scene', () => {
   const post = (p, body) => fetch(`${base}${p}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   const scene = { html: '<script>window.render=function(){}</script>', durationMs: 4000 }
 
-  it('needs films AND the Libre list', async () => {
+  it('needs films, and since 2026-11-29 nothing more — the Libre list no longer gates it', async () => {
     libre = false
-    expect((await post('/api/video/free/render', { scene })).status).toBe(403)
-    expect((await post('/api/video/free/compose', { brief: 'x' })).status).toBe(403)
-    libre = true
+    expect((await post('/api/video/free/render', { scene })).status).toBe(202)
+    enqueued = []
     enabled = false
+    expect((await post('/api/video/free/compose', { brief: 'x' })).status).toBe(403)
     expect((await post('/api/video/free/render', { scene })).status).toBe(403)
     expect(enqueued).toEqual([])
   })
@@ -120,5 +160,12 @@ describe('who may ask for a free scene', () => {
     const res = await post('/api/video/free/render', { scene, projectId: 'p1', brief: 'Une scène' })
     expect(res.status).toBe(202)
     expect(enqueued).toEqual([{ userId: 'u1', free: { kind: 'free-scene', ...scene, aspectRatio: '16:9', outputFormat: 'mp4' }, projectId: 'p1', brief: 'Une scène' }])
+  })
+
+  it('refuses a picture that is not on disk before queuing anything', async () => {
+    expect((await post('/api/video/free/render', { scene: { ...scene, pictures: ['missing99'] } })).status).toBe(404)
+    expect(enqueued).toEqual([])
+    expect((await post('/api/video/free/render', { scene: { ...scene, pictures: ['onDisk123'] } })).status).toBe(202)
+    expect(enqueued[0].free.pictures).toEqual(['onDisk123'])
   })
 })

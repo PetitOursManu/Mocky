@@ -2599,10 +2599,17 @@ told.
 The user chose to reopen films to the model's own code (ADR 002, D6). The founding rule above was a security rule as much as a quality one — the render runs on a server — so it reopens in exactly one place, under the same wall as the preview, and nowhere else.
 :::
 
-For an account on the [Libre](libre.md) list that may also export films, the
-panel has a second tab, **Free scene**: the model writes ONE scene as a small
-HTML page with its own `render(t)`, it is previewed live in a sandboxed frame,
-and the worker films it frame by frame.
+For every account that may export films (since 2026-11-29; before, only the
+[Libre](libre.md) list), the panel has a second tab, **Free scene**: the model
+writes ONE scene as a small HTML page with its own `render(t)`, it is previewed
+live in a sandboxed frame, and the worker films it frame by frame.
+
+**And two films are made this way by themselves**: the opening film of a page
+(Muse's Vidéo · Motion, cut into a scroll sequence) and the Motion Ultra video
+background. Each is first asked of the model as a free scene
+(`writeFreeFilm` in `src/lib/pipeline/newScreen.ts`); when that scene cannot be
+written or rendered, the film is composed from the block catalogue as before —
+the free scene is the first try, never the only one.
 
 - **Not a VideoTimeline.** A free scene is not a template, a block or a field
   of one: it has its own request (`POST /api/video/free/compose`, then
@@ -2625,6 +2632,12 @@ and the worker films it frame by frame.
 - **Bounds**, the same on both ends (`server/video/free.js` copies the worker's,
   `tests/free-scene.test.js` holds them together): 60,000 characters, 2 to 20
   seconds, 16:9, 9:16, 1:1 or 4:5.
+- **The page's pictures.** A scene may name up to six pictures of the library,
+  by id (`pictures`). The server checks they are on disk, reads them, and sends
+  them to the worker as bytes beside the scene — never the ids, which the worker
+  refuses. They enter the sandbox as hidden `data:` images the page's `load`
+  waits for, and the scene reads them as `window.MOCKY_PICTURES[i]`: it still
+  reaches no address.
 - **Tested end to end.** `tests/free-scene-isolation-e2e.test.js` runs a scene
   that tries every way out against a canary server in a real browser; the canary
   hears nothing. `worker/video/freeScene.render.test.js` does the same through the

@@ -1696,7 +1696,7 @@ each and four grants: four live contexts, every other scene a still.
 
 ### L5. Model code never runs with the server's rights
 
-**The rule.** A free film scene (`worker/video/freeScene.js`) is the only model-written code the render worker runs, and it runs only in an `<iframe sandbox="allow-scripts">` of a page that holds nothing else, under `connect-src 'none'` and no address but `data:`, drawn by HyperFrames alone, frame by frame under a time budget. Mocky's server never evaluates it: it hands it back as data. `tests/free-scene-isolation-e2e.test.js` and `worker/video/freeScene.render.test.js` run a scene that tries every way out against a canary; the canary must hear nothing.
+**The rule.** A free film scene (`worker/video/freeScene.js`) is the only model-written code the render worker runs, and it runs only in an `<iframe sandbox="allow-scripts">` of a page that holds nothing else, under `connect-src 'none'` and no address but `data:`, drawn by HyperFrames alone, frame by frame under a time budget. The page's pictures it may draw (since 2026-11-29) reach it the same way: as bytes the server read from the library and the worker wrote into the sandbox as `data:` images — never as an address. Mocky's server never evaluates it: it hands it back as data. `tests/free-scene-isolation-e2e.test.js` and `worker/video/freeScene.render.test.js` run a scene that tries every way out against a canary; the canary must hear nothing.
 
 **What it protects.** The founding rule of films was a security rule: the render runs on a server. Reopening films to the model's code was the user's choice, and this is the condition it came with — the same wall as the preview, rebuilt where the code runs.
 

@@ -17,6 +17,14 @@ export interface FreeScene {
   durationMs: number
   aspectRatio: '16:9' | '9:16' | '1:1' | '4:5'
   outputFormat: 'mp4' | 'webm'
+  /** Library ids of the page's pictures it draws, as `window.MOCKY_PICTURES[i]` (worker/video/freeScene.js). */
+  pictures?: string[]
+}
+
+/** A picture offered to a scene: a library id and a few words saying what it shows. */
+export interface FreePicture {
+  id: string
+  label?: string
 }
 
 export const FREE_SCENE_RATIOS = ['16:9', '9:16', '1:1', '4:5'] as const
@@ -43,9 +51,13 @@ const said = (data: any, fallback: string) => (typeof data?.error === 'string' &
 /** One scene written by the model, or null with the reason. */
 export async function composeFreeScene(
   brief: string,
-  opts: { direction?: string; durationMs: number; aspectRatio: FreeScene['aspectRatio']; signal?: AbortSignal },
+  opts: { direction?: string; durationMs: number; aspectRatio: FreeScene['aspectRatio']; pictures?: FreePicture[]; signal?: AbortSignal },
 ): Promise<{ scene: FreeScene | null; notices: string[] }> {
-  const { res, data } = await post('/api/video/free/compose', { brief, direction: opts.direction, durationMs: opts.durationMs, aspectRatio: opts.aspectRatio }, opts.signal)
+  const { res, data } = await post(
+    '/api/video/free/compose',
+    { brief, direction: opts.direction, durationMs: opts.durationMs, aspectRatio: opts.aspectRatio, pictures: opts.pictures },
+    opts.signal,
+  )
   if (!res.ok) throw new VideoExportError('http', said(data, `HTTP ${res.status}`), { status: res.status })
   return { scene: data?.scene ?? null, notices: Array.isArray(data?.notices) ? data.notices.filter((n: unknown) => typeof n === 'string') : [] }
 }
@@ -73,6 +85,7 @@ export function freePreviewDocument(scene: Pick<FreeScene, 'html' | 'durationMs'
 <meta http-equiv="Content-Security-Policy" content="${FREE_PREVIEW_CSP}">
 <style>html,body{margin:0;padding:0;width:${w}px;height:${h}px;overflow:hidden;background:#000}</style>
 </head><body>
+<script>window.MOCKY_PICTURES=[];</script>
 ${scene.html}
 <script>(function(){var start=performance.now();function frame(now){var t=((now-start)%${loop})/1000;try{if(typeof window.render==='function')window.render(t)}catch(e){}requestAnimationFrame(frame)}requestAnimationFrame(frame)})()</script>
 </body></html>`

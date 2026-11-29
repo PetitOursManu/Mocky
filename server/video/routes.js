@@ -216,7 +216,13 @@ export function createVideoRouter({
    * list was made to keep to the accounts an administrator chose. Closed when
    * the dependency is missing, like every gate here.
    */
-  const mayFree = (user) => Boolean(config.enabledFor(user) && libreFor?.(user))
+  /*
+   * Every account that may make films, since 2026-11-29 (the user's decision):
+   * the free scene was a Libre account's, and it is now how the opening film of
+   * a page and a Motion Ultra video background are written. `libreFor` stays in
+   * the signature for callers that still pass it; nothing reads it.
+   */
+  const mayFree = (user) => Boolean(config.enabledFor(user))
 
   /**
    * May this account put a 3D block in a film?
@@ -910,6 +916,7 @@ export function createVideoRouter({
       durationMs: req.body?.durationMs,
       aspectRatio: req.body?.aspectRatio,
       outputFormat: req.body?.outputFormat,
+      pictures: req.body?.pictures,
       signal: abort.signal,
     })
     res.json({ scene: out.scene, notices: out.notice ? [out.notice] : [] })
@@ -919,6 +926,14 @@ export function createVideoRouter({
     if (!mayFree(req.user)) return res.status(403).json({ error: 'Free film scenes are not enabled for this account.' })
     const cleaned = cleanFreeScene(req.body?.scene)
     if (!cleaned.ok) return res.status(400).json({ error: cleaned.message })
+    // The pictures it names are on disk and finished, checked now rather than
+    // minutes later in the queue — the timeline's rule (`/render`).
+    const pictureIds = cleaned.scene.pictures || []
+    const missing = pictureIds.filter((id) => !imageLibrary?.fileExists?.(id))
+    if (missing.length) {
+      return res.status(404).json({ error: `${missing.length} picture(s) of the scene are not in the image library. Nothing was queued.`, missingImageIds: missing })
+    }
+    if (pictureIds.length && imageLibrary && refusedForPending(res, imageLibrary, pictureIds)) return
     if (budget?.wouldExceed(0)) return res.status(507).json({ error: quotaError(budget.usage()) })
     const projectId = typeof req.body?.projectId === 'string' && req.body.projectId ? req.body.projectId.slice(0, MAX_PROJECT_ID) : null
     const brief = typeof req.body?.brief === 'string' ? req.body.brief.trim().slice(0, MAX_JOB_BRIEF_CHARS) || null : null

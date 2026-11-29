@@ -53,6 +53,10 @@ told to render in a loop so that a scene picks up again when it is restored.
 
 ## Free film scenes
 
+Since 2026-11-29 free scenes are no longer Libre's: every account with film
+export has them (see [Video export](video-export.md#free-scenes)), and the opening
+film of a page and the video background are written that way first.
+
 With film export too, the Motion Ultra panel has a **Free scene** tab: the
 model writes one scene of a film itself — canvas, SVG, animated CSS — you see
 it play in a sandboxed preview, and the render worker films it frame by frame

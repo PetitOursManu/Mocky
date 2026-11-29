@@ -93,6 +93,7 @@ import { buildDesignPreamble, extractDesignColors } from '../design'
 import { imageUrl, listLibrary, pinInserts, pinInspires, type LibraryImage, type PinnedImage } from '../imageLibrary'
 import { importStock, stockVideoCandidates, videoBase, type PinnedVideo } from '../videoLibrary'
 import { awaitVideoJob, motionNotices, proposeVideoTimeline, startVideoRender, type MotionKindOffer } from '../video/client'
+import { composeFreeScene, startFreeRender, type FreePicture } from '../video/free'
 import { toRenderInputFrom } from '../video/draft'
 import { themeFromDesign } from '../video/theme'
 import { readPage3D } from '../video/pageScenes'
@@ -173,8 +174,12 @@ export interface NewScreenRequest {
   pinnedImages: PinnedImage[]
   pinnedVideo: PinnedVideo | null | undefined
   videoAvail: MuseVideoAvailability | null
-  /** `threeD`: this account may spend a 3D render (GET /api/video/status). */
-  motionAvail: { available: boolean; kinds: MotionKindOffer[]; threeD?: boolean } | null
+  /**
+   * `threeD`: this account may spend a 3D render (GET /api/video/status).
+   * `freeScene`: the model may WRITE the film (a free scene) — tried first for
+   * the page's opening film and the video background (`writeFreeFilm`).
+   */
+  motionAvail: { available: boolean; kinds: MotionKindOffer[]; threeD?: boolean; freeScene?: boolean } | null
   /** The project's Motion Ultra setting, unpaused and allowed for this account. */
   ultraActive: boolean
   ultraCount: number
@@ -397,6 +402,44 @@ export function identityOrLayoutReference(
  * (plans/sites-interactifs.md, §6). The id is released when the run ends,
  * whatever way it ends.
  */
+/**
+ * A film the model WRITES — a free scene (worker/video/freeScene.js, L5) — or
+ * null with the reason it could not be.
+ *
+ * Since 2026-11-29 (the user's decision) the opening film of a page (Muse's
+ * Vidéo · Motion) and the Motion Ultra video background are first asked of the
+ * model as a free scene, for every account that may make films: it was choosing
+ * blocks out of a closed catalogue, and "let it create what it wants" was the
+ * request. The page's pictures go with it (`MOCKY_PICTURES`), since both films
+ * used to be BUILT from them. A null sends the caller to the catalogue, exactly
+ * as before — the scene is the first try, never the only one (degrade, never fail).
+ */
+async function writeFreeFilm(
+  brief: string,
+  opts: { direction?: string; pictures: FreePicture[]; durationMs: number; project: string; signal: AbortSignal },
+): Promise<{ hash: string | null; reason: string | null }> {
+  try {
+    const out = await composeFreeScene(brief, {
+      direction: opts.direction,
+      durationMs: opts.durationMs,
+      aspectRatio: '16:9',
+      pictures: opts.pictures.slice(0, 6),
+      signal: opts.signal,
+    })
+    if (!out.scene) return { hash: null, reason: out.notices[0] || null }
+    const job = await startFreeRender(out.scene, { project: opts.project, brief: brief.slice(0, 500), signal: opts.signal })
+    const finished = await awaitVideoJob(job.id, opts.signal)
+    if (finished.status !== 'done' || !finished.videoHash) return { hash: null, reason: finished.error || null }
+    return { hash: finished.videoHash, reason: null }
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') throw err
+    return { hash: null, reason: err instanceof Error ? err.message : String(err) }
+  }
+}
+
+/** What a free film is told about the page it belongs to: the request, cut to what the scene's brief can hold. */
+const pageForFilm = (text: string) => `\n\nTHE PAGE THIS FILM BELONGS TO — its request:\n${text.slice(0, 1200)}`
+
 export async function runNewScreen(req: NewScreenRequest, hooks: NewScreenHooks): Promise<NewScreenOutcome> {
   const runId = newRunId()
   setUsageRun(runId)
@@ -921,6 +964,23 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
            */
           hooks.setMuseStage(t('project.museStageMotion'))
           try {
+            // Written by the model first, when the account may (`writeFreeFilm`).
+            const free = motionAvail.freeScene
+              ? await writeFreeFilm(
+                  'The opening film of a web page, scrubbed frame by frame by the visitor\'s scroll: cinematic, with depth and a camera that moves, several beats that build to a set piece. NOT ONE WORD in it — the page sets its own headline over it, so keep the middle of the frame calm enough to carry type.' +
+                    pageForFilm(text),
+                  {
+                    direction: res.markdown,
+                    pictures: imgs.map((i) => ({ id: i.id, label: plan.find((p) => (p.slot || p.id) === i.slot)?.subject || i.slot })),
+                    durationMs: 10_000,
+                    project: project.id,
+                    signal,
+                  },
+                )
+              : null
+            if (free?.hash) {
+              museVideo = await filmToScrollSequence(free.hash, project.id, signal)
+            } else {
             const theme = themeFromDesign(res.markdown)
             const proposal = await proposeVideoTimeline(text, imgs.map((i) => i.id), {
               settings,
@@ -941,6 +1001,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
             const finished = await awaitVideoJob(job.id, signal)
             if (finished.status !== 'done' || !finished.videoHash) throw new Error(finished.error || '—')
             museVideo = await filmToScrollSequence(finished.videoHash, project.id, signal)
+            }
           } catch (err) {
             if (err instanceof Error && err.name === 'AbortError') throw err
             hooks.setMuseImageError(t('project.museMotionFailed', { detail: err instanceof Error ? err.message : String(err) }))
@@ -1128,6 +1189,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      * short of a cancel leaves an ordinary generation.
      */
     let ultraRecord: ScreenUltra | undefined
+    /** The series with what each picture shows — what a free film is told about them. */
+    let ultraPictures: FreePicture[] = []
     let ultraImageHash: string | undefined
     /** The one section whose background becomes a rendered film (v2), if any. */
     let ultraFilmSection: string | null = null
@@ -1174,6 +1237,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           )
         }
         ultraFilmSection = ultraVideo ? filmSectionOf(board.sections, board.mode) : null
+        ultraPictures = made.map((im) => ({ id: im.hash, label: im.subject }))
         planSection = [
           buildUltraPreamble(briefImposesPictures ? { ...board, images: [] } : board, made, { filmSection: ultraFilmSection }),
           modeToPromptSection(mode),
@@ -1676,7 +1740,18 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
       try {
         stage(t('project.ultraFilmStage', { step: t('project.ultraFilmCompose') }))
         const theme = themeFromDesign(dir.markdown)
-        const proposal = await proposeVideoTimeline(text, ultraRecord.images, {
+        // Written by the model first, when the account may (`writeFreeFilm`);
+        // the catalogue below when it could not be.
+        const free = motionAvail?.freeScene
+          ? await writeFreeFilm(
+              `The moving ground of one section of a web page ("${ultraFilmSection}"), playing in a loop BEHIND that section's own words and buttons. No words of its own. Calm, continuous movement; keep its contrast low where text will sit; make it loop seamlessly — the last frame returns to the first.` +
+                pageForFilm(text),
+              { direction: dir.markdown, pictures: ultraPictures, durationMs: 8_000, project: project.id, signal: signal },
+            )
+          : null
+        const proposal = free?.hash
+          ? null
+          : await proposeVideoTimeline(text, ultraRecord.images, {
           settings,
           theme,
           motionKind: 'background',
@@ -1688,13 +1763,19 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           direction: directionBriefFrom(dir.markdown),
           signal: signal,
         })
-        if (!proposal.timeline) {
+        if (proposal && !proposal.timeline) {
           hooks.notice(t('project.ultraFilmFailed', { detail: motionNotices(proposal.notices) }))
         } else {
-          stage(t('project.ultraFilmStage', { step: t('project.ultraFilmRender') }))
-          const renderable = toRenderInputFrom(proposal.timeline, proposal.timeline.outputFormat, proposal.timeline.aspectRatio)
-          const job = await startVideoRender(renderable, { project: project.id, theme, brief: text, signal: signal })
-          const finished = await awaitVideoJob(job.id, signal)
+          let finished: { status: string; videoHash?: string | null; error?: string | null }
+          if (free?.hash) {
+            finished = { status: 'done', videoHash: free.hash }
+          } else {
+            stage(t('project.ultraFilmStage', { step: t('project.ultraFilmRender') }))
+            const timeline = proposal!.timeline!
+            const renderable = toRenderInputFrom(timeline, timeline.outputFormat, timeline.aspectRatio)
+            const job = await startVideoRender(renderable, { project: project.id, theme, brief: text, signal: signal })
+            finished = await awaitVideoJob(job.id, signal)
+          }
           if (finished.status === 'done' && finished.videoHash) {
             const now = hooks.currentScreens().find((s) => s.id === screenId)
             const plugged = now ? await plugFilmIntoSlot(now.code, absoluteUrl(`/api/video/${finished.videoHash}`)) : null
