@@ -519,6 +519,90 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       node('card', tx, ty, tw, th, 'card', runs(items[t], { kicker: true }), t, { align: 'left', valign: up ? 'end' : 'start', plain: true });
       links.push({ points: up ? [[c, axisY - dd / 2], [c, axisY - dd / 2 - u]] : [[c, axisY + dd / 2], [c, axisY + dd / 2 + u]], arrow: false });
     }
+  } else if (fam === 'mountain' && comp === 'range') {
+    // A range of summits, one per stage, rising to the last; the stages under
+    // them, numbered, each with its words — a progression read left to right.
+    var rgSlot = bw / n, rgTop = by + u * 0.4, rgBase = by + bh * (wide ? 0.5 : 0.42);
+    var rgD = Math.min(u * 2.4, rgSlot * 0.3), rgDotY = rgBase + u * 0.7;
+    for (var rg = 0; rg < n; rg++) {
+      var rgCx = bx + rgSlot * (rg + 0.5), rgH = (rgBase - rgTop) * (0.55 + 0.45 * (n > 1 ? rg / (n - 1) : 1));
+      var rgL = Math.max(bx, rgCx - rgSlot * 0.72), rgR = Math.min(bx + bw, rgCx + rgSlot * 0.72), rgPy = rgBase - rgH;
+      links.push({ points: [[rgL, rgBase], [rgCx, rgPy], [rgR, rgBase]], arrow: false, fill: true, tone: rg });
+      if (lookOpt === 'illustrated') {
+        var rgA = [rgCx + (rgL - rgCx) * 0.26, rgPy + (rgBase - rgPy) * 0.26], rgB = [rgCx + (rgR - rgCx) * 0.26, rgPy + (rgBase - rgPy) * 0.26];
+        links.push({ points: [[rgCx, rgPy], rgB, [rgCx + (rgB[0] - rgCx) * 0.4, rgB[1] - u * 0.5], [rgCx, rgB[1] + u * 0.3], [rgCx + (rgA[0] - rgCx) * 0.4, rgA[1] - u * 0.5], rgA], arrow: false, fill: true, tone: rg, snow: true });
+      }
+      dot(rgCx - rgD / 2, rgDotY, rgD, rg, { label: '' });
+      var rgCy = rgDotY + rgD + u * 0.8;
+      node('card', bx + rg * rgSlot + u * 0.2, rgCy, rgSlot - u * 0.4, by + bh - rgCy, 'card', runs(items[rg], { icon: true }), rg, { valign: 'start', pad: u * 0.45 });
+    }
+    links.push({ points: [[bx, rgBase], [bx + bw, rgBase]], arrow: false, faint: true });
+  } else if (fam === 'pyramid' && comp === 'side') {
+    // The pyramid drawn as a triangle cut in slices, an icon on each, and the
+    // words beside it, each across from its own slice.
+    var psW = bw * (wide ? 0.4 : 0.46), psG = u * 0.35, psH = (bh - psG * (n - 1)) / n;
+    var psCx = bx + psW / 2, psApex = psW * 0.08;
+    var psWidthAt = function (y) { return psApex + (psW - psApex) * (y - by) / bh; };
+    for (var ps = 0; ps < n; ps++) {
+      var psY0 = by + ps * (psH + psG), psY1 = psY0 + psH, psW0 = psWidthAt(psY0), psW1 = psWidthAt(psY1);
+      links.push({ points: [[psCx - psW0 / 2, psY0], [psCx + psW0 / 2, psY0], [psCx + psW1 / 2, psY1], [psCx - psW1 / 2, psY1]], arrow: false, fill: true, tone: ps });
+      var psMid = (psY0 + psY1) / 2, psD = Math.min(psH * 0.62, psWidthAt(psY0) * 0.6, u * 3.2);
+      dot(psCx - psD / 2, psMid - psD / 2, psD, ps, items[ps]);
+      var psX = bx + psW + u * 1.6;
+      node('card', psX, psY0, bx + bw - psX, psH, 'card', runs(items[ps], { value: true }), ps, { align: 'left', plain: true, valueScale: 1.15 });
+      links.push({ points: [[psCx + psWidthAt(psMid) / 2 + u * 0.3, psMid], [psX - u * 0.3, psMid]], arrow: false, faint: true });
+    }
+  } else if (fam === 'winding-road' && comp === 's-curve') {
+    // A road that runs right, turns back in one wide bend and runs left: the
+    // first half of the stops above it, the second half below.
+    var scTopN = Math.ceil(n / 2), scBotN = n - scTopN, scRw = Math.max(u * 1.6, Math.min(u * 2.6, bh * 0.05));
+    var scD = Math.min(u * 2.2, bw / Math.max(scTopN, 1) * 0.16), scPin = scD * 2.4;
+    // The text bands take what the bend leaves, and the bend keeps room for a
+    // pin standing on the lower road without touching the upper one.
+    var scTextH = Math.max(u * 3, Math.min(bh * 0.3, (bh - scPin * 2 - scRw * 2.5 - u * 1.4) / 2));
+    var scY1 = by + scTextH + scPin + u * 0.6, scY2 = by + bh - scTextH - scRw / 2 - u * 0.8;
+    var scR = (scY2 - scY1) / 2, scXr = bx + bw - scR - scRw / 2;
+    var scPts = [[bx, scY1], [scXr, scY1]];
+    for (var sca = 1; sca <= 24; sca++) { var scAn = -Math.PI / 2 + Math.PI * sca / 24; scPts.push([scXr + scR * Math.cos(scAn), scY1 + scR + scR * Math.sin(scAn)]); }
+    scPts.push([bx, scY2]);
+    links.push({ points: scPts, arrow: false, asphalt: true, width: scRw });
+    var scRowW = scXr - bx;
+    items.forEach(function (it, i) {
+      var top = i < scTopN, k = top ? i : i - scTopN, cnt = top ? scTopN : scBotN;
+      var slot = scRowW / cnt, cx = top ? bx + slot * (k + 0.5) : scXr - slot * (k + 0.5), cy = top ? scY1 : scY2;
+      node('dot', cx - scD / 2, cy - scD / 2, scD, scD, 'dot', { num: String(i + 1) }, i, { shape: 'circle', pad: 0, padY: 0, pin: true, alwaysPin: true });
+      var tw = slot - u * 0.6, tx = cx - tw / 2;
+      if (top) node('card', tx, by, tw, scY1 - scPin - u * 0.6 - by, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, valign: 'end' });
+      else { var by2 = scY2 + scRw / 2 + u * 0.8; node('card', tx, by2, tw, by + bh - by2, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, valign: 'start' }); }
+    });
+  } else if (fam === 'switchback' && comp === 'vertical') {
+    // A mountain road seen from above, down the page: a stretch per stop, each
+    // turning back on the next in a hairpin; the stop at its hairpin, its
+    // words outside it.
+    var vsRow = bh / n, vsRw = Math.max(u * 1.4, Math.min(u * 2.4, vsRow * 0.22)), vsR = vsRow / 2;
+    var vsBand = bw * (wide ? 0.26 : 0.22), vsCx = bx + bw / 2, vsXl = vsCx - vsBand / 2, vsXr = vsCx + vsBand / 2;
+    var vsD = Math.min(u * 2, vsRow * 0.24), vsGap = u * 0.9;
+    var vsY = function (i) { return by + vsRow * (i + 0.5); };
+    var vsPts = [[vsXl - vsR * 0.6, vsY(0)]];
+    for (var vi = 0; vi < n; vi++) {
+      var right = vi % 2 === 0, y0 = vsY(vi);
+      vsPts.push([right ? vsXr : vsXl, y0]);
+      if (vi < n - 1) {
+        for (var va = 1; va <= 20; va++) {
+          var vAn = -Math.PI / 2 + Math.PI * va / 20;
+          vsPts.push([right ? vsXr + vsR * Math.cos(vAn) : vsXl - vsR * Math.cos(vAn), y0 + vsR + vsR * Math.sin(vAn)]);
+        }
+      }
+    }
+    vsPts.push([(n - 1) % 2 === 0 ? vsXr + vsR * 0.6 : vsXl - vsR * 0.6, vsY(n - 1)]);
+    links.push({ points: vsPts, arrow: false, asphalt: true, width: vsRw });
+    var vsSide = (bw - vsBand) / 2 - vsR - vsRw / 2 - vsGap;
+    items.forEach(function (it, i) {
+      var right = i % 2 === 0, px = right ? vsXr : vsXl, py = vsY(i);
+      node('dot', px - vsD / 2, py - vsD / 2, vsD, vsD, 'dot', { num: String(i + 1) }, i, { shape: 'circle', pad: 0, padY: 0, pin: true, alwaysPin: true });
+      var cx = right ? vsXr + vsR + vsRw / 2 + vsGap : bx;
+      node('card', cx, py - vsRow / 2 + u * 0.2, vsSide, vsRow - u * 0.4, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, align: right ? 'left' : 'right' });
+    });
   } else if (fam === 'funnel' || fam === 'pyramid') {
     var gb = u * 0.55, bandH = (bh - gb * (n - 1)) / Math.max(1, n);
     for (var b = 0; b < n; b++) {

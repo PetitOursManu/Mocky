@@ -53,6 +53,20 @@ rangée par les quatre intentions, les retirées en dernier ; le pack Charts en
 sort. `DonutChart` : sa mise en page ne dépend plus de Tailwind (le total
 recouvrait la légende sans lui).
 
+### État au 30/11/2026 — lot 3 livré
+
+Quatre compositions sur les familles gardées (`VISUAL_LAYOUTS`) : montagne
+`range` (un sommet par étape, de plus en plus haut, enneigé en illustré, les
+étapes numérotées dessous), pyramide `side` (triangle en tranches avec une
+pastille d'icône chacune, les mots en face, un filet entre les deux), route
+sinueuse `s-curve` (aller à droite, un virage, retour à gauche ; les bandes de
+texte prennent ce que le virage laisse, assez pour qu'une épingle ne touche pas
+la route du dessus), route en lacets `vertical` (épingles de haut en bas, les
+mots à l'extérieur de chaque virage). Fiche du modèle, « Visuel… » (FR/EN), doc.
+
+Limite vue : dans un cadre de 400 px, la chaîne de cinq sommets ne loge pas
+« programmation » au plancher de 11 px — comme les autres familles serrées.
+
 ### État au 30/11/2026 — lot 2 livré
 
 Un quatorzième rendu, `illustrated`, écrit par Mocky sur chaque NOUVEAU visuel

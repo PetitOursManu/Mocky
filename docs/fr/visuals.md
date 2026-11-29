@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: dc9cafdb4b16
+source_hash: 746d49155124
 ---
 
 # Visuels
@@ -150,9 +150,18 @@ contenu disposé autrement — un grand chiffre à côté des autres, des étape
 disques, un bento — change l’allure de la page sans changer un mot.
 :::
 
-Sept familles ont plusieurs **compositions**, la première étant celle qu’elles
-avaient toujours. Les sept sont parmi les familles qui ne sont plus proposées
-(voir plus haut) : les compositions restent pour les écrans qui s’en servent.
+Quatre des quatorze familles ont plusieurs **compositions**, la première étant
+celle qu’elles avaient toujours :
+
+| Famille | Compositions |
+|---|---|
+| Montagne | Un sommet, Une chaîne (un sommet par étape, de plus en plus haut, les étapes numérotées dessous) |
+| Pyramide | En bandes, Libellés à côté (un triangle découpé en tranches, une icône sur chacune, les mots en face de leur tranche) |
+| Route sinueuse | En vagues, En S (la route part à droite, revient d’un seul virage et repart à gauche) |
+| Route en lacets | Horizontale, Verticale (de haut en bas en épingles, les mots à l’extérieur de chaque virage) |
+
+Sept familles qui ne sont plus proposées (voir plus haut) gardent les leurs pour
+les écrans qui s’en servent :
 
 | Famille | Compositions |
 |---|---|

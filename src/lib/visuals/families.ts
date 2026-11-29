@@ -252,6 +252,10 @@ export const VISUAL_LAYOUTS: Partial<Record<VisualFamily, readonly string[]>> = 
   cycle: ['boxes', 'circles'],
   'card-grid': ['grid', 'bento'],
   checklist: ['list', 'columns'],
+  mountain: ['summit', 'range'],
+  pyramid: ['bands', 'side'],
+  'winding-road': ['wave', 's-curve'],
+  switchback: ['horizontal', 'vertical'],
 }
 
 /** The compositions a family offers, its usual one first; empty when it has no choice. */

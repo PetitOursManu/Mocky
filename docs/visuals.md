@@ -139,9 +139,18 @@ arranged another way — one big figure beside the others, steps as discs, a
 bento — changes what the page looks like without changing a word.
 :::
 
-Seven families have several **compositions**, the first being the one they
-always had. All seven are among the families no longer offered (see above): the
-compositions stay for the screens that use them.
+Four of the fourteen families have several **compositions**, the first being
+the one they always had:
+
+| Family | Compositions |
+|---|---|
+| Mountain | One summit, A range (a summit per stage, rising to the last, the stages numbered under them) |
+| Pyramid | Bands, Labels beside (a triangle cut in slices, an icon on each, the words beside its slice) |
+| Winding road | Waves, S-bend (the road runs right, turns back in one bend, runs left) |
+| Switchback road | Horizontal, Vertical (down the page in hairpins, the words outside each turn) |
+
+Seven families no longer offered (see above) keep theirs for the screens that
+use them:
 
 | Family | Compositions |
 |---|---|
