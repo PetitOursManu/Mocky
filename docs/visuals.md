@@ -26,7 +26,7 @@ would be a call for nothing.
 
 ## The families
 
-Eighteen families, grouped by what the text does:
+Twenty-one families, grouped by what the text does:
 
 | Family | For |
 |---|---|
@@ -34,6 +34,8 @@ Eighteen families, grouped by what the text does:
 | Mountain | A climb towards a goal, stage by stage, the last at the summit |
 | Spiral | A progression that comes back to the same ground, higher |
 | Chevrons | Dated or ordered stages on a strip of arrows, their words above and below in turn |
+| Diamonds | Stages as lit diamonds along a line that zigzags, an icon in each |
+| Trend arrow | One big zigzag arrow that rises (or falls): a stage at each bend, its ups and downs |
 | Switchback road | A mountain road in wide bends, from the top of the frame to the bottom, the texts in the pockets it leaves |
 | Winding road | Milestones on a road that winds, every turn rounded |
 | Iceberg | What shows above the water, and what lies beneath |
@@ -48,6 +50,7 @@ Eighteen families, grouped by what the text does:
 | Tiles | Two to six ideas of equal weight as large coloured tiles, each with its icon |
 | Positioning | Things placed on two axes (impact / effort…) |
 | Radar | A profile scored on several axes |
+| Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
 
 :::why
 Mocky drew sixty-three families, chosen from what the tools of this kind draw —
@@ -143,7 +146,7 @@ arranged another way — one big figure beside the others, steps as discs, a
 bento — changes what the page looks like without changing a word.
 :::
 
-Five of the offered families have several **compositions**, the first being
+Six of the offered families have several **compositions**, the first being
 the one they always had:
 
 | Family | Compositions |
@@ -153,6 +156,7 @@ the one they always had:
 | Winding road | Waves, S-bend (the road runs right, turns back in one bend, runs left) |
 | Switchback road | Horizontal, Vertical (down the page in hairpins, the words outside each turn) |
 | Segmented ring | Segments, Arrows (the segments chase each other: a cycle) |
+| Trend arrow | Rising, Falling |
 
 Seven families no longer offered (see above) keep theirs for the screens that
 use them:

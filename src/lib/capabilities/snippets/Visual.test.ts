@@ -269,6 +269,18 @@ describe('<Visual> looks', () => {
     expect(seen).toBeGreaterThan(40)
   })
 
+  it('places every word of a cloud, the heavier never smaller, none over another', () => {
+    const words = ['Ambiance', 'Musique', 'Gratuit', 'Famille', 'Le parc', 'Bénévoles', 'Navettes', 'Food trucks', 'Électro', 'Jazz', 'Soleil', 'Enfants', 'Village', 'Gobelets', 'Quartier', 'Découvertes', 'Prix', 'Ombre', 'Danse', 'Rencontres', 'Vélo', 'Pique-nique', 'Scène', 'Lumières', 'Été', 'Amis', 'Bière', 'Atelier', 'Dimanche', 'Retour']
+    for (const [W, H] of FRAMES) {
+      const lay = lib.layout('wordcloud', { items: words.map((label, i) => ({ label, value: 60 - i * 2 })) }, W, H)
+      const placed = lay.nodes.filter((nd) => nd.g.startsWith('cloud'))
+      expect(placed.length, `${W}×${H}`).toBe(words.length)
+      for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) expect(overlaps(placed[i], placed[j])).toBe(false)
+      const size = (label: string) => lay.type[placed.find((nd) => nd.t.label === label)!.g].s.L
+      expect(size('Ambiance')).toBeGreaterThanOrEqual(size('Retour'))
+    }
+  })
+
   it('draws 3D as faces, cylinders, spheres and a road with pins', () => {
     expect(html({ family: 'steps', look: 'block', doc: docFor('steps', 3), width: 1180, height: 620 })).toMatch(/skewX\(-45deg\)/)
     expect(html({ family: 'columns', look: 'block', doc: docFor('columns', 3), width: 1180, height: 620 })).toMatch(/border-radius:50%/)
@@ -481,7 +493,7 @@ describe('<Visual> icons (Phosphor)', () => {
 
 describe('<Visual> star, notes and reference', () => {
   const html = (props: Record<string, unknown>) => renderToStaticMarkup(React.createElement(lib.Visual, { width: 1180, height: 620, ...props }))
-  const PLACE = new Set(['wheel', 'hourglass', 'heatmap', 'hero-stat', 'quote-stat', 'target', 'hub', 'mindmap', 'tree', 'fishbone', 'venn', 'converging', 'diverging', 'equation', 'comparison', 'comparison-table'])
+  const PLACE = new Set(['wheel', 'wordcloud', 'hourglass', 'heatmap', 'hero-stat', 'quote-stat', 'target', 'hub', 'mindmap', 'tree', 'fishbone', 'venn', 'converging', 'diverging', 'equation', 'comparison', 'comparison-table'])
   const starred = (family: VisualFamily, count: number, at: number) => {
     const doc = docFor(family, count)
     doc.items = doc.items.map((it, i) => (i === at ? { ...it, emphasis: true } : it))

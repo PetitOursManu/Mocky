@@ -53,6 +53,19 @@ rangée par les quatre intentions, les retirées en dernier ; le pack Charts en
 sort. `DonutChart` : sa mise en page ne dépend plus de Tailwind (le total
 recouvrait la légende sans lui).
 
+### État au 30/11/2026 — lot 5 livré
+
+Trois familles de plus (70 au total, 21 proposées) : `diamonds` (losanges
+pleins éclairés posés sur leur propre tranche, en zigzag le long d'une ligne,
+une icône en jeton blanc, les mots au-dessus des hauts et au-dessous des bas),
+`trend-arrow` (la `list-zigzag` d'AntV : un ruban épais en dents de scie avec
+sa tranche dans l'ombre, une pointe, une étape à chaque coude ; composition
+`falling`), `wordcloud` (la `chart-wordcloud` : mots à plat placés en spirale
+du centre, cinq tailles = cinq rôles, chacun dans sa couleur mesurée à 4,5:1 ;
+`value` = le poids quand le texte donne un compte, sinon l'ordre ; G3 retire un
+compte inventé et l'ordre reprend). Nouveaux traits : `ribbon`, `lift` (une
+forme debout sur sa tranche), `colorWord`. Le plan du 29/11 est terminé.
+
 ### État au 30/11/2026 — lot 4 livré
 
 Quatre familles, proposées au modèle (67 au total, 18 proposées) : `ring`

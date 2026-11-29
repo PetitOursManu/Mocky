@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: ff34081a1994
+source_hash: fa22b978b071
 ---
 
 # Visuels
@@ -30,7 +30,7 @@ image, le dossier serait un appel pour rien.
 
 ## Les familles
 
-Dix-huit familles, rangées par ce que fait le texte :
+Vingt et une familles, rangées par ce que fait le texte :
 
 | Famille | Pour |
 |---|---|
@@ -38,6 +38,8 @@ Dix-huit familles, rangées par ce que fait le texte :
 | Montagne | Une ascension vers un but, étape par étape, la dernière au sommet |
 | Spirale | Une progression qui revient au même endroit, plus haut |
 | Chevrons | Des étapes datées ou ordonnées sur une bande de flèches, leurs mots au-dessus et au-dessous en alternance |
+| Losanges | Des étapes en losanges éclairés le long d’une ligne en zigzag, une icône dans chacun |
+| Flèche de tendance | Une grande flèche en dents de scie qui monte (ou descend) : une étape à chaque coude, ses hauts et ses bas |
 | Route en lacets | Une route de montagne en grands virages, du haut du cadre vers le bas, les textes dans les poches qu’elle laisse |
 | Route sinueuse | Des jalons sur une route qui serpente, chaque virage arrondi |
 | Iceberg | Ce qui se voit au-dessus de l’eau, et ce qui est dessous |
@@ -52,6 +54,7 @@ Dix-huit familles, rangées par ce que fait le texte :
 | Tuiles | Deux à six idées de même poids en grandes tuiles colorées, chacune avec son icône |
 | Positionnement | Des éléments placés sur deux axes (impact / effort…) |
 | Radar | Un profil noté sur plusieurs axes |
+| Nuage de mots | Les mots auxquels un texte revient, les plus lourds plus grands, tous à plat et modifiables |
 
 :::why
 Mocky dessinait soixante-trois familles, choisies parmi ce que dessinent les
@@ -154,7 +157,7 @@ contenu disposé autrement — un grand chiffre à côté des autres, des étape
 disques, un bento — change l’allure de la page sans changer un mot.
 :::
 
-Cinq des familles proposées ont plusieurs **compositions**, la première étant
+Six des familles proposées ont plusieurs **compositions**, la première étant
 celle qu’elles avaient toujours :
 
 | Famille | Compositions |
@@ -164,6 +167,7 @@ celle qu’elles avaient toujours :
 | Route sinueuse | En vagues, En S (la route part à droite, revient d’un seul virage et repart à gauche) |
 | Route en lacets | Horizontale, Verticale (de haut en bas en épingles, les mots à l’extérieur de chaque virage) |
 | Anneau de segments | Segments, Flèches (les segments se poursuivent : un cycle) |
+| Flèche de tendance | Qui monte, Qui descend |
 
 Sept familles qui ne sont plus proposées (voir plus haut) gardent les leurs pour
 les écrans qui s’en servent :

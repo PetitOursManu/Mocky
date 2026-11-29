@@ -1795,5 +1795,118 @@
         "icon": "house"
       }
     ]
+  },
+  "diamonds": {
+    "title": "Pourquoi venir",
+    "items": [
+      {
+        "label": "Douze artistes",
+        "detail": "Du jazz à l’électro",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Un parc en ville",
+        "detail": "À dix minutes de la gare",
+        "icon": "tree"
+      },
+      {
+        "label": "12 € seulement",
+        "detail": "Gratuit pour les moins de 12 ans",
+        "icon": "ticket"
+      },
+      {
+        "label": "Zéro déchet",
+        "detail": "Gobelets consignés",
+        "icon": "recycle"
+      },
+      {
+        "label": "Des producteurs",
+        "detail": "Cuisine locale",
+        "icon": "fork-knife"
+      }
+    ]
+  },
+  "trend-arrow": {
+    "title": "Trois ans, des hauts et des bas",
+    "items": [
+      {
+        "label": "2024",
+        "detail": "Une scène, 1 200 personnes",
+        "icon": "flag"
+      },
+      {
+        "label": "Pluie",
+        "detail": "Une journée annulée",
+        "icon": "cloud"
+      },
+      {
+        "label": "2025",
+        "detail": "Deux scènes, 2 800 personnes",
+        "icon": "trend-up"
+      },
+      {
+        "label": "Travaux",
+        "detail": "Le parc à moitié fermé",
+        "icon": "warning"
+      },
+      {
+        "label": "2026",
+        "detail": "Trois scènes, 4 500 places",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "wordcloud": {
+    "title": "Ce que le public en dit",
+    "items": [
+      {
+        "label": "Ambiance"
+      },
+      {
+        "label": "Musique"
+      },
+      {
+        "label": "Gratuit"
+      },
+      {
+        "label": "Famille"
+      },
+      {
+        "label": "Le parc"
+      },
+      {
+        "label": "Bénévoles"
+      },
+      {
+        "label": "Navettes"
+      },
+      {
+        "label": "Food trucks"
+      },
+      {
+        "label": "Électro"
+      },
+      {
+        "label": "Jazz"
+      },
+      {
+        "label": "Soleil"
+      },
+      {
+        "label": "Enfants"
+      },
+      {
+        "label": "Village"
+      },
+      {
+        "label": "Gobelets"
+      },
+      {
+        "label": "Quartier"
+      },
+      {
+        "label": "Découvertes"
+      }
+    ]
   }
 }

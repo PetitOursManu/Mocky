@@ -184,6 +184,9 @@ export const VISUAL_FAMILIES = [
   'wheel',
   'tiles',
   'chevrons',
+  'diamonds',
+  'trend-arrow',
+  'wordcloud',
 ] as const
 
 export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
@@ -261,6 +264,7 @@ export const VISUAL_LAYOUTS: Partial<Record<VisualFamily, readonly string[]>> = 
   'winding-road': ['wave', 's-curve'],
   switchback: ['horizontal', 'vertical'],
   ring: ['segments', 'arrows'],
+  'trend-arrow': ['rising', 'falling'],
 }
 
 /** The compositions a family offers, its usual one first; empty when it has no choice. */
@@ -437,6 +441,9 @@ export const VISUAL_BOUNDS: Record<VisualFamily, FamilyBounds> = {
   wheel: { min: 3, max: 8 },
   tiles: { min: 2, max: 6 },
   chevrons: { min: 3, max: 7 },
+  diamonds: { min: 3, max: 8 },
+  'trend-arrow': { min: 3, max: 6 },
+  wordcloud: { min: 5, max: 30 },
 }
 
 /** The most items any family draws; the schema refuses more. */
@@ -517,6 +524,9 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   wheel: 'a whole split into equal parts that are NAMED, not measured (the areas of a programme, the values of a team, the rooms of a venue): an item per slice, the title in the centre — not for amounts, which a wheel would show as equal',
   tiles: 'two to six ideas of equal weight set as large coloured tiles (the risks to watch, the pillars of a plan, the four corners of a strategy): an item per tile with an icon and a short detail — when the order matters, use chevrons',
   chevrons: 'ordered or dated stages read left to right as a strip of arrows (a programme, the years of a project, a method in phases): an item per stage, the date or period in the label, its words above and below the strip in turn — for a journey with turns, use winding-road',
+  diamonds: 'a few stages or key points read left to right, each a lit diamond with its icon, set above and below a line in turn (a method, the strengths of an offer, the stops of a tour): three to eight — for dated stages on a strip, use chevrons',
+  'trend-arrow': 'the stages of a progression with its ups and downs, along one big zigzag arrow that rises (the "falling" composition makes it fall): an item per bend, three to six — for a climb to one summit, use mountain',
+  wordcloud: 'the words a text or a survey keeps coming back to (what the public says, the themes of a debate): an item per word or short phrase, `value` its count when the text gives one, else the most important first; five to thirty — not for the parts of a whole',
 }
 
 /**
@@ -554,10 +564,11 @@ export function isOfferedFamily(v: unknown): v is VisualFamily {
  * Decided in plans/visuels.md, lot 10; regrouped when the catalogue shrank.
  */
 export const VISUAL_INTENTS: readonly (readonly [string, readonly VisualFamily[]])[] = [
-  ['a process, a journey or a progression', ['flow', 'mountain', 'spiral', 'chevrons', 'switchback', 'winding-road']],
+  ['a process, a journey or a progression', ['flow', 'mountain', 'trend-arrow', 'spiral', 'chevrons', 'diamonds', 'switchback', 'winding-road']],
   ['levels, layers or a hierarchy', ['iceberg', 'target', 'onion', 'pyramid']],
   ['parts that combine, surround a whole or overlap', ['equation', 'puzzle', 'ring', 'wheel', 'venn', 'tiles']],
   ['things placed or scored on axes', ['quadrant-chart', 'radar']],
+  ['the words a text keeps saying', ['wordcloud']],
 ]
 
 export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans' | 'froms' | 'totals' | 'flows' | 'lanes'

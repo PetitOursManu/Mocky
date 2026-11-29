@@ -401,6 +401,8 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   var comp = opts && comps.indexOf(opts.layout) >= 0 ? opts.layout : comps[0] || '';
   var u = Math.max(6, Math.min(W, H) / 40);
   var nodes = [], links = [];
+  // A word cloud's five sizes, decided by its own layout (one role per size).
+  var cloudSizes = null;
   var all = doc.items;
   var centerIdx = -1;
   for (var ci = 0; ci < all.length; ci++) if (all[ci].emphasis) { centerIdx = ci; break; }
@@ -678,6 +680,77 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       node('card', cvTx, cvTy, cvTw, cvTh, 'card', runs(items[cv], { icon: true }), cv, { plain: true, valign: up ? 'end' : 'start' });
       links.push({ points: up ? [[cvCx, cvY0 - u * 0.2], [cvCx, cvY0 - u * 1.2]] : [[cvCx, cvY1 + u * 0.2], [cvCx, cvY1 + u * 1.2]], arrow: false, tone: cv });
     }
+  } else if (fam === 'diamonds') {
+    // Stages as lit diamonds along a line that zigzags between two heights,
+    // an icon in each, the words above the high ones and below the low ones.
+    var dmSlot = bw / n, dmD = Math.min(dmSlot * 0.5, bh * 0.2, u * 6), dmA = Math.min(dmD * 1.1, bh * 0.14);
+    var dmUp = by + bh / 2 - dmA / 2, dmDn = by + bh / 2 + dmA / 2, dmGap = u * 0.9;
+    var dmPts = items.map(function (it, i) { return [bx + dmSlot * (i + 0.5), i % 2 === 0 ? dmUp : dmDn]; });
+    links.push({ points: dmPts, arrow: false, faint: true });
+    items.forEach(function (it, i) {
+      var p = dmPts[i], h = dmD / 2;
+      links.push({ points: [[p[0], p[1] - h], [p[0] + h, p[1]], [p[0], p[1] + h], [p[0] - h, p[1]]], arrow: false, fill: true, tone: i, strong: true, lift: dmD * 0.08 });
+      var dd = dmD * 0.5;
+      node('dot', p[0] - dd / 2, p[1] - dd / 2, dd, dd, 'dot', { num: it.icon ? '' : String(i + 1), icon: it.icon }, i, { shape: 'circle', pad: 0, padY: 0, inverse: true });
+      var up = i % 2 === 0, tw = Math.min(dmSlot * 1.9 - u * 0.8, 2 * (p[0] - bx), 2 * (bx + bw - p[0])), tx = p[0] - tw / 2;
+      if (up) node('card', tx, by, tw, p[1] - h - dmGap - by, 'card', runs(it, { kicker: true }), i, { plain: true, valign: 'end' });
+      else { var ty = p[1] + h + dmGap; node('card', tx, ty, tw, by + bh - ty, 'card', runs(it, { kicker: true }), i, { plain: true, valign: 'start' }); }
+    });
+  } else if (fam === 'trend-arrow') {
+    // One big arrow in a zigzag that rises (or falls): a stage at each bend,
+    // its words above a crest and below a dip.
+    var taFall = comp === 'falling', taT = Math.max(u * 1.4, Math.min(u * 3.2, bh * 0.08)), taHead = taT * 2.2;
+    var taAmp = bh * 0.1, taRise = bh * 0.2, taSlot = (bw - taHead) / n;
+    var taC = function (t) { var k = taFall ? t : 1 - t; return by + bh * 0.4 + taRise * k; };
+    var taPts = items.map(function (it, i) { var t = n > 1 ? i / (n - 1) : 0; return [bx + taSlot * (i + 0.5), taC(t) + (i % 2 === 0 ? taAmp : -taAmp)]; });
+    var taEnd = [bx + bw - taHead, taC(1) + ((n % 2 === 0) ? taAmp : -taAmp) * 0.2];
+    links.push({ points: [[bx, taC(0) + taAmp * 0.2]].concat(taPts, [taEnd]), arrow: false, ribbon: taT, tone: 0 });
+    var taDir = Math.atan2(taEnd[1] - taPts[n - 1][1], taEnd[0] - taPts[n - 1][0]), taN = taDir + Math.PI / 2;
+    var taAt = function (p, d, a) { return [p[0] + d * Math.cos(a), p[1] + d * Math.sin(a)]; };
+    links.push({ points: [taAt(taEnd, taHead * 0.62, taN), taAt(taEnd, taHead, taDir), taAt(taEnd, -taHead * 0.62, taN)], arrow: false, fill: true, tone: 0, strong: true, lift: taT * 0.32 });
+    var taD = Math.min(taT * 1.25, u * 3.2), taGap = u * 0.8;
+    items.forEach(function (it, i) {
+      var p = taPts[i], crest = i % 2 === 1;
+      node('dot', p[0] - taD / 2, p[1] - taD / 2, taD, taD, 'dot', { num: it.icon ? '' : String(i + 1), icon: it.icon }, i, { shape: 'circle', pad: 0, padY: 0, inverse: true });
+      var tw = Math.min(taSlot * 1.9 - u * 0.8, 2 * (p[0] - bx), 2 * (bx + bw - p[0])), tx = p[0] - tw / 2;
+      if (crest) node('card', tx, by, tw, p[1] - taT / 2 - taGap - by, 'card', runs(it, { kicker: true }), i, { plain: true, valign: 'end' });
+      else { var ty = p[1] + taT / 2 + taGap + taT * 0.32; node('card', tx, ty, tw, by + bh - ty, 'card', runs(it, { kicker: true }), i, { plain: true, valign: 'start' }); }
+    });
+  } else if (fam === 'wordcloud') {
+    // The words a text keeps coming back to, the heavier larger, laid from the
+    // centre outwards on a spiral, each where it touches no other — level, so
+    // every word stays text a person can select and edit.
+    var wcHas = items.every(function (it) { return typeof it.value === 'number' && it.value > 0; });
+    var wcW = items.map(function (it, i) { return wcHas ? it.value : n - i; });
+    var wcMax = Math.max.apply(null, wcW), wcMin = Math.min.apply(null, wcW);
+    var wcOrder = items.map(function (it, i) { return i; }).sort(function (p, q) { return (centerIdx === p ? -1 : centerIdx === q ? 1 : 0) || wcW[q] - wcW[p] || p - q; });
+    var wcTier = items.map(function (it, i) { return i === centerIdx ? 0 : wcMax > wcMin ? Math.min(4, Math.floor((1 - (wcW[i] - wcMin) / (wcMax - wcMin)) * 4.999)) : 2; });
+    var wcBase = [4.6, 3.4, 2.5, 1.85, 1.4], wcCx = bx + bw / 2, wcCy = by + bh / 2;
+    var wcPlaced = [];
+    for (var wcTry = 0; wcTry < 8; wcTry++) {
+      var wcK = Math.pow(0.86, wcTry);
+      cloudSizes = wcBase.map(function (m) { return Math.max(minLabel, u * m * wcK); });
+      wcPlaced = [];
+      var wcOk = true;
+      for (var wo = 0; wo < wcOrder.length && wcOk; wo++) {
+        var wi = wcOrder[wo], wsz = cloudSizes[wcTier[wi]], wlab = items[wi].label;
+        var ww = mockyVisualTextW(wlab, wsz) * 1.1 + wsz * 0.4, whh = wsz * 1.3, wspot = null;
+        if (ww > bw) { wcOk = false; break; }
+        for (var wt = 0; wt < 2400 && !wspot; wt++) {
+          var wth = wt * 0.21, wr = u * 0.18 * wth;
+          var rx = wcCx + wr * Math.cos(wth) * (bw / Math.max(bw, bh)) - ww / 2, ry = wcCy + wr * Math.sin(wth) * (bh / Math.max(bw, bh)) - whh / 2;
+          var cand = { x: rx, y: ry, w: ww, h: whh };
+          if (rx < bx || ry < by || rx + ww > bx + bw || ry + whh > by + bh) continue;
+          var hit = false;
+          for (var wq = 0; wq < wcPlaced.length && !hit; wq++) hit = mockyVisualOverlap(cand, wcPlaced[wq].r, u * 0.25);
+          if (!hit) wspot = cand;
+        }
+        if (!wspot) wcOk = false;
+        else wcPlaced.push({ i: wi, r: wspot });
+      }
+      if (wcOk) break;
+    }
+    wcPlaced.forEach(function (pl) { node('text', pl.r.x, pl.r.y, pl.r.w, pl.r.h, 'cloud' + wcTier[pl.i], { label: items[pl.i].label }, pl.i, { pad: 0, padY: 0, colorWord: true }); });
   } else if (fam === 'funnel' || fam === 'pyramid') {
     var gb = u * 0.55, bandH = (bh - gb * (n - 1)) / Math.max(1, n);
     for (var b = 0; b < n; b++) {
@@ -1933,7 +2006,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
    * Growing is the one way the star moves anything, and it is measured here, in
    * the layout, so every look draws the same rectangles (G1).
    */
-  var STAR_PLACE = { wheel: 1, hourglass: 1, heatmap: 1, 'hero-stat': 1, 'quote-stat': 1, target: 1, hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
+  var STAR_PLACE = { wheel: 1, wordcloud: 1, hourglass: 1, heatmap: 1, 'hero-stat': 1, 'quote-stat': 1, target: 1, hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
   var STAR_FOCUS = { waterfall: 1, bullet: 1, gauge: 1, bubbles: 1, bars: 1, columns: 1, line: 1, donut: 1, treemap: 1, progress: 1, pictogram: 1, stats: 1, funnel: 1 };
   var star = centerIdx >= 0 && centerIdx < n && !STAR_PLACE[fam] ? centerIdx : -1;
   var frame = { x: box.x, y: box.y, w: box.w, h: box.h };
@@ -2093,6 +2166,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   var groups = {};
   nodes.forEach(function (nd) { if (nd.g && nd.g !== 'none' && nd.g !== 'dot') (groups[nd.g] = groups[nd.g] || []).push(nd); });
   var maxByRole = { card: u * 2.1, head: u * 2.0, row: u * 1.6, band: u * 1.9, centre: u * 2.5, axis: u * 1.2, barlabel: u * 1.6, barvalue: u * 1.7, legend: u * 1.6, vlabel: u * 1.8, vcore: u * 1.3, op: u * 3.2, cell: u * 1.35, tick: u * 1.0, plabel: u * 1.05, gvalue: u * 2.4, note: u * 1.05, hero: u * 2.6, cdetail: u * 1.3, giant: u * 2.2, quote: u * 2.1, numeral: u * 1.7, chevnum: u * 1.6 };
+  if (cloudSizes) cloudSizes.forEach(function (sz, k) { maxByRole['cloud' + k] = sz; });
   var type = {};
   Object.keys(groups).forEach(function (gk) {
     var list = groups[gk];
@@ -2540,7 +2614,7 @@ function Visual(props) {
     var st = straightOf(l);
     // A dashed line (a chart's reference) stays SVG: a dash is not a shape. So
     // does a line drawn by hand: a wobble is not a rectangle.
-    if (!st || l.fill || l.dash || hand) return;
+    if (!st || l.fill || l.dash || hand || l.ribbon) return;
     var col = linkCol(l), strokeW = linkW(l);
     var x0 = Math.min(st.a[0], st.b[0]), y0 = Math.min(st.a[1], st.b[1]);
     var len = st.h ? Math.abs(st.b[0] - st.a[0]) : Math.abs(st.b[1] - st.a[1]);
@@ -2581,6 +2655,15 @@ function Visual(props) {
           e('path', { d: mockyVisualPath(l.points), fill: 'none', stroke: asphalt, strokeWidth: rw, strokeLinecap: 'round', strokeLinejoin: 'round', style: look === 'glass' ? { filter: 'drop-shadow(0 0 ' + u * 0.6 + 'px ' + tone(0) + ')' } : undefined }),
           e('path', { d: mockyVisualPath(l.points), fill: 'none', stroke: '#ffffff', strokeWidth: Math.max(1.5, rw * 0.09), strokeDasharray: rw * 0.45 + ' ' + rw * 0.45, strokeLinecap: 'round' }));
       }
+      if (l.ribbon) {
+        // A band of colour along the points (a trend arrow), with its own edge
+        // in shadow under it and, illustrated, a highlight along its top.
+        var rbc = tone(l.tone != null ? l.tone : 0), rbw = l.ribbon, rbd = mockyVisualPath(l.points);
+        return e('g', { key: i },
+          e('path', { d: rbd, fill: 'none', stroke: dark(rbc, 0.3), strokeWidth: rbw, strokeLinejoin: 'round', transform: 'translate(0 ' + (rbw * 0.32).toFixed(1) + ')' }),
+          e('path', { d: rbd, fill: 'none', stroke: rbc, strokeWidth: rbw, strokeLinejoin: 'round' }),
+          look === 'illustrated' ? e('path', { d: rbd, fill: 'none', stroke: light(rbc, 0.45), strokeOpacity: 0.75, strokeWidth: rbw * 0.2, strokeLinejoin: 'round', transform: 'translate(0 ' + (-rbw * 0.24).toFixed(1) + ')' }) : null);
+      }
       if (l.fill && (l.strong || l.paint)) {
         // A shape in the item's own colour (a ring's segment, a wheel's slice, a
         // chevron) or in the ground's (a wheel's centre): lit from above in the
@@ -2589,6 +2672,7 @@ function Visual(props) {
         var sFill = sc;
         if (look === 'illustrated') sFill = 'url(#' + sid + ')';
         return e('g', { key: i },
+          l.lift ? e('path', { d: mockyVisualPath(l.points) + ' Z', fill: dark(sc, 0.3), transform: 'translate(0 ' + l.lift.toFixed(1) + ')' }) : null,
           look === 'illustrated' ? e('defs', null, e('linearGradient', { id: sid, x1: 0, y1: 0, x2: 0, y2: 1 }, e('stop', { offset: '0%', stopColor: l.paint ? sc : light(sc, 0.22) }), e('stop', { offset: '100%', stopColor: l.paint ? mockyVisualMix(sc, ink, 0.04) : sc }))) : null,
           e('path', { d: mockyVisualPath(l.points) + ' Z', fill: sFill, stroke: l.paint ? mockyVisualMix(ground, ink, 0.12) : 'none', strokeWidth: 1.25, strokeLinejoin: 'round', style: l.paint && look === 'illustrated' ? { filter: 'drop-shadow(0 ' + (u * 0.25).toFixed(1) + 'px ' + (u * 0.6).toFixed(1) + 'px rgba(15,23,42,0.18))' } : undefined }));
       }
@@ -2820,6 +2904,8 @@ function Visual(props) {
     if (nd.t.label) {
       // The star's own words are text, so measured at 4.5:1 rather than as a mark.
       var starInk = nd.starText ? mockyVisualMark(c, pnt.fill === 'transparent' ? ground : pnt.fill, ink, 4.5) : null;
+      // A word cloud's words are in their own colour, measured as text.
+      if (nd.colorWord) starInk = mockyVisualMark(c, ground, ink, 4.5);
       // Illustrated: a title in its item's colour, deepened until it reads at 4.5:1.
       if (!starInk && look === 'illustrated' && pnt.fill !== c && (nd.g === 'card' || nd.g === 'band' || nd.g === 'centre' || nd.g === 'vlabel' || nd.g === 'head')) starInk = mockyVisualMark(mockyVisualMix(c, '#000000', 0.15), pnt.fill === 'transparent' ? ground : pnt.fill, ink, 4.5);
       var labelColor = starInk || (nd.t.kicker ? pnt.mark : pnt.text);
@@ -2966,7 +3052,7 @@ function Visual(props) {
        * one box and enters the next. Its speed is in pixels, not in laps, so a
        * long arrow does not race a short one; roads and filled areas carry none.
        */
-      var pulseLinks = drawn.filter(function (l) { return !l.fill && !l.road && !l.asphalt && !l.faint; });
+      var pulseLinks = drawn.filter(function (l) { return !l.fill && !l.road && !l.asphalt && !l.faint && !l.ribbon; });
       if (pulseLinks.length) {
         var pulses = pulseLinks.map(function (l, k) {
           var len = 0;
