@@ -110,6 +110,23 @@ export function reportStorageFailure(err: unknown) {
 
 // ---- pushing -----------------------------------------------------------
 
+/**
+ * The projects as they are in memory, when this browser could NOT keep them.
+ *
+ * The push below read its payload back out of localStorage, so a full quota
+ * cost the server copy too: a new project was refused locally, never sent,
+ * and gone at the next reload — while the indicator, retried, turned green
+ * after pushing the OLD blob (measured on a 29 KB prompt in an account of two
+ * hundred projects). The server is the copy that is not limited to five
+ * megabytes, so it is sent what the screen shows. Cleared by the next local
+ * write that succeeds.
+ */
+let heldProjects: string | null = null
+
+export function holdProjectsForSync(json: string | null) {
+  heldProjects = json
+}
+
 let pending: Promise<void> | null = null
 /**
  * Set by every scheduleSync() that lands while a push is already in flight.
@@ -181,7 +198,7 @@ async function doPushWithRetry(): Promise<void> {
     // keeps working during it. Reading once up front pushed a snapshot that was
     // already stale by the time it landed.
     dirty = false
-    const projects = localStorage.getItem(PROJECTS_KEY)
+    const projects = heldProjects ?? localStorage.getItem(PROJECTS_KEY)
     const design = localStorage.getItem(DESIGN_KEY)
     const folders = localStorage.getItem(FOLDERS_KEY)
     try {
@@ -284,11 +301,38 @@ export async function reconcileOnLogin(accountId: string): Promise<boolean | 'sw
 
   const localFolders = localStorage.getItem(FOLDERS_KEY)
   const foldersRaw = JSON.stringify(mergeFolders(parseFolders(localFolders), parseFolders(server.folders)))
-  const foldersChanged = foldersRaw !== (localFolders ?? '[]')
-  if (foldersChanged) localStorage.setItem(FOLDERS_KEY, foldersRaw)
-
-  if (projectsChanged) localStorage.setItem(PROJECTS_KEY, mergedRaw)
-  if (designChanged && nextDesign != null) localStorage.setItem(DESIGN_KEY, nextDesign)
+  let foldersChanged = foldersRaw !== (localFolders ?? '[]')
+  let projectsWritten = projectsChanged
+  /*
+   * A browser whose storage is FULL cannot take the merge — and the write used
+   * to throw out of here, which the caller reads as "not signed in", and the
+   * projects only the server had never reached the screen. So a refused write
+   * hands the merge to the running stores directly (the same events a pull
+   * uses), holds the projects for the next push, and says nothing changed in
+   * storage: a reload to "pick it up" would find the same full storage.
+   */
+  const keep = (key: string, value: string, event: string, parse: (raw: string) => unknown): boolean => {
+    try {
+      localStorage.setItem(key, value)
+      return true
+    } catch (err) {
+      reportStorageFailure(err)
+      if (key === PROJECTS_KEY) heldProjects = value
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new CustomEvent(event, { detail: parse(value) }))
+      }
+      return false
+    }
+  }
+  if (foldersChanged) foldersChanged = keep(FOLDERS_KEY, foldersRaw, SERVER_FOLDERS_EVENT, parseFolders)
+  if (projectsChanged) projectsWritten = keep(PROJECTS_KEY, mergedRaw, SERVER_PROJECTS_EVENT, parseProjects)
+  if (designChanged && nextDesign != null) {
+    try {
+      localStorage.setItem(DESIGN_KEY, nextDesign)
+    } catch (err) {
+      reportStorageFailure(err)
+    }
+  }
 
   // Push whenever the merge produced something the server does not have yet —
   // typically because the local side contributed the newer copy.
@@ -308,7 +352,7 @@ export async function reconcileOnLogin(accountId: string): Promise<boolean | 'sw
 
   // Whatever was forgotten is still in the running stores: only a reload clears them.
   if (switched && hadData) return 'switched'
-  return projectsChanged || designChanged || foldersChanged
+  return projectsWritten || designChanged || foldersChanged
 }
 
 // ---- reading back what another writer did --------------------------------

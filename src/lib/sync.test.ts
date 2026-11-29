@@ -33,7 +33,7 @@ vi.mock('./api', () => ({
   },
 }))
 
-const { enableSync, pushNow, reconcileOnLogin, getSyncState, onSyncState, scheduleSync, hasUnsyncedChanges } =
+const { enableSync, pushNow, reconcileOnLogin, getSyncState, onSyncState, scheduleSync, hasUnsyncedChanges, holdProjectsForSync } =
   await import('./sync')
 
 const PROJECTS_KEY = 'mocky.projects.v1'
@@ -72,6 +72,36 @@ describe('reconcileOnLogin', () => {
     expect(kept[0].screens).toHaveLength(1)
     // …and the server is corrected rather than left holding the stale copy.
     expect(putData).toHaveBeenCalled()
+  })
+
+  it('still shows and keeps a server-only project when this browser is full', async () => {
+    storage.setItem(PROJECTS_KEY, JSON.stringify([project('p1', 1_000)]))
+    getData.mockResolvedValue({ projects: JSON.stringify([project('p1', 1_000), project('vasari', 2_000)]), design: null, updatedAt: 2_000 })
+    const realSet = storage.setItem.bind(storage)
+    storage.setItem = (k: string, v: string) => {
+      if (k === PROJECTS_KEY) throw Object.assign(new Error('The quota has been exceeded.'), { name: 'QuotaExceededError' })
+      realSet(k, v)
+    }
+    const seen: unknown[] = []
+    const w = globalThis.window as unknown as { dispatchEvent?: (e: Event) => boolean }
+    w.dispatchEvent = (e: Event) => {
+      seen.push((e as CustomEvent).detail)
+      return true
+    }
+    try {
+      // Before, the refused write threw — read by the app as "not signed in".
+      await expect(reconcileOnLogin(ME)).resolves.toBe(false)
+      // The running store is handed the merge directly…
+      expect(seen.some((d) => Array.isArray(d) && d.some((p: { id: string }) => p.id === 'vasari'))).toBe(true)
+      // …and the next push sends it, not the stale blob still in storage.
+      putData.mockClear()
+      await pushNow()
+      expect(String(putData.mock.calls[0]?.[0])).toContain('vasari')
+    } finally {
+      storage.setItem = realSet
+      delete w.dispatchEvent
+      holdProjectsForSync(null)
+    }
   })
 
   it('adopts the server copy when the server is newer', async () => {
@@ -149,6 +179,19 @@ describe('pushNow', () => {
 
     expect(putData).toHaveBeenCalledTimes(2)
     expect(putData.mock.calls[1][0]).toBe('v2')
+  })
+
+  it('sends the server what the screen shows when the browser could not keep it (a full quota)', async () => {
+    storage.setItem(PROJECTS_KEY, 'old-blob-without-the-new-project')
+    // The local write failed: project.ts holds the copy for the server instead.
+    holdProjectsForSync('with-the-new-project')
+    await pushNow()
+    expect(putData.mock.calls[putData.mock.calls.length - 1]?.[0]).toBe('with-the-new-project')
+    // A later local write that succeeded lets storage speak again.
+    holdProjectsForSync(null)
+    storage.setItem(PROJECTS_KEY, 'written-locally')
+    await pushNow()
+    expect(putData.mock.calls[putData.mock.calls.length - 1]?.[0]).toBe('written-locally')
   })
 
   it('reads storage again on each retry rather than pushing a stale snapshot', async () => {

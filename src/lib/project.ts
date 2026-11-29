@@ -1,6 +1,6 @@
 import type { ProjectAnalysis } from './projectAnalysis'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { scheduleSync, reportStorageFailure, SERVER_FOLDERS_EVENT, SERVER_PROJECTS_EVENT } from './sync'
+import { holdProjectsForSync, scheduleSync, reportStorageFailure, SERVER_FOLDERS_EVENT, SERVER_PROJECTS_EVENT } from './sync'
 import { visibleProjects, mergeFolders, mergeProjects, TOMBSTONE_TTL_MS } from './merge'
 import {
   buildFolderTree,
@@ -525,8 +525,10 @@ let beforeunloadHooked = false
 
 function flushProjectsNow() {
   if (pendingProjects === null) return
+  const json = JSON.stringify(pendingProjects)
   try {
-    localStorage.setItem(PROJECTS_KEY, JSON.stringify(pendingProjects))
+    localStorage.setItem(PROJECTS_KEY, json)
+    holdProjectsForSync(null)
   } catch (err) {
     // Almost always QuotaExceededError. Left unhandled, this threw out of a
     // setTimeout — so `pendingProjects` was never cleared and scheduleSync() was
@@ -534,6 +536,11 @@ function flushProjectsNow() {
     // without a word. Report it and keep the pending data so a later flush (or a
     // sync to the server) can still get it out.
     reportStorageFailure(err)
+    // And the SERVER still gets them: the push reads this held copy instead of
+    // the stale localStorage blob. Without it a project refused by a full quota
+    // reached nowhere and vanished at the next reload (lib/sync.ts).
+    holdProjectsForSync(json)
+    scheduleSync()
     return
   }
   pendingProjects = null
