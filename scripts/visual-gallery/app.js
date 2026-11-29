@@ -27,6 +27,25 @@ function renderAll() {
     }));
   });
 }
+/* The Charts pack: what a dashboard or an app screen draws with <BarChart>,
+   <LineChart>... -- the gallery's own palette, one sample each. */
+var CHART_SAMPLES = {
+  BarChart: { data: [{ label: 'Jan', value: 42 }, { label: 'Feb', value: 58 }, { label: 'Mar', value: 35 }, { label: 'Apr', value: 71 }, { label: 'May', value: 64 }], height: 220 },
+  LineChart: { data: [{ label: 'Mon', value: 12 }, { label: 'Tue', value: 19 }, { label: 'Wed', value: 15 }, { label: 'Thu', value: 27 }, { label: 'Fri', value: 24 }, { label: 'Sat', value: 33 }], height: 220 },
+  DonutChart: { data: [{ label: 'Tickets', value: 54 }, { label: 'Bar', value: 26 }, { label: 'Merch', value: 20 }], size: 200 },
+  Sparkline: { data: [3, 5, 4, 8, 6, 9, 7, 11, 10, 14], width: 240, height: 60 },
+  ProgressRing: { value: 72, size: 160 },
+};
+var CHARTS = { BarChart: BarChart, LineChart: LineChart, DonutChart: DonutChart, Sparkline: Sparkline, ProgressRing: ProgressRing };
+var chartRoots = [];
+function renderCharts() {
+  document.querySelectorAll('.chart-mount').forEach(function (el, i) {
+    if (!chartRoots[i]) chartRoots[i] = ReactDOM.createRoot(el);
+    var name = el.getAttribute('data-chart');
+    chartRoots[i].render(React.createElement(CHARTS[name], Object.assign({ colors: PALETTE }, CHART_SAMPLES[name])));
+  });
+}
+renderCharts();
 document.querySelectorAll('.seg').forEach(function (seg) {
   seg.addEventListener('click', function (e) {
     var b = e.target.closest('button');

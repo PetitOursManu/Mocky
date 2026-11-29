@@ -35,6 +35,7 @@ const out = resolve(root, outArg > 0 ? process.argv[outArg + 1] : 'schemas-mocky
 // preview read the same source.
 const entry = `
 export { VisualSource } from './src/lib/capabilities/snippets/Visual'
+export { ChartsSource } from './src/lib/capabilities/snippets/Charts'
 export { IconsSource } from './src/lib/capabilities/snippets/Icons'
 export { iconKeysIn } from './src/lib/visuals/icons'
 `
@@ -49,7 +50,7 @@ const bundled = await build({
 })
 const tmp = join(tmpdir(), `mocky-gallery-${process.pid}.mjs`)
 await writeFile(tmp, bundled.outputFiles[0].text)
-const { VisualSource, IconsSource, iconKeysIn } = await import(pathToFileURL(tmp).href)
+const { VisualSource, ChartsSource, IconsSource, iconKeysIn } = await import(pathToFileURL(tmp).href)
 
 const [page, app, samplesText, starsText, decorText] = await Promise.all([
   readFile(join(here, 'page.html'), 'utf8'),
@@ -77,6 +78,9 @@ const script = [
   IconsSource,
   ...iconScripts,
   VisualSource,
+  // The Charts pack (BarChart, LineChart…) beside the visuals: the gallery is
+  // "every chart Mocky can draw", and a screen may use either.
+  ChartsSource,
   `var SAMPLES = ${JSON.stringify(samples)};`,
   `var STARS = ${JSON.stringify(JSON.parse(starsText))};`,
   `var DECORS = ${JSON.stringify(JSON.parse(decorText))};`,
