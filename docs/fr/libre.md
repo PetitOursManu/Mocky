@@ -1,7 +1,7 @@
 ---
 description: En mode Libre, le modèle écrit ses propres styles, animations, SVG et dessins sur canvas au lieu de choisir dans les catalogues de Mocky. L’aperçu reste isolé de la même façon.
 badge: Nouveau
-source_hash: de0e15c9e59a
+source_hash: 4cdfe75005cf
 ---
 
 # Le mode Libre
@@ -56,6 +56,14 @@ et seulement sur les écrans à qui le canevas l’accorde (ceux que vous regard
 Toutes les autres scènes se dessinent une fois puis restent une image fixe
 d’elles-mêmes jusqu’à leur tour. Le modèle a pour consigne de dessiner en boucle,
 pour qu’une scène reparte quand elle est rendue.
+
+## Scènes de film libres
+
+Avec l’export de films en plus, le panneau Motion Ultra a un onglet **Scène
+libre** : le modèle écrit lui-même une scène de film — canvas, SVG, CSS animé —,
+vous la voyez jouer dans un aperçu en bac à sable, et le worker de rendu la filme
+image par image dans un bac à sable sans réseau. De deux à vingt secondes, une
+scène ; le détail est dans [Export vidéo](video-export.md#free-scenes).
 
 ## Images fixes, captures et animations réduites
 

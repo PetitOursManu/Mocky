@@ -1,5 +1,5 @@
 ---
-source_hash: 94019020d7eb
+source_hash: 23a6c8521dac
 ---
 
 # Motion Ultra — films
@@ -2760,6 +2760,45 @@ lecture. Et refusé plutôt que rogné :
 rogner est une réparation, et l’appelant est un modèle à qui l’on peut le dire.
 
 ---
+
+## Les scènes libres : la seule exception, dans le bac à sable du worker {#free-scenes}
+
+:::why
+L’utilisateur a choisi de rouvrir les films au code propre du modèle (ADR 002, D6). La règle fondatrice ci-dessus était une règle de sécurité autant que de qualité — le rendu tourne sur un serveur — elle se rouvre donc à un seul endroit, derrière le même mur que l’aperçu, et nulle part ailleurs.
+:::
+
+Pour un compte de la liste [Libre](libre.md) qui peut aussi exporter des films,
+le panneau a un second onglet, **Scène libre** : le modèle écrit UNE scène sous
+la forme d’une petite page HTML avec sa propre `render(t)`, elle est
+prévisualisée en direct dans une frame en bac à sable, et le worker la filme
+image par image.
+
+- **Pas une VideoTimeline.** Une scène libre n’est ni un modèle, ni un bloc, ni
+  un champ de l’un d’eux : elle a sa propre requête
+  (`POST /api/video/free/compose`, puis `/free/render`), sa propre route du
+  worker (`POST /render-free`) et sa propre page. Les compositions ne la voient
+  jamais, et tous les autres films suivent la règle fondatrice sans changement.
+- **HyperFrames seul.** Remotion ne lui est jamais demandé, et il n’y a pas de
+  repli.
+- **Le bac à sable du worker** (`worker/video/freeScene.js`) : la scène tourne
+  dans une `<iframe sandbox="allow-scripts">` — une origine opaque, sans accès à
+  la page qui l’entoure, à son stockage ni à sa navigation — sous deux politiques
+  avec `connect-src 'none'` et aucune adresse hors `data:`. La page ne contient
+  aucun secret. La scène parle à la page par un `MessageChannel` privé dont la
+  page lui remet le port : le runtime d’HyperFrames écoute les messages de la
+  fenêtre pour son propre protocole et avalait ceux de la scène.
+- **L’horloge du film.** `Date.now()` et `performance.now()` lisent le temps de
+  l’image, les animations CSS et Web sont mises en pause et réglées sur lui,
+  `requestAnimationFrame` tourne une fois par image, et les minuteries ne se
+  déclenchent jamais. Une image doit être dessinée en moins de `FRAME_BUDGET_MS`
+  (1,5 s), sinon le rendu échoue avec ce motif ; le délai du worker borne le film.
+- **Bornes**, les mêmes des deux côtés (`server/video/free.js` recopie celles du
+  worker, `tests/free-scene.test.js` les tient ensemble) : 60 000 caractères, de 2
+  à 20 secondes, 16:9, 9:16, 1:1 ou 4:5.
+- **Testé de bout en bout.** `tests/free-scene-isolation-e2e.test.js` fait tourner,
+  dans un vrai navigateur, une scène qui essaie toutes les sorties face à un
+  serveur témoin ; le témoin n’entend rien. `worker/video/freeScene.render.test.js`
+  fait de même à travers le vrai producteur, là où il est installé.
 
 ## Deux moteurs : HyperFrames dessine, Remotion prend le relais {#two-engines}
 

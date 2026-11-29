@@ -1,5 +1,5 @@
 ---
-source_hash: 980218eb2d31
+source_hash: 917baefca930
 ---
 
 # Invariants
@@ -29,7 +29,7 @@ Il y a quatorze séries :
 - **A1 à A4**, introduites par ce qu’un modèle fabrique lui-même.
 - **S1 à S5**, apportées par les sites interactifs.
 - **G1 à G5**, apportées par les visuels.
-- **L1 à L4**, apportées par le mode Libre (L5 est prévue dans l’ADR 002).
+- **L1 à L5**, apportées par le mode Libre.
 
 Plus deux règles sans numéro qui comptent tout autant : la protection contre le
 SSRF, et la posture « pas de base de données, pas de dépendance native ».
@@ -1737,7 +1737,7 @@ un dessin que personne n’a choisi.
 Le modèle qui écrit ses propres styles, keyframes, SVG et canvas au lieu de
 nommer un préréglage. Décision : [ADR 002](../../adr/002-liberte-creative.md).
 Doc utilisateur : [Le mode Libre](../libre.md). L3 à L5 relèvent de phases
-suivantes et sont écrites dans l’ADR ; seul ce qui est en place figure ici (pas encore L5).
+suivantes et sont écrites dans l’ADR ; les cinq sont en place.
 
 ### L1. Libre coupé ne change rien, à l’octet près
 
@@ -1800,6 +1800,12 @@ une scène que personne ne rationne tue le plus ancien contexte du canevas, qui 
 une scène que quelqu’un regarde. Mesuré dans Edge avec douze écrans Libre de deux
 scènes three.js et quatre autorisations : quatre contextes vivants, toutes les
 autres scènes en image fixe.
+
+### L5. Le code d’un modèle ne tourne jamais avec les droits du serveur
+
+**La règle.** Une scène de film libre (`worker/video/freeScene.js`) est le seul code écrit par un modèle que le worker de rendu exécute, et elle ne tourne que dans une `<iframe sandbox="allow-scripts">` d’une page qui ne contient rien d’autre, sous `connect-src 'none'` et aucune adresse hors `data:`, dessinée par HyperFrames seul, image par image et sous un budget de temps. Le serveur de Mocky ne l’évalue jamais : il la rend comme une donnée. `tests/free-scene-isolation-e2e.test.js` et `worker/video/freeScene.render.test.js` font tourner une scène qui essaie toutes les sorties face à un témoin ; le témoin ne doit rien entendre.
+
+**Ce qu’elle protège.** La règle fondatrice des films était une règle de sécurité : le rendu tourne sur un serveur. Rouvrir les films au code du modèle était le choix de l’utilisateur, et voici la condition qui l’accompagnait — le même mur que l’aperçu, reconstruit là où le code tourne.
 
 ---
 

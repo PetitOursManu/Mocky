@@ -24,7 +24,7 @@ Dockerfile).
 
 | Document | Why |
 |---|---|
-| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I10 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G5 (visuals), L1–L4 (Libre mode). Each exists because a specific bug happened. |
+| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I10 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G5 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
 | `docs/architecture/overview.md` | How the pieces fit. |
 | `docs/adr/001-muse.md` | Why Muse is shaped the way it is. A historical record — do not "correct" it when the code moves on. |
 | `docs/DESIGN-SYSTEM.md` | Mocky's own visual language. |
@@ -372,6 +372,13 @@ the rename.
 Turns a list of image ids into an .mp4. **The model never writes Remotion code**
 — it writes one JSON object validated by `src/lib/video/timeline.ts`, and
 hand-written compositions consume it. That is the founding rule, not a phase.
+The ONE exception is a Libre account's **free scene** (ADR 002 D6, L5,
+`worker/video/freeScene.js`, `server/video/free.js`): never a VideoTimeline,
+its own routes (`/api/video/free/*`, the worker's `/render-free`), HyperFrames
+only, in a sandboxed iframe that talks over a private `MessageChannel` (the
+runtime swallows window messages) and is looked up through capture-phase
+`load` (the runtime replaces the iframe). Do not route it through the
+compositions.
 
 ```
 src/lib/video/timeline.ts   the zod schema (browser): a six-template union, and
@@ -1344,7 +1351,7 @@ Three things that will bite you:
 ## Libre mode
 
 The model writes its own `<style>`, keyframes, SVG and canvas (ADR 002,
-`plans/liberte-creative.md`, invariants L1–L4, user doc `docs/libre.md`).
+`plans/liberte-creative.md`, invariants L1–L5, user doc `docs/libre.md`).
 `src/lib/libre.ts` holds all of it; access is `server/libre.js`, a closed list.
 Three things:
 

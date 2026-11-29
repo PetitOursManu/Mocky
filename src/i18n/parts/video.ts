@@ -148,6 +148,25 @@ export const video = {
     'video.toolbarTitle': 'Monter une vidéo à partir des images de la médiathèque',
 
     'video.exportTitle': 'Motion Ultra',
+    'video.free.tab': 'Scène libre',
+    'video.free.tabComposed': 'Film composé',
+    'video.free.blurb': 'Le modèle écrit lui-même une scène — du canvas, du SVG, du CSS animé — et le worker la filme image par image, dans un bac à sable sans réseau. Réservé au mode Libre.',
+    'video.free.brief': 'La scène',
+    'video.free.briefPlaceholder': 'Ex. : le logo se dessine trait par trait, puis des particules dorées s’en échappent sur un fond nuit.',
+    'video.free.duration': 'Durée : {s} s',
+    'video.free.ratio': 'Format',
+    'video.free.compose': 'Écrire la scène',
+    'video.free.again': 'Réécrire',
+    'video.free.composing': 'Écriture…',
+    'video.free.render': 'Filmer la scène',
+    'video.free.rendering': 'Rendu…',
+    'video.free.preview': 'Aperçu (en direct, dans un bac à sable)',
+    'video.free.code': 'Le code de la scène',
+    'video.free.done': 'Le film est prêt.',
+    'video.free.open': 'L’ouvrir',
+    'video.free.queued': 'En file d’attente…',
+    'video.free.inProgress': 'Le worker filme la scène…',
+    'video.free.failed': 'Le rendu de la scène a échoué.',
     // Ce que le panneau demande, et ce qu'il ne demande plus. La deuxième phrase
     // est là parce que l'absence de réglages se lit sinon comme un panneau
     // inachevé : personne ne choisit de mise en scène ici, c'est le parti pris.
@@ -609,6 +628,25 @@ export const video = {
     'video.toolbarTitle': 'Cut a video from the media library',
 
     'video.exportTitle': 'Motion Ultra',
+    'video.free.tab': 'Free scene',
+    'video.free.tabComposed': 'Composed film',
+    'video.free.blurb': 'The model writes a scene itself — canvas, SVG, animated CSS — and the worker films it frame by frame, in a sandbox with no network. Libre mode only.',
+    'video.free.brief': 'The scene',
+    'video.free.briefPlaceholder': 'E.g. the logo draws itself stroke by stroke, then golden particles drift off it over a night sky.',
+    'video.free.duration': 'Duration: {s} s',
+    'video.free.ratio': 'Format',
+    'video.free.compose': 'Write the scene',
+    'video.free.again': 'Rewrite',
+    'video.free.composing': 'Writing…',
+    'video.free.render': 'Film the scene',
+    'video.free.rendering': 'Rendering…',
+    'video.free.preview': 'Preview (live, in a sandbox)',
+    'video.free.code': 'The scene’s code',
+    'video.free.done': 'The film is ready.',
+    'video.free.open': 'Open it',
+    'video.free.queued': 'Queued…',
+    'video.free.inProgress': 'The worker is filming the scene…',
+    'video.free.failed': 'The scene’s render failed.',
     // What the panel asks for, and what it no longer asks for. The second
     // sentence is there because the absence of settings otherwise reads as an
     // unfinished panel: nobody picks a layout here, and that is the point.

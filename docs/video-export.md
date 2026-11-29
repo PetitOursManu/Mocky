@@ -2593,6 +2593,43 @@ told.
 
 ---
 
+## Free scenes: the one exception, in the worker's sandbox {#free-scenes}
+
+:::why
+The user chose to reopen films to the model's own code (ADR 002, D6). The founding rule above was a security rule as much as a quality one — the render runs on a server — so it reopens in exactly one place, under the same wall as the preview, and nowhere else.
+:::
+
+For an account on the [Libre](libre.md) list that may also export films, the
+panel has a second tab, **Free scene**: the model writes ONE scene as a small
+HTML page with its own `render(t)`, it is previewed live in a sandboxed frame,
+and the worker films it frame by frame.
+
+- **Not a VideoTimeline.** A free scene is not a template, a block or a field
+  of one: it has its own request (`POST /api/video/free/compose`, then
+  `/free/render`), its own worker route (`POST /render-free`), and its own page.
+  The compositions never see it, and every other film follows the founding rule
+  unchanged.
+- **HyperFrames only.** Remotion is never asked for it, and there is no fallback.
+- **The worker's sandbox** (`worker/video/freeScene.js`): the scene runs in an
+  `<iframe sandbox="allow-scripts">` — an opaque origin, with no access to the
+  page around it, its storage or its navigation — under two policies with
+  `connect-src 'none'` and no address but `data:`. The page holds no secret.
+  The scene talks to the page over one private `MessageChannel` whose port the
+  page hands it: HyperFrames' runtime listens to the page's window messages for
+  its own protocol and swallowed the scene's.
+- **The film's clock.** `Date.now()` and `performance.now()` read the frame's
+  time, CSS and Web Animations are paused and set to it, `requestAnimationFrame`
+  runs once per frame, and timers never fire. A frame must be drawn within
+  `FRAME_BUDGET_MS` (1.5 s) or the render fails by name; the worker's own
+  deadline bounds the film.
+- **Bounds**, the same on both ends (`server/video/free.js` copies the worker's,
+  `tests/free-scene.test.js` holds them together): 60,000 characters, 2 to 20
+  seconds, 16:9, 9:16, 1:1 or 4:5.
+- **Tested end to end.** `tests/free-scene-isolation-e2e.test.js` runs a scene
+  that tries every way out against a canary server in a real browser; the canary
+  hears nothing. `worker/video/freeScene.render.test.js` does the same through the
+  real producer, where it is installed.
+
 ## Two engines: HyperFrames draws, Remotion is the fallback {#two-engines}
 
 Since 2026-11 the worker renders with **HyperFrames** (HeyGen, Apache-2.0) and

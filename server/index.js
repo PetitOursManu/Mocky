@@ -206,6 +206,25 @@ const videoQueue = new VideoQueue({
     // the request that queued it answered in milliseconds long before.
     const tracked = activity.begin({ userId: job.userId, kind: 'film', action: 'render', provider: 'worker' })
     try {
+      /*
+       * A FREE SCENE (ADR 002 D6): the model's own page, rendered in the
+       * worker's sandbox by HyperFrames alone, through its own route. No picture
+       * travels with it — it reaches none — and it lands in the same store,
+       * owned the same way, as any film.
+       */
+      if (job.free) {
+        const out = await videoWorker.renderFree(job.free, { signal })
+        const stored = videoExports.put(out.buffer, {
+          owner: job.userId,
+          project: job.projectId || undefined,
+          format: job.free.outputFormat,
+          aspectRatio: job.free.aspectRatio,
+          scenes: 1,
+          durationMs: job.free.durationMs,
+        })
+        activity.end(tracked, { status: 200 })
+        return { videoHash: stored.hash, checks: out.checks ?? null }
+      }
       const payload = collectImages(images.library, job.timeline)
       const out = await videoWorker.render(job.timeline, payload, { signal })
       /*
@@ -896,7 +915,7 @@ app.get('/api/images/providers', requireUser, (req, res, next) => {
  * proxy, as calls rather than generations: they serve a screen, they are not one.
  * Only when the free model is configured, for the reason the proxy gives.
  */
-app.post(['/api/muse/dossier', '/api/muse/directions', '/api/muse/quality', '/api/muse/audit', '/api/video/compose'], requireUser, (req, res, next) => {
+app.post(['/api/muse/dossier', '/api/muse/directions', '/api/muse/quality', '/api/muse/audit', '/api/video/compose', '/api/video/free/compose'], requireUser, (req, res, next) => {
   if (planOf(req.user) !== 'free' || !textTargetFor(req.user)) return next()
   const verdict = freeQuota.take(req.user.id, freePlanSettings(loadConfig()).dailyLimit)
   if (verdict.ok) return next()
@@ -3030,6 +3049,8 @@ app.use(
     // and reload() would appear to do nothing.
     imageRegistryFor: images.registryFor,
     meter: meterFor,
+    // Free film scenes (ADR 002 D6) ride on the Libre list: read on every call.
+    libreFor: (user) => libreAllowed(loadConfig(), user),
   }),
 )
 

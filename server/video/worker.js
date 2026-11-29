@@ -140,6 +140,26 @@ export function createVideoWorker({ config, fetchImpl = fetch, guard = assertWor
       err.code = t.reason
       throw err
     }
+    return send(t, '/render', { timeline, images, licenseKey: t.licenseKey || undefined }, signal)
+  }
+
+  /**
+   * Ask the worker for one FREE SCENE (ADR 002 D6, invariant L5): the model's
+   * own page, rendered in the worker's sandbox by HyperFrames alone. Its own
+   * route, so nothing of it can reach the compositions, and no licence key: the
+   * one engine that draws it has none, and the scene's page must hold no secret.
+   */
+  async function renderFree(scene, { signal } = {}) {
+    const t = await target()
+    if (!t.url) {
+      const err = new Error(t.detail)
+      err.code = t.reason
+      throw err
+    }
+    return send(t, '/render-free', { scene }, signal)
+  }
+
+  async function send(t, route, body, signal) {
     const request = {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -151,13 +171,13 @@ export function createVideoWorker({ config, fetchImpl = fetch, guard = assertWor
       // consequence belongs to the admin, which is why the key is entered
       // explicitly and why the panel must say so at the point of entry rather
       // than turning egress on quietly.
-      body: JSON.stringify({ timeline, images, licenseKey: t.licenseKey || undefined }),
+      body: JSON.stringify(body),
       signal,
     }
 
     let res
     try {
-      res = await fetchImpl(`${t.url}/render`, request)
+      res = await fetchImpl(`${t.url}${route}`, request)
     } catch (err) {
       // An abort is the queue's timeout doing its job and already has a message
       // the user can read; rewriting it would replace "we gave up after 120 s"
@@ -191,7 +211,7 @@ export function createVideoWorker({ config, fetchImpl = fetch, guard = assertWor
   // config leaves the server in, and it turns that key into a boolean. A route
   // answering `res.json(await worker.target())` would undo every other
   // precaution in this file in one line.
-  return { health, render, target }
+  return { health, render, renderFree, target }
 }
 
 /**

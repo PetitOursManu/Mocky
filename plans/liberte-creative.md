@@ -251,5 +251,44 @@ Ce qui change, c'est qu'elle ne peut plus priver l'écran de sa création.
 Les règles de `check.ts` restent les mêmes : une création enregistrée peut être
 proposée à un écran non Libre.
 
-Prochaine étape : la phase 6 (scènes de film libres, dans le bac à sable du
-worker).
+## État au 29/11/2026 — phase 6 livrée, chantier terminé
+
+Fait :
+
+- **Hors du catalogue** : une scène libre n'est jamais une VideoTimeline. Ses
+  routes (`/api/video/free/compose`, `/api/video/free/render`, le worker
+  `/render-free`), sa page, HyperFrames seul — jamais Remotion, pas de repli.
+  La règle fondatrice reste entière pour tous les autres films.
+- **Le bac à sable du worker** (`worker/video/freeScene.js`) : iframe
+  `sandbox="allow-scripts"` (origine opaque), deux CSP sans réseau, aucune
+  adresse hors `data:`, aucun secret dans la page ; horloge du film (Date,
+  performance, rAF, animations CSS/Web réglées sur t, minuteries coupées) ;
+  budget de 1,5 s par image.
+- **Ce que le vrai moteur a appris** (trois essais avant le premier film) :
+  le runtime d'HyperFrames écoute les messages de la fenêtre pour son propre
+  protocole et avalait ceux de la scène → un `MessageChannel` privé ; il
+  remplace l'iframe après le script de la page → `load` écouté en capture sur
+  le document, et une connexion tentée tout de suite ; mesuré à chaque fois.
+- **Accès** : films ET liste Libre (`mayFree`, `/status` publie `freeScene`) ;
+  la composition compte dans le quota du forfait gratuit comme `/compose`.
+- **Panneau** : onglet « Scène libre » dans Motion Ultra (`FreeScenePanel.tsx`),
+  aperçu en direct dans une frame `sandbox="allow-scripts"` sans réseau.
+- **Vérifié** : isolation dans un vrai navigateur (une scène hostile — fetch,
+  XHR, beacon, socket, import, worker, image, iframe, formulaire, navigation,
+  `parent`, stockage, cookie — face à un serveur témoin : rien entendu) ; rendu
+  réel HyperFrames d'une scène (2 s, 60 images, canvas et `@keyframes` menés
+  par le temps du film) ; la même scène hostile rendue par HyperFrames : témoin
+  muet, images qui bougent.
+- Tests : `tests/free-scene-isolation-e2e.test.js`, `tests/free-scene.test.js`,
+  `worker/video/freeScene.route.test.js`, `worker/video/freeScene.render.test.js`
+  (sautée sans le producteur installé). L5 (EN/FR), doc Export vidéo et Libre.
+
+Non vérifié :
+
+- **Dans l'image Docker du worker** (Linux, son propre headless shell) : vérifié
+  ici sous Windows avec le headless shell de Playwright. Le premier rendu sur
+  l'instance est le vrai test.
+- **Avec un vrai modèle** : pas de clé de fournisseur ici. La qualité des scènes
+  écrites reste à juger, comme le banc des phases précédentes.
+
+Le chantier « liberté créative » est terminé (phases 1 à 6).

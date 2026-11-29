@@ -267,7 +267,7 @@ describe('GET /status', () => {
     expect(probed).toBe(false)
   })
 
-  it('answers with eight fields and nothing from the stored config', async () => {
+  it('answers with nine fields and nothing from the stored config', async () => {
     const body = await (await fetch(`${base}/api/video/status`)).json()
     // Named explicitly rather than checked for the absence of one word: the
     // config holds a licence key and a worker URL, and this route is the one an
@@ -276,6 +276,8 @@ describe('GET /status', () => {
     // behind requireAdmin, in publicView().
     expect(Object.keys(body).sort()).toEqual([
       'enabled',
+      // A boolean about this account, like `threeD`: films AND the Libre list.
+      'freeScene',
       'fullThreeD',
       'limits',
       'motionKinds',

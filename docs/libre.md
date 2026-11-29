@@ -51,6 +51,14 @@ grants it to (the ones you are looking at). Every other scene draws itself once
 and stands as a still picture of itself until its turn comes back. The model is
 told to render in a loop so that a scene picks up again when it is restored.
 
+## Free film scenes
+
+With film export too, the Motion Ultra panel has a **Free scene** tab: the
+model writes one scene of a film itself — canvas, SVG, animated CSS — you see
+it play in a sandboxed preview, and the render worker films it frame by frame
+in a sandbox with no network. Two to twenty seconds, one scene; details in
+[Video export](video-export.md#free-scenes).
+
 ## Stills, captures and reduced motion
 
 A hand-written animation does not know about Mocky's still states, so Mocky

@@ -189,7 +189,7 @@ export class VideoQueue {
    * where the film was cut is whatever the job wrote down. It is a plain string
    * here — the route bounds it before it arrives.
    */
-  enqueue({ userId, timeline, projectId = null, brief = null }) {
+  enqueue({ userId, timeline = null, free = null, projectId = null, brief = null }) {
     const job = {
       id: this.newId(),
       userId,
@@ -199,6 +199,10 @@ export class VideoQueue {
       brief,
       status: 'queued',
       timeline,
+      // A FREE SCENE instead of a timeline (ADR 002 D6): the model's own page,
+      // rendered by the worker's sandbox. Exactly one of the two is set, and the
+      // render callback reads which.
+      ...(free ? { free } : {}),
       createdAt: this.now(),
       startedAt: null,
       finishedAt: null,
@@ -344,7 +348,9 @@ export class VideoQueue {
     // `timeoutMs` OVERRIDES rather than floors it — a test that asks for 20 ms
     // and silently gets two minutes is a test that hangs.
     const budgetMs =
-      typeof this.timeoutMs === 'number' ? this.timeoutMs : jobBudgetMs(totalDurationMs(job.timeline))
+      typeof this.timeoutMs === 'number'
+        ? this.timeoutMs
+        : jobBudgetMs(job.free ? job.free.durationMs : totalDurationMs(job.timeline))
 
     const controller = new AbortController()
     let timer = null

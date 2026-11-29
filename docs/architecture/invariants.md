@@ -24,7 +24,7 @@ There are fourteen series:
 - **A1 to A4**, introduced by what a model makes for itself.
 - **S1 to S5**, introduced by interactive sites.
 - **G1 to G5**, introduced by visuals.
-- **L1 to L4**, introduced by Libre mode (L5 is planned in ADR 002).
+- **L1 to L5**, introduced by Libre mode.
 
 Plus two unnumbered rules that carry just as much weight: the SSRF guard, and the
 "no database, no native dependencies" posture.
@@ -1610,7 +1610,7 @@ whose contrast was measured. A decor half kept would be a drawing nobody chose.
 The model writing its own styles, keyframes, SVG and canvas instead of naming a
 preset. Decision record: [ADR 002](../adr/002-liberte-creative.md). User doc:
 [Libre mode](../libre.md). L3 to L5 belong to later phases and are written in
-the ADR; only what is implemented is here (L5 is not yet).
+the ADR; all five are implemented.
 
 ### L1. Libre off is byte-identical
 
@@ -1667,6 +1667,12 @@ load settles. `<Scene3D>`'s own renderer passes through (`__mockySceneMaking`).
 nobody rations kills the oldest context on the canvas, which is a scene somebody
 is looking at. Measured in Edge with twelve Libre screens of two three.js scenes
 each and four grants: four live contexts, every other scene a still.
+
+### L5. Model code never runs with the server's rights
+
+**The rule.** A free film scene (`worker/video/freeScene.js`) is the only model-written code the render worker runs, and it runs only in an `<iframe sandbox="allow-scripts">` of a page that holds nothing else, under `connect-src 'none'` and no address but `data:`, drawn by HyperFrames alone, frame by frame under a time budget. Mocky's server never evaluates it: it hands it back as data. `tests/free-scene-isolation-e2e.test.js` and `worker/video/freeScene.render.test.js` run a scene that tries every way out against a canary; the canary must hear nothing.
+
+**What it protects.** The founding rule of films was a security rule: the render runs on a server. Reopening films to the model's code was the user's choice, and this is the condition it came with — the same wall as the preview, rebuilt where the code runs.
 
 ---
 
