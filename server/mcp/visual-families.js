@@ -68,6 +68,10 @@ export const VISUAL_FAMILY_USES = {
   mountain: 'a climb towards a goal, stage by stage (a project to its launch, a training to a level): items from the foot to the summit, the LAST is the summit',
   spiral: 'a progression that comes back to the same ground at a higher level (iterations, learning loops, seasons that grow): items from the centre outwards, in order — not for a plain cycle',
   heatmap: 'a grid of levels (risks by likelihood and impact, attendance by day and hour, scores by team and criterion): each item a row, `criteria` the column names, its `children` the cells in that order — a number or a short word per cell; the larger the number, the stronger the colour',
+  ring: 'stages or parts arranged around a whole, read clockwise from the top (the pillars of an offer, the seasons of a year, the services of a team): an item per segment, each with an icon, three to eight — when the last stage leads back to the first, the "arrows" composition says so',
+  wheel: 'a whole split into equal parts that are NAMED, not measured (the areas of a programme, the values of a team, the rooms of a venue): an item per slice, the title in the centre — not for amounts, which a wheel would show as equal',
+  tiles: 'two to six ideas of equal weight set as large coloured tiles (the risks to watch, the pillars of a plan, the four corners of a strategy): an item per tile with an icon and a short detail — when the order matters, use chevrons',
+  chevrons: 'ordered or dated stages read left to right as a strip of arrows (a programme, the years of a project, a method in phases): an item per stage, the date or period in the label, its words above and below the strip in turn — for a journey with turns, use winding-road',
 }
 
 export const VISUAL_FAMILY_IDS = Object.keys(VISUAL_FAMILY_USES)

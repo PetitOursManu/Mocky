@@ -481,7 +481,7 @@ describe('<Visual> icons (Phosphor)', () => {
 
 describe('<Visual> star, notes and reference', () => {
   const html = (props: Record<string, unknown>) => renderToStaticMarkup(React.createElement(lib.Visual, { width: 1180, height: 620, ...props }))
-  const PLACE = new Set(['hourglass', 'heatmap', 'hero-stat', 'quote-stat', 'target', 'hub', 'mindmap', 'tree', 'fishbone', 'venn', 'converging', 'diverging', 'equation', 'comparison', 'comparison-table'])
+  const PLACE = new Set(['wheel', 'hourglass', 'heatmap', 'hero-stat', 'quote-stat', 'target', 'hub', 'mindmap', 'tree', 'fishbone', 'venn', 'converging', 'diverging', 'equation', 'comparison', 'comparison-table'])
   const starred = (family: VisualFamily, count: number, at: number) => {
     const doc = docFor(family, count)
     doc.items = doc.items.map((it, i) => (i === at ? { ...it, emphasis: true } : it))

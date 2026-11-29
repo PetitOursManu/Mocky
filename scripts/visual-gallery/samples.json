@@ -1675,5 +1675,125 @@
         ]
       }
     ]
+  },
+  "ring": {
+    "title": "Une année de festival",
+    "items": [
+      {
+        "label": "Programmer",
+        "detail": "Choisir les artistes",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Annoncer",
+        "detail": "Affiches et réseaux",
+        "icon": "megaphone"
+      },
+      {
+        "label": "Monter",
+        "detail": "Scènes et sécurité",
+        "icon": "tent"
+      },
+      {
+        "label": "Accueillir",
+        "detail": "Le jour J",
+        "icon": "users-three"
+      },
+      {
+        "label": "Faire le bilan",
+        "detail": "Écouter le public",
+        "icon": "chat-circle"
+      }
+    ]
+  },
+  "wheel": {
+    "title": "Plein Son",
+    "items": [
+      {
+        "label": "Musique",
+        "detail": "Trois scènes",
+        "icon": "music-note"
+      },
+      {
+        "label": "Food",
+        "detail": "Producteurs locaux",
+        "icon": "fork-knife"
+      },
+      {
+        "label": "Enfants",
+        "detail": "Ateliers et jeux",
+        "icon": "balloon"
+      },
+      {
+        "label": "Village",
+        "detail": "Associations",
+        "icon": "house"
+      },
+      {
+        "label": "Bar",
+        "detail": "Gobelets consignés",
+        "icon": "wine"
+      },
+      {
+        "label": "Navettes",
+        "detail": "Depuis la gare",
+        "icon": "bus"
+      }
+    ]
+  },
+  "tiles": {
+    "title": "Les quatre risques à surveiller",
+    "items": [
+      {
+        "label": "La météo",
+        "detail": "Un plan de repli sous les halles",
+        "icon": "cloud"
+      },
+      {
+        "label": "L’affluence",
+        "detail": "Jauge de 4 500 places",
+        "icon": "users-three"
+      },
+      {
+        "label": "Le son",
+        "detail": "Limite de 102 dB pour les riverains",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "Les accès",
+        "detail": "Navettes toutes les 20 minutes",
+        "icon": "bus"
+      }
+    ]
+  },
+  "chevrons": {
+    "title": "Trois ans de festival",
+    "items": [
+      {
+        "label": "2024",
+        "detail": "La première édition, une scène",
+        "icon": "flag"
+      },
+      {
+        "label": "2025",
+        "detail": "Deux scènes et 2 800 personnes",
+        "icon": "trend-up"
+      },
+      {
+        "label": "2026",
+        "detail": "Trois scènes, 4 500 places",
+        "icon": "confetti"
+      },
+      {
+        "label": "2027",
+        "detail": "Un deuxième jour",
+        "icon": "calendar-check"
+      },
+      {
+        "label": "2028",
+        "detail": "Le village toute l’année",
+        "icon": "house"
+      }
+    ]
   }
 }

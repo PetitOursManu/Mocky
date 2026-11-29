@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 746d49155124
+source_hash: ff34081a1994
 ---
 
 # Visuels
@@ -30,13 +30,14 @@ image, le dossier serait un appel pour rien.
 
 ## Les familles
 
-Quatorze familles, rangées par ce que fait le texte :
+Dix-huit familles, rangées par ce que fait le texte :
 
 | Famille | Pour |
 |---|---|
 | Logigramme | Des chemins, des choix, des retours |
 | Montagne | Une ascension vers un but, étape par étape, la dernière au sommet |
 | Spirale | Une progression qui revient au même endroit, plus haut |
+| Chevrons | Des étapes datées ou ordonnées sur une bande de flèches, leurs mots au-dessus et au-dessous en alternance |
 | Route en lacets | Une route de montagne en grands virages, du haut du cadre vers le bas, les textes dans les poches qu’elle laisse |
 | Route sinueuse | Des jalons sur une route qui serpente, chaque virage arrondi |
 | Iceberg | Ce qui se voit au-dessus de l’eau, et ce qui est dessous |
@@ -46,6 +47,9 @@ Quatorze familles, rangées par ce que fait le texte :
 | Équation | Quelques ingrédients qui donnent un résultat |
 | Puzzle | Les pièces qui ne font un tout qu’ensemble |
 | Venn | Deux ou trois ensembles et ce qu’ils partagent |
+| Anneau de segments | Des étapes ou des parties autour d’un tout, une icône sur chaque segment, les mots à l’extérieur |
+| Roue | Un tout en parts égales et nommées, les mots dedans, le titre au centre |
+| Tuiles | Deux à six idées de même poids en grandes tuiles colorées, chacune avec son icône |
 | Positionnement | Des éléments placés sur deux axes (impact / effort…) |
 | Radar | Un profil noté sur plusieurs axes |
 
@@ -64,7 +68,7 @@ Les quarante-neuf autres — étapes, cycle, frise, chiffres clés, barres,
 anneau, SWOT, Gantt et le reste — ne sont **plus proposées** : la génération,
 un assistant (MCP) et **Visuel…** ne les proposent plus. Un écran fait avec
 l’une d’elles avant se dessine toujours exactement pareil, et garde ses
-compositions ; le passer à l’une des quatorze reste un clic. Une structure
+compositions ; le passer à l’une des familles proposées reste un clic. Une structure
 qu’aucune famille ne dessine est mise en page par la page elle-même.
 
 ## Illustrer un texte long
@@ -150,7 +154,7 @@ contenu disposé autrement — un grand chiffre à côté des autres, des étape
 disques, un bento — change l’allure de la page sans changer un mot.
 :::
 
-Quatre des quatorze familles ont plusieurs **compositions**, la première étant
+Cinq des familles proposées ont plusieurs **compositions**, la première étant
 celle qu’elles avaient toujours :
 
 | Famille | Compositions |
@@ -159,6 +163,7 @@ celle qu’elles avaient toujours :
 | Pyramide | En bandes, Libellés à côté (un triangle découpé en tranches, une icône sur chacune, les mots en face de leur tranche) |
 | Route sinueuse | En vagues, En S (la route part à droite, revient d’un seul virage et repart à gauche) |
 | Route en lacets | Horizontale, Verticale (de haut en bas en épingles, les mots à l’extérieur de chaque virage) |
+| Anneau de segments | Segments, Flèches (les segments se poursuivent : un cycle) |
 
 Sept familles qui ne sont plus proposées (voir plus haut) gardent les leurs pour
 les écrans qui s’en servent :

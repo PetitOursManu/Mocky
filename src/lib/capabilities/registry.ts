@@ -70,7 +70,7 @@ function visualFamilyEntry(f: VisualFamily): string {
 function visualLayoutSentence(): string {
   const offered = (Object.entries(VISUAL_LAYOUTS) as [VisualFamily, readonly string[]][]).filter(([f]) => VISUAL_OFFERED.includes(f))
   if (!offered.length) return ''
-  return `\`layout\` is the family's COMPOSITION, the same content arranged another way — leave it out for the usual one (listed first): ${offered.map(([f, l]) => `${f}: ${l.map((x) => `"${x}"`).join(', ')}`).join('; ')}. "range" draws a row of summits, one per stage, rising to the last; "side" draws the pyramid as a sliced triangle with an icon on each slice and the words beside it; "s-curve" runs the road right, turns it back in one bend and runs it left; "vertical" sends the switchback down the page in hairpins, the words outside each turn. Pick one when the page gains from it — a tall page, a long label, a poster that needs a shape — never at random. `
+  return `\`layout\` is the family's COMPOSITION, the same content arranged another way — leave it out for the usual one (listed first): ${offered.map(([f, l]) => `${f}: ${l.map((x) => `"${x}"`).join(', ')}`).join('; ')}. "range" draws a row of summits, one per stage, rising to the last; "side" draws the pyramid as a sliced triangle with an icon on each slice and the words beside it; "s-curve" runs the road right, turns it back in one bend and runs it left; "vertical" sends the switchback down the page in hairpins, the words outside each turn; "arrows" turns a ring's segments into arrows chasing each other, for a cycle. Pick one when the page gains from it — a tall page, a long label, a poster that needs a shape — never at random. `
 }
 
 export const CAPABILITIES: Capability[] = [

@@ -53,6 +53,21 @@ rangée par les quatre intentions, les retirées en dernier ; le pack Charts en
 sort. `DonutChart` : sa mise en page ne dépend plus de Tailwind (le total
 recouvrait la légende sans lui).
 
+### État au 30/11/2026 — lot 4 livré
+
+Quatre familles, proposées au modèle (67 au total, 18 proposées) : `ring`
+(anneau de segments pleins, une icône en jeton blanc sur chacun, les mots à
+l'extérieur du côté de leur segment ; composition `arrows` = les segments en
+flèches qui se poursuivent, la `sequence-circle` d'AntV), `wheel` (roue à parts
+égales et nommées, les mots DANS les parts mesurés sur leur couleur, le titre
+dans un disque central), `tiles` (deux à six grandes tuiles pleines, pastille
+blanche à icône), `chevrons` (bande de flèches numérotées, les mots au-dessus
+et au-dessous en alternance). Nouveaux traits de dessin : forme `strong` (la
+couleur même, éclairée en illustré), `paint: 'ground'`, jeton `inverse`, mots
+`onFill` posés sur une forme sans boîte à eux. Vedette : la roue n'en a pas
+(`STAR_PLACE`). Usages, intentions, miroir MCP, noms FR/EN, pictos du dialogue,
+galerie, doc.
+
 ### État au 30/11/2026 — lot 3 livré
 
 Quatre compositions sur les familles gardées (`VISUAL_LAYOUTS`) : montagne

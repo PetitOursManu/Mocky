@@ -26,13 +26,14 @@ would be a call for nothing.
 
 ## The families
 
-Fourteen families, grouped by what the text does:
+Eighteen families, grouped by what the text does:
 
 | Family | For |
 |---|---|
 | Flowchart | Paths, choices, loops |
 | Mountain | A climb towards a goal, stage by stage, the last at the summit |
 | Spiral | A progression that comes back to the same ground, higher |
+| Chevrons | Dated or ordered stages on a strip of arrows, their words above and below in turn |
 | Switchback road | A mountain road in wide bends, from the top of the frame to the bottom, the texts in the pockets it leaves |
 | Winding road | Milestones on a road that winds, every turn rounded |
 | Iceberg | What shows above the water, and what lies beneath |
@@ -42,6 +43,9 @@ Fourteen families, grouped by what the text does:
 | Equation | A few ingredients adding up to a result |
 | Puzzle | The pieces that only together make a whole |
 | Venn | Two or three sets and what they share |
+| Segmented ring | Stages or parts around a whole, an icon on each segment, the words outside |
+| Wheel | A whole in equal, named slices, the words inside them, the title at the centre |
+| Tiles | Two to six ideas of equal weight as large coloured tiles, each with its icon |
 | Positioning | Things placed on two axes (impact / effort…) |
 | Radar | A profile scored on several axes |
 
@@ -59,7 +63,7 @@ The forty-nine others — steps, cycle, timeline, key figures, bars, donut,
 SWOT, Gantt and the rest — are **no longer offered**: the generation, an
 assistant (MCP) and **Visual…** no longer propose them. A screen made with one
 before keeps drawing exactly as it did, and keeps its compositions; switching it
-to one of the fourteen is still one click. A structure no family fits is laid
+to one of the offered families is still one click. A structure no family fits is laid
 out by the page itself.
 
 ## Illustrating a long text
@@ -139,7 +143,7 @@ arranged another way — one big figure beside the others, steps as discs, a
 bento — changes what the page looks like without changing a word.
 :::
 
-Four of the fourteen families have several **compositions**, the first being
+Five of the offered families have several **compositions**, the first being
 the one they always had:
 
 | Family | Compositions |
@@ -148,6 +152,7 @@ the one they always had:
 | Pyramid | Bands, Labels beside (a triangle cut in slices, an icon on each, the words beside its slice) |
 | Winding road | Waves, S-bend (the road runs right, turns back in one bend, runs left) |
 | Switchback road | Horizontal, Vertical (down the page in hairpins, the words outside each turn) |
+| Segmented ring | Segments, Arrows (the segments chase each other: a cycle) |
 
 Seven families no longer offered (see above) keep theirs for the screens that
 use them:

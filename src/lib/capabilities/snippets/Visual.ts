@@ -408,7 +408,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   // which then is not set a second time above the drawing.
   var items = all.slice(0, bounds.max);
   if (centerIdx >= items.length) centerIdx = -1;
-  var titleIsCentre = (fam === 'hub' || fam === 'mindmap' || fam === 'tree' || fam === 'fishbone') && centerIdx < 0;
+  var titleIsCentre = ((fam === 'hub' || fam === 'mindmap' || fam === 'tree' || fam === 'fishbone') && centerIdx < 0) || (fam === 'wheel' && !!doc.title);
   var n = items.length;
 
   // ---- header and footer ----
@@ -603,6 +603,81 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       var cx = right ? vsXr + vsR + vsRw / 2 + vsGap : bx;
       node('card', cx, py - vsRow / 2 + u * 0.2, vsSide, vsRow - u * 0.4, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, align: right ? 'left' : 'right' });
     });
+  } else if (fam === 'ring') {
+    // Stages around a whole: a thick ring cut in coloured segments (arrows
+    // that chase each other in the "arrows" composition), an icon on each, the
+    // words outside, on the side of the ring their segment is on.
+    var rnD = Math.min(bh, bw * (wide ? 0.42 : 0.5)), rnCx = bx + bw / 2, rnCy = by + bh / 2, rnR1 = rnD / 2, rnT = rnD * (comp === 'arrows' ? 0.13 : 0.16), rnR0 = rnR1 - rnT, rnRm = rnR1 - rnT / 2;
+    var rnStep = Math.PI * 2 / n, rnGap = comp === 'arrows' ? 0.05 : 0.035, rnTip = comp === 'arrows' ? Math.min(0.16, rnStep * 0.22) : 0;
+    var rnAt = function (r, a) { return [rnCx + r * Math.cos(a), rnCy + r * Math.sin(a)]; };
+    var rnMid = [];
+    for (var rn = 0; rn < n; rn++) {
+      var a0 = -Math.PI / 2 + rn * rnStep + rnGap / 2, a1 = a0 + rnStep - rnGap, pts = [];
+      for (var ra = 0; ra <= 16; ra++) pts.push(rnAt(rnR1, a0 + (a1 - a0) * ra / 16));
+      if (rnTip) pts.push(rnAt(rnRm, a1 + rnTip));
+      for (ra = 16; ra >= 0; ra--) pts.push(rnAt(rnR0, a0 + (a1 - a0) * ra / 16));
+      if (rnTip) pts.push(rnAt(rnRm, a0 + rnTip));
+      links.push({ points: pts, arrow: false, fill: true, tone: rn, strong: true });
+      var am = (a0 + a1) / 2 + rnTip / 2, rnDd = Math.min(rnT * 0.86, u * 3.2), pm = rnAt(rnRm, am);
+      node('dot', pm[0] - rnDd / 2, pm[1] - rnDd / 2, rnDd, rnDd, 'dot', { num: items[rn].icon ? '' : String(rn + 1), icon: items[rn].icon }, rn, { shape: 'circle', pad: 0, padY: 0, inverse: true });
+      rnMid.push(am);
+    }
+    // The words: right of the ring for the segments on its right half, left for the others.
+    var rnColW = (bw - rnD) / 2 - u * 2.2, rnCh = Math.min(u * 6.5, bh / Math.ceil(n / 2) - u * 0.6);
+    var rnSides = [[], []];
+    rnMid.forEach(function (a, k) { rnSides[Math.cos(a) >= -1e-6 ? 1 : 0].push(k); });
+    rnSides.forEach(function (list, side) {
+      list.sort(function (p, q) { return Math.sin(rnMid[p]) - Math.sin(rnMid[q]); });
+      var ys = list.map(function (k) { return rnCy + Math.sin(rnMid[k]) * rnR1 - rnCh / 2; });
+      for (var j = 0; j < ys.length; j++) { ys[j] = Math.max(by, Math.min(by + bh - rnCh, ys[j])); if (j && ys[j] < ys[j - 1] + rnCh + u * 0.6) ys[j] = ys[j - 1] + rnCh + u * 0.6; }
+      for (j = ys.length - 1; j >= 0; j--) { if (ys[j] > by + bh - rnCh) ys[j] = by + bh - rnCh; if (j < ys.length - 1 && ys[j] > ys[j + 1] - rnCh - u * 0.6) ys[j] = ys[j + 1] - rnCh - u * 0.6; }
+      list.forEach(function (k, j) {
+        var cx = side ? rnCx + rnR1 + u * 2.2 : bx;
+        node('card', cx, ys[j], rnColW, rnCh, 'card', runs(items[k], { kicker: true }), k, { plain: true, align: side ? 'left' : 'right' });
+        var edge = rnAt(rnR1 + u * 0.3, rnMid[k]);
+        links.push({ points: [edge, [side ? cx - u * 0.3 : cx + rnColW + u * 0.3, ys[j] + rnCh / 2]], arrow: false, faint: true });
+      });
+    });
+  } else if (fam === 'wheel') {
+    // A whole in equal named slices, the words inside them, the title in a
+    // disc at the centre.
+    var whD = Math.min(bh, bw), whR = whD / 2, whCx = bx + bw / 2, whCy = by + bh / 2, whC = whR * 0.3, whStep = Math.PI * 2 / n;
+    var whAt = function (r, a) { return [whCx + r * Math.cos(a), whCy + r * Math.sin(a)]; };
+    for (var wh = 0; wh < n; wh++) {
+      var w0 = -Math.PI / 2 + wh * whStep + 0.012, w1 = w0 + whStep - 0.024, wp = [];
+      for (var wa = 0; wa <= 18; wa++) wp.push(whAt(whR, w0 + (w1 - w0) * wa / 18));
+      for (wa = 18; wa >= 0; wa--) wp.push(whAt(whC * 1.08, w0 + (w1 - w0) * wa / 18));
+      links.push({ points: wp, arrow: false, fill: true, tone: wh, strong: true });
+      var wm = (w0 + w1) / 2, wrm = whR * 0.66, wc = whAt(wrm, wm);
+      var whHalf = Math.min(wrm * Math.sin(Math.min(Math.PI / 2, whStep / 2)) * 0.38 * 2, (whR - whC) * 0.36, whR * 0.4);
+      node('card', wc[0] - whHalf, wc[1] - whHalf * 0.8, whHalf * 2, whHalf * 1.6, 'card', runs(items[wh], { icon: true, noDetail: n > 5 }), wh, { solid: true, onFill: true, pad: u * 0.2, padY: u * 0.2 });
+    }
+    links.push({ points: Array.from({ length: 49 }, function (_, q) { return whAt(whC, Math.PI * 2 * q / 48); }), arrow: false, fill: true, paint: 'ground' });
+    if (doc.title) node('text', whCx - whC * 0.7, whCy - whC * 0.7, whC * 1.4, whC * 1.4, 'centre', { label: doc.title }, 0, { pad: 0, padY: 0 });
+  } else if (fam === 'tiles') {
+    // A few ideas of equal weight as large coloured tiles, each with its icon.
+    var tlCols = n <= 2 ? n : n === 4 ? 2 : wide ? 3 : 2, tlRows = Math.ceil(n / tlCols), tlG = u * 0.9;
+    var tlW = (bw - tlG * (tlCols - 1)) / tlCols, tlH = (bh - tlG * (tlRows - 1)) / tlRows;
+    for (var tl2 = 0; tl2 < n; tl2++) {
+      var tlRow = Math.floor(tl2 / tlCols), tlIn = Math.min(tlCols, n - tlRow * tlCols), tlOff = (bw - (tlIn * tlW + (tlIn - 1) * tlG)) / 2;
+      node('card', bx + tlOff + (tl2 % tlCols) * (tlW + tlG), by + tlRow * (tlH + tlG), tlW, tlH, 'card', runs(items[tl2], { icon: true }), tl2, { solid: true, align: 'left', valign: 'start', pad: u * 1.2, padY: u * 1.1 });
+    }
+  } else if (fam === 'chevrons') {
+    // Stages read left to right as a strip of arrows, numbered, their words
+    // above and below in turn.
+    var cvH = Math.min(u * 4.4, bh * 0.16), cvY0 = by + (bh - cvH) / 2, cvY1 = cvY0 + cvH, cvMid = cvY0 + cvH / 2;
+    var cvTip = Math.min(cvH * 0.45, bw / n * 0.25), cvSw = (bw - cvTip) / n;
+    for (var cv = 0; cv < n; cv++) {
+      var cx0 = bx + cv * cvSw, cx1 = cx0 + cvSw;
+      links.push({ points: [[cx0, cvY0], [cx1, cvY0], [cx1 + cvTip, cvMid], [cx1, cvY1], [cx0, cvY1]].concat(cv ? [[cx0 + cvTip, cvMid]] : []), arrow: false, fill: true, tone: cv, strong: true });
+      var cvNumW = cvSw - cvTip * (cv ? 1.2 : 0.4) - u * 0.4;
+      node('card', cx0 + (cv ? cvTip * 1.05 : u * 0.3), cvY0, cvNumW, cvH, 'chevnum', { label: (cv + 1 < 10 ? '0' : '') + (cv + 1) }, cv, { solid: true, onFill: true, pad: u * 0.2, padY: 0 });
+      // As wide as two stages allow, never past the frame: centred on its own chevron.
+      var up = cv % 2 === 0, cvCx = cx0 + cvSw / 2 + cvTip / 2, cvTw = Math.min(cvSw * 1.9 - u * 0.8, 2 * (cvCx - bx), 2 * (bx + bw - cvCx)), cvTx = cvCx - cvTw / 2;
+      var cvTy = up ? by : cvY1 + u * 1.4, cvTh = up ? cvY0 - u * 1.4 - by : by + bh - cvTy;
+      node('card', cvTx, cvTy, cvTw, cvTh, 'card', runs(items[cv], { icon: true }), cv, { plain: true, valign: up ? 'end' : 'start' });
+      links.push({ points: up ? [[cvCx, cvY0 - u * 0.2], [cvCx, cvY0 - u * 1.2]] : [[cvCx, cvY1 + u * 0.2], [cvCx, cvY1 + u * 1.2]], arrow: false, tone: cv });
+    }
   } else if (fam === 'funnel' || fam === 'pyramid') {
     var gb = u * 0.55, bandH = (bh - gb * (n - 1)) / Math.max(1, n);
     for (var b = 0; b < n; b++) {
@@ -1858,7 +1933,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
    * Growing is the one way the star moves anything, and it is measured here, in
    * the layout, so every look draws the same rectangles (G1).
    */
-  var STAR_PLACE = { hourglass: 1, heatmap: 1, 'hero-stat': 1, 'quote-stat': 1, target: 1, hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
+  var STAR_PLACE = { wheel: 1, hourglass: 1, heatmap: 1, 'hero-stat': 1, 'quote-stat': 1, target: 1, hub: 1, mindmap: 1, tree: 1, fishbone: 1, venn: 1, converging: 1, diverging: 1, equation: 1, comparison: 1, 'comparison-table': 1 };
   var STAR_FOCUS = { waterfall: 1, bullet: 1, gauge: 1, bubbles: 1, bars: 1, columns: 1, line: 1, donut: 1, treemap: 1, progress: 1, pictogram: 1, stats: 1, funnel: 1 };
   var star = centerIdx >= 0 && centerIdx < n && !STAR_PLACE[fam] ? centerIdx : -1;
   var frame = { x: box.x, y: box.y, w: box.w, h: box.h };
@@ -2017,7 +2092,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   // ---- one size per role ----
   var groups = {};
   nodes.forEach(function (nd) { if (nd.g && nd.g !== 'none' && nd.g !== 'dot') (groups[nd.g] = groups[nd.g] || []).push(nd); });
-  var maxByRole = { card: u * 2.1, head: u * 2.0, row: u * 1.6, band: u * 1.9, centre: u * 2.5, axis: u * 1.2, barlabel: u * 1.6, barvalue: u * 1.7, legend: u * 1.6, vlabel: u * 1.8, vcore: u * 1.3, op: u * 3.2, cell: u * 1.35, tick: u * 1.0, plabel: u * 1.05, gvalue: u * 2.4, note: u * 1.05, hero: u * 2.6, cdetail: u * 1.3, giant: u * 2.2, quote: u * 2.1, numeral: u * 1.7 };
+  var maxByRole = { card: u * 2.1, head: u * 2.0, row: u * 1.6, band: u * 1.9, centre: u * 2.5, axis: u * 1.2, barlabel: u * 1.6, barvalue: u * 1.7, legend: u * 1.6, vlabel: u * 1.8, vcore: u * 1.3, op: u * 3.2, cell: u * 1.35, tick: u * 1.0, plabel: u * 1.05, gvalue: u * 2.4, note: u * 1.05, hero: u * 2.6, cdetail: u * 1.3, giant: u * 2.2, quote: u * 2.1, numeral: u * 1.7, chevnum: u * 1.6 };
   var type = {};
   Object.keys(groups).forEach(function (gk) {
     var list = groups[gk];
@@ -2506,6 +2581,17 @@ function Visual(props) {
           e('path', { d: mockyVisualPath(l.points), fill: 'none', stroke: asphalt, strokeWidth: rw, strokeLinecap: 'round', strokeLinejoin: 'round', style: look === 'glass' ? { filter: 'drop-shadow(0 0 ' + u * 0.6 + 'px ' + tone(0) + ')' } : undefined }),
           e('path', { d: mockyVisualPath(l.points), fill: 'none', stroke: '#ffffff', strokeWidth: Math.max(1.5, rw * 0.09), strokeDasharray: rw * 0.45 + ' ' + rw * 0.45, strokeLinecap: 'round' }));
       }
+      if (l.fill && (l.strong || l.paint)) {
+        // A shape in the item's own colour (a ring's segment, a wheel's slice, a
+        // chevron) or in the ground's (a wheel's centre): lit from above in the
+        // illustrated look, flat elsewhere.
+        var sc = l.paint === 'ground' ? (mockyVisualLum(ground) > 0.4 ? '#ffffff' : light(ground, 0.06)) : tone(l.tone != null ? l.tone : 0), sid = id + '-strong' + i;
+        var sFill = sc;
+        if (look === 'illustrated') sFill = 'url(#' + sid + ')';
+        return e('g', { key: i },
+          look === 'illustrated' ? e('defs', null, e('linearGradient', { id: sid, x1: 0, y1: 0, x2: 0, y2: 1 }, e('stop', { offset: '0%', stopColor: l.paint ? sc : light(sc, 0.22) }), e('stop', { offset: '100%', stopColor: l.paint ? mockyVisualMix(sc, ink, 0.04) : sc }))) : null,
+          e('path', { d: mockyVisualPath(l.points) + ' Z', fill: sFill, stroke: l.paint ? mockyVisualMix(ground, ink, 0.12) : 'none', strokeWidth: 1.25, strokeLinejoin: 'round', style: l.paint && look === 'illustrated' ? { filter: 'drop-shadow(0 ' + (u * 0.25).toFixed(1) + 'px ' + (u * 0.6).toFixed(1) + 'px rgba(15,23,42,0.18))' } : undefined }));
+      }
       if (l.fill && look === 'illustrated') {
         // A shape lit from above: a gradient of its colour, deeper at the foot,
         // water darker the deeper it goes, snow white with a fine edge.
@@ -2597,6 +2683,14 @@ function Visual(props) {
         if (nd.t.icon) content = iconOf(nd.t.icon, nd.w * 0.5, dc);
       }
       if (dl) { dotBg = dl.bg; dotBorder = dl.border; dotShadow = dl.shadow; }
+      if (nd.inverse) {
+        // A token set ON a shape of its colour: the ground's colour, the icon in the item's.
+        dotBg = mockyVisualLum(ground) > 0.4 ? '#ffffff' : ground;
+        dc = mockyVisualMark(c, dotBg, ink, 3);
+        content = nd.t.icon ? iconOf(nd.t.icon, nd.w * 0.52, dc) : null;
+        dotBorder = undefined;
+        dotShadow = '0 ' + (nd.w * 0.06).toFixed(1) + 'px ' + (nd.w * 0.2).toFixed(1) + 'px rgba(15,23,42,0.22)';
+      }
       if (dl && dl.hand) children.push(mockyHand(nd.x, nd.y, nd.w, nd.h, true, look === 'chalk' ? c : mockyVisualMark(dark(c, 0.25), ground, ink, 3), key + 'hd', i));
       children.push(e('div', { key: key, style: Object.assign(base, { borderRadius: '50%', background: dotBg, color: dc, border: dotBorder, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: nd.w * 0.42, lineHeight: 1, boxShadow: dotShadow, textShadow: look === 'neon' ? '0 0 ' + u * 0.5 + 'px ' + c : undefined }) }, content || nd.t.num || null));
       return;
@@ -2715,7 +2809,10 @@ function Visual(props) {
       var bS = nd.iconSide ? s.L * 2.4 : s.L * 1.95;
       var bInk = mockyVisualInkOn(light(c, 0.28), ['#ffffff', ground, ink, '#111827'], 3);
       var bIc = iconOf(nd.t.icon, bS * 0.54, bInk);
-      if (bIc) badge = e('div', { key: 'b', 'aria-hidden': 'true', 'data-mocky-visual-badge': '', style: { flex: 'none', boxSizing: 'border-box', width: bS, height: bS, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(150deg, ' + light(c, 0.28) + ', ' + c + ' 72%)', border: Math.max(1.5, bS * 0.06).toFixed(1) + 'px solid ' + (mockyVisualLum(ground) > 0.4 ? '#ffffff' : light(ground, 0.15)), boxShadow: '0 ' + (bS * 0.1).toFixed(1) + 'px ' + (bS * 0.28).toFixed(1) + 'px ' + rgba(c, 0.35), marginBottom: nd.iconBadge ? s.L * 0.35 : 0 } }, bIc);
+      // On a box of its own colour the badge is a disc of the ground, the icon in the colour.
+      var onOwn = pnt.fill === c;
+      if (onOwn) bIc = iconOf(nd.t.icon, bS * 0.54, mockyVisualMark(c, mockyVisualLum(ground) > 0.4 ? '#ffffff' : ground, ink, 3));
+      if (bIc) badge = e('div', { key: 'b', 'aria-hidden': 'true', 'data-mocky-visual-badge': '', style: { flex: 'none', boxSizing: 'border-box', width: bS, height: bS, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: onOwn ? (mockyVisualLum(ground) > 0.4 ? '#ffffff' : ground) : 'linear-gradient(150deg, ' + light(c, 0.28) + ', ' + c + ' 72%)', border: Math.max(1.5, bS * 0.06).toFixed(1) + 'px solid ' + (mockyVisualLum(ground) > 0.4 ? '#ffffff' : light(ground, 0.15)), boxShadow: '0 ' + (bS * 0.1).toFixed(1) + 'px ' + (bS * 0.28).toFixed(1) + 'px ' + rgba(c, 0.35), marginBottom: nd.iconBadge ? s.L * 0.35 : 0 } }, bIc);
       if (badge && nd.iconBadge) runsOut.push(badge);
     }
     if (nd.t.icon && !badge) { var ic = iconOf(nd.t.icon, s.L * 1.15, pnt.mark); if (ic) runsOut.push(e('div', { key: 'i', style: { marginBottom: s.L * 0.3 } }, ic)); }
@@ -2750,9 +2847,11 @@ function Visual(props) {
       padding: nd.padY + 'px ' + nd.pad + 'px', background: pnt.fill, border: pnt.border, borderRadius: radius(nd), color: pnt.text,
       overflowWrap: 'break-word', boxShadow: nd.ring || (nd.star && variant === 'solid') ? '0 0 0 ' + Math.max(2, u * 0.2) + 'px ' + mockyVisualMark(c, ground, ink, 3) : undefined,
     });
+    // Words laid ON a shape of their colour (a slice, a chevron): measured on it, no box of their own.
+    if (nd.onFill) { style.background = 'transparent'; style.border = 'none'; style.boxShadow = undefined; style.borderRadius = 0; }
     // A label laid over ribbons (a Sankey's) sits on a patch of the ground it was measured on.
     if (nd.halo) { style.background = ground; style.borderRadius = Math.max(2, u * 0.3); }
-    var face = pnt.fill === 'transparent' ? null : pnt.fill;
+    var face = pnt.fill === 'transparent' || nd.onFill ? null : pnt.fill;
     var edgeBase = face === ground && !nd.solid ? c : face;
     var dep = nd.depth || 0;
     if (face && !nd.vertical && nd.kind !== 'text') {
@@ -2802,7 +2901,7 @@ function Visual(props) {
     }
     // The looks that redraw a box's edge rather than its face.
     var handBox = false;
-    if (nd.kind !== 'text' && !nd.plain && !nd.vertical) {
+    if (nd.kind !== 'text' && !nd.plain && !nd.vertical && !nd.onFill) {
       var rule = Math.max(2, u * 0.16);
       if (look === 'editorial') {
         style.border = 'none';
