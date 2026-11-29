@@ -1,14 +1,15 @@
 ---
-description: Collez un texte, obtenez-en le schéma — étapes, cycle, frise, comparaison, chiffres clés ou graphique — dans le style du projet, modifiable et exportable.
+description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 4825eec923cf
+source_hash: 09c2088bb5fe
 ---
 
 # Visuels
 
 Un **visuel** est un texte mis en un seul schéma qui montre sa structure d’un
-coup d’œil : les étapes d’une méthode, un cycle, les dates d’une histoire, deux
-options côte à côte, quelques chiffres clés, un graphique. Vous écrivez ou collez
+coup d’œil : les étapes d’un projet sur une route, l’ascension vers un but, ce qui
+se cache sous la surface, des niveaux autour d’un cœur, des pièces qui
+s’assemblent, un profil sur des axes. Vous écrivez ou collez
 le texte ; Mocky choisit la forme et la dessine dans les couleurs et les polices
 du projet.
 
@@ -16,8 +17,8 @@ du projet.
 
 1. Dans le composeur, choisissez le type d’écran **Visuel** (parmi les documents).
 2. Collez ou écrivez votre texte. Rien d’autre n’est nécessaire : aucune consigne
-   sur la façon de le dessiner. Vous pouvez tout de même dire « en frise » ou
-   « en graphique ».
+   sur la façon de le dessiner. Vous pouvez tout de même dire « en pyramide » ou
+   « en iceberg ».
 3. Choisissez une taille : diapositive 16:9 (par défaut), post carré, portrait
    ou paysage, ou page A4.
 
@@ -29,80 +30,42 @@ image, le dossier serait un appel pour rien.
 
 ## Les familles
 
+Quatorze familles, rangées par ce que fait le texte :
+
 | Famille | Pour |
 |---|---|
-| Étapes | Un processus dans l’ordre |
-| Cycle | Un processus qui revient à son début |
-| Frise | Des dates ou des phases |
-| Entonnoir | Ce qui se réduit d’étape en étape |
-| Pyramide | Une hiérarchie, le sommet d’abord |
-| Comparaison | Deux ou trois options point par point |
-| Pour et contre | Avantages et inconvénients |
-| Matrice | Une grille 2 × 2 et ses deux axes |
-| Moyeu | Une idée centrale et ce qui l’entoure |
-| Carte mentale | Un sujet, ses branches et leurs points |
 | Logigramme | Des chemins, des choix, des retours |
-| Chiffres clés | Quelques chiffres et ce qu’ils mesurent |
-| Barres | Des quantités à comparer |
-| Anneau | Les parts d’un tout |
-| Liste à cocher | Des choses à faire ou à avoir |
-| Venn | Deux ou trois ensembles et ce qu’ils partagent |
-| SWOT | Forces, faiblesses, opportunités, menaces |
-| Avant / après | Un changement d’un état à l’autre |
-| Arbre | Une hiérarchie qui se ramifie (organigramme, décomposition) |
-| Oignon | Des couches autour d’un cœur |
-| Serpentin | Un long processus (six à douze étapes), en rangées qui tournent |
-| Escalier | Une progression qui monte |
-| Convergence | Plusieurs causes ou apports, un résultat |
-| Divergence | Une source, plusieurs effets |
-| Équation | Quelques ingrédients qui donnent un résultat |
-| Arbre de décision | Des questions oui/non jusqu’à leurs issues |
-| Parcours client | Les étapes, et ce que l’on ressent à chacune |
-| Arête de poisson | Les causes d’un problème (Ishikawa) |
-| Treemap | Les parts d’un tout, à l’échelle |
-| Pile de couches | Une architecture ou une pile, couche par couche |
-| Carte conceptuelle | Des notions et leurs liens nommés |
-| Champ de forces | Les forces pour et contre un changement |
-| Positionnement | Des éléments placés sur deux axes (impact / effort…) |
-| Tableau comparatif | Des options × des critères, avec des coches |
-| Radar | Un profil noté sur plusieurs axes |
-| Histogramme | Des quantités en colonnes |
-| Courbe | Une tendance dans le temps |
-| Jauges | Des taux d’atteinte |
-| Pictogramme | « 7 sur 10 » en icônes |
-| Grille de cartes | Des points égaux (bénéfices, fonctionnalités), avec icônes |
-| Gantt | Un planning avec des durées |
-| Feuille de route | Des jalons sur une route |
-| Kanban | Le travail par statut |
-| Liste alternée | Des points clés, à gauche puis à droite d’une ligne |
-| Route sinueuse | Des jalons sur une route qui serpente, tous les virages arrondis |
-| Route en lacets | Une route de montagne en grands virages, du haut au bas du cadre, les textes dans les poches qu’elle laisse |
-| Grand chiffre | Un chiffre qui est le message, en très grand, avec une phrase sur ce qu’il veut dire et jusqu’à deux chiffres plus petits |
-| Citation et chiffre | Une citation face à un chiffre : un témoignage et sa preuve |
-| Liste numérotée | Quelques points à lire dans l’ordre, avec de grands numéros |
-| Iceberg | Ce qui se voit au-dessus de l’eau, et ce qui est caché dessous |
-| Cible | Un objectif au centre et les cercles qui l’entourent, une flèche en plein cœur |
-| Cascade | Comment un total devient un autre : ce qui s’ajoute, ce qui se retire, pas à pas |
-| Pente | Des chiffres à deux moments, une ligne par série : qui monte, qui descend |
-| Objectif et réel | Ce qui est atteint face à l’objectif, une barre et un trait |
-| Cadran | Un à trois taux sur une jauge |
-| Bulles | Des quantités de même nature comparées par leur aire |
-| Flux (Sankey) | Ce qui va d’où à où, et combien |
-| Couloirs | Qui fait quoi, dans quel ordre : un couloir par personne ou par équipe |
-| Sablier | Ce qui s’élargit, se resserre en un point, puis s’élargit à nouveau |
-| Puzzle | Les pièces qui ne font un tout qu’ensemble |
-| Montagne | Une ascension vers un objectif, étape par étape, la dernière au sommet |
+| Montagne | Une ascension vers un but, étape par étape, la dernière au sommet |
 | Spirale | Une progression qui revient au même endroit, plus haut |
-| Grille de chaleur | Une grille de niveaux, la couleur aussi forte que le chiffre |
+| Route en lacets | Une route de montagne en grands virages, du haut du cadre vers le bas, les textes dans les poches qu’elle laisse |
+| Route sinueuse | Des jalons sur une route qui serpente, chaque virage arrondi |
+| Iceberg | Ce qui se voit au-dessus de l’eau, et ce qui est dessous |
+| Cible | Un objectif au centre et les cercles autour, une flèche en plein cœur |
+| Oignon | Des couches autour d’un cœur |
+| Pyramide | Une hiérarchie, le sommet d’abord |
+| Équation | Quelques ingrédients qui donnent un résultat |
+| Puzzle | Les pièces qui ne font un tout qu’ensemble |
+| Venn | Deux ou trois ensembles et ce qu’ils partagent |
+| Positionnement | Des éléments placés sur deux axes (impact / effort…) |
+| Radar | Un profil noté sur plusieurs axes |
 
 :::why
-Les quarante-six familles ont été choisies parmi ce que dessinent les outils de
-ce genre — Napkin, les SmartArt de PowerPoint, les projets libres AntV
-Infographic et Mermaid, les galeries de modèles de draw.io et de Miro — et
-gardées quand un texte professionnel ou pédagogique prend vraiment cette forme.
-Chacune est dessinée par la mise en page de Mocky ; aucun de leurs codes n’est
-utilisé.
+Mocky dessinait soixante-trois familles, choisies parmi ce que dessinent les
+outils de ce genre — Napkin, les SmartArt de PowerPoint, les projets libres AntV
+Infographic et Mermaid, les galeries de modèles de draw.io et de Miro. Le
+29/11/2026, elles ont été triées une à une sur une page de toute la galerie, et
+les rangées de cases et les graphiques de tableur sont partis : un schéma qu’un
+logiciel de présentation dessine de la même façon ne dit rien qu’une liste à
+puces ne dirait. Chaque famille est dessinée par la mise en page de Mocky ;
+aucun code de ces outils n’est utilisé.
 :::
+
+Les quarante-neuf autres — étapes, cycle, frise, chiffres clés, barres,
+anneau, SWOT, Gantt et le reste — ne sont **plus proposées** : la génération,
+un assistant (MCP) et **Visuel…** ne les proposent plus. Un écran fait avec
+l’une d’elles avant se dessine toujours exactement pareil, et garde ses
+compositions ; le passer à l’une des quatorze reste un clic. Une structure
+qu’aucune famille ne dessine est mise en page par la page elle-même.
 
 ## Illustrer un texte long
 
@@ -176,7 +139,7 @@ sous chaque option. Le même dialogue fait passer les cases de **Teintées** à
 **Pleines** ou **Contour**. **Annuler** revient sur n’importe quel changement.
 
 Pour changer les mots, retouchez l’écran comme d’habitude : une phrase dans le
-composeur (« ajoute une étape après les tests », « passe-le en frise ») réécrit le
+composeur (« ajoute une étape après les tests », « passe-le en pyramide ») réécrit le
 contenu comme toute retouche, ou **Remplir…** change une valeur sans modèle.
 
 ## Les compositions
@@ -188,7 +151,8 @@ disques, un bento — change l’allure de la page sans changer un mot.
 :::
 
 Sept familles ont plusieurs **compositions**, la première étant celle qu’elles
-avaient toujours :
+avaient toujours. Les sept sont parmi les familles qui ne sont plus proposées
+(voir plus haut) : les compositions restent pour les écrans qui s’en servent.
 
 | Famille | Compositions |
 |---|---|

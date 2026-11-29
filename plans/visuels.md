@@ -10,6 +10,49 @@ de référence, pas un résultat d'essai.
 
 ---
 
+## Plan du 29/11/2026 — le genre Napkin, sur un catalogue trié
+
+Demande : les schémas sont « beaucoup trop simplistes et vraiment pas
+suffisamment beaux » ; référence, une planche Napkin (objet illustré central,
+une icône par élément, descriptions courtes, pastels doux, contours fins,
+lumière). Plutôt qu'un classement fait par Claude, l'utilisateur a **trié lui-même
+les 63 familles** sur une page de la galerie avec un bouton « Garder » par
+schéma, et entouré ce qu'il veut sur une planche AntV Infographic.
+
+**Gardées (14)** : flow, mountain, spiral, switchback, winding-road, iceberg,
+target, onion, pyramid, equation, puzzle, venn, quadrant-chart, radar.
+**Jetées** : les 49 autres et les 5 graphiques du pack Charts (dans la galerie
+seulement : le pack sert les écrans d'application et reste).
+
+**Références voulues** (AntV, entourées) : losanges en zigzag reliés par un
+trait ; anneau de segments à icônes ; chaîne de montagnes colorées ; quatre
+tuiles colorées ; frise de chevrons datés ; frise en S ; pyramide à icônes et
+libellés latéraux ; roue à parts égales et disque central ; route serpentine
+verticale numérotée ; et, de la galerie AntV, `chart-wordcloud`, `list-zigzag`
+(grande flèche en dents de scie) et `sequence-circle` (hexagone de flèches).
+
+| Lot | Contenu |
+|---|---|
+| 1 | Catalogue réduit aux 14 : `VISUAL_RETIRED`, rendu conservé |
+| 2 | Les 14 au niveau Napkin (pastilles d'icônes, contours, lumière, détails) |
+| 3 | Compositions : chaîne de montagnes, pyramide latérale, route en S, serpentin vertical |
+| 4 | Familles : anneau de segments (+ flèches), roue, quatre tuiles, chevrons |
+| 5 | Familles : losanges en zigzag, flèche en dents de scie, nuage de mots |
+
+### État au 30/11/2026 — lot 1 livré
+
+`VISUAL_RETIRED` et `VISUAL_OFFERED` (`families.ts`) : la fiche du modèle, les
+intentions (quatre groupes), `list_visual_families` et `create_visual` (MCP,
+miroir `VISUAL_RETIRED` / `VISUAL_OFFERED_IDS`) et le sélecteur de « Visuel… »
+ne proposent plus que les 14 ; une famille retirée n'y apparaît que tant
+qu'elle est celle de l'écran. Rien n'est retiré de `snippets/Visual.ts`. Les
+usages des 14 ne renvoient plus vers une famille retirée (test), les consignes
+des types hôtes et du type Visuel nomment les 14, la phrase des compositions
+disparaît de la fiche (aucune famille gardée n'en a encore). La galerie est
+rangée par les quatre intentions, les retirées en dernier ; le pack Charts en
+sort. `DonutChart` : sa mise en page ne dépend plus de Tailwind (le total
+recouvrait la légende sans lui).
+
 ## Plan du 28/11/2026 — des schémas plus nombreux et plus originaux
 
 Demande de l'utilisateur (`plans/schemas-plus.md`) : les schémas « ne sont pas

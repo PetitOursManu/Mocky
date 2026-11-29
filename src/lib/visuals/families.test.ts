@@ -39,9 +39,18 @@ describe('the visual families', () => {
 })
 
 describe('the Visual pack and the Visual screen type', () => {
-  it('offer every family, with its bound, on the model’s card', () => {
-    const card = CAPABILITY_MAP[VISUALS_CAP].components!.find((c) => c.name === 'Visual')!.description
-    for (const f of VISUAL_FAMILIES) expect(card, f).toContain(`"${f}"`)
+  it('offer every OFFERED family on the model’s card, and never name a retired one', async () => {
+    const { VISUAL_OFFERED, VISUAL_RETIRED } = await import('./families')
+    const card = CAPABILITY_MAP[VISUALS_CAP].components!.find((c) => c.name === 'Visual')!
+    for (const f of VISUAL_OFFERED) expect(card.description, f).toContain(`"${f}"`)
+    // A retired name in the card — a family entry, a composition, the
+    // signature's example — is a model's way back to it. ("line" is also an
+    // icon style, so the entries are matched as entries.)
+    for (const f of VISUAL_RETIRED) {
+      expect(card.description, f).not.toContain(`"${f}" (`)
+      expect(card.description, f).not.toContain(`${f}: "`)
+      expect(card.signature, f).not.toContain(`"${f}"`)
+    }
   })
 
   it('is never inferred from a screen’s code: a model’s own `Visual` must not load it', () => {
@@ -133,18 +142,20 @@ describe('how many diagrams a page holds', () => {
 })
 
 describe('the families by intent', () => {
-  it('puts every family in exactly one group, the general ones last of theirs', async () => {
-    const { VISUAL_INTENTS, VISUAL_GENERAL_FAMILIES } = await import('./families')
+  it('puts every OFFERED family in exactly one group, and no retired one', async () => {
+    const { VISUAL_INTENTS, VISUAL_OFFERED, VISUAL_RETIRED } = await import('./families')
     const seen = VISUAL_INTENTS.flatMap(([, fams]) => fams)
-    expect([...seen].sort()).toEqual([...VISUAL_FAMILIES].sort())
+    expect([...seen].sort()).toEqual([...VISUAL_OFFERED].sort())
     expect(new Set(seen).size).toBe(seen.length)
-    for (const general of VISUAL_GENERAL_FAMILIES) {
-      const group = VISUAL_INTENTS.find(([, fams]) => fams.includes(general))![1]
-      expect(group.indexOf(general), general).toBeGreaterThanOrEqual(group.length - 2)
-    }
+    expect(VISUAL_OFFERED.length + VISUAL_RETIRED.length).toBe(VISUAL_FAMILIES.length)
+  })
+
+  it('never sends an offered family to a retired one', async () => {
+    const { VISUAL_OFFERED, VISUAL_RETIRED } = await import('./families')
+    for (const f of VISUAL_OFFERED) for (const r of VISUAL_RETIRED) expect(FAMILY_USE[f], `${f} → ${r}`).not.toMatch(new RegExp(`\buse ${r}\b|\(that is an? ${r}\)`))
   })
 
   it('tells each family from its nearest neighbour where they are easy to confuse', () => {
-    for (const f of ['stats', 'bars', 'donut', 'funnel', 'pyramid', 'line', 'progress', 'gauge'] as const) expect(FAMILY_USE[f], f).toMatch(/ — /)
+    for (const f of ['stats', 'bars', 'donut', 'funnel', 'pyramid', 'line', 'progress', 'gauge', 'onion', 'target', 'radar', 'equation'] as const) expect(FAMILY_USE[f], f).toMatch(/ — /)
   })
 })

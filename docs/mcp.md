@@ -41,7 +41,7 @@ account makes for itself, read-only or read and write.
 | `translate_screen` | A [translated copy](interface.md#the-screen-context-menu) of a screen in `language` (fr, en, es, de, it, pt, nl, pl, sv, da, ca), placed right of it; the original does not change and only the words do. |
 | `fill_fields` | New values in a screen's [fields to fill](templates.md#screens-to-fill-in), by field name, in `rows`: one row is one filled copy beside the screen (`into: "here"` fills the screen itself, revertible), several rows a [series](templates.md#a-series-from-a-table), one copy each. No model is called; a picture field takes an `image_id` from `add_image`. A screen without fields is refused, with how to choose them. |
 | `write_publication_pack` | For a campaign project: the [publication pack](campaign.md#publication-pack) — a caption with hashtags for Instagram, Facebook and LinkedIn and a text alternative per piece, in one model call — kept in the campaign and handed back to the assistant. |
-| `create_visual` | A [visual](visuals.md) of a text — its ideas as steps, a timeline, a comparison, key figures, a chart… — in a new project. The text is passed as written; a figure it does not give is taken out. |
+| `create_visual` | A [visual](visuals.md) of a text — its ideas as a winding road, a mountain, an iceberg, a pyramid, a Venn, a radar… — in a new project. The text is passed as written; a figure it does not give is taken out. |
 | `list_visual_families` | The shapes a visual can take and what each is for. Changes nothing. |
 | `check_document` | The [pre-export check](documents.md#checking-before-you-export) of a document: picture sharpness, margins and safe zones, bleed, cut text, QR codes, what Canva flattens. Changes nothing, calls no model. |
 

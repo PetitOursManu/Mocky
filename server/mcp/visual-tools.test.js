@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { buildMcpServer } from './tools.js'
-import { VISUAL_FAMILY_IDS } from './visual-families.js'
+import { VISUAL_OFFERED_IDS, VISUAL_RETIRED } from './visual-families.js'
 
 /** create_visual and list_visual_families, called through a real MCP client. */
 
@@ -66,10 +66,17 @@ describe('create_visual', () => {
 
   it('starts on a slide, and passes the family the person asked for', async () => {
     const { deps, runner } = setup()
-    await call(deps, 'create_visual', { text: TEXT, family: 'bars' })
+    await call(deps, 'create_visual', { text: TEXT, family: 'pyramid' })
     const job = runner.enqueue.mock.calls[0][1]
     expect(job.pageFormat).toBe('slides')
-    expect(job.brief).toContain('"bars" family')
+    expect(job.brief).toContain('"pyramid" family')
+  })
+
+  it('refuses a retired family before anything is queued', async () => {
+    const { deps, runner } = setup()
+    const out = await call(deps, 'create_visual', { text: TEXT, family: 'bars' })
+    expect(out.isError).toBe(true)
+    expect(runner.enqueue).not.toHaveBeenCalled()
   })
 
   it('refuses an unknown family before anything is queued', async () => {
@@ -81,10 +88,11 @@ describe('create_visual', () => {
 })
 
 describe('list_visual_families', () => {
-  it('lists every family with its use, on a read key too', async () => {
+  it('lists every OFFERED family with its use, on a read key too', async () => {
     const { deps } = setup({ level: 'read' })
     const out = await call(deps, 'list_visual_families', {})
-    expect(out.structuredContent.families.map((f) => f.id)).toEqual(VISUAL_FAMILY_IDS)
+    expect(out.structuredContent.families.map((f) => f.id)).toEqual(VISUAL_OFFERED_IDS)
+    for (const id of VISUAL_RETIRED) expect(out.content[0].text).not.toContain(`- ${id}:`)
     expect(out.structuredContent.formats).toContain('slides')
   })
 

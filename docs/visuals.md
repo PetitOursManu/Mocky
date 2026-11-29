@@ -1,20 +1,20 @@
 ---
-description: Paste a text, get a diagram of it — steps, a cycle, a timeline, a comparison, key figures or a chart — in your project's look, editable and exportable.
+description: Paste a text, get a diagram of it — a winding road, a mountain, an iceberg, a pyramid, a Venn, a radar — in your project's look, editable and exportable.
 badge: New
 ---
 
 # Visuals
 
 A **visual** is a text turned into one diagram that shows its structure at a
-glance: the steps of a method, a cycle, the dates of a history, two options side
-by side, a few key figures, a chart. You write or paste the text; Mocky picks
+glance: the stages of a project on a road, a climb to a goal, what lies beneath
+the surface, levels around a core, parts that fit together, a profile on axes. You write or paste the text; Mocky picks
 the shape and draws it in your project's colours and fonts.
 
 ## Making one
 
 1. In the composer, choose the screen type **Visual** (in the documents).
 2. Paste or write your text. Nothing else is needed: no instruction on how to
-   draw it. You may still say "as a timeline" or "as a chart".
+   draw it. You may still say "as a pyramid" or "as an iceberg".
 3. Pick a size: 16:9 slide (the default), a square, portrait or landscape post,
    or an A4 page.
 
@@ -26,79 +26,41 @@ would be a call for nothing.
 
 ## The families
 
+Fourteen families, grouped by what the text does:
+
 | Family | For |
 |---|---|
-| Steps | A process done in order |
-| Cycle | A process that comes back to its start |
-| Timeline | Dates or phases |
-| Funnel | What narrows from stage to stage |
-| Pyramid | A hierarchy, top first |
-| Comparison | Two or three options, point by point |
-| Pros and cons | Advantages and drawbacks |
-| Matrix | A 2 × 2 grid and its two axes |
-| Hub | One central idea and what surrounds it |
-| Mind map | A topic, its branches and their points |
 | Flowchart | Paths, choices, loops |
-| Key figures | A few figures and what they measure |
-| Bars | Quantities to compare |
-| Donut | The shares of a whole |
-| Checklist | Things to do or to have |
-| Venn | Two or three sets and what they share |
-| SWOT | Strengths, weaknesses, opportunities, threats |
-| Before / after | A change from one state to another |
-| Tree | A hierarchy that branches (an org chart, a breakdown) |
-| Onion | Layers around a core |
-| Snake | A long process (six to twelve steps), in rows that turn back |
-| Staircase | A progression that climbs |
-| Converging | Several causes or inputs, one result |
-| Diverging | One source, several outcomes |
-| Equation | A few ingredients adding up to a result |
-| Decision tree | Yes/no questions down to their outcomes |
-| Customer journey | The stages, and how each one feels |
-| Fishbone | The causes of one problem (Ishikawa) |
-| Treemap | The parts of a whole, drawn to scale |
-| Layer stack | An architecture or a stack, layer by layer |
-| Concept map | Notions and their named links |
-| Force field | The forces for and against a change |
-| Positioning | Things placed on two axes (impact / effort…) |
-| Comparison table | Options × criteria, with ticks |
-| Radar | A profile scored on several axes |
-| Column chart | Quantities as columns |
-| Line chart | A trend over time |
-| Gauges | Rates of completion |
-| Pictogram | "7 out of 10" in icons |
-| Card grid | Equal points (benefits, features), with icons |
-| Gantt | A schedule with durations |
-| Roadmap | Milestones along a road |
-| Kanban | Work by status |
-| Zigzag list | Key points, left then right of a line |
-| Winding road | Milestones on a road that winds, every turn rounded |
-| Switchback road | A mountain road in wide bends, from the top of the frame to the bottom, the texts in the pockets it leaves |
-| Big figure | One figure that is the point, set huge, with a sentence on why it matters and up to two smaller figures |
-| Quote and figure | A quotation set against one figure: a testimony and its proof |
-| Numbered list | A few points read in turn, with large numerals |
-| Iceberg | What shows above the water, and what lies beneath |
-| Target | A goal at the centre and the circles around it, with an arrow in its heart |
-| Waterfall | How one total becomes another: what adds and what takes away, step by step |
-| Slope | Figures at two moments, one line per series: who rises, who falls |
-| Target and actual | What was reached against the goal, a bar and a tick |
-| Gauge | One to three rates on a dial |
-| Bubbles | Quantities of the same kind compared by their area |
-| Flows (Sankey) | What goes from where to where, and how much |
-| Swimlanes | Who does what, in which order: a lane per person or team |
-| Hourglass | What widens, narrows to one point, then widens again |
-| Puzzle | The pieces that only together make a whole |
 | Mountain | A climb towards a goal, stage by stage, the last at the summit |
 | Spiral | A progression that comes back to the same ground, higher |
-| Heat map | A grid of levels, the colour as strong as the number |
+| Switchback road | A mountain road in wide bends, from the top of the frame to the bottom, the texts in the pockets it leaves |
+| Winding road | Milestones on a road that winds, every turn rounded |
+| Iceberg | What shows above the water, and what lies beneath |
+| Target | A goal at the centre and the circles around it, with an arrow in its heart |
+| Onion | Layers around a core |
+| Pyramid | A hierarchy, top first |
+| Equation | A few ingredients adding up to a result |
+| Puzzle | The pieces that only together make a whole |
+| Venn | Two or three sets and what they share |
+| Positioning | Things placed on two axes (impact / effort…) |
+| Radar | A profile scored on several axes |
 
 :::why
-The forty-six families were chosen from what the tools of this kind draw —
+Mocky drew sixty-three families, chosen from what the tools of this kind draw —
 Napkin, PowerPoint's SmartArt, the open-source AntV Infographic and Mermaid, the
-template galleries of draw.io and Miro — and kept where a business or teaching
-text actually takes that shape. Each is drawn by Mocky's own layout; none of
-their code is used.
+template galleries of draw.io and Miro. On 2026-11-29 they were sorted one by
+one on a page of the whole gallery, and the rows of boxes and the spreadsheet
+charts went: a diagram that a slide tool draws the same way says nothing a
+bulleted list would not. Each family is drawn by Mocky's own layout; none of
+those tools' code is used.
 :::
+
+The forty-nine others — steps, cycle, timeline, key figures, bars, donut,
+SWOT, Gantt and the rest — are **no longer offered**: the generation, an
+assistant (MCP) and **Visual…** no longer propose them. A screen made with one
+before keeps drawing exactly as it did, and keeps its compositions; switching it
+to one of the fourteen is still one click. A structure no family fits is laid
+out by the page itself.
 
 ## Illustrating a long text
 
@@ -166,7 +128,7 @@ comparison sub-points under each option. The same dialog switches the boxes
 between **Tinted**, **Filled** and **Outline**. **Undo** takes any change back.
 
 To change the words, edit the screen as usual: a sentence in the composer ("add a
-step after testing", "make it a timeline") rewrites the content like any other
+step after testing", "make it a pyramid") rewrites the content like any other
 edit, or **Fill…** changes a value without a model.
 
 ## Compositions
@@ -178,7 +140,8 @@ bento — changes what the page looks like without changing a word.
 :::
 
 Seven families have several **compositions**, the first being the one they
-always had:
+always had. All seven are among the families no longer offered (see above): the
+compositions stay for the screens that use them.
 
 | Family | Compositions |
 |---|---|

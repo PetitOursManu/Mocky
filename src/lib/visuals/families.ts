@@ -114,7 +114,7 @@ export function visualAskedSection(page: string | null | undefined): string {
   return VISUAL_ASKED_SECTION.replace('At most one <Visual> per page', visualsPerPageRule(page))
 }
 
-export const VISUAL_ASKED_SECTION = `DIAGRAMS: the request asks for its information to be SHOWN as diagrams. The facts it gives — a programme, dates and times, steps, figures, prices, a comparison — are the diagrams' content: put them in the \`doc\` of a <Visual> and do NOT also write them out as text elsewhere on the page. A diagram never repeats what the page already says (a headline, a slogan, the price block), and never stands in for content it does not have: draw one only for information that has a structure (a sequence, parts of a whole, figures to compare, a timeline); what has none stays in the page's own layout. Draw each with the <Visual> component (a family from its card), never boxes, arrows, SVG or a chart of your own (its \`decor\` attribute is the one place for ornaments you draw yourself), and give it a real share of the page — about a third of its height or more, never a strip at the foot — because a diagram that is short of room drops its details first. Pass the page's own colours (\`colors\`, \`ink\`, \`ground\`). At most one <Visual> per page; the rest of the page keeps its own design.`
+export const VISUAL_ASKED_SECTION = `DIAGRAMS: the request asks for its information to be SHOWN as diagrams. The facts it gives — a programme, dates and times, steps, figures, prices, a comparison — are the diagrams' content: put them in the \`doc\` of a <Visual> and do NOT also write them out as text elsewhere on the page. A diagram never repeats what the page already says (a headline, a slogan, the price block), and never stands in for content it does not have: draw one only for information that has a structure (a sequence, parts of a whole, figures to compare, a timeline); what has none stays in the page's own layout, and so does a structure no family of the card fits. Draw each with the <Visual> component (a family from its card), never boxes, arrows, SVG or a chart of your own (its \`decor\` attribute is the one place for ornaments you draw yourself), and give it a real share of the page — about a third of its height or more, never a strip at the foot — because a diagram that is short of room drops its details first. Pass the page's own colours (\`colors\`, \`ink\`, \`ground\`). At most one <Visual> per page; the rest of the page keeps its own design.`
 
 export const VISUAL_FAMILIES = [
   'steps',
@@ -217,8 +217,8 @@ export function isVisualMotion(v: unknown): v is VisualMotion {
  * corners: what matters is written on the element, not hoped for.
  */
 export const VISUAL_CREATIVE_SECTION = `CREATIVE DIAGRAMS — this project is in Creative mode, so a diagram must not look like an office-software chart:
-- Among the families the content allows, pick the most expressive one: a road for a plan (roadmap), a staircase or a snake for steps that climb or wind, a funnel, a pyramid or an onion for levels, a hub or a mind map for parts around a centre, a pictogram, a radar or big key figures for numbers — a plain row of boxes (steps), bars, columns or a checklist only when nothing else fits.
-- Never the flat look: set \`look\` to "block" (boxes with faces, columns as cylinders, a road with pins), "raised", "gradient", "glass" (on a dark ground), "neon" (on a dark ground), "editorial", "sketch", "brutal", "riso", "paper", "blueprint" or "chalk" (these two bring their own ground), whichever suits the direction and the subject — a magazine page is editorial, a workshop sketched, a concert riso, a tech brand brutal — and \`variant\` "solid" for strong colour fields.
+- Among the families the content allows, pick the most expressive one: a winding road or a switchback for a plan, a mountain for a climb, a spiral for what grows in turns, an iceberg, a target, an onion or a pyramid for levels, a puzzle or a Venn for parts that combine.
+- Never the flat look: set \`look\` to "block" (boxes with faces, a road with pins), "raised", "gradient", "glass" (on a dark ground), "neon" (on a dark ground), "editorial", "sketch", "brutal", "riso", "paper", "blueprint" or "chalk" (these two bring their own ground), whichever suits the direction and the subject — a magazine page is editorial, a workshop sketched, a concert riso, a tech brand brutal — and \`variant\` "solid" for strong colour fields.
 - Give it a \`decor\` that belongs to the page (see the card): a burst behind the highlighted item, hand-drawn marks, a texture, in the palette — sparingly, never under the words.
 - Give it room and scale: it is a centrepiece of the page, not an illustration in a corner.
 - The palette, the typefaces and the figures stay exactly as given: bold in form, never in facts.`
@@ -441,13 +441,13 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   cycle: 'a process that loops back to its start (a feedback loop, a yearly rhythm) — only if the last step really leads to the first',
   timeline: 'dated events or phases (a history, a roadmap): put the date or period in the label — not for an undated process',
   funnel: 'a stage-by-stage narrowing (a sales funnel, a selection), widest first; values, if the text gives them, must shrink — not for levels of importance (that is a pyramid)',
-  pyramid: 'a hierarchy built from a base (needs, priorities, levels), the TOP item first — not for a narrowing of numbers (that is a funnel)',
+  pyramid: 'a hierarchy built from a base (needs, priorities, levels), the TOP item first — when the levels are nested around a core, use onion',
   comparison: 'two or three options compared point by point: each item is an option, its children are its points — with many points on the same criteria, a comparison-table reads better',
   'pros-cons': 'exactly two columns, advantages then drawbacks: the first item is the pros, the second the cons, the points are children',
   matrix: 'a 2×2 grid (priorities, positioning): exactly four items in reading order (top-left, top-right, bottom-left, bottom-right) and the two axes in `axes` — to place many things on two axes, use quadrant-chart',
   hub: 'one central idea and the parts around it (pillars, components, stakeholders): mark the centre `emphasis`, or it is the title — when the parts have sub-points of their own, use mindmap',
   mindmap: 'a topic split into branches with sub-points: the title is the centre, each item a branch, its children the sub-points — when the links between notions have names, use concept-map',
-  flow: 'a flowchart with branches or merges: give `relations` between item indexes, with a short label for a decision path — for yes/no questions down to outcomes, use decision-tree',
+  flow: 'a flowchart with branches or merges: give `relations` between item indexes, with a short label for a decision path ("Oui", "Non") — for a journey with no branches, use winding-road',
   stats: 'a few key figures, each item a number with its unit and what it measures — only figures the text states — when ONE figure is the point, use hero-stat; to compare the figures with each other, use bars',
   bars: 'quantities to compare (a ranking, a breakdown): every item a value in the same unit — not for a trend over time (line or columns) nor for shares of a whole (donut)',
   donut: 'shares of a whole (a budget, a mix): every item a part, in the same unit — with many parts of very different sizes, use treemap',
@@ -461,7 +461,7 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   staircase: 'a progression that climbs (maturity levels, a career, growing stakes), lowest step first — when the last stage is a summit reached, mountain says it more strongly',
   converging: 'several causes, inputs or contributions that lead to ONE result: the result is the item marked `emphasis` (or the last) — when the quantities matter, use sankey',
   diverging: 'ONE source that leads to several outcomes or uses: the source is the item marked `emphasis` (or the first) — when the quantities matter, use sankey',
-  equation: 'a few ingredients that add up to a result (A + B + C = D): the result is the last item — when the parts have amounts, use donut or waterfall',
+  equation: 'a few ingredients that add up to a result (A + B + C = D): the result is the last item — when the pieces fit together with no result of their own, use puzzle',
   'decision-tree': 'questions answered yes or no that lead to outcomes: the first item is the first question, `relations` go from a question to its answers with the answer ("Oui", "Non") as label',
   'user-journey': 'a customer or user journey: each stage an item, with `y` how it feels from −2 (bad) to 2 (good) — judged from the text, not a figure',
   fishbone: 'the causes of one problem (an Ishikawa diagram): the problem is the item marked `emphasis` (or the title), each other item a category of causes with the causes as children',
@@ -471,7 +471,7 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   'force-field': 'forces for and against a change: exactly two items, the driving forces then the restraining ones, each force a child',
   'quadrant-chart': 'things placed on two axes (impact/effort, price/quality, power/interest): each item with `x` and `y` from 0 to 10, the two axes in `axes`, the four zones in `quadrants` (top-left, top-right, bottom-left, bottom-right)',
   'comparison-table': 'options compared on several criteria in a grid: each item an option, `criteria` the rows, each option\'s children its cells in that order ("Oui", "Non" or a short value)',
-  radar: 'a profile scored on several axes (skills, a product on five criteria): every item an axis with a value in the same unit — to compare separate quantities, use bars',
+  radar: 'a profile scored on several axes (skills, a product on five criteria): every item an axis with a value in the same unit — to place things on two axes, use quadrant-chart',
   columns: 'quantities over a few periods or categories, as vertical columns: every item a value in the same unit — not for a long series (that is a line)',
   line: 'a trend over time (months, years): every item a period with a value in the same unit, in order — with only two moments per series, use slope',
   progress: 'rates or completion (goals reached, scores): every item a value, a percentage when the unit is "%" — against a target that is not 100 %, use bullet; one rate set large, use gauge',
@@ -503,28 +503,45 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
 }
 
 /**
- * The families grouped by what the TEXT DOES — the model's card lists them so,
- * and asks for the intent first. Asked to pick among sixty names in one list,
- * a model takes the general ones it knows (steps, stats, bars) whatever the
- * text; asked "what does this text do" first, it has a dozen to choose from,
- * the specific ones first. Every family is in exactly one group
- * (families.test.ts holds it). Decided in plans/visuels.md, lot 10.
+ * The families a model is no longer OFFERED. Decided with the user on
+ * 2026-11-29, family by family on a page of the whole gallery: "too simple,
+ * not beautiful enough" — the rows of boxes, the spreadsheet charts. Fourteen
+ * stay. A retired family is out of the card, of the MCP list and of the
+ * "Visual…" switcher, and nothing else: its layout stays in `snippets/Visual.ts`,
+ * because a screen drawn with one before this must still draw (a version, a
+ * template, a review link all carry its code). The words that named one in a
+ * prompt went with it, or a model told "a timeline for dates" writes one anyway.
  */
-export const VISUAL_INTENTS: readonly (readonly [string, readonly VisualFamily[]])[] = [
-  ['one figure or a few that make a point', ['hero-stat', 'quote-stat', 'gauge', 'pictogram', 'stats']],
-  ['quantities to compare', ['bullet', 'radar', 'bubbles', 'progress', 'columns', 'bars']],
-  ['how something changed', ['slope', 'waterfall', 'line', 'before-after']],
-  ['the parts of a whole', ['donut', 'treemap', 'equation', 'puzzle']],
-  ['a flow, a narrowing, causes and effects', ['sankey', 'funnel', 'hourglass', 'converging', 'diverging']],
-  ['a process, in order', ['swimlane', 'decision-tree', 'flow', 'cycle', 'spiral', 'mountain', 'staircase', 'user-journey', 'snake', 'steps']],
-  ['time, dates and plans', ['gantt', 'roadmap', 'winding-road', 'switchback', 'timeline']],
-  ['a structure or a hierarchy', ['fishbone', 'iceberg', 'target', 'onion', 'pyramid', 'tree', 'layers', 'concept-map', 'mindmap', 'hub']],
-  ['options to compare or a decision', ['swot', 'force-field', 'pros-cons', 'quadrant-chart', 'matrix', 'heatmap', 'venn', 'comparison-table', 'comparison']],
-  ['a list of points', ['kanban', 'big-list', 'zigzag', 'checklist', 'card-grid']],
+export const VISUAL_RETIRED: readonly VisualFamily[] = [
+  'steps', 'cycle', 'timeline', 'snake', 'staircase', 'roadmap', 'gantt', 'decision-tree', 'user-journey',
+  'tree', 'layers', 'hub', 'mindmap', 'concept-map', 'card-grid', 'zigzag', 'checklist', 'kanban',
+  'comparison', 'pros-cons', 'comparison-table', 'before-after', 'matrix', 'swot', 'force-field',
+  'converging', 'diverging', 'fishbone', 'stats', 'bars', 'columns', 'line', 'donut', 'treemap',
+  'progress', 'pictogram', 'funnel', 'hero-stat', 'quote-stat', 'big-list', 'waterfall', 'slope',
+  'bullet', 'gauge', 'bubbles', 'sankey', 'swimlane', 'hourglass', 'heatmap',
 ]
 
-/** The general families: the card asks for them only when nothing more specific fits. */
-export const VISUAL_GENERAL_FAMILIES: readonly VisualFamily[] = ['steps', 'stats', 'bars', 'card-grid', 'checklist']
+/** The families the model, an assistant and the switcher are offered, in catalogue order. */
+export const VISUAL_OFFERED: readonly VisualFamily[] = VISUAL_FAMILIES.filter((f) => !VISUAL_RETIRED.includes(f))
+
+export function isOfferedFamily(v: unknown): v is VisualFamily {
+  return typeof v === 'string' && (VISUAL_OFFERED as readonly string[]).includes(v)
+}
+
+/**
+ * The OFFERED families grouped by what the TEXT DOES — the model's card lists
+ * them so, and asks for the intent first. Asked to pick among sixty names in one
+ * list, a model took the general ones it knew (steps, stats, bars) whatever the
+ * text; asked "what does this text do" first, it reads the specific ones first.
+ * Every offered family is in exactly one group (families.test.ts holds it).
+ * Decided in plans/visuels.md, lot 10; regrouped when the catalogue shrank.
+ */
+export const VISUAL_INTENTS: readonly (readonly [string, readonly VisualFamily[]])[] = [
+  ['a process, a journey or a progression', ['flow', 'mountain', 'spiral', 'switchback', 'winding-road']],
+  ['levels, layers or a hierarchy', ['iceberg', 'target', 'onion', 'pyramid']],
+  ['parts that combine or overlap', ['equation', 'puzzle', 'venn']],
+  ['things placed or scored on axes', ['quadrant-chart', 'radar']],
+]
 
 export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans' | 'froms' | 'totals' | 'flows' | 'lanes'
 

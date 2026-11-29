@@ -266,7 +266,7 @@ export const SCREEN_THEMES: readonly ScreenTheme[] = [
 - A table of contents or reading-progress indicator on wide screens.
 - Share actions, tags, an author bio card, and 3 related articles as cards.
 - The writing is specific to the topic requested; no lorem ipsum anywhere.
-- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box instead of laying the boxes out yourself — up to three per page, one for each body of information with its own structure, never two of the same family side by side, each given at least a quarter of the page's height.`,
+- Where the content IS a journey or a process, levels or a hierarchy, parts that combine or overlap, or things placed on two axes, draw that part with a <Visual> sized by its own box instead of laying the boxes out yourself — up to three per page, one for each body of information with its own structure, never two of the same family side by side, each given at least a quarter of the page's height.`,
   },
   {
     id: 'portfolio',
@@ -325,17 +325,17 @@ export const SCREEN_THEMES: readonly ScreenTheme[] = [
 - A conclusions or recommendations page as a numbered list, and an optional appendix or methodology note.
 - Figures consistent from one page to the next — the summary quotes what the charts show — and realistic for the subject; never placeholders.
 - Usually four to eight pages, each composed on its own and never overfilled.
-- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box instead of laying the boxes out yourself — up to three per page, one for each body of information with its own structure, never two of the same family side by side, each given at least a quarter of the page's height.`,
+- Where the content IS a journey or a process, levels or a hierarchy, parts that combine or overlap, or things placed on two axes, draw that part with a <Visual> sized by its own box instead of laying the boxes out yourself — up to three per page, one for each body of information with its own structure, never two of the same family side by side, each given at least a quarter of the page's height.`,
   },
   {
     id: 'visual',
     icon: 'branch',
     name: 'visual / infographic from a text',
     document: { page: 'slides', formats: ['slides', 'social-landscape', 'social-square', 'social-portrait', 'a4-landscape', 'a4'] },
-    brief: `A VISUAL: the request's text turned into ONE diagram that makes its structure obvious at a glance — a process, a cycle, a timeline, a comparison, a hierarchy, key figures or a chart.
+    brief: `A VISUAL: the request's text turned into ONE diagram that makes its structure obvious at a glance — a journey, a process, levels, parts that combine, a position on two axes.
 - ONE <Page>, and the page IS the visual: a <Visual> fills it inside the page's margin (a flex column, the visual in a \`flex-1 min-h-0\` box with \`className="w-full h-full"\`). Nothing else on the page but, at most, a small wordmark or credit line in a corner.
 - Never draw the diagram yourself — no boxes, arrows, SVG or chart of your own: the <Visual> component draws it from its \`doc\`.
-- Read the text for its STRUCTURE first, then choose the family: steps for an ordered how-to, cycle only when the end leads back to the start, timeline for dates, comparison or pros-cons for options, hub or mind map for a topic and its parts, stats or a chart only for figures the text gives.
+- Read the text for its STRUCTURE first, then choose the family whose picture says it: a winding road or a switchback for dated stages, a mountain for a climb to a goal, a flowchart for branches, a spiral for what grows in turns, an iceberg, a target, an onion or a pyramid for levels, a puzzle, an equation or a Venn for parts, a quadrant chart or a radar for positions and scores.
 - The visual's title says the point in a few words; the subtitle, when useful, the one sentence that frames it. Labels are short (a few words), details one short sentence; drop what the text does not say rather than pad.
 - Figures: a \`value\` only when the text states that very number. Never invent, round, total or convert one.
 - Offer two or three \`alternatives\` the same content would also suit.
@@ -355,7 +355,7 @@ export const SCREEN_THEMES: readonly ScreenTheme[] = [
 - A reference table (parameters, options, shortcuts or specifications) with a header row.
 - A running header with the document's title and a footer with the version and the page number on every page after the first.
 - Accurate, specific content for the subject requested; no lorem ipsum.
-- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box instead of laying the boxes out yourself — up to three per page, one for each body of information with its own structure, never two of the same family side by side, each given at least a quarter of the page's height.`,
+- Where the content IS a journey or a process, levels or a hierarchy, parts that combine or overlap, or things placed on two axes, draw that part with a <Visual> sized by its own box instead of laying the boxes out yourself — up to three per page, one for each body of information with its own structure, never two of the same family side by side, each given at least a quarter of the page's height.`,
   },
   {
     id: 'resume',
@@ -465,7 +465,7 @@ export const SCREEN_THEMES: readonly ScreenTheme[] = [
 - A call to action as words ("link in bio", "save this post", "swipe") — never a web button.
 - Bright, contrasted and graphic: nothing thin or pale that vanishes on a small screen; no fillable fields.
 - Real copy for the subject requested, never placeholders.
-- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box (at most one per page) instead of laying the boxes out yourself.`,
+- Where the content IS a journey or a process, levels or a hierarchy, parts that combine or overlap, or things placed on two axes, draw that part with a <Visual> sized by its own box (at most one per page) instead of laying the boxes out yourself.`,
   },
   {
     id: 'facebook',
@@ -478,7 +478,7 @@ export const SCREEN_THEMES: readonly ScreenTheme[] = [
 - The organisation's name or a logo slot as a wordmark, and a call to action as words ("book now", "learn more", a date or a place) — never a web button.
 - Warm, legible and simple, with little text: the post's own text carries the detail. No fillable fields.
 - Real copy for the subject requested, never placeholders.
-- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box (at most one per page) instead of laying the boxes out yourself.`,
+- Where the content IS a journey or a process, levels or a hierarchy, parts that combine or overlap, or things placed on two axes, draw that part with a <Visual> sized by its own box (at most one per page) instead of laying the boxes out yourself.`,
   },
   {
     id: 'linkedin',
@@ -492,7 +492,7 @@ export const SCREEN_THEMES: readonly ScreenTheme[] = [
 - A call to action as words ("follow for more", "tell me in the comments", a URL) — never a web button.
 - Credible and uncluttered: data drawn as a simple chart or a large number rather than a paragraph. No fillable fields.
 - Real, specific content for the subject requested, never placeholders.
-- Where the content IS a process, a cycle, a timeline, a comparison, a hierarchy or a few key figures, draw that part with a <Visual> sized by its own box (at most one per page) instead of laying the boxes out yourself.`,
+- Where the content IS a journey or a process, levels or a hierarchy, parts that combine or overlap, or things placed on two axes, draw that part with a <Visual> sized by its own box (at most one per page) instead of laying the boxes out yourself.`,
   },
   {
     id: 'app-store',

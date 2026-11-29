@@ -9,13 +9,13 @@ export const VISUAL_FAMILY_USES = {
   cycle: 'a process that loops back to its start (a feedback loop, a yearly rhythm) — only if the last step really leads to the first',
   timeline: 'dated events or phases (a history, a roadmap): put the date or period in the label — not for an undated process',
   funnel: 'a stage-by-stage narrowing (a sales funnel, a selection), widest first; values, if the text gives them, must shrink — not for levels of importance (that is a pyramid)',
-  pyramid: 'a hierarchy built from a base (needs, priorities, levels), the TOP item first — not for a narrowing of numbers (that is a funnel)',
+  pyramid: 'a hierarchy built from a base (needs, priorities, levels), the TOP item first — when the levels are nested around a core, use onion',
   comparison: 'two or three options compared point by point: each item is an option, its children are its points — with many points on the same criteria, a comparison-table reads better',
   'pros-cons': 'exactly two columns, advantages then drawbacks: the first item is the pros, the second the cons, the points are children',
   matrix: 'a 2×2 grid (priorities, positioning): exactly four items in reading order (top-left, top-right, bottom-left, bottom-right) and the two axes in `axes` — to place many things on two axes, use quadrant-chart',
   hub: 'one central idea and the parts around it (pillars, components, stakeholders): mark the centre `emphasis`, or it is the title — when the parts have sub-points of their own, use mindmap',
   mindmap: 'a topic split into branches with sub-points: the title is the centre, each item a branch, its children the sub-points — when the links between notions have names, use concept-map',
-  flow: 'a flowchart with branches or merges: give `relations` between item indexes, with a short label for a decision path — for yes/no questions down to outcomes, use decision-tree',
+  flow: 'a flowchart with branches or merges: give `relations` between item indexes, with a short label for a decision path ("Oui", "Non") — for a journey with no branches, use winding-road',
   stats: 'a few key figures, each item a number with its unit and what it measures — only figures the text states — when ONE figure is the point, use hero-stat; to compare the figures with each other, use bars',
   bars: 'quantities to compare (a ranking, a breakdown): every item a value in the same unit — not for a trend over time (line or columns) nor for shares of a whole (donut)',
   donut: 'shares of a whole (a budget, a mix): every item a part, in the same unit — with many parts of very different sizes, use treemap',
@@ -29,7 +29,7 @@ export const VISUAL_FAMILY_USES = {
   staircase: 'a progression that climbs (maturity levels, a career, growing stakes), lowest step first — when the last stage is a summit reached, mountain says it more strongly',
   converging: 'several causes, inputs or contributions that lead to ONE result: the result is the item marked `emphasis` (or the last) — when the quantities matter, use sankey',
   diverging: 'ONE source that leads to several outcomes or uses: the source is the item marked `emphasis` (or the first) — when the quantities matter, use sankey',
-  equation: 'a few ingredients that add up to a result (A + B + C = D): the result is the last item — when the parts have amounts, use donut or waterfall',
+  equation: 'a few ingredients that add up to a result (A + B + C = D): the result is the last item — when the pieces fit together with no result of their own, use puzzle',
   'decision-tree': 'questions answered yes or no that lead to outcomes: the first item is the first question, `relations` go from a question to its answers with the answer ("Oui", "Non") as label',
   'user-journey': 'a customer or user journey: each stage an item, with `y` how it feels from −2 (bad) to 2 (good) — judged from the text, not a figure',
   fishbone: 'the causes of one problem (an Ishikawa diagram): the problem is the item marked `emphasis` (or the title), each other item a category of causes with the causes as children',
@@ -39,7 +39,7 @@ export const VISUAL_FAMILY_USES = {
   'force-field': 'forces for and against a change: exactly two items, the driving forces then the restraining ones, each force a child',
   'quadrant-chart': 'things placed on two axes (impact/effort, price/quality, power/interest): each item with `x` and `y` from 0 to 10, the two axes in `axes`, the four zones in `quadrants` (top-left, top-right, bottom-left, bottom-right)',
   'comparison-table': 'options compared on several criteria in a grid: each item an option, `criteria` the rows, each option\'s children its cells in that order ("Oui", "Non" or a short value)',
-  radar: 'a profile scored on several axes (skills, a product on five criteria): every item an axis with a value in the same unit — to compare separate quantities, use bars',
+  radar: 'a profile scored on several axes (skills, a product on five criteria): every item an axis with a value in the same unit — to place things on two axes, use quadrant-chart',
   columns: 'quantities over a few periods or categories, as vertical columns: every item a value in the same unit — not for a long series (that is a line)',
   line: 'a trend over time (months, years): every item a period with a value in the same unit, in order — with only two moments per series, use slope',
   progress: 'rates or completion (goals reached, scores): every item a value, a percentage when the unit is "%" — against a target that is not 100 %, use bullet; one rate set large, use gauge',
@@ -71,6 +71,23 @@ export const VISUAL_FAMILY_USES = {
 }
 
 export const VISUAL_FAMILY_IDS = Object.keys(VISUAL_FAMILY_USES)
+
+/**
+ * The families no longer offered (VISUAL_RETIRED in families.ts, decided with
+ * the user on 2026-11-29): an assistant may not ask for one, and the list does
+ * not name it. Screens drawn with one keep drawing — that is the frame's code.
+ */
+export const VISUAL_RETIRED = [] = [
+  'steps', 'cycle', 'timeline', 'snake', 'staircase', 'roadmap', 'gantt', 'decision-tree', 'user-journey',
+  'tree', 'layers', 'hub', 'mindmap', 'concept-map', 'card-grid', 'zigzag', 'checklist', 'kanban',
+  'comparison', 'pros-cons', 'comparison-table', 'before-after', 'matrix', 'swot', 'force-field',
+  'converging', 'diverging', 'fishbone', 'stats', 'bars', 'columns', 'line', 'donut', 'treemap',
+  'progress', 'pictogram', 'funnel', 'hero-stat', 'quote-stat', 'big-list', 'waterfall', 'slope',
+  'bullet', 'gauge', 'bubbles', 'sankey', 'swimlane', 'hourglass', 'heatmap',
+]
+
+/** The families an assistant is offered, in catalogue order. */
+export const VISUAL_OFFERED_IDS = VISUAL_FAMILY_IDS.filter((id) => !VISUAL_RETIRED.includes(id))
 
 /** The sizes a visual is made at — the Visual type's own formats in screenThemes.ts. */
 export const VISUAL_FORMATS = ['slides', 'social-landscape', 'social-square', 'social-portrait', 'a4-landscape', 'a4']

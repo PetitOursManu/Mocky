@@ -85,11 +85,13 @@ function DonutChart(props) {
     segments.push({ dash: len + ' ' + (circ - len), offset: offset - acc, color: color, label: d.label, value: d.value, frac: frac });
     acc += len;
   });
-  return React.createElement('div', { className: 'flex items-center gap-4' },
+  // The layout is inline, not Tailwind: a page whose runtime has not applied its
+  // classes yet (or a gallery with none) laid the total over the legend.
+  return React.createElement('div', { className: 'flex items-center gap-4', style: { display: 'flex', alignItems: 'center', gap: 16 } },
     // Ring in a relative box; the center total is an HTML overlay so it is
     // perfectly centered regardless of the SVG's -90deg rotation (a rotated
     // <text> with transform-origin was misaligned).
-    React.createElement('div', { className: 'relative', style: { width: size, height: size } },
+    React.createElement('div', { className: 'relative', style: { position: 'relative', width: size, height: size, flex: 'none' } },
       React.createElement('svg', { width: size, height: size, viewBox: '0 0 100 100', style: { transform: 'rotate(-90deg)' } },
         segments.map(function(s, i) {
           return React.createElement('circle', {
@@ -98,12 +100,12 @@ function DonutChart(props) {
           });
         })
       ),
-      React.createElement('div', { className: 'absolute inset-0 flex items-center justify-center font-bold', style: { color: 'currentColor', fontSize: Math.round(size * 0.16) } }, total)
+      React.createElement('div', { className: 'absolute inset-0 flex items-center justify-center font-bold', style: { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: 'currentColor', fontSize: Math.round(size * 0.16) } }, total)
     ),
-    React.createElement('div', { className: 'flex flex-col gap-1 text-xs' },
+    React.createElement('div', { className: 'flex flex-col gap-1 text-xs', style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 } },
       data.map(function(d, i) {
         var color = d.color || colors[i % colors.length];
-        return React.createElement('div', { key: i, className: 'flex items-center gap-2' },
+        return React.createElement('div', { key: i, className: 'flex items-center gap-2', style: { display: 'flex', alignItems: 'center', gap: 8 } },
           React.createElement('span', { style: { width: '8px', height: '8px', borderRadius: '50%', background: color, display: 'inline-block' } }),
           React.createElement('span', null, d.label),
           React.createElement('span', { style: { opacity: 0.5 } }, Math.round((d.value / total) * 100) + '%')

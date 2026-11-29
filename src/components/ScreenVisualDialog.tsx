@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { visualLayoutsFor, VISUAL_FAMILIES, VISUAL_LOOKS, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
+import { isOfferedFamily, visualLayoutsFor, VISUAL_FAMILIES, VISUAL_OFFERED, VISUAL_LOOKS, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
 import { themeDocumentFormats } from '../lib/screenThemes'
 import type { PageFormatId } from '../lib/pageFormats'
 import { changeScreenVisual, dropVisualDecor, findScreenVisuals, setVisualEmphasis, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
@@ -222,9 +222,11 @@ export default function ScreenVisualDialog({
 
       {visuals?.map((v) => {
         const current = v.family
-        const suggested = v.alternatives.filter((f) => f !== current)
+        // A retired family (families.ts, VISUAL_RETIRED) is shown only while it is
+        // the screen's own: switching away from it is fine, switching to it is not.
+        const suggested = v.alternatives.filter((f) => f !== current && isOfferedFamily(f))
         const order = [...(current && VISUAL_FAMILIES.includes(current as VisualFamily) ? [current as VisualFamily] : []), ...suggested]
-        const others = VISUAL_FAMILIES.filter((f) => !order.includes(f))
+        const others = VISUAL_OFFERED.filter((f) => !order.includes(f))
         const tile = (f: VisualFamily) => {
           const refusal = v.doc ? familyRefusal(f, v.doc) : null
           const isCurrent = f === current

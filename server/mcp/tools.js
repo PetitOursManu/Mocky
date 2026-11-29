@@ -58,7 +58,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { registerPrompts } from './prompts.js'
 import { parseProjects } from '../merge.js'
-import { VISUAL_FAMILY_IDS, VISUAL_FAMILY_USES, VISUAL_FORMATS } from './visual-families.js'
+import { VISUAL_FAMILY_USES, VISUAL_FORMATS, VISUAL_OFFERED_IDS } from './visual-families.js'
 import { SCREEN_TYPES, PAGE_FORMATS, FOLDS, CAMPAIGN_FORMATS, PUBLICATION_KINDS, inferPageFormat } from './screen-types.js'
 import { buildGuide } from './guide.js'
 import { gateTools, levelOf, READ_TOOLS } from './levels.js'
@@ -1144,13 +1144,13 @@ export function buildMcpServer(deps) {
     {
       title: 'Turn a text into a visual (diagram) in a new Mocky project',
       description:
-        'Makes ONE visual of a text — its ideas as steps, a cycle, a timeline, a comparison, a hub, a mind map, a flowchart, key figures, a chart, a Venn, a SWOT, a tree… — in a NEW project, and returns a picture and a link. ' +
+        'Makes ONE visual of a text — its ideas as a winding road, a mountain to climb, a flowchart, a spiral, an iceberg, a target, a pyramid, layers of an onion, a puzzle, an equation, a Venn, a quadrant chart or a radar — in a NEW project, and returns a picture and a link. ' +
         'Pass the person\'s text itself, not a summary: the figures it shows must be in it (a figure the text does not give is removed). ' +
-        'family only when the person asked for a shape ("as a timeline"); otherwise Mocky picks it and offers others that switch without a new generation. ' +
+        'family only when the person asked for a shape ("as a pyramid"); otherwise Mocky picks it and offers others that switch without a new generation. ' +
         'For an existing project, use add_screen with screen_type "visual". Same waiting as create_design.',
       inputSchema: {
         text: z.string().min(20).max(12000).describe('The text to draw, as the person wrote it.'),
-        family: z.enum(VISUAL_FAMILY_IDS).optional().describe('The shape the person asked for; list_visual_families says what each is for.'),
+        family: z.enum(VISUAL_OFFERED_IDS).optional().describe('The shape the person asked for; list_visual_families says what each is for.'),
         page_format: z.enum(VISUAL_FORMATS).optional().describe('The size: slides (16:9, the default), social-landscape, social-square, social-portrait, a4-landscape or a4.'),
         project_name: z.string().max(120).optional().describe('A short name for the new project.'),
         screen_name: designFields.screen_name,
@@ -1186,7 +1186,7 @@ export function buildMcpServer(deps) {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async () => {
-      const families = VISUAL_FAMILY_IDS.map((id) => ({ id, use: VISUAL_FAMILY_USES[id] }))
+      const families = VISUAL_OFFERED_IDS.map((id) => ({ id, use: VISUAL_FAMILY_USES[id] }))
       return {
         content: [text(families.map((f) => `- ${f.id}: ${f.use}`).join('\n'))],
         structuredContent: { families, formats: VISUAL_FORMATS },

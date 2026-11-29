@@ -357,7 +357,7 @@ a rule.
 | \`update_template\` | Write that project back into its template. |
 | \`create_campaign\` | One brief made into several formats (poster, flyer, posts, story), in a new project. |
 | \`create_publication\` | A magazine or a book: four pages (covers and two inside pages) under one art direction, in a new project; \`add_screen\` then adds pages one at a time. |
-| \`create_visual\` | A text made into ONE visual (a diagram: steps, timeline, comparison, key figures, chart…), in a new project. Pass the text itself. |
+| \`create_visual\` | A text made into ONE visual (a diagram: a winding road, a mountain, a pyramid, an iceberg, a Venn, a radar…), in a new project. Pass the text itself. |
 | \`list_visual_families\` | The shapes a visual can take, to pass \`family\` when the person asked for one. |
 | \`get_design\` | To wait for a design that is still running. |
 | \`get_screenshot\` | A picture of a screen that already exists. |
