@@ -89,17 +89,16 @@ afterAll(async () => {
 })
 
 describe('Libre access', () => {
-  it('is closed to everyone at first, the administrator included', async () => {
-    expect((await admin('GET', '/api/me')).json.user.libre).toBe(false)
-    expect((await other('GET', '/api/me')).json.user.libre).toBe(false)
+  it("is every account's since 2026-11-29, with no list at all", async () => {
+    expect((await admin('GET', '/api/me')).json.user.libre).toBe(true)
+    expect((await other('GET', '/api/me')).json.user.libre).toBe(true)
     expect((await admin('GET', '/api/admin/config')).json.libre).toEqual({ access: { mode: 'allowlist', userIds: [] } })
   })
 
-  it('opens for the accounts the administrator names, and only them', async () => {
+  it('still stores a scope an older Admin page sends, and it no longer closes anything', async () => {
     const saved = await admin('PUT', '/api/admin/config', { libre: { access: { mode: 'allowlist', userIds: [adminId] } } })
     expect(saved.json.libre.access).toEqual({ mode: 'allowlist', userIds: [adminId] })
-    expect((await admin('GET', '/api/me')).json.user.libre).toBe(true)
-    expect((await other('GET', '/api/me')).json.user.libre).toBe(false)
+    expect((await other('GET', '/api/me')).json.user.libre).toBe(true)
   })
 
   it('records how many accounts, never which', async () => {
@@ -114,7 +113,6 @@ describe('Libre access', () => {
     await admin('PUT', '/api/admin/config', { libre: { access: { mode: 'open-sesame' } } })
     expect((await admin('GET', '/api/admin/config')).json.libre.access.userIds).toEqual([adminId])
     expect((await other('PUT', '/api/admin/config', { libre: { access: { mode: 'all' } } })).status).toBe(403)
-    expect((await other('GET', '/api/me')).json.user.libre).toBe(false)
   })
 
   it('opens to every account with "all"', async () => {
@@ -127,9 +125,8 @@ describe('Libre access', () => {
 describe('native capture (phase 4)', () => {
   const screen = { code: 'export default function App(){ return <div>x</div> }', caps: ['icons', 'libre'], w: 1440, h: 900 }
 
-  it('is refused to an account off the list, and for a screen that is not Libre', async () => {
-    await admin('PUT', '/api/admin/config', { libre: { access: { mode: 'allowlist', userIds: [adminId] } } })
-    expect((await other('POST', '/api/capture/native', screen)).status).toBe(403)
+  it('is refused for a screen that is not Libre, and to nobody signed in', async () => {
+    expect((await fetch(`${base}/api/capture/native`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(screen) })).status).toBe(401)
     expect((await admin('POST', '/api/capture/native', { ...screen, caps: ['icons'] })).status).toBe(400)
     expect((await admin('POST', '/api/capture/native', { ...screen, w: 50 })).status).toBe(400)
   })

@@ -1360,8 +1360,12 @@ Three things that will bite you:
 
 The model writes its own `<style>`, keyframes, SVG and canvas (ADR 002,
 `plans/liberte-creative.md`, invariants L1–L5, user doc `docs/libre.md`).
-`src/lib/libre.ts` holds all of it; access is `server/libre.js`, a closed list.
-Three things:
+`src/lib/libre.ts` holds all of it. Since 2026-11-29 it is EVERY account's,
+always (the user's rule: every feature a model drives lets it create what it
+wants, if it wants): `libreAllowed` answers yes to any signed-in account, there
+is no Admin list and no composer switch, and the kits are shortcuts
+(`LIBRE_SECTION`). Motion Ultra's "no free `<style>`" sentence is dropped by
+that section, as before. Three things:
 
 1. **Libre is a CAPABILITY, `LIBRE_CAP`**, with no snippet: forced by
    `runNewScreen` when `req.libre`, kept by `Screen.caps`, never inferred

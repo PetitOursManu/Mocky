@@ -1,7 +1,7 @@
 ---
 description: En mode Libre, le modèle écrit ses propres styles, animations, SVG et dessins sur canvas au lieu de choisir dans les catalogues de Mocky. L’aperçu reste isolé de la même façon.
 badge: Nouveau
-source_hash: 9e67878bed89
+source_hash: 5a5cb2c67f62
 ---
 
 # Le mode Libre
@@ -16,15 +16,11 @@ raccourcis.
 
 ## Qui y a accès
 
-Un administrateur décide, dans **Admin → Comptes → Mode Libre**. La liste est
-vide au départ, et un administrateur n’a pas le mode par son seul rôle :
-ajoutez-vous pour l’utiliser. Choisir **Tous les comptes** l’ouvre à tout le
-monde.
-
-Pour un compte de la liste, le mode Libre est **activé par défaut** dans chaque
-projet. L’interrupteur **Libre** du composeur, parmi les aides à la génération,
-le coupe pour un projet. Il vaut pour les nouveaux écrans ; un écran garde la
-façon dont il a été fait.
+**Tous les comptes, toujours** — depuis 2026-11-29. Toute fonctionnalité pilotée
+par un modèle doit le laisser créer ce qu’il veut, s’il le veut : il n’y a plus de
+liste dans l’Admin ni d’interrupteur dans le composeur. Les catalogues restent,
+comme raccourcis que le modèle prend quand ils conviennent. Un écran fait avant
+garde la façon dont il a été fait.
 
 ## Ce qui change
 

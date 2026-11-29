@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { api, type AdminUser, type AuthUser, type FreePlanSettings, type Plan, type VideoAccessScope } from '../../lib/api'
+import { api, type AdminUser, type AuthUser, type FreePlanSettings, type Plan } from '../../lib/api'
 import { Banner, Button, Field, Icon, IconButton, Input, Modal, Select } from '../../ui'
 import { useT } from '../../i18n'
 import UsageReport from '../UsageReport'
 import KosmyBoardSettings from './KosmyBoardSettings'
-import LibreAccessSettings from './LibreAccessSettings'
 import AccountStorageSettings from './AccountStorageSettings'
 import { SectionHead } from './AdminDashboard'
 import { OwnApiBadge, StateMark } from './ActivitySection'
@@ -42,8 +41,6 @@ export default function UsersSection({
   const [freePlan, setFreePlan] = useState<FreePlanSettings | null>(null)
   /** The plan this administrator's own account behaves as; null until the server answered. */
   const [testPlan, setTestPlan] = useState<Plan | null>(null)
-  /** Who has Libre mode, as saved; null until the server answered. */
-  const [libreAccess, setLibreAccess] = useState<VideoAccessScope | null>(null)
   /** The room each account's projects may take, in MB; null until the server answered. */
   const [storageMb, setStorageMb] = useState<number | null>(null)
   const [users, setUsers] = useState<AdminUser[]>([])
@@ -72,7 +69,6 @@ export default function UsersSection({
       setOwnKeys(cfg.ownKeys !== false)
       setFreePlan(cfg.freePlan ?? null)
       setTestPlan(cfg.testPlan ?? 'standard')
-      setLibreAccess(cfg.libre?.access ?? { mode: 'allowlist', userIds: [] })
       setStorageMb(cfg.storage?.perAccountMb ?? null)
       setUsers(list)
     } catch (e) {
@@ -243,17 +239,6 @@ export default function UsersSection({
             />
           )}
 
-          {libreAccess && (
-            <LibreAccessSettings
-              initial={libreAccess}
-              users={users}
-              onAccountChange={onAccountChange}
-              onError={(msg) => {
-                setNotice(null)
-                setError(msg)
-              }}
-            />
-          )}
 
           {storageMb != null && (
             <AccountStorageSettings

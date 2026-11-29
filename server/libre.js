@@ -44,7 +44,23 @@ export function cleanLibreAccess(value) {
   return libreAccess({ libre: { access: value } })
 }
 
-/** Whether `user` has access. Fails closed: no config, no list, no access. */
+/**
+ * Whether `user` has access: every signed-in account, since 2026-11-29.
+ *
+ * The user's decision, in their words: every feature a model drives must let it
+ * create what it wants, if it wants. Libre is exactly that for a page — the kits
+ * become shortcuts, not the only way (`LIBRE_SECTION`) — so the closed list and
+ * the project's switch went, as Creations' and Motion Ultra's did the same day.
+ * The stored scope is still read and cleaned (`libreAccess`, `cleanLibreAccess`):
+ * an older Admin page or a migration may send one, and it must not be refused.
+ * `cfg` stays in the signature for the callers that pass it.
+ */
+// eslint-disable-next-line no-unused-vars
 export function libreAllowed(cfg, user) {
+  return Boolean(user)
+}
+
+/** The closed reading, kept for what still asks it: a stored scope's own answer. */
+export function libreScopeAllows(cfg, user) {
   return scopeAllows(libreAccess(cfg), user)
 }

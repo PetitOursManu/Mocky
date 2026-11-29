@@ -14,13 +14,10 @@ shortcuts.
 
 ## Who has it
 
-An administrator decides, in **Admin → Accounts → Libre mode**. The list starts
-empty, and an administrator does not have the mode by their role alone: add
-yourself to use it. Choosing **Every account** opens it to everyone.
-
-For an account on the list, Libre is **on by default** in every project. The
-**Libre** switch in the composer, under the generation aids, turns it off for one
-project. It applies to new screens; a screen keeps the way it was made.
+**Every account, always** — since 2026-11-29. Every feature a model drives must
+let it create what it wants, if it wants: there is no list in Admin and no switch
+in the composer any more. The catalogues stay, as shortcuts the model uses when
+they fit. A screen made before keeps the way it was made.
 
 ## What changes
 

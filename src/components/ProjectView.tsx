@@ -375,7 +375,6 @@ export default function ProjectView({
   initialFocusScreenId,
   plan = 'standard',
   libreAccess = false,
-  onSetLibre,
 }: {
   project: Project
   onAddScreen: (screen: Omit<Screen, 'x' | 'y'>, opts?: AddScreenOptions) => void
@@ -428,10 +427,8 @@ export default function ProjectView({
   initialFocusScreenId?: string
   /** The account's plan (server/plan.js): on `free`, pictures come from the free libraries only. */
   plan?: Plan
-  /** The account is on the administrator's Libre list (server/libre.js). */
+  /** The server lets this account write beyond the kits — every account since 2026-11-29 (server/libre.js). */
   libreAccess?: boolean
-  /** Switch Libre for this project's new screens (absent = on, lib/libre.ts). */
-  onSetLibre?: (on: boolean) => void
 }) {
   const t = useT()
   const [prompt, setPrompt] = useState('')
@@ -7036,19 +7033,8 @@ export default function ProjectView({
                   title={t(project.creative ? 'workspace.creative.onTitle' : 'workspace.creative.offTitle')}
                 />
               )}
-              {/* Not one of Auto's questions: Libre is the account's and the
-                  project's choice, never a run's (lib/libre.ts). So it stays
-                  visible in Auto, and only for an account on the list. */}
-              {!editing && libreAccess && onSetLibre && (
-                <OptionToggle
-                  icon="code"
-                  label={t('libre.toggle')}
-                  hint={t('libre.hint')}
-                  on={libreOn}
-                  onClick={() => onSetLibre(!libreOn)}
-                  title={t(libreOn ? 'libre.onTitle' : 'libre.offTitle')}
-                />
-              )}
+              {/* No Libre switch since 2026-11-29: the model may always go
+                  beyond the kits, if it wants (server/libre.js). */}
               {(editing || !autoMode) && (
                 <OptionToggle
                   icon="muse"

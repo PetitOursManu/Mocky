@@ -1650,6 +1650,11 @@ asks (`req.libre`), never inferred from code (`forcedOnly`).
 **What it protects.** A mode that trades consistency for variety must not change
 a single screen of an account that did not make the trade.
 
+**Since 2026-11-29 every account makes it** (`libreAllowed` answers yes to any
+signed-in account, and a project's old switch is no longer read): the user chose
+that a model may always go beyond the kits. The door is unchanged — `LIBRE_CAP`,
+asked by the request — so the rule still holds for any screen made without it.
+
 ### L2. The still contract is Mocky's
 
 **The rule.** Every Libre frame — the preview and the capture shell — runs

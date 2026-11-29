@@ -33,9 +33,9 @@ const PAGE = `function App() {
 export default App`
 
 describe('who makes a Libre screen (L1)', () => {
-  it('needs the access AND a project that did not switch it off', () => {
+  it('needs the access the server gives, and no longer reads a project switch', () => {
     expect(libreActive({ libre: true }, {})).toBe(true)
-    expect(libreActive({ libre: true }, { libre: false })).toBe(false)
+    expect(libreActive({ libre: true }, { libre: false })).toBe(true)
     expect(libreActive({ libre: false }, {})).toBe(false)
     expect(libreActive({}, {})).toBe(false)
     expect(libreActive(null, {})).toBe(false)

@@ -75,8 +75,11 @@ export const LIBRE_CAP = 'libre'
  * not switch it off. On by default — the user's choice — so only an explicit
  * `false` turns it off, and an account without access reads nothing (L1).
  */
-export function libreActive(account: { libre?: boolean } | null | undefined, project: Pick<Project, 'libre'>): boolean {
-  return account?.libre === true && project.libre !== false
+export function libreActive(account: { libre?: boolean } | null | undefined, _project: Pick<Project, 'libre'>): boolean {
+  // Every account and every project since 2026-11-29 (server/libre.js says why):
+  // a project's old `libre: false` is no longer read. The account's flag stays
+  // the one door, so a server that answers no still means no.
+  return account?.libre === true
 }
 
 /**

@@ -1,5 +1,5 @@
 ---
-source_hash: d8cd8e26d356
+source_hash: 9c0af5c3f303
 ---
 
 # Invariants
@@ -1779,6 +1779,12 @@ tient cette porte.
 
 **Ce qu’elle protège.** Un mode qui échange de la cohérence contre de la variété
 ne doit changer aucun écran d’un compte qui n’a pas fait cet échange.
+
+**Depuis 2026-11-29 tous les comptes le font** (`libreAllowed` répond oui à tout
+compte connecté, et l’ancien interrupteur d’un projet n’est plus lu) :
+l’utilisateur a choisi qu’un modèle puisse toujours aller au-delà des kits. La
+porte ne change pas — `LIBRE_CAP`, demandée par la requête — et la règle tient
+pour tout écran fait sans elle.
 
 ### L2. Le contrat « figé » est celui de Mocky
 
