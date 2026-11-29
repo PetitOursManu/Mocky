@@ -1,5 +1,5 @@
 ---
-source_hash: 79059e36b341
+source_hash: 27bfaa4db33f
 ---
 
 # Vue d'ensemble de l'architecture
@@ -22,7 +22,7 @@ Le fait le plus structurant du projet :
 | Une direction lue comme une fiche de spécification, et modifiée comme telle | Navigateur | `src/lib/designSpec.ts`, `src/components/DesignSpecSheet.tsx` |
 | Quelle direction gouverne une génération | Navigateur | `src/lib/direction.ts` |
 | Affichage isolé de l'aperçu | Navigateur | `src/components/Preview.tsx`, `lib/capabilities/prelude.ts` |
-| Persistance | `localStorage`, recopié sur le serveur si connecté | `src/lib/project.ts`, `sync.ts`, `merge.ts` |
+| Persistance | Sur le serveur (`PUT /api/data`, fusionné) ; le navigateur ne garde les projets qu'en mémoire, dans l'espace qu'un administrateur alloue à chaque compte (I11) | `src/lib/project.ts`, `sync.ts`, `merge.ts`, `server/account-storage.js` |
 | Comptes, SSO, synchronisation, proxy modèle | Serveur | `server/index.js`, `server/provider-proxy.js` |
 | Utilisation par compte : projets, écrans, disque | Serveur | `server/usage.js` |
 | Cadrage du canevas infini (tout afficher, focus, dernier écran) | Navigateur | `src/lib/framing.ts` |

@@ -11,17 +11,18 @@ features. The page is this setting; the film is made in the Motion Ultra panel
 
 ---
 
-## Turning it on
+## When it runs
 
-In the composer, the **Motion Ultra** control:
+**Always**, on every new screen, for an account given at least one size — there is
+no switch any more (since 2026-11, at the user's request). Each new screen gets
+three pictures, six on a project already saved at ×6 when the account has that
+size.
 
-- **Off for the project** — one quiet chip. Clicking it switches Motion Ultra on
-  for the whole project.
-- **On** — the chip is lit, and **×3** / **×6** sits beside it: how many pictures
-  each new screen gets. The cost and the waiting time are in the buttons' titles.
-  Clicking the chip **pauses** Motion Ultra for the next generations in this
-  session, without touching the project setting.
-- The small **✕** switches it off for the project.
+**Unless the request says otherwise.** A prompt that refuses it in words —
+"sans Motion Ultra", "without Motion Ultra", "pas d'images", "no pictures", "sans
+storyboard" — makes that one screen without it (`src/lib/ultra/refusal.ts`, no
+model). Only an explicit refusal counts: "une page sobre" or "minimalist" is a
+style, and Motion Ultra still runs.
 
 It is offered on every kind of screen. An application screen (a dashboard, a
 form, settings) gets its own recipes: the expression goes into the chrome and one
@@ -33,7 +34,7 @@ what it is.
 **Who may use which size** is the administrator's decision, in Admin → Motion
 Ultra: one list for ×3 and one for ×6, each "everyone" or named accounts, and
 independent — an account may have ×3 without ×6. The composer offers only the
-sizes an account has, and none means no Motion Ultra control at all; a project
+sizes an account has, and none means no Motion Ultra at all; a project
 saved at a size the account no longer has uses the one it does. The server is the
 gate, not the button: every picture of a series is requested with its size, and
 `POST /api/images/generate` refuses a size the account was not given. These apply
@@ -96,8 +97,9 @@ one:
 
 ## Video background
 
-The **Video background** switch, beside ×3 / ×6, is **off by default**. On, one
-section of each new screen gets a moving background:
+**Off**, and since 2026-11 no longer switched on from the composer: it lived in
+the Motion Ultra control, which is gone. A project saved with it on keeps it. On,
+one section of each new screen gets a moving background:
 
 - The storyboard picks the section — the first one built on a full-bleed ground
   (an opening, a band, a closing call to action, an app's one expressive panel;

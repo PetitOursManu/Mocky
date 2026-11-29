@@ -74,7 +74,7 @@ function setState(next: SyncState) {
   for (const cb of listeners) cb(next)
 }
 
-/** True while local changes have not reached the server yet. */
+/** True while changes made in this tab have not reached the server yet. */
 export function hasUnsyncedChanges(): boolean {
   return enabled && (state === 'syncing' || state === 'failed' || state === 'paused' || dirty)
 }
@@ -87,7 +87,11 @@ export interface StorageError {
 
 let storageError: StorageError | null = null
 
-/** The last localStorage write failure, if any (usually the quota being full). */
+/**
+ * The last write failure, if any: the browser's storage refusing the folders or
+ * DESIGN.md, or the SERVER refusing the projects because the account is over
+ * the room an administrator gave it (`sync.accountFull`).
+ */
 export function getStorageError(): StorageError | null {
   return storageError
 }
@@ -111,20 +115,56 @@ export function reportStorageFailure(err: unknown) {
 // ---- pushing -----------------------------------------------------------
 
 /**
- * The projects as they are in memory, when this browser could NOT keep them.
+ * The projects as the running store holds them — the only copy in this browser.
  *
- * The push below read its payload back out of localStorage, so a full quota
- * cost the server copy too: a new project was refused locally, never sent,
- * and gone at the next reload — while the indicator, retried, turned green
- * after pushing the OLD blob (measured on a 29 KB prompt in an account of two
- * hundred projects). The server is the copy that is not limited to five
- * megabytes, so it is sent what the screen shows. Cleared by the next local
- * write that succeeds.
+ * Since 2026-11-29 the projects live on the SERVER (the user's decision): the
+ * browser keeps them in memory and pushes them, and writes none of them to
+ * localStorage. The five megabytes a browser gives an origin had become the
+ * size of an account, and past them a new project was refused locally, never
+ * sent, and gone at the next reload. The room an account has is now the
+ * administrator's figure (server/account-storage.js).
+ *
+ * Null until the store or the reconcile below sets it: a push with no projects
+ * leaves the server's alone (server/merge.js), which is what a tab that has not
+ * read them yet must do.
  */
-let heldProjects: string | null = null
+let workingProjects: string | null = null
 
-export function holdProjectsForSync(json: string | null) {
-  heldProjects = json
+export function setProjectsForSync(json: string | null) {
+  workingProjects = json
+}
+
+/** How full the account is, as the server last said (bytes; limit null = none). */
+export interface AccountStorage {
+  used: number
+  limit: number | null
+}
+
+let accountStorage: AccountStorage | null = null
+
+export function getAccountStorage(): AccountStorage | null {
+  return accountStorage
+}
+
+function noteStorage(v: unknown) {
+  const o = v as { used?: unknown; limit?: unknown } | null
+  if (o && typeof o.used === 'number') accountStorage = { used: o.used, limit: typeof o.limit === 'number' ? o.limit : null }
+}
+
+/** The server refused the projects: the account is over its room. */
+function isAccountFull(err: unknown): err is Error & { status: number; code: string } {
+  return (err as { code?: string } | null)?.code === 'account-storage-full'
+}
+
+const MB = 1024 * 1024
+
+function reportAccountFull(err: unknown) {
+  const e = err as { used?: number; limit?: number }
+  if (typeof e.used === 'number') accountStorage = { used: e.used, limit: typeof e.limit === 'number' ? e.limit : null }
+  const used = accountStorage ? (accountStorage.used / MB).toFixed(1) : '?'
+  const limit = accountStorage?.limit != null ? (accountStorage.limit / MB).toFixed(0) : '?'
+  storageError = { key: 'sync.accountFull', detail: `${used} / ${limit}` }
+  setState('failed')
 }
 
 let pending: Promise<void> | null = null
@@ -198,16 +238,26 @@ async function doPushWithRetry(): Promise<void> {
     // keeps working during it. Reading once up front pushed a snapshot that was
     // already stale by the time it landed.
     dirty = false
-    const projects = heldProjects ?? localStorage.getItem(PROJECTS_KEY)
+    const projects = workingProjects
     const design = localStorage.getItem(DESIGN_KEY)
     const folders = localStorage.getItem(FOLDERS_KEY)
     try {
       const answer = await api.putData(projects, design, TAB_ID, folders, account)
+      noteStorage(answer?.storage)
+      if (storageError?.key === 'sync.accountFull') storageError = null
       // The server kept something this copy did not have — a project another
       // device or the MCP runner wrote. Read it back so it appears here.
       if (answer?.merged) void pullNow()
       return
     } catch (err) {
+      // Over the account's room: the server will say the same thing until
+      // something is deleted (a write that shrinks always passes), so no
+      // retries — the next edit tries again.
+      if (isAccountFull(err)) {
+        dirty = true
+        reportAccountFull(err)
+        throw err
+      }
       // Retrying a refusal the server will repeat until an admin lifts it only
       // spends fifteen seconds reaching the same answer. Kept dirty, pushed on
       // resume (below).
@@ -233,14 +283,16 @@ async function doPushWithRetry(): Promise<void> {
 }
 
 /**
- * Warn before closing the tab when a sync has actually failed. Deliberately not
- * armed for a merely in-flight push: the local copy is already written, so the
- * only genuinely risky case is "the server never got it and gave up trying".
+ * Warn before closing the tab while a change has not reached the server.
+ *
+ * It used to be armed for a FAILED sync only, because the browser kept a copy
+ * and an in-flight push lost nothing. The browser keeps none now: a change
+ * still in the debounce, or in a push not yet answered, exists nowhere else.
  * Returns a teardown function.
  */
 export function installUnloadGuard(): () => void {
   const onBeforeUnload = (e: BeforeUnloadEvent) => {
-    if (state !== 'failed') return
+    if (!hasUnsyncedChanges()) return
     e.preventDefault()
     e.returnValue = ''
   }
@@ -260,8 +312,13 @@ export function installUnloadGuard(): () => void {
  * (see ./merge), so the newer side wins per project and neither side can drop a
  * project the other alone knows about.
  *
- * Returns true when localStorage changed (the caller reloads so the running
- * stores pick the new data up).
+ * The projects are handed to the running store (SERVER_PROJECTS_EVENT), not
+ * written to localStorage: since 2026-11-29 they live on the server alone. A
+ * copy an older Mocky left in this browser is the "local" side once more — it
+ * is merged, sent, and removed once the server holds it.
+ *
+ * Returns true when localStorage changed (DESIGN.md or the folders; the caller
+ * reloads so the running stores pick them up).
  */
 export async function reconcileOnLogin(accountId: string): Promise<boolean | 'switched'> {
   const server = await api.getData()
@@ -273,19 +330,23 @@ export async function reconcileOnLogin(accountId: string): Promise<boolean | 'sw
   const owner = localOwner()
   const switched = owner !== accountId
   let hadData = false
+  let leftover: ReturnType<typeof parseProjects> = []
   if (switched) {
     hadData = hasAccountData()
     const known = new Set(parseProjects(server.projects).map((p) => p.id))
     const kept = owner === null ? parseProjects(localStorage.getItem(PROJECTS_KEY)).filter((p) => known.has(p.id)) : []
     forgetAccountData({ keepSettings: owner === null })
-    if (kept.length) localStorage.setItem(PROJECTS_KEY, JSON.stringify(kept))
+    if (kept.length) leftover = kept
     setLocalOwner(accountId)
   }
-  const localRaw = localStorage.getItem(PROJECTS_KEY)
+  noteStorage(server.storage)
+  // What an older Mocky left here — or, past a switch, what of it survived.
+  const localRaw = switched ? (leftover.length ? JSON.stringify(leftover) : null) : localStorage.getItem(PROJECTS_KEY)
   const localDesign = localStorage.getItem(DESIGN_KEY)
 
   const merged = mergeProjects(parseProjects(localRaw), parseProjects(server.projects))
   const mergedRaw = JSON.stringify(merged)
+  workingProjects = mergedRaw
 
   // DESIGN.md has no per-record timestamp, so it rides on the blob-level one the
   // server stamps at write time (server/index.js, PUT /api/data). Adopt the
@@ -296,36 +357,35 @@ export async function reconcileOnLogin(accountId: string): Promise<boolean | 'sw
   // A forgotten copy has no DESIGN.md of its own to defend: the account's stands.
   const nextDesign = switched ? (server.design ?? null) : serverIsNewer && server.design != null ? server.design : localDesign
 
-  const projectsChanged = mergedRaw !== (localRaw ?? '')
   const designChanged = (nextDesign ?? '') !== (localDesign ?? '')
 
   const localFolders = localStorage.getItem(FOLDERS_KEY)
   const foldersRaw = JSON.stringify(mergeFolders(parseFolders(localFolders), parseFolders(server.folders)))
   let foldersChanged = foldersRaw !== (localFolders ?? '[]')
-  let projectsWritten = projectsChanged
-  /*
-   * A browser whose storage is FULL cannot take the merge — and the write used
-   * to throw out of here, which the caller reads as "not signed in", and the
-   * projects only the server had never reached the screen. So a refused write
-   * hands the merge to the running stores directly (the same events a pull
-   * uses), holds the projects for the next push, and says nothing changed in
-   * storage: a reload to "pick it up" would find the same full storage.
-   */
-  const keep = (key: string, value: string, event: string, parse: (raw: string) => unknown): boolean => {
-    try {
-      localStorage.setItem(key, value)
-      return true
-    } catch (err) {
-      reportStorageFailure(err)
-      if (key === PROJECTS_KEY) heldProjects = value
-      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-        window.dispatchEvent(new CustomEvent(event, { detail: parse(value) }))
-      }
-      return false
+  const hand = (event: string, detail: unknown) => {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent(event, { detail }))
     }
   }
-  if (foldersChanged) foldersChanged = keep(FOLDERS_KEY, foldersRaw, SERVER_FOLDERS_EVENT, parseFolders)
-  if (projectsChanged) projectsWritten = keep(PROJECTS_KEY, mergedRaw, SERVER_PROJECTS_EVENT, parseProjects)
+  // The store merges what it is handed the way it merges a pull: per project,
+  // newest wins, and nothing it alone holds is dropped.
+  hand(SERVER_PROJECTS_EVENT, merged)
+  /*
+   * A browser whose storage is FULL cannot take the folders' merge — and the
+   * write used to throw out of here, which the caller reads as "not signed in".
+   * So a refused write hands the merge to the running store directly and says
+   * nothing changed in storage: a reload to "pick it up" would find the same
+   * full storage.
+   */
+  if (foldersChanged) {
+    try {
+      localStorage.setItem(FOLDERS_KEY, foldersRaw)
+    } catch (err) {
+      reportStorageFailure(err)
+      hand(SERVER_FOLDERS_EVENT, parseFolders(foldersRaw))
+      foldersChanged = false
+    }
+  }
   if (designChanged && nextDesign != null) {
     try {
       localStorage.setItem(DESIGN_KEY, nextDesign)
@@ -338,21 +398,38 @@ export async function reconcileOnLogin(accountId: string): Promise<boolean | 'sw
   // typically because the local side contributed the newer copy.
   const serverIsStale =
     mergedRaw !== (server.projects ?? '') || (nextDesign ?? '') !== (server.design ?? '') || foldersRaw !== (server.folders ?? '[]')
+  // The old copy is removed only once the server holds what it contributed: a
+  // refusal leaves it where the next load finds it again.
+  let serverHolds = !serverIsStale
   if (serverIsStale) {
     try {
-      await api.putData(mergedRaw, nextDesign ?? null, TAB_ID, foldersRaw)
+      noteStorage((await api.putData(mergedRaw, nextDesign ?? null, TAB_ID, foldersRaw))?.storage)
+      serverHolds = true
     } catch (err) {
-      // During maintenance the merge still stands locally — throwing here would
-      // read as "not signed in" to the caller — and it goes up on resume.
-      if (!isMaintenanceError(err)) throw err
-      dirty = true
-      setState('paused')
+      // During maintenance the merge still stands in this tab — throwing here
+      // would read as "not signed in" to the caller — and it goes up on resume.
+      // Over the account's room: the same, said by the indicator instead.
+      if (isAccountFull(err)) {
+        dirty = true
+        reportAccountFull(err)
+      } else {
+        if (!isMaintenanceError(err)) throw err
+        dirty = true
+        setState('paused')
+      }
+    }
+  }
+  if (serverHolds) {
+    try {
+      localStorage.removeItem(PROJECTS_KEY)
+    } catch {
+      /* nothing to free, or nothing allowed: the next load merges it again, harmlessly */
     }
   }
 
   // Whatever was forgotten is still in the running stores: only a reload clears them.
   if (switched && hadData) return 'switched'
-  return projectsWritten || designChanged || foldersChanged
+  return designChanged || foldersChanged
 }
 
 // ---- reading back what another writer did --------------------------------
@@ -373,10 +450,10 @@ let pullAgain = false
 /**
  * Read the account's projects from the server and hand them to the store.
  *
- * Not `reconcileOnLogin`: that one writes localStorage and asks for a reload,
- * which is right once at sign-in and wrong in a tab somebody is working in. A
- * read-back here goes through React state, and the store's own save writes
- * localStorage and pushes whatever this tab contributed.
+ * Not `reconcileOnLogin`: that one migrates an old local copy and may ask for a
+ * reload, which is right once at sign-in and wrong in a tab somebody is working
+ * in. A read-back here goes through React state, and the store's own save
+ * pushes whatever this tab contributed.
  */
 export async function pullNow(): Promise<void> {
   if (!enabled) return
@@ -389,6 +466,7 @@ export async function pullNow(): Promise<void> {
   pulling = (async () => {
     try {
       const server = await api.getData()
+      noteStorage(server.storage)
       // Read with the tab's session, which another sign-in may have replaced.
       if (ownerMoved() || (account && server.account && server.account !== account)) {
         stopForAnotherAccount()
@@ -451,8 +529,8 @@ function stopDataEvents() {
 }
 
 // ---- resuming after maintenance -----------------------------------------
-// Whatever was refused while the instance was read-only is still in
-// localStorage; send it as soon as the instance says it is open again.
+// Whatever was refused while the instance was read-only is still in this tab;
+// send it as soon as the instance says it is open again.
 onMaintenance((m) => {
   if (m.on || state !== 'paused') return
   setState('idle')

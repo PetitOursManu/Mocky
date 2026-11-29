@@ -40,6 +40,8 @@ export const muse = {
     // failures & availability
     'muse.imageFailed': 'Image non générée — {error}',
     'muse.imageFailedHelp': 'L’écran a quand même été généré. Vérifiez le fournisseur d’images dans Admin.',
+    'muse.stockMissed': 'Photo libre non trouvée — {error}',
+    'muse.stockMissedHelp': 'Rien n’est en panne : aucune photo des banques libres ne montrait ce sujet, l’écran a été fait sans. Choisissez-en une dans la bibliothèque, ou passez les images en IA.',
     'muse.needsBackendPre': 'Muse a besoin du backend Mocky (lancez',
     'muse.needsBackendPost': 'ou l’app Docker). Indisponible en mode navigateur seul.',
 
@@ -155,6 +157,8 @@ export const muse = {
     // failures & availability
     'muse.imageFailed': 'Image not generated — {error}',
     'muse.imageFailedHelp': 'The screen was generated anyway. Check the image provider in Admin.',
+    'muse.stockMissed': 'No free photo found — {error}',
+    'muse.stockMissedHelp': 'Nothing is broken: no photo in the free libraries showed this subject, so the screen was made without it. Pick one from the library, or switch pictures to AI.',
     'muse.needsBackendPre': 'Muse needs the Mocky backend (run',
     'muse.needsBackendPost': 'or the Docker app). Unavailable in browser-only mode.',
 

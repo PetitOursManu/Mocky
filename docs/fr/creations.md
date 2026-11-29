@@ -1,19 +1,20 @@
 ---
 description: Quand Mocky n’a pas le cadre, l’animation, la transition ou l’élément demandé, le modèle peut le créer. Chaque création est contrôlée avant d’être gardée.
 badge: Nouveau
-source_hash: 87438d898749
+source_hash: 048cffb0a69d
 ---
 
 # Créations
 
 Les cadres, les animations et les composants de Mocky sont des catalogues écrits
 à la main et testés une fois. Il arrive que ce que vous demandez n’y soit pas.
-Avec **Créations** activé, le modèle peut fabriquer la pièce manquante, et vos
-prochains écrans peuvent la réutiliser.
+Le modèle peut alors fabriquer la pièce manquante, et vos prochains écrans
+peuvent la réutiliser.
 
-Cela s’active par projet, dans le composeur, parmi les aides à la génération. Cela
+C’est **toujours actif** — il n’y a pas d’interrupteur (depuis 2026-11). Cela
 ajoute un appel au modèle par nouvel écran, et une relecture par création. La
-plupart des écrans n’ont besoin de rien et ne créent rien.
+plupart des écrans n’ont besoin de rien et ne créent rien. Une capture à
+reproduire, un document et un écran écrit par un assistant n’y passent pas.
 
 ## Ce qui peut être créé
 

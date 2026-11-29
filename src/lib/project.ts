@@ -1,6 +1,6 @@
 import type { ProjectAnalysis } from './projectAnalysis'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { holdProjectsForSync, scheduleSync, reportStorageFailure, SERVER_FOLDERS_EVENT, SERVER_PROJECTS_EVENT } from './sync'
+import { setProjectsForSync, scheduleSync, reportStorageFailure, SERVER_FOLDERS_EVENT, SERVER_PROJECTS_EVENT } from './sync'
 import { visibleProjects, mergeFolders, mergeProjects, TOMBSTONE_TTL_MS } from './merge'
 import {
   buildFolderTree,
@@ -516,33 +516,23 @@ export interface Project {
 const PROJECTS_KEY = 'mocky.projects.v1'
 const LEGACY_HISTORY_KEY = 'mocky.history.v1'
 
-// Debounced localStorage persistence: we batch rapid edits (canvas drag,
-// typing-triggered re-renders…) and flush at most once per 300ms. A
-// `beforeunload` handler guarantees nothing is lost if the tab closes mid-debounce.
+// Debounced persistence: we batch rapid edits (canvas drag, typing-triggered
+// re-renders…) and hand them to the push at most once per 300ms.
+//
+// To the SERVER, and only there, since 2026-11-29 (the user's decision): the
+// projects used to be written to localStorage first, whose five megabytes had
+// become the size of an account — past them a new project was refused, never
+// sent, and gone at the next reload. `PROJECTS_KEY` is now only READ, once, for
+// the copy an older Mocky left in this browser; `reconcileOnLogin` sends it up
+// and removes it (lib/sync.ts). With no local copy, a change still in flight
+// exists nowhere else, which is why the unload guard now warns for it.
 let saveTimer: number | null = null
 let pendingProjects: Project[] | null = null
 let beforeunloadHooked = false
 
 function flushProjectsNow() {
   if (pendingProjects === null) return
-  const json = JSON.stringify(pendingProjects)
-  try {
-    localStorage.setItem(PROJECTS_KEY, json)
-    holdProjectsForSync(null)
-  } catch (err) {
-    // Almost always QuotaExceededError. Left unhandled, this threw out of a
-    // setTimeout — so `pendingProjects` was never cleared and scheduleSync() was
-    // never reached: local saving AND server sync both stopped, permanently and
-    // without a word. Report it and keep the pending data so a later flush (or a
-    // sync to the server) can still get it out.
-    reportStorageFailure(err)
-    // And the SERVER still gets them: the push reads this held copy instead of
-    // the stale localStorage blob. Without it a project refused by a full quota
-    // reached nowhere and vanished at the next reload (lib/sync.ts).
-    holdProjectsForSync(json)
-    scheduleSync()
-    return
-  }
+  setProjectsForSync(JSON.stringify(pendingProjects))
   pendingProjects = null
   if (saveTimer) {
     clearTimeout(saveTimer)
@@ -562,12 +552,12 @@ function scheduleSaveProjects(projects: Project[]) {
   }
 }
 
-/** Write a queued save now — before sign-out forgets the browser's copy (App.tsx). */
+/** Hand a queued save to the push now — before sign-out pushes it (App.tsx). */
 export function flushPendingSave(): void {
   flushProjectsNow()
 }
 
-/** Queue a debounced write of the whole project list to localStorage. */
+/** Queue a debounced hand-over of the whole project list to the push. */
 export function saveProjects(projects: Project[]): void {
   scheduleSaveProjects(projects)
 }
@@ -575,11 +565,12 @@ export function saveProjects(projects: Project[]): void {
 /**
  * Throw away a queued save instead of writing it.
  *
- * Needed when something OUTSIDE this module has just written a newer value to
- * localStorage — in practice `reconcileOnLogin()` merging in the copy the
- * server holds. The queued snapshot predates that merge, and `flushProjectsNow`
- * is also wired to `beforeunload` with capture, so it would run during the
- * reload that follows and put the pre-merge array straight back.
+ * Needed when something OUTSIDE this module has just set a newer value — in
+ * practice `reconcileOnLogin()` merging in the copy the server holds. The
+ * queued snapshot predates that merge, and `flushProjectsNow` is also wired to
+ * `beforeunload` with capture, so it would run during the reload that follows
+ * and put the pre-merge array straight back. (Written when the projects lived
+ * in localStorage; the guard costs nothing and the ordering still holds.)
  *
  * That is not a lost write, it is an infinite loop: the next load reads the
  * stale array, reconciles against the server again, finds a difference again,
@@ -1027,6 +1018,11 @@ function migrateLegacy(): Project[] {
   }
 }
 
+/**
+ * What the store starts from: the copy an older Mocky left in this browser, if
+ * any, so it shows at once while the server's is read — and nothing otherwise.
+ * The account's projects arrive from the server (SERVER_PROJECTS_EVENT).
+ */
 function loadProjects(): Project[] {
   try {
     const raw = localStorage.getItem(PROJECTS_KEY)
@@ -1074,39 +1070,17 @@ export function useProjects() {
     saveProjects(all)
   }, [all])
 
-  // Two Mocky tabs used to overwrite each other: each held its own copy loaded
-  // at mount and rewrote the whole array on every flush, so whichever tab saved
-  // last erased what the other had done — and then pushed that truncated array
-  // to the server. The storage event fires only in the OTHER tabs, which is
-  // exactly what we want here.
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== PROJECTS_KEY || e.newValue == null) return
-      try {
-        const incoming = JSON.parse(e.newValue)
-        // Merge, don't replace. Wholesale replacement fixed "last writer wins"
-        // in one direction and recreated it in the other: this tab's own writes
-        // are debounced 300 ms, so a screen mid-generation was not in the other
-        // tab's snapshot yet — adopting that snapshot dropped the screen, and
-        // every later onUpdateScreen for it became a silent no-op against an id
-        // that no longer existed. mergeProjects resolves per project by
-        // updatedAt and keeps what only one side knows about.
-        if (Array.isArray(incoming)) {
-          setProjects((prev) => mergeProjects(prev, incoming as Project[]))
-        }
-      } catch {
-        /* another tab wrote something unparseable — keep what we have */
-      }
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
-
-  // The same merge for a write that reached the SERVER but not this browser —
-  // another device, or a screen made from Claude through the MCP runner
-  // (sync.ts reads it back when told). Merged for the same reason as above: a
-  // screen this tab is generating must not vanish because the server's copy
-  // has not heard of it yet.
+  // Another tab's write, another device's, or a screen made from Claude through
+  // the MCP runner: all of them reach this tab through the SERVER now (sync.ts
+  // reads it back when told) — the projects are no longer in localStorage, so
+  // the `storage` event this store used to listen to never fires for them.
+  //
+  // Merged, never replaced. Wholesale replacement is "last writer wins": this
+  // tab's own writes are debounced, so a screen mid-generation is not in the
+  // incoming copy yet — adopting it dropped the screen, and every later
+  // onUpdateScreen for it became a silent no-op against an id that no longer
+  // existed. mergeProjects resolves per project by updatedAt and keeps what
+  // only one side knows about.
   useEffect(() => {
     const onServer = (e: Event) => {
       const incoming = (e as CustomEvent<unknown>).detail

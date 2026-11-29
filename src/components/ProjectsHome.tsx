@@ -223,6 +223,7 @@ export default function ProjectsHome({
   folders,
   onOpen,
   onCreate,
+  loading = false,
   onDelete,
   onMoveProjects,
   onCreateFolder,
@@ -237,6 +238,13 @@ export default function ProjectsHome({
   onOpen: (id: string) => void
   /** A new project, in the folder being looked at. */
   onCreate: (folderId: string | null) => void
+  /**
+   * The account's projects are still being read. They live on the server now
+   * (lib/sync.ts), so until it answers the list is empty for a reason that is
+   * not "you have none" — and saying so, with a big "New project", read as
+   * every project gone.
+   */
+  loading?: boolean
   onDelete: (id: string) => void
   onMoveProjects: (ids: string[], folderId: string | null) => void
   onCreateFolder: (name: string, parentId: string | null) => string | null
@@ -932,7 +940,7 @@ export default function ProjectsHome({
           <h1 className="mt-1 text-h2 text-ink">{t('projects.title')}</h1>
           <p className="mt-1 text-body-sm text-ink-faint">
             {projects.length === 0 ? (
-              t('projects.empty')
+              t(loading ? 'common.loading' : 'projects.empty')
             ) : (
               <>
                 <span className="font-mono text-accent-ink">{projects.length}</span>{' '}
@@ -1475,7 +1483,7 @@ export default function ProjectsHome({
       )}
 
 
-      {projects.length === 0 && (
+      {projects.length === 0 && !loading && (
         <button
           type="button"
           onClick={() => onCreate(cwd)}

@@ -339,6 +339,32 @@ back out of an account.
 
 ---
 
+### I11. The projects live on the server, within the room an administrator gives
+
+**The rule.** The browser writes no project to `localStorage`: the running store
+holds them in memory and hands each change to the push (`setProjectsForSync`,
+`src/lib/sync.ts`), which sends what the store holds — never what storage holds.
+A copy an older Mocky left in a browser is read once at sign-in, merged, sent,
+and removed only once the server has it. The server refuses a write that would
+take an account past its allowance (`server/account-storage.js`, Admin →
+Accounts → Room for projects) with `413 account-storage-full`, and always lets
+a write that SHRINKS an account through. While a change has not reached the
+server, closing the tab asks first.
+
+**What it protects.** The projects used to be written to the browser first, and
+its five megabytes per origin had become the size of an account: past them a new
+project was refused locally, never sent, and gone at the next reload — the
+reported symptom was "the project stays until I reload the page". A ceiling
+nobody chose is the bug; the administrator's figure is the fix. The shrink rule
+is what keeps an account over a lowered figure from being locked out of its own
+deletions.
+
+**How it is held.** `src/lib/sync.test.ts` (`reconcileOnLogin`, `pushNow`),
+`server/account-storage.test.js` and `tests/data-merge-e2e.test.js` ("the room an
+account is allowed", a body past the general 25 MB parser included).
+
+---
+
 ## Series M — Muse
 
 These eight came with Muse, because Muse introduced three things Mocky did not

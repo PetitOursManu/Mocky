@@ -58,10 +58,13 @@ export const en: Record<keyof typeof fr, string> = {
   'sync.failed': 'Not saved',
   'sync.retrying': 'Retrying…',
   'sync.failedHelp':
-    'Your changes could not be saved to the server. They are still in this browser. Click to retry.',
+    'Your changes could not be saved to the server. They are only in this tab: do not close it. Click to retry.',
   'sync.quotaFull': 'Your browser’s storage is full — recent changes could not be saved locally.',
 
   'sync.storageFailed': 'Could not save to browser storage: {detail}',
+  'sync.full': 'Room full',
+  'sync.accountFull':
+    'Your projects have used all their room ({detail} MB): the latest changes are only in this tab. Delete projects or screens, or ask an administrator for more room.',
   // ---- projects ----
   'projects.title': 'Projects',
   'projects.new': 'New project',
@@ -287,6 +290,12 @@ export const en: Record<keyof typeof fr, string> = {
 
   // ---- admin: usage report ----
   'admin.usage': 'Usage',
+  'admin.usageRoom': 'Projects {used} / {limit}',
+  'admin.storageHeading': 'Room for projects',
+  'admin.storageBlurb':
+    'Projects are kept on the server, no longer in the browser. Choose how much each account may keep (screens, folders and DESIGN.md included — pictures and films have their own budget, the disk’s). A full account cannot grow any more, but can always delete.',
+  'admin.storagePerAccount': 'Per account (MB)',
+  'admin.storageHelp': '0 for no limit. At most {max} MB: an account travels as one upload on every save.',
   'admin.usageBlurb':
     'What each account has produced and what it occupies on disk. Media is deduplicated: one image uploaded by two people is a single file, and its size is shared between them.',
   'admin.usageProjects': 'Projects',

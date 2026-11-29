@@ -1,5 +1,5 @@
 ---
-source_hash: f1707a3082c7
+source_hash: 83aea1a2c63c
 ---
 
 # Le tableau de bord d’administration
@@ -13,7 +13,7 @@ secondes sans recharger, et passer d’une section à l’autre ne coûte aucune
 |---|---|
 | **Vue d’ensemble** | Qui est là, ce qui tourne, si la machine et les fournisseurs vont bien — et, en phrases, les quelques points qui demandent une décision. |
 | **Activité en direct** | Chaque compte, connecté ou non : état, où il se trouve, ce qu’il fait maintenant, ce qu’il a fait dans l’heure. Un graphique par type et un fil des travaux terminés. |
-| **Utilisateurs** | Inscriptions publiques, création de compte, réinitialisation de mot de passe, suppression, rapport d’utilisation — comme avant — plus la présence de chaque compte et **Déconnecter** (tous les appareils, mot de passe inchangé), et le [forfait gratuit](free-plan.md) : le forfait des nouveaux comptes, le plafond quotidien, **Passer en gratuit / standard** sur chaque compte, et **Tester avec mon compte** pour essayer le forfait gratuit vous-même. Un compte sur sa propre clé porte le badge **API perso** avec le fournisseur et le modèle qu’il a déclarés (jamais la clé), et **Clés API personnelles** autorise ou interdit ce choix pour tout le monde. |
+| **Utilisateurs** | Inscriptions publiques, création de compte, réinitialisation de mot de passe, suppression, rapport d’utilisation — comme avant, avec désormais les projets de chaque compte face à leur espace — **Espace des projets** (combien de Mo les projets de chaque compte peuvent prendre sur le serveur, 0 pour aucune limite ; un compte plein peut toujours supprimer), plus la présence de chaque compte et **Déconnecter** (tous les appareils, mot de passe inchangé), et le [forfait gratuit](free-plan.md) : le forfait des nouveaux comptes, le plafond quotidien, **Passer en gratuit / standard** sur chaque compte, et **Tester avec mon compte** pour essayer le forfait gratuit vous-même. Un compte sur sa propre clé porte le badge **API perso** avec le fournisseur et le modèle qu’il a déclarés (jamais la clé), et **Clés API personnelles** autorise ou interdit ce choix pour tout le monde. |
 | **Sessions** | Chaque navigateur connecté : compte, appareil, adresse, ouverture, dernière utilisation. Chacun peut être fermé. |
 | **Système** | Processeur, mémoire, retard de la boucle d’événements, carte graphique, disque, worker de rendu des films. |
 | **Fournisseurs** | Comment les fournisseurs de texte, d’images et de vidéo ont répondu sur la dernière heure, puis leurs réglages (les trois blocs de l’ancienne page), et les [sources d’inspiration](muse/inspiration-engine.md#le-registre) que Muse lit. |

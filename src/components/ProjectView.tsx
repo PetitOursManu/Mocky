@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { promptRefusesUltra } from '../lib/ultra/refusal'
 import { describeLibreLoss, libreActive } from '../lib/libre'
 import { loadSettings } from '../lib/settings'
 import { buildDesignPreamble, isDesignActive, loadBrands, loadDesign, saveBrand, extractDesignColors, extractProductName } from '../lib/design'
@@ -69,7 +70,6 @@ import { queueThumbs } from '../lib/thumbnails'
 import { proposeLinks, withoutExisting, type LinkCandidate } from '../lib/autolink'
 import { selectCapabilities, resolveCapabilities, capabilitiesFor } from '../lib/capabilities/select'
 import { withAnimations } from '../lib/animations'
-import UltraControl from './UltraControl'
 import { isEnvironmentError, MAX_FIX_ATTEMPTS } from '../lib/previewErrors'
 import { type QualityFinding } from '../lib/quality'
 import { editScreen, fixScreenAudit, polishScreenCode, screenCapabilities } from '../lib/pipeline/screenPasses'
@@ -461,7 +461,13 @@ export default function ProjectView({
    * was not given — so the composer only ever hides what would be refused.
    */
   const ultraCounts = ultraCountsAllowed ?? [3, 6]
-  const ultraActive = !!project.ultra && !ultraPaused && ultraCounts.length > 0
+  /*
+   * Motion Ultra is ON for every new screen since 2026-11-29 — the user's
+   * decision, which removed its switch — wherever the account may use a series
+   * at all. The one way out is the request itself (`promptRefusesUltra`, read
+   * at generation time).
+   */
+  const ultraActive = ultraCounts.length > 0
   /** The size a generation will use: the project's, or the first one allowed. */
   const ultraCount = project.ultra && ultraCounts.includes(project.ultra.count) ? project.ultra.count : ultraCounts[0]
   /**
@@ -622,6 +628,14 @@ export default function ProjectView({
   const [museImages, setMuseImages] = useState<GeneratedSlotImage[]>([])
   const [museStage, setMuseStage] = useState<string | null>(null)
   const [museImageError, setMuseImageError] = useState<string | null>(null)
+  const [museImageKind, setMuseImageKind] = useState<'stock' | null>(null)
+  /* A free photo the libraries did not have is not a broken provider: the panel
+     used to say "Image non générée — Vérifiez le fournisseur dans Admin" for
+     both, and a person on free photos had nothing to check there. */
+  const reportMuseImage = (message: string | null, kind?: 'stock') => {
+    setMuseImageError(message)
+    setMuseImageKind(message && kind ? kind : null)
+  }
   /** null until probed: does the active model accept images? */
   const [museVision, setMuseVision] = useState<boolean | null>(null)
   /** Whether Muse will paint its own mood plate on the next run — the pipeline's rule, for the panel's words. */
@@ -2421,7 +2435,7 @@ export default function ProjectView({
         const manual: RunOptions = {
           redesign: redesigning,
           creative: !!project.creative,
-          creations: !!project.creations,
+          creations: true,
           muse: museConfig.enabled,
           ultra: ultraActive,
           flows: flowsOn,
@@ -2440,9 +2454,9 @@ export default function ProjectView({
             offeredOptions({
               document,
               hasDirection: !!designMd?.trim(),
-              ultraAllowed: ultraCounts.length > 0,
+              ultraAllowed: false,
               creative: !!onSetCreative,
-              creations: !!onSetCreations,
+              creations: false,
               diagrams: document && !themeDrawsVisuals(theme),
             })
           // With the type still open, everything either shape could use is
@@ -2501,8 +2515,10 @@ export default function ProjectView({
         // Motion Ultra switched on by Auto in a project that never set it up:
         // the run gets the first series size allowed, and the PROJECT is not
         // changed — the storyboard reads `project.ultra`, so the request does.
-        const runUltra = run.ultra && ultraCounts.length > 0
-        const runProject = autoMode && runUltra && !project.ultra ? { ...project, ultra: { count: ultraCount as 3 | 6 } } : project
+        // Always on, unless the request turns it off (lib/ultra/refusal.ts). Auto
+        // is not asked: it is no longer an option.
+        const runUltra = ultraActive && !promptRefusesUltra(text)
+        const runProject = runUltra && !project.ultra ? { ...project, ultra: { count: ultraCount as 3 | 6 } } : project
         // Auto's pictures are the composer's own choice, free libraries first;
         // "Aucune" yields to Motion Ultra as it does in Manual.
         const runImages = autoMode
@@ -2565,7 +2581,7 @@ export default function ProjectView({
             notice: (line) => setNotice((prev) => (prev ? `${prev} ${line}` : line)),
             setMuseResult,
             setMuseImages,
-            setMuseImageError,
+            setMuseImageError: reportMuseImage,
             setImageGenOk,
             addScreen: addScreenAndShow,
             updateScreen: onUpdateScreen,
@@ -3049,7 +3065,7 @@ export default function ProjectView({
       notice: (line) => setNotice((prev) => (prev ? `${prev} ${line}` : line)),
       setMuseResult,
       setMuseImages,
-      setMuseImageError,
+      setMuseImageError: reportMuseImage,
       setImageGenOk,
       addScreen: addScreenAndShow,
       updateScreen: onUpdateScreen,
@@ -3180,7 +3196,7 @@ export default function ProjectView({
       notice: (line) => setNotice((prev) => (prev ? `${prev} ${line}` : line)),
       setMuseResult,
       setMuseImages,
-      setMuseImageError,
+      setMuseImageError: reportMuseImage,
       setImageGenOk,
       addScreen: addScreenAndShow,
       updateScreen: onUpdateScreen,
@@ -3645,7 +3661,7 @@ export default function ProjectView({
         notice: (line) => setNotice(line),
         setMuseResult,
         setMuseImages,
-        setMuseImageError,
+        setMuseImageError: reportMuseImage,
         setImageGenOk,
         addScreen: addScreenAndShow,
         updateScreen: onUpdateScreen,
@@ -4855,9 +4871,9 @@ export default function ProjectView({
   const autoOffered = offeredOptions({
     document: !!composerPage,
     hasDirection: !!directionMd?.trim(),
-    ultraAllowed: ultraCounts.length > 0,
+    ultraAllowed: false,
     creative: !!onSetCreative,
-    creations: !!onSetCreations,
+    creations: false,
     diagrams: diagramsOffered,
   })
 
@@ -4949,7 +4965,7 @@ export default function ProjectView({
   /** What the brief says in one line when it is folded. */
   const briefSummary =
     museStage ||
-    (museImageError ? t('project.briefImageFailed', { reason: museImageError }) : '') ||
+    (museImageError ? t(museImageKind === 'stock' ? 'project.briefStockMissed' : 'project.briefImageFailed', { reason: museImageError }) : '') ||
     museResult?.dossier?.concept ||
     (museAvail === false
       ? t('project.briefBackend')
@@ -5338,8 +5354,6 @@ export default function ProjectView({
         brandId={chosenBrandId}
         onPickBrand={pickBrand}
         creativeOn={!!project.creative}
-        creationsOn={!!project.creations}
-        onToggleCreations={onSetCreations ? () => onSetCreations(!project.creations) : undefined}
         onToggleCreative={onSetCreative ? () => onSetCreative(!project.creative) : undefined}
         onOpenCampaign={() => setRightSlot('campaign')}
         onOpenDirections={() => setDirectionsOpen(true)}
@@ -5360,6 +5374,7 @@ export default function ProjectView({
         onPinChange={setPinUse}
         musePlateOn={musePlateOn}
         museImageError={museImageError}
+        museImageKind={museImageKind}
         museVision={museVision}
         museVideo={videoAvail}
         ultra={project.ultra}
@@ -6746,6 +6761,7 @@ export default function ProjectView({
                     onPinChange={setPinUse}
                     plateOn={musePlateOn}
                     imageError={museImageError}
+                    imageErrorKind={museImageKind}
                     vision={museVision}
                     video={videoAvail}
                     motion={!!motionAvail?.available && motionAvail.kinds.some((k) => k.id === 'background')}
@@ -7031,16 +7047,6 @@ export default function ProjectView({
                   title={t(libreOn ? 'libre.onTitle' : 'libre.offTitle')}
                 />
               )}
-              {!editing && !autoMode && onSetCreations && (
-                <OptionToggle
-                  icon="wand"
-                  label={t('workspace.creations.toggle')}
-                  hint={t('workspace.creations.hint')}
-                  on={!!project.creations}
-                  onClick={() => onSetCreations(!project.creations)}
-                  title={t(project.creations ? 'workspace.creations.onTitle' : 'workspace.creations.offTitle')}
-                />
-              )}
               {(editing || !autoMode) && (
                 <OptionToggle
                   icon="muse"
@@ -7050,20 +7056,6 @@ export default function ProjectView({
                   onClick={toggleMuse}
                   sweep={museHint}
                   title={museHint ? t('project.museHint') : t('project.museToggle')}
-                />
-              )}
-              {/* New screens only: an edit reworks a screen that already is, or
-                  is not, Motion Ultra — the pass that builds one is a storyboard
-                  and a series of pictures, not an instruction to an edit. */}
-              {!editing && !autoMode && (
-                <UltraControl
-                  variant="row"
-                  ultra={project.ultra}
-                  paused={ultraPaused}
-                  onSetUltra={onSetUltra}
-                  onTogglePause={() => setUltraPaused((v) => !v)}
-                  videoAvailable={ultraVideoAvailable}
-                  allowedCounts={ultraCounts}
                 />
               )}
               {/* New screens only: an edit keeps the flow its screen already has. */}

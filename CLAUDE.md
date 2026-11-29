@@ -24,7 +24,7 @@ Dockerfile).
 
 | Document | Why |
 |---|---|
-| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I10 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G5 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
+| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G5 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
 | `docs/architecture/overview.md` | How the pieces fit. |
 | `docs/adr/001-muse.md` | Why Muse is shaped the way it is. A historical record — do not "correct" it when the code moves on. |
 | `docs/DESIGN-SYSTEM.md` | Mocky's own visual language. |
@@ -287,8 +287,12 @@ shape's own `offeredOptions` filters the answers.
 
 ## Motion Ultra
 
-A **project** setting (`Project.ultra`, paused per session from the composer)
-that storyboards each new screen, generates ×3 or ×6 pictures as one series, and
+Since 2026-11-29 it runs on EVERY new screen of an account that has a size (the
+user's decision: the composer's control is gone, `ultraActive` in ProjectView),
+unless the prompt refuses it in words (`promptRefusesUltra`,
+`src/lib/ultra/refusal.ts`, no model — only an explicit refusal, never a style
+word). `Project.ultra` still carries a size a project was saved at. It
+storyboards each new screen, generates ×3 or ×6 pictures as one series, and
 writes the page with the Ultra kit. Invariants U1–U5; user doc
 `docs/motion-ultra.md`.
 
@@ -1386,8 +1390,10 @@ Three things:
 
 ## What a model makes for itself
 
-The one exception to "closed catalogues": with `Project.creations` on, a new
-screen may first make a missing frame, animation, transition or element. User
+The one exception to "closed catalogues": a new screen may first make a
+missing frame, animation, transition or element — ALWAYS since 2026-11-29 (the
+user's decision: no switch; `creations !== false` in `runNewScreen`, the
+composer sends `true`, Auto mode no longer asks). User
 doc `docs/creations.md`; invariants A1–A4.
 
 ```
@@ -1918,6 +1924,13 @@ carousel, and a campaign's 4:5 post and 1.91:1 Facebook visual are two pictures.
 - **Comments explain why, not what.** The house style is unusually discursive:
   a comment names the bug that made the rule necessary. Match it. A comment that
   restates the code is worse than no comment.
+- **The projects live on the server, not in the browser** (I11, since
+  2026-11-29). Nothing writes `mocky.projects.v1` any more: the store hands each
+  change to `setProjectsForSync` and the push sends that, never localStorage.
+  An old local copy is merged and removed at sign-in once the server holds it.
+  The ceiling is the admin's `storage.perAccountMb` (`server/account-storage.js`,
+  413 `account-storage-full`, a shrinking write always passes), and
+  `PUT /api/data` has its own body parser sized from it, before the 25 MB one.
 - **`PUT /api/data` merges, it does not overwrite.** `server/merge.js` mirrors
   `src/lib/merge.ts` by hand (`server/merge.test.js` runs one corpus through
   both), and `GET /api/data/events` tells an account's other tabs that it

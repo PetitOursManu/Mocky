@@ -1,8 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 /**
- * The debounced localStorage writer in project.ts, and the infinite reload loop
- * it caused.
+ * The debounced save in project.ts, and the infinite reload loop it caused.
+ *
+ * Since 2026-11-29 the save goes to the PUSH (lib/sync.ts) and never to
+ * localStorage (invariant I11); the loop below is history, and the guard that
+ * ended it — `discardPendingSave` — still has to hold, because a pre-merge
+ * snapshot handed to the push would be sent to the server instead.
  *
  * THE BUG, IN ORDER
  *
@@ -56,12 +60,18 @@ vi.stubGlobal('window', {
   },
 })
 
+const handed: (string | null)[] = []
+vi.mock('./sync', () => ({
+  setProjectsForSync: (json: string | null) => handed.push(json),
+  scheduleSync: () => {},
+  reportStorageFailure: () => {},
+  SERVER_PROJECTS_EVENT: 'mocky:server-projects',
+  SERVER_FOLDERS_EVENT: 'mocky:server-folders',
+}))
+
 const { saveProjects, discardPendingSave } = await import('./project')
 
 const PROJECTS_KEY = 'mocky.projects.v1'
-
-/** What reconcileOnLogin would have merged in from the server. */
-const MERGED = JSON.stringify([{ id: 'p1', name: 'Projet', createdAt: 0, updatedAt: 1_000, screens: [] }])
 
 /** Runs every beforeunload handler, as the browser does during a reload. */
 function fireBeforeUnload() {
@@ -71,45 +81,11 @@ function fireBeforeUnload() {
 beforeEach(() => {
   storage.clear()
   discardPendingSave()
+  handed.length = 0
 })
 
-describe('the queued save vs. an outside write', () => {
-  it('writes the pre-merge array back over the merge when nothing cancels it', () => {
-    // This is the loop, reproduced: step 1 …
-    saveProjects([])
-    // … step 2 (reconcile merged the server's copy in) …
-    storage.setItem(PROJECTS_KEY, MERGED)
-    // … step 3.
-    fireBeforeUnload()
-
-    expect(storage.getItem(PROJECTS_KEY)).toBe('[]')
-  })
-
-  it('leaves the merge alone once the queued save is discarded', () => {
-    saveProjects([])
-    storage.setItem(PROJECTS_KEY, MERGED)
-
-    discardPendingSave()
-    fireBeforeUnload()
-
-    expect(storage.getItem(PROJECTS_KEY)).toBe(MERGED)
-  })
-
-  it('also cancels the debounce timer, not just the unload flush', async () => {
-    vi.useFakeTimers()
-    try {
-      saveProjects([])
-      storage.setItem(PROJECTS_KEY, MERGED)
-      discardPendingSave()
-      await vi.advanceTimersByTimeAsync(1_000)
-    } finally {
-      vi.useRealTimers()
-    }
-
-    expect(storage.getItem(PROJECTS_KEY)).toBe(MERGED)
-  })
-
-  it('still persists a save that nothing discarded', async () => {
+describe('the queued save', () => {
+  it('goes to the push, and nothing goes to the browser', async () => {
     vi.useFakeTimers()
     try {
       saveProjects([{ id: 'p2', name: 'Autre', createdAt: 0, updatedAt: 2_000, screens: [] }])
@@ -118,6 +94,32 @@ describe('the queued save vs. an outside write', () => {
       vi.useRealTimers()
     }
 
-    expect(JSON.parse(storage.getItem(PROJECTS_KEY) as string)[0].id).toBe('p2')
+    expect(JSON.parse(handed[0] as string)[0].id).toBe('p2')
+    expect(storage.getItem(PROJECTS_KEY)).toBeNull()
+  })
+
+  it('is handed over by the unload flush when the debounce has not fired', () => {
+    saveProjects([{ id: 'p3', name: 'Vite', createdAt: 0, updatedAt: 3_000, screens: [] }])
+    fireBeforeUnload()
+    expect(String(handed[0])).toContain('p3')
+  })
+
+  it('is handed to nobody once discarded — not even by the unload flush', () => {
+    saveProjects([])
+    discardPendingSave()
+    fireBeforeUnload()
+    expect(handed).toEqual([])
+  })
+
+  it('also cancels the debounce timer, not just the unload flush', async () => {
+    vi.useFakeTimers()
+    try {
+      saveProjects([])
+      discardPendingSave()
+      await vi.advanceTimersByTimeAsync(1_000)
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(handed).toEqual([])
   })
 })

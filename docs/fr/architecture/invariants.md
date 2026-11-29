@@ -1,5 +1,5 @@
 ---
-source_hash: 917baefca930
+source_hash: fd9daf709f1a
 ---
 
 # Invariants
@@ -361,6 +361,34 @@ quel compte a répondu pour qu'une relecture puisse le refuser aussi.
 accounts ») et `tests/data-merge-e2e.test.js`. Les copies fusionnées avant cette
 règle sont déjà dans les fichiers du serveur : oublier la copie du navigateur ne
 les retire pas d'un compte.
+
+---
+
+### I11. Les projets vivent sur le serveur, dans l'espace qu'un administrateur donne
+
+**La règle.** Le navigateur n'écrit aucun projet dans `localStorage` : le store
+les tient en mémoire et passe chaque changement à l'envoi (`setProjectsForSync`,
+`src/lib/sync.ts`), qui envoie ce que tient le store — jamais ce que tient le
+stockage. Une copie laissée dans un navigateur par un Mocky plus ancien est lue
+une fois à la connexion, fusionnée, envoyée, et retirée seulement quand le serveur
+l'a. Le serveur refuse une écriture qui ferait dépasser à un compte son espace
+(`server/account-storage.js`, Admin → Comptes → Espace des projets) avec
+`413 account-storage-full`, et laisse toujours passer une écriture qui RÉDUIT un
+compte. Tant qu'un changement n'a pas atteint le serveur, fermer l'onglet demande
+d'abord.
+
+**Ce qu'elle protège.** Les projets étaient d'abord écrits dans le navigateur, et
+ses cinq mégaoctets par origine étaient devenus la taille d'un compte : au-delà,
+un nouveau projet était refusé localement, jamais envoyé, et perdu au
+rechargement suivant — le symptôme signalé était « le projet reste jusqu'à ce que
+je recharge la page ». Un plafond que personne n'a choisi, c'est le bug ; le
+chiffre de l'administrateur, c'est le correctif. La règle de réduction empêche
+qu'un compte au-dessus d'un chiffre abaissé ne puisse plus rien supprimer.
+
+**Comment elle est tenue.** `src/lib/sync.test.ts` (`reconcileOnLogin`,
+`pushNow`), `server/account-storage.test.js` et `tests/data-merge-e2e.test.js`
+(« the room an account is allowed », dont un corps au-delà du parseur général de
+25 Mo).
 
 ---
 

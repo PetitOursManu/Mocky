@@ -879,6 +879,7 @@ function MockyApp() {
       {route === 'home' && (
         <ProjectsHome
           projects={projects}
+          loading={!dataReady && Boolean(account)}
           onOpen={openProject}
           folders={folders}
           onCreate={newProject}

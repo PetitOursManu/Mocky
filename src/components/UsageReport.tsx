@@ -112,6 +112,13 @@ export default function UsageReport() {
                 <span>
                   {t('admin.usageMedia')} <span className="font-mono text-ink">{u.media}</span>
                 </span>
+                {/* Against the room the administrator gave each account
+                    (server/account-storage.js): the data file is what it counts. */}
+                {report?.allowance != null && (
+                  <span className={u.bytes.data > report.allowance * 0.9 ? 'text-warn' : undefined}>
+                    {t('admin.usageRoom', { used: size(u.bytes.data), limit: size(report.allowance) })}
+                  </span>
+                )}
                 {u.readable && u.deletedProjects > 0 && (
                   <span className="text-ink-faint">{t('admin.usageTombstones', { n: u.deletedProjects })}</span>
                 )}

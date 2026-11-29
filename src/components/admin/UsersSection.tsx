@@ -5,6 +5,7 @@ import { useT } from '../../i18n'
 import UsageReport from '../UsageReport'
 import KosmyBoardSettings from './KosmyBoardSettings'
 import LibreAccessSettings from './LibreAccessSettings'
+import AccountStorageSettings from './AccountStorageSettings'
 import { SectionHead } from './AdminDashboard'
 import { OwnApiBadge, StateMark } from './ActivitySection'
 import { useFmt } from './format'
@@ -43,6 +44,8 @@ export default function UsersSection({
   const [testPlan, setTestPlan] = useState<Plan | null>(null)
   /** Who has Libre mode, as saved; null until the server answered. */
   const [libreAccess, setLibreAccess] = useState<VideoAccessScope | null>(null)
+  /** The room each account's projects may take, in MB; null until the server answered. */
+  const [storageMb, setStorageMb] = useState<number | null>(null)
   const [users, setUsers] = useState<AdminUser[]>([])
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -70,6 +73,7 @@ export default function UsersSection({
       setFreePlan(cfg.freePlan ?? null)
       setTestPlan(cfg.testPlan ?? 'standard')
       setLibreAccess(cfg.libre?.access ?? { mode: 'allowlist', userIds: [] })
+      setStorageMb(cfg.storage?.perAccountMb ?? null)
       setUsers(list)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -244,6 +248,16 @@ export default function UsersSection({
               initial={libreAccess}
               users={users}
               onAccountChange={onAccountChange}
+              onError={(msg) => {
+                setNotice(null)
+                setError(msg)
+              }}
+            />
+          )}
+
+          {storageMb != null && (
+            <AccountStorageSettings
+              initial={storageMb}
               onError={(msg) => {
                 setNotice(null)
                 setError(msg)

@@ -42,6 +42,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
   { id: 'user-list', section: 'users', label: 'admin.users', keywords: 'comptes accounts utilisateurs users rôle role supprimer delete réinitialiser reset mot de passe password plan admin' },
   { id: 'free-plan', section: 'users', label: 'plan.adminHeading', keywords: 'plan gratuit free plan quota limite quotidienne daily limit nouveaux comptes new accounts' },
   { id: 'test-plan', section: 'users', label: 'plan.testHeading', keywords: 'tester test plan gratuit free essayer try' },
+  { id: 'account-storage', section: 'users', label: 'admin.storageHeading', detail: 'admin.storageBlurb', keywords: 'espace stockage storage quota projets projects compte account mo mb limite limit allouer allocate serveur server' },
   { id: 'libre', section: 'users', label: 'libre.admin.heading', detail: 'libre.admin.blurb', keywords: 'libre liberté créative creative freedom style keyframes animation svg canvas accès access' },
   // Sessions
   { id: 'sessions', section: 'sessions', label: 'dashboard.nav.sessions', keywords: 'session sessions révoquer revoke déconnecter sign out appareil device navigateur browser' },

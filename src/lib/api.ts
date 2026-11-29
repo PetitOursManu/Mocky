@@ -158,6 +158,8 @@ export interface AdminConfig {
   ownKeys: boolean
   /** Who has Libre mode. Read closed: anything but `all` means the list decides. */
   libre?: { access: VideoAccessScope }
+  /** The room each account's projects may take on the server (server/account-storage.js). 0 = no limit. */
+  storage?: { perAccountMb: number }
 }
 
 /** GET /api/account/plan. A standard account gets the plan and nothing else. */
@@ -196,6 +198,8 @@ export interface UsageReport {
   unattributed: { bytes: number; count: number }
   /** The instance-wide disk budget, or null when the report could not be built. */
   instance: { bytes: number; maxBytes: number; ratio: number | null } | null
+  /** What each account's projects may take, in bytes; null = no limit. Absent from an older server. */
+  allowance?: number | null
   /** Present only when the report failed; the rest of the Admin screen still works. */
   error?: string
 }
@@ -219,6 +223,8 @@ async function req(path: string, options?: RequestInit): Promise<any> {
     if (typeof data.code === 'string') err.code = data.code
     // And a refusal with no code — the shared rate limiter's 429 — on its status.
     err.status = res.status
+    // An account over its room says by how much (server/account-storage.js).
+    if (typeof data.used === 'number') Object.assign(err, { used: data.used, limit: data.limit ?? null })
     throw err
   }
   return data
@@ -238,6 +244,8 @@ export interface ServerData {
    * local work got overwritten.
    */
   updatedAt?: number
+  /** How full the account is (server/account-storage.js); limit null = no limit. */
+  storage?: { used: number; limit: number | null }
 }
 
 /**
@@ -691,7 +699,7 @@ export const api = {
       // `x-mocky-account`: whose copy this is — the server refuses it on another
       // account's session (lib/localOwner.ts).
       headers: { ...(tab ? { 'x-mocky-tab': tab } : {}), ...(account ? { 'x-mocky-account': account } : {}) },
-    }) as Promise<{ ok: boolean; merged?: boolean }>,
+    }) as Promise<{ ok: boolean; merged?: boolean; storage?: { used: number; limit: number | null } }>,
 
   /** Public config for the sign-in screen. */
   config: () =>
@@ -785,6 +793,8 @@ export const api = {
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ allowRegistration }) }) as Promise<AdminConfig>,
     setOwnKeys: (ownKeys: boolean) =>
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ ownKeys }) }) as Promise<AdminConfig>,
+    setAccountStorage: (perAccountMb: number) =>
+      req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ storage: { perAccountMb } }) }) as Promise<AdminConfig>,
     setLibreAccess: (access: VideoAccessScope) =>
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ libre: { access } }) }) as Promise<AdminConfig>,
     setFreePlan: (patch: Partial<Pick<FreePlanSettings, 'newAccounts' | 'dailyLimit'>>) =>

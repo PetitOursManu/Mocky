@@ -263,7 +263,10 @@ export interface NewScreenRequest {
    * Absent — every project left on Normal — builds the request it always built.
    */
   creative?: boolean
-  /** The project may make what the kit lacks (`Project.creations`, lib/creations). */
+  /**
+   * Make what the kit lacks first (lib/creations). On by default — the user's
+   * decision of 2026-11-29 removed the switch; `false` is the one way out.
+   */
   creations?: boolean
   /**
    * Libre mode (lib/libre.ts, ADR 002): the model may write its own styles,
@@ -306,7 +309,8 @@ export interface NewScreenHooks {
   notice(line: string): void
   setMuseResult(result: MuseResult | null): void
   setMuseImages(update: ListUpdate<GeneratedSlotImage>): void
-  setMuseImageError(message: string | null): void
+  /** `stock`: no free photo suited — not a provider failure, so the panel says so. */
+  setMuseImageError(message: string | null, kind?: 'stock'): void
   setImageGenOk(ok: boolean): void
   /** Placed by the canvas, which is why it carries no position. */
   addScreen(screen: Omit<Screen, 'x' | 'y'>): void
@@ -828,7 +832,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
               max: count,
               signal: signal,
               onImage: (im) => hooks.setMuseImages((a) => [...a, im]),
-              onError: (msg) => hooks.setMuseImageError(msg),
+              onError: (msg) => hooks.setMuseImageError(msg, 'stock'),
             })
             // Shown to the model unless a reference already takes that place.
             if (!inspirePins.length && !museLinkRef && !plate) photoRefs = finder.chosen().slice(0, PHOTO_REFERENCES_MAX)
@@ -1165,7 +1169,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         if (finder) photoRefs = finder.chosen().slice(0, PHOTO_REFERENCES_MAX)
         if (!briefImposesPictures && made.length < total) {
           hooks.setMuseImageError(
-            t('project.ultraImagesMissing', { made: made.length, total, reason: failures[0] || '—' }),
+            t(finder ? 'project.ultraPhotosMissing' : 'project.ultraImagesMissing', { made: made.length, total, reason: failures[0] || '—' }),
+            finder ? 'stock' : undefined,
           )
         }
         ultraFilmSection = ultraVideo ? filmSectionOf(board.sections, board.mode) : null
@@ -1383,7 +1388,9 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // screenshot is the brief), a document (paper holds no motion) or an
     // assistant's own writer, whose model is not ours to ask.
     let creations: Creation[] = []
-    if (req.creations && !reproducing && !pipe.document && !req.writer) {
+    // ALWAYS on since 2026-11-29, at the user's request (no switch any more):
+    // only a request that sets `creations: false` skips it.
+    if (req.creations !== false && !reproducing && !pipe.document && !req.writer) {
       hooks.setMuseStage(t('library.creations.stage'))
       try {
         const stage = await runCreationStage(text, {

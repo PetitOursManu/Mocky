@@ -38,6 +38,7 @@ import {
 } from './plan.js'
 import { cleanOwnText, ownKeysAllowed, ownTextView, usesOwnText } from './own-text.js'
 import { cleanLibreAccess, libreAccess, libreAllowed } from './libre.js'
+import { accountStorage, allowanceBytes, bodyLimitBytes, checkAccountWrite, cleanAccountStorage, fullMessage } from './account-storage.js'
 import { CalendyStore, calendyRouter } from './calendy.js'
 import { cleanProjectId, costOf, createSpendLedger, dayOf, priceKey } from './admin/spend.js'
 import { fetchPrices } from './admin/prices.js'
@@ -859,6 +860,18 @@ app.use('/__provider', (req, res) => {
   )
 })
 
+/*
+ * PUT /api/data has its own ceiling: the account's allowance plus a margin
+ * (server/account-storage.js). Under the general 25 MB one, an allowance above
+ * it would be a wall nobody set, refused as a bare 413 the tab read as a
+ * network error. One parser per figure, kept, since the figure rarely moves.
+ */
+const dataParsers = new Map()
+app.put('/api/data', (req, res, next) => {
+  const limit = bodyLimitBytes(loadConfig())
+  if (!dataParsers.has(limit)) dataParsers.set(limit, express.json({ limit }))
+  dataParsers.get(limit)(req, res, next)
+})
 app.use('/api', express.json({ limit: '25mb' }))
 
 /*
@@ -1567,6 +1580,7 @@ const adminConfigView = (cfg, admin) => ({
   testPlan: planOf(admin),
   ownKeys: ownKeysAllowed(cfg),
   libre: { access: libreAccess(cfg) },
+  storage: accountStorage(cfg),
 })
 
 app.get('/api/admin/config', requireAdmin, (req, res) => {
@@ -1624,6 +1638,19 @@ function updateAdminConfig(by, body) {
       actor: auditActor(by.user),
       // How many, never who: the list is the admin's to read in the page.
       detail: auditDetail(by, { mode: libre.mode, accounts: libre.userIds.length }),
+      ip: by.ip,
+    })
+  }
+  const storage = body?.storage === undefined ? null : cleanAccountStorage(body.storage)
+  if (body?.storage !== undefined && !storage) {
+    return { status: 400, body: { error: 'The allowance is a whole number of megabytes, 0 for no limit.' }, code: 'storage.invalid' }
+  }
+  if (storage) {
+    cfg.storage = { ...(cfg.storage || {}), ...storage }
+    audit.record({
+      action: 'config.storage',
+      actor: auditActor(by.user),
+      detail: auditDetail(by, { perAccountMb: storage.perAccountMb }),
       ip: by.ip,
     })
   }
@@ -1917,8 +1944,8 @@ app.post('/api/admin/spend/prices/import', requireAdmin, async (req, res) => {
 
 app.get('/api/admin/usage', requireAdmin, (req, res) => {
   try {
-    res.json(
-      collectUsage({
+    res.json({
+      ...collectUsage({
         dataDir: DATA_DIR,
         users: loadUsers(),
         images: images.library,
@@ -1926,7 +1953,9 @@ app.get('/api/admin/usage', requireAdmin, (req, res) => {
         videoExports,
         instance: diskBudget.usage(),
       }),
-    )
+      // The figure each account's projects are held to (server/account-storage.js).
+      allowance: allowanceBytes(loadConfig()),
+    })
   } catch (err) {
     // A report is not worth a 500 on the Admin screen: the account list beside
     // it still works, and the panel degrades to "usage unavailable".
@@ -2740,8 +2769,15 @@ app.get('/api/data', (req, res) => {
   // `account`: which account answered — a tab checks it against the one whose
   // copy it holds, because the session cookie is shared by every tab and may be
   // somebody else's by now (src/lib/localOwner.ts).
-  res.json({ ...readJson(userDataFile(user.id), { projects: null, design: null }), account: user.id })
+  const data = readJson(userDataFile(user.id), { projects: null, design: null })
+  res.json({ ...data, account: user.id, storage: storageOf(data) })
 })
+
+/** How full an account is: what its data weighs, and what it may (server/account-storage.js). */
+function storageOf(data) {
+  const { used, limit } = checkAccountWrite({ before: data, after: data, limit: allowanceBytes(loadConfig()) })
+  return { used, limit }
+}
 
 /*
  * Merged, not overwritten. The browser used to be the only writer, so its copy
@@ -2772,13 +2808,21 @@ app.put('/api/data', (req, res) => {
   // "absent" meaning "clear it" would wipe it on every generation. A browser
   // always sends the field — null included, which still clears.
   const design = 'design' in body ? (body.design ?? null) : (stored.design ?? null)
-  writeJson(file, { projects: next.projects, design, folders, updatedAt: Date.now() })
+  const written = { projects: next.projects, design, folders, updatedAt: Date.now() }
+  // The account's allowance (server/account-storage.js): the server is where
+  // projects live now, so this is the only ceiling they meet. Refused whole and
+  // said with a code — the tab keeps its copy and tells the person why.
+  const room = checkAccountWrite({ before: stored, after: written, limit: allowanceBytes(loadConfig()) })
+  if (!room.ok) {
+    return res.status(413).json({ error: fullMessage(room), code: 'account-storage-full', used: room.used, limit: room.limit })
+  }
+  writeJson(file, written)
   // Only a write that changed something is news: a tab re-pushing what the
   // server already holds would otherwise send every other tab to read it again.
   if (next.projects !== (stored.projects ?? null) || design !== (stored.design ?? null) || folders !== (stored.folders ?? null)) {
     dataEvents.notify(user.id, req.get('x-mocky-tab'))
   }
-  res.json({ ok: true, merged: next.merged || (typeof body.folders === 'string' && folderMerge.merged) })
+  res.json({ ok: true, merged: next.merged || (typeof body.folders === 'string' && folderMerge.merged), storage: { used: room.used, limit: room.limit } })
 })
 
 /**
@@ -2791,7 +2835,11 @@ function writeOneProject(userId, project) {
   const file = userDataFile(userId)
   const stored = readJson(file, { projects: null, design: null })
   const next = mergeStoredProjects(JSON.stringify([project]), stored.projects ?? null)
-  writeJson(file, { ...stored, projects: next.projects, updatedAt: Date.now() })
+  const written = { ...stored, projects: next.projects, updatedAt: Date.now() }
+  // An assistant's screen counts against the same allowance as a tab's.
+  const room = checkAccountWrite({ before: stored, after: written, limit: allowanceBytes(loadConfig()) })
+  if (!room.ok) throw Object.assign(new Error(fullMessage(room)), { code: 'account-storage-full', statusCode: 413 })
+  writeJson(file, written)
   if (next.projects !== (stored.projects ?? null)) dataEvents.notify(userId)
 }
 

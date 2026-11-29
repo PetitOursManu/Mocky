@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: 15e3b8e61261
+source_hash: b7a35c773373
 ---
 
 # L’interface
@@ -208,7 +208,10 @@ document), et la médiathèque. Le menu d’un écran garde les mêmes exports s
 ouvre la source de l’écran sélectionné (un seul écran sélectionné). `Cadre` (le contour d’iPhone) s’y
 trouve quand le projet a un écran mobile. L’extrémité droite dit si votre
 travail a atteint le serveur — `Toutes les modifications enregistrées`,
-`Enregistrement…`, ou un échec. L’aide de la toile (ce que fait un clic dans le
+`Enregistrement…`, ou un échec — `Espace plein` quand le compte a utilisé
+l’espace qu’un administrateur a donné à ses projets. Les projets vivent sur le
+serveur, pas dans le navigateur : un changement qui n’est pas arrivé n’est que
+dans cet onglet, et le fermer demande d’abord. L’aide de la toile (ce que fait un clic dans le
 mode en cours) passe dans le coin en bas à droite.
 
 **Les outils de l’écran sélectionné** — avec exactement un écran sélectionné, un

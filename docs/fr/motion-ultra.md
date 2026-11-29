@@ -1,5 +1,5 @@
 ---
-source_hash: 35f3b53fe5c3
+source_hash: 203ad2fadd73
 ---
 
 # Motion Ultra — pages
@@ -17,18 +17,19 @@ vivre sur le même écran.
 
 ---
 
-## L'activer
+## Quand il tourne
 
-Dans le composer, le contrôle **Motion Ultra** :
+**Toujours**, sur chaque nouvel écran, pour un compte qui a au moins un format — il
+n'y a plus d'interrupteur (depuis 2026-11, à la demande de l'utilisateur). Chaque
+nouvel écran reçoit trois images, six sur un projet déjà enregistré en ×6 quand le
+compte a ce format.
 
-- **Éteint pour le projet** — une pastille discrète. Un clic active Motion Ultra
-  pour tout le projet.
-- **Actif** — la pastille est allumée, et **×3** / **×6** apparaît à côté : le
-  nombre d'images de chaque nouvel écran. Le coût et le temps d'attente sont dans
-  l'infobulle des boutons. Un clic sur la pastille **met en pause** Motion Ultra
-  pour les prochaines générations de la session, sans toucher au réglage du
-  projet.
-- Le petit **✕** le désactive pour le projet.
+**Sauf si la demande dit le contraire.** Un prompt qui le refuse en toutes
+lettres — « sans Motion Ultra », « without Motion Ultra », « pas d'images »,
+« no pictures », « sans storyboard » — fait cet écran-là sans lui
+(`src/lib/ultra/refusal.ts`, sans modèle). Seul un refus explicite compte :
+« une page sobre » ou « minimaliste » est un style, et Motion Ultra tourne quand
+même.
 
 Il est proposé sur tous les types d'écran. Un écran d'application (tableau de
 bord, formulaire, réglages) a ses propres recettes : l'expression va dans le
@@ -40,8 +41,8 @@ existant le garde tel qu'il est.
 **Qui peut utiliser quel format** est la décision de l'administrateur, dans
 Admin → Motion Ultra : une liste pour ×3 et une pour ×6, chacune « tout le monde »
 ou des comptes nommés, et indépendantes — un compte peut avoir ×3 sans ×6. Le
-composer ne propose que les formats qu'un compte a, et aucun veut dire aucun
-contrôle Motion Ultra ; un projet enregistré dans un format que le compte n'a
+composer ne propose que les formats qu'un compte a, et aucun veut dire pas de
+Motion Ultra du tout ; un projet enregistré dans un format que le compte n'a
 plus utilise celui qu'il a. C'est le serveur qui décide, pas le bouton : chaque
 image d'une série est demandée avec son format, et `POST /api/images/generate`
 refuse un format qui n'a pas été accordé au compte. Ces réglages valent aussi
@@ -107,8 +108,9 @@ le reste :
 
 ## Fond vidéo
 
-L'interrupteur **Fond vidéo**, à côté de ×3 / ×6, est **éteint par défaut**.
-Allumé, une section de chaque nouvel écran reçoit un fond qui bouge :
+**Éteint**, et depuis 2026-11 il ne s'allume plus depuis le composer : il vivait
+dans le contrôle Motion Ultra, qui a disparu. Un projet enregistré avec lui allumé
+le garde. Allumé, une section de chaque nouvel écran reçoit un fond qui bouge :
 
 - Le storyboard choisit la section — la première construite sur un fond plein
   cadre (une ouverture, un bandeau, un appel final, le panneau expressif d'une

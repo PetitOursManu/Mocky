@@ -6,12 +6,13 @@ badge: New
 # Creations
 
 Mocky's frames, animations and components are catalogues written by hand and
-tested once. Sometimes what you ask for is not in them. With **Creations** on,
-the model may make the missing piece, and your next screens can use it again.
+tested once. Sometimes what you ask for is not in them. The model may then make
+the missing piece, and your next screens can use it again.
 
-Switch it on per project, in the composer, under the generation aids. It adds one
-model call per new screen, and one review per thing it makes. Most screens need
-nothing and make nothing.
+It is **always on** — there is no switch (since 2026-11). It adds one model call
+per new screen, and one review per thing it makes. Most screens need nothing and
+make nothing. A screenshot to reproduce, a document and a screen written by an
+assistant do not go through it.
 
 ## What it can make
 

@@ -72,7 +72,7 @@ export default function SyncIndicator() {
       title={storageError ? t(storageError.key, { detail: storageError.detail ?? '' }) : t('sync.failedHelp')}
     >
       <Icon name="warning" size={16} />
-      {retrying ? t('sync.retrying') : t('sync.failed')}
+      {retrying ? t('sync.retrying') : t(storageError?.key === 'sync.accountFull' ? 'sync.full' : 'sync.failed')}
     </button>
   )
 }

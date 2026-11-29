@@ -6,7 +6,6 @@ import { Banner, Button, Icon, MockyLoader } from '../ui'
 import type { MuseConfig, MuseResult, GeneratedSlotImage, MuseVideoAvailability } from '../lib/muse'
 import type { PinnedImage } from '../lib/imageLibrary'
 import type { ProjectUltra } from '../lib/project'
-import UltraControl from './UltraControl'
 import ImageSourceControl, { DocumentImageControl } from './ImageSourceControl'
 import type { ImageChoice } from '../lib/stockImages'
 import type { DocumentImageChoice } from '../lib/documentPictures'
@@ -86,6 +85,7 @@ type Props = {
   /** Whether Muse paints its own mood plate on the next run. */
   musePlateOn: boolean
   museImageError: string | null
+  museImageKind?: 'stock' | null
   museVision: boolean | null
   museVideo: MuseVideoAvailability | null
   /** Motion Ultra — the project's setting and the composer's pause. */
@@ -180,14 +180,10 @@ export default function Welcome({
   onPinChange,
   musePlateOn,
   museImageError,
+  museImageKind,
   museVision,
   museVideo,
-  ultra,
-  ultraPaused,
-  onSetUltra,
-  onToggleUltraPause,
   ultraVideoAvailable = false,
-  ultraCounts,
   imageChoice,
   imageChoices,
   onImageChoice,
@@ -230,7 +226,6 @@ export default function Welcome({
   const tileCount = autoOn
     ? 3 + (onToggleBrand ? 1 : 0) + (pageFormat || imageChoiceAvailable ? 1 : 0) // DESIGN.md, Auto, the screenshots
     : 3 + // DESIGN.md, Muse, the screenshots
-      (ultraCounts === undefined || ultraCounts.length > 0 ? 1 : 0) +
       (onToggleBrand ? 1 : 0) +
       (onToggleCreative ? 1 : 0) +
       (onToggleCreations ? 1 : 0) +
@@ -445,19 +440,6 @@ export default function Welcome({
               title={museHint ? t('auth.welcome.museHint') : t('auth.welcome.museTitle')}
             />
             )}
-            {/* The first screen is the one Motion Ultra matters most for: it
-                is usually the landing page, and it sets the tone. */}
-            {!autoOn && (
-            <UltraControl
-              variant="tile"
-              ultra={ultra}
-              paused={ultraPaused}
-              onSetUltra={onSetUltra}
-              onTogglePause={onToggleUltraPause}
-              videoAvailable={ultraVideoAvailable}
-              allowedCounts={ultraCounts}
-            />
-            )}
             {!autoOn && onToggleDiagrams && (
               <OptionTile
                 icon="grid"
@@ -563,6 +545,7 @@ export default function Welcome({
               onPinChange={onPinChange}
               plateOn={musePlateOn}
               imageError={museImageError}
+              imageErrorKind={museImageKind}
               vision={museVision}
               video={museVideo}
               motion={ultraVideoAvailable}

@@ -198,7 +198,10 @@ library. A screen's own menu keeps the same exports under `Export ›`.
 **The bar over the canvas** — `Canvas` is where you are; `Code` opens the
 selected screen's source (one screen selected). `Frame` (the iPhone bezel) sits here when the project has a
 phone screen. The right end says whether your work has reached the server — `All
-changes saved`, `Saving…`, or a failure. The canvas' own hint (what a click does
+changes saved`, `Saving…`, or a failure — `Room full` when the account has used
+the room an administrator gave its projects. The projects live on the server, not
+in the browser, so a change that has not arrived is only in that tab, and closing
+it asks first. The canvas' own hint (what a click does
 in the current mode) moves to the bottom-right corner.
 
 **The selected screen's tools** — with exactly one screen selected, a group

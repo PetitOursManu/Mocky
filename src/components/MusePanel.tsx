@@ -47,6 +47,7 @@ export default function MusePanel({
   onPinChange,
   plateOn = false,
   imageError,
+  imageErrorKind,
   vision,
   video,
   motion = false,
@@ -68,6 +69,8 @@ export default function MusePanel({
   plateOn?: boolean
   /** Why an image slot stayed empty (bad model id, provider down, quota…). */
   imageError?: string | null
+  /** `stock`: the free libraries had no photo that suited — nothing to check in Admin. */
+  imageErrorKind?: 'stock' | null
   /** null = not probed yet. false = the model refuses images. */
   vision?: boolean | null
   /** null = not probed, or no backend. Carries WHY when unavailable. */
@@ -181,9 +184,11 @@ export default function MusePanel({
             <div className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-warn">
               <span className="flex items-center gap-1.5">
                 <Icon name="image" size={16} />
-                {t('muse.imageFailed', { error: imageError })}
+                {t(imageErrorKind === 'stock' ? 'muse.stockMissed' : 'muse.imageFailed', { error: imageError })}
               </span>
-              <span className="block text-caption text-warn/70">{t('muse.imageFailedHelp')}</span>
+              <span className="block text-caption text-warn/70">
+                {t(imageErrorKind === 'stock' ? 'muse.stockMissedHelp' : 'muse.imageFailedHelp')}
+              </span>
             </div>
           )}
           {available === false && (
