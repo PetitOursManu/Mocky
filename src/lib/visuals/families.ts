@@ -190,7 +190,7 @@ export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
  * pins), frosted glass, gradients. The model picks it from the request and the
  * project's direction; the person switches it in "Visual…" for free.
  */
-export const VISUAL_LOOKS = ['flat', 'raised', 'block', 'glass', 'gradient', 'neon', 'editorial', 'sketch', 'brutal', 'riso', 'blueprint', 'paper', 'chalk'] as const
+export const VISUAL_LOOKS = ['flat', 'raised', 'block', 'glass', 'gradient', 'neon', 'editorial', 'sketch', 'brutal', 'riso', 'blueprint', 'paper', 'chalk', 'illustrated'] as const
 export type VisualLook = (typeof VISUAL_LOOKS)[number]
 export function isVisualLook(v: unknown): v is VisualLook {
   return typeof v === 'string' && (VISUAL_LOOKS as readonly string[]).includes(v)

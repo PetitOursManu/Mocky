@@ -216,7 +216,11 @@ function mockyVisualStackH(n, s, showDetail) {
   // A vertical run (a matrix's y axis) is laid along the box's height.
   var w = (n.vertical ? n.h : n.w) - 2 * n.pad - (n.depth || 0);
   var t = n.t, h = 0, parts = 0, lines;
-  if (t.icon) { h += s.L * 1.45; parts++; }
+  // The illustrated look sets an icon in a round badge: BESIDE the words in a
+  // box read from its edge (it takes width, not height), above them elsewhere.
+  var side = t.icon && n.iconSide ? s.L * 2.4 : 0;
+  if (side) w -= side + s.L * 0.7;
+  if (t.icon && !side) { h += s.L * (n.iconBadge ? 2.3 : 1.45); parts++; }
   if (t.value) { lines = mockyVisualLines(t.value, s.V, w, 1.08); if (!isFinite(lines)) return Infinity; h += lines * s.V * 1.08; parts++; }
   if (t.label) { lines = mockyVisualLines(t.label, s.L, w, 1.07); if (!isFinite(lines)) return Infinity; h += lines * s.L * 1.2; parts++; }
   if (showDetail && t.detail) { lines = mockyVisualLines(t.detail, s.D, w, 1); if (!isFinite(lines)) return Infinity; h += lines * s.D * 1.35; parts++; }
@@ -230,7 +234,7 @@ function mockyVisualStackH(n, s, showDetail) {
     }
     if (t.list.length) parts++;
   }
-  return h + Math.max(0, parts - 1) * s.L * 0.35 + 2 * n.padY;
+  return Math.max(h + Math.max(0, parts - 1) * s.L * 0.35, side) + 2 * n.padY;
 }
 
 /**
@@ -520,7 +524,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     for (var b = 0; b < n; b++) {
       var k = n > 1 ? b / (n - 1) : 0;
       var w = fam === 'funnel' ? bw * (1 - 0.55 * k) : bw * (0.38 + 0.62 * k);
-      node('band', bx + (bw - w) / 2, by + b * (bandH + gb), w, bandH, 'band', runs(items[b], { value: true }), b, { valueScale: 1.15 });
+      node('band', bx + (bw - w) / 2, by + b * (bandH + gb), w, bandH, 'band', runs(items[b], { value: true, icon: lookOpt === 'illustrated' }), b, { valueScale: 1.15 });
     }
   } else if (fam === 'comparison' || fam === 'pros-cons' || fam === 'kanban') {
     var kc = n, gc = u * 1.4, colW = (bw - gc * (kc - 1)) / Math.max(1, kc);
@@ -917,11 +921,11 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     var deep = by + bh - waterY;
     // The water first, the full width under the line; then the berg, one ice
     // for the tip and the mass, its outline irregular as ice is.
-    links.push({ points: [[bx, waterY], [bx + bw, waterY], [bx + bw, by + bh], [bx, by + bh]], arrow: false, fill: true, tone: 1, nostroke: true });
+    links.push({ points: [[bx, waterY], [bx + bw, waterY], [bx + bw, by + bh], [bx, by + bh]], arrow: false, fill: true, tone: lookOpt === 'illustrated' ? 0 : 1, nostroke: true, deep: true });
     var massPts = [[icx - tipW * 0.62, waterY], [icx + tipW * 0.66, waterY], [icx + ibW * 0.38, waterY + deep * 0.16], [bx + ibW, waterY + deep * 0.38], [icx + ibW * 0.4, waterY + deep * 0.62], [icx + ibW * 0.3, waterY + deep * 0.86], [icx + ibW * 0.06, by + bh - u * 0.4], [icx - ibW * 0.2, waterY + deep * 0.9], [icx - ibW * 0.42, waterY + deep * 0.7], [bx, waterY + deep * 0.44], [icx - ibW * 0.36, waterY + deep * 0.18]];
-    links.push({ points: massPts, arrow: false, fill: true, tone: 0 });
-    links.push({ points: [[icx - tipW / 2, waterY], [icx - tipW * 0.12, waterY - tipH], [icx + tipW * 0.14, waterY - tipH * 0.72], [icx + tipW / 2, waterY]], arrow: false, fill: true, tone: 0 });
-    links.push({ points: [[bx, waterY], [bx + bw, waterY]], arrow: false, tone: 1, thick: true });
+    links.push({ points: massPts, arrow: false, fill: true, tone: 0, ice: true });
+    links.push({ points: [[icx - tipW / 2, waterY], [icx - tipW * 0.12, waterY - tipH], [icx + tipW * 0.14, waterY - tipH * 0.72], [icx + tipW / 2, waterY]], arrow: false, fill: true, tone: 0, ice: true, snow: true });
+    links.push({ points: [[bx, waterY], [bx + bw, waterY]], arrow: false, tone: lookOpt === 'illustrated' ? 0 : 1, thick: true });
     var icX = bx + ibW + u * 1.8, icW = bw - ibW - u * 1.8;
     node('card', icX, by, icW, waterY - by - u * 0.9, 'card', runs(items[0], { icon: true }), 0, { align: 'left', valign: 'end', plain: true });
     var hidN = n - 1, hidG = u * 0.7, hidH = (by + bh - waterY - u * 0.9 - hidG * (hidN - 1)) / Math.max(1, hidN);
@@ -1187,7 +1191,18 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     // the summit (the last item), the words in the margins on both sides,
     // pushed apart where they would meet, each with a hairline to its stage.
     var mtW = bw * (wide ? 0.44 : 0.5), mtX = bx + (bw - mtW) / 2, mtPeakX = mtX + mtW * 0.55, mtPeakY = by + u * 0.8, mtBase = by + bh;
+    // Illustrated: a second, paler summit behind, inside the mountain's own
+    // width so no word in the margins sits on it.
+    if (lookOpt === 'illustrated') links.push({ points: [[mtX, mtBase], [mtX + mtW * 0.24, mtBase - bh * 0.66], [mtX + mtW * 0.52, mtBase]], arrow: false, fill: true, tone: 0, back: true });
     links.push({ points: [[mtX, mtBase], [mtX + mtW * 0.18, mtBase - bh * 0.36], [mtX + mtW * 0.3, mtBase - bh * 0.3], [mtPeakX, mtPeakY], [mtX + mtW * 0.7, mtBase - bh * 0.56], [mtX + mtW * 0.82, mtBase - bh * 0.46], [mtX + mtW, mtBase]], arrow: false, fill: true, tone: 0 });
+    if (lookOpt === 'illustrated') {
+      // Snow on the summit, its lower edge jagged, along the two slopes.
+      var mtL = [mtX + mtW * 0.3, mtBase - bh * 0.3], mtR = [mtX + mtW * 0.7, mtBase - bh * 0.56], mtF = 0.3;
+      // The face away from the light, from the summit down to the foot.
+      links.push({ points: [[mtPeakX, mtPeakY], mtR, [mtX + mtW * 0.82, mtBase - bh * 0.46], [mtX + mtW, mtBase], [mtPeakX + mtW * 0.06, mtBase]], arrow: false, fill: true, tone: 0, shade: true, nostroke: true });
+      var mtA = [mtPeakX + (mtL[0] - mtPeakX) * mtF, mtPeakY + (mtL[1] - mtPeakY) * mtF], mtB = [mtPeakX + (mtR[0] - mtPeakX) * mtF * 1.5, mtPeakY + (mtR[1] - mtPeakY) * mtF * 1.5];
+      links.push({ points: [[mtPeakX, mtPeakY], mtB, [mtA[0] + (mtB[0] - mtA[0]) * 0.7, mtA[1] + (mtB[1] - mtA[1]) * 0.7 - u * 0.9], [mtA[0] + (mtB[0] - mtA[0]) * 0.45, mtA[1] + (mtB[1] - mtA[1]) * 0.45 + u * 0.5], [mtA[0] + (mtB[0] - mtA[0]) * 0.2, mtA[1] + (mtB[1] - mtA[1]) * 0.2 - u * 0.6], mtA], arrow: false, fill: true, tone: 0, snow: true });
+    }
     var mtD = Math.min(u * 2.6, bh / (n * 2.2));
     // The summit's pin sits on the peak, wholly inside the frame.
     var mtPts = items.map(function (it, k) {
@@ -1906,6 +1921,15 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     if ((nd.kind === 'card' || nd.kind === 'band' || nd.kind === 'centre') && !nd.plain && nd.shape !== 'circle') nd.depth = Math.max(4, Math.min(lookOpt === 'block' ? u * 1.3 : u * 0.9, nd.w * 0.1, nd.h * 0.16));
   });
 
+  // The illustrated look's badges: beside the words where a box is read from
+  // its edge (and in a pyramid's band), above them where it is centred. No box
+  // moves; only the room the type is fitted in changes.
+  if (lookOpt === 'illustrated') nodes.forEach(function (nd) {
+    if (!nd.t || !nd.t.icon || nd.vertical || nd.kind === 'dot' || nd.kind === 'icon') return;
+    if (((nd.align === 'left' || nd.align === 'right') && nd.shape !== 'circle') || nd.kind === 'band') nd.iconSide = true;
+    else nd.iconBadge = true;
+  });
+
   // ---- one size per role ----
   var groups = {};
   nodes.forEach(function (nd) { if (nd.g && nd.g !== 'none' && nd.g !== 'dot') (groups[nd.g] = groups[nd.g] || []).push(nd); });
@@ -2267,6 +2291,13 @@ function Visual(props) {
       fill = mockyVisualMix(ground, c, 0.06);
       text = mockyVisualInkOn(fill, [ink, '#ffffff']);
       mark = mockyVisualMark(light(c, 0.2), fill, ink, 3);
+    } else if (look === 'illustrated' && !nd.plain && !(solid && (variant === 'solid' || nd.solid))) {
+      // A pastel pane with a fine outline of its own colour; the star a deeper
+      // pane with a firmer outline. A solid variant (and a solid part) stays the colour itself.
+      fill = mockyVisualMix(ground, c, nd.star ? 0.2 : nd.soft ? 0.06 : 0.1);
+      border = (nd.star ? Math.max(1.5, u * 0.14) : 1).toFixed(1) + 'px solid ' + mockyVisualMix(ground, c, nd.star ? 0.85 : 0.42);
+      text = mockyVisualInkOn(fill, [ink]);
+      mark = mockyVisualMark(mockyVisualMix(c, '#000000', 0.12), fill, ink, 3);
     } else if (nd.plain) { fill = 'transparent'; text = mockyVisualInkOn(ground, [ink]); mark = mockyVisualMark(c, ground, ink, 3); }
     else if (solid) { fill = c; text = mockyVisualInkOn(c, [ground, ink]); mark = text; }
     else if (variant === 'outline' && !nd.soft) { fill = ground; border = Math.max(1.5, u * 0.13).toFixed(1) + 'px solid ' + c; text = mockyVisualInkOn(ground, [ink]); mark = mockyVisualMark(c, ground, ink, 3); }
@@ -2391,6 +2422,16 @@ function Visual(props) {
           e('path', { d: mockyVisualPath(l.points), fill: 'none', stroke: asphalt, strokeWidth: rw, strokeLinecap: 'round', strokeLinejoin: 'round', style: look === 'glass' ? { filter: 'drop-shadow(0 0 ' + u * 0.6 + 'px ' + tone(0) + ')' } : undefined }),
           e('path', { d: mockyVisualPath(l.points), fill: 'none', stroke: '#ffffff', strokeWidth: Math.max(1.5, rw * 0.09), strokeDasharray: rw * 0.45 + ' ' + rw * 0.45, strokeLinecap: 'round' }));
       }
+      if (l.fill && look === 'illustrated') {
+        // A shape lit from above: a gradient of its colour, deeper at the foot,
+        // water darker the deeper it goes, snow white with a fine edge.
+        var fc = l.tone != null ? tone(l.tone) : ink, gid = id + '-fill' + i;
+        var fTop = l.snow ? '#ffffff' : l.ice ? mockyVisualMix('#ffffff', fc, 0.1) : mockyVisualMix(ground, fc, l.deep ? 0.12 : l.back ? 0.14 : l.shade ? 0.48 : 0.34);
+        var fBot = l.snow ? mockyVisualMix('#ffffff', fc, l.ice ? 0.2 : 0.12) : l.ice ? mockyVisualMix('#ffffff', fc, 0.34) : mockyVisualMix(ground, fc, l.deep ? 0.46 : l.back ? 0.06 : l.shade ? 0.26 : 0.16);
+        return e('g', { key: i },
+          e('defs', null, e('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, e('stop', { offset: '0%', stopColor: fTop }), e('stop', { offset: '100%', stopColor: fBot }))),
+          e('path', { d: mockyVisualPath(l.points) + ' Z', fill: 'url(#' + gid + ')', stroke: l.nostroke ? 'none' : mockyVisualMix(ground, fc, l.snow ? 0.55 : 0.6), strokeWidth: 1.25, strokeLinejoin: 'round' }));
+      }
       if (l.fill) return e('path', { key: i, d: mockyVisualPath(l.points) + ' Z', fill: mockyVisualMix(ground, l.tone != null ? tone(l.tone) : ink, 0.22), stroke: l.nostroke ? 'none' : col, strokeWidth: sw, strokeLinejoin: 'round' });
       var st = straightOf(l);
       if (l.dash) return e('path', { key: i, d: mockyVisualPath(l.points), fill: 'none', stroke: mockyVisualMark(muted, ground, ink, 3), strokeWidth: Math.max(1.5, sw), strokeDasharray: (u * 0.7).toFixed(1) + ' ' + (u * 0.5).toFixed(1), 'data-mocky-visual-reference': '' });
@@ -2463,6 +2504,14 @@ function Visual(props) {
       var dotShadow = look === 'glass' ? '0 0 ' + u * 0.9 + 'px ' + rgba(c, 0.8) + ', inset 0 0 ' + u * 0.5 + 'px ' + rgba(c, 0.6)
         : look === 'neon' ? '0 0 ' + u * 0.5 + 'px ' + c + ', 0 0 ' + u * 1.4 + 'px ' + rgba(c, 0.75) + ', inset 0 0 ' + u * 0.5 + 'px ' + rgba(c, 0.7)
         : look === 'raised' || look === 'block' ? '0 ' + u * 0.25 + 'px ' + u * 0.5 + 'px rgba(0,0,0,0.22)' : undefined;
+      if (look === 'illustrated') {
+        // A lit token with a white rim, as the badges are.
+        dotBg = 'linear-gradient(150deg, ' + light(c, 0.3) + ', ' + c + ' 70%)';
+        dotBorder = Math.max(1.5, nd.w * 0.07).toFixed(1) + 'px solid ' + (mockyVisualLum(ground) > 0.4 ? '#ffffff' : light(ground, 0.15));
+        dotShadow = '0 ' + (nd.w * 0.1).toFixed(1) + 'px ' + (nd.w * 0.3).toFixed(1) + 'px ' + rgba(c, 0.35);
+        dc = mockyVisualInkOn(light(c, 0.3), [ground, '#ffffff', ink, '#111827'], 3);
+        if (nd.t.icon) content = iconOf(nd.t.icon, nd.w * 0.5, dc);
+      }
       if (dl) { dotBg = dl.bg; dotBorder = dl.border; dotShadow = dl.shadow; }
       if (dl && dl.hand) children.push(mockyHand(nd.x, nd.y, nd.w, nd.h, true, look === 'chalk' ? c : mockyVisualMark(dark(c, 0.25), ground, ink, 3), key + 'hd', i));
       children.push(e('div', { key: key, style: Object.assign(base, { borderRadius: '50%', background: dotBg, color: dc, border: dotBorder, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: nd.w * 0.42, lineHeight: 1, boxShadow: dotShadow, textShadow: look === 'neon' ? '0 0 ' + u * 0.5 + 'px ' + c : undefined }) }, content || nd.t.num || null));
@@ -2474,7 +2523,16 @@ function Visual(props) {
       var depth = 1 - nd.tone / Math.max(1, lay.doc.items.length);
       var dfill = nd.alpha ? c : variant === 'solid' ? mockyVisualMix(ground, c, 0.45 + 0.4 * depth) : mockyVisualMix(ground, c, 0.1 + 0.25 * depth);
       var dborder = variant === 'outline' || !nd.alpha ? Math.max(1.5, u * 0.13).toFixed(1) + 'px solid ' + c : 'none';
-      children.push(e('div', { key: key, style: Object.assign(base, { borderRadius: '50%', background: variant === 'outline' && !nd.alpha ? ground : dfill, opacity: nd.alpha ? (variant === 'solid' ? 0.42 : 0.24) : 1, border: dborder }) }));
+      var discStyle = { borderRadius: '50%', background: variant === 'outline' && !nd.alpha ? ground : dfill, opacity: nd.alpha ? (variant === 'solid' ? 0.42 : 0.24) : 1, border: dborder };
+      if (look === 'illustrated') {
+        // Lit from above, a fine rim of its colour, a soft shadow under it.
+        var discFace = nd.alpha ? c : discStyle.background;
+        discStyle.background = 'radial-gradient(circle at 50% 30%, ' + mockyVisualMix(discFace, '#ffffff', nd.alpha ? 0.45 : 0.4) + ', ' + discFace + ' 72%)';
+        discStyle.border = (nd.alpha ? 2 : 1.25) + 'px solid ' + mockyVisualMix(ground, c, nd.alpha ? 1 : 0.5);
+        discStyle.opacity = nd.alpha ? (variant === 'solid' ? 0.45 : 0.3) : 1;
+        if (!nd.alpha) discStyle.boxShadow = '0 ' + (u * 0.3).toFixed(1) + 'px ' + (u * 1.1).toFixed(1) + 'px ' + rgba(c, 0.14);
+      }
+      children.push(e('div', { key: key, style: Object.assign(base, discStyle) }));
       return;
     }
     if (nd.kind === 'gauge') {
@@ -2493,7 +2551,15 @@ function Visual(props) {
     if (nd.kind === 'knob') {
       // A puzzle piece's knob, in the fill of the piece it belongs to.
       var kp = paint(nd.piece || nd);
-      children.push(e('div', { key: key, 'aria-hidden': 'true', style: Object.assign(base, { borderRadius: '50%', background: kp.fill === 'transparent' ? ground : kp.fill, border: kp.border }) }));
+      var kStyle = { borderRadius: '50%', background: kp.fill === 'transparent' ? ground : kp.fill, border: kp.border };
+      if (look === 'illustrated' && nd.piece && kp.fill !== 'transparent') {
+        // The colour the piece's lit face shows at the knob's height, and no
+        // outline: the knob reads as a bump of the piece, not a disc on it.
+        var kt = Math.max(0, Math.min(1, (nd.y + nd.h / 2 - nd.piece.y) / nd.piece.h));
+        kStyle.background = kt >= 0.7 || mockyVisualLum(kp.text) >= 0.4 ? kp.fill : mockyVisualMix(kp.fill, '#ffffff', 0.6 * (1 - kt / 0.7));
+        kStyle.border = 'none';
+      }
+      children.push(e('div', { key: key, 'aria-hidden': 'true', style: Object.assign(base, kStyle) }));
       return;
     }
     if (nd.kind === 'tag') {
@@ -2557,11 +2623,24 @@ function Visual(props) {
     if (nd.kind === 'text' && mockyVisualContrast(pnt.sub, ground) < 4.5) pnt.sub = pnt.text;
     var runsOut = [];
     var align = nd.align === 'left' ? 'flex-start' : nd.align === 'right' ? 'flex-end' : 'center';
-    if (nd.t.icon) { var ic = iconOf(nd.t.icon, s.L * 1.15, pnt.mark); if (ic) runsOut.push(e('div', { key: 'i', style: { marginBottom: s.L * 0.3 } }, ic)); }
+    /* The illustrated look's badge: the icon in a lit disc of the item's colour,
+       a white rim, a soft shadow of the same colour. Its size is the one the
+       layout fitted the words around (mockyVisualStackH). */
+    var badge = null;
+    if (nd.t.icon && look === 'illustrated' && (nd.iconSide || nd.iconBadge)) {
+      var bS = nd.iconSide ? s.L * 2.4 : s.L * 1.95;
+      var bInk = mockyVisualInkOn(light(c, 0.28), ['#ffffff', ground, ink, '#111827'], 3);
+      var bIc = iconOf(nd.t.icon, bS * 0.54, bInk);
+      if (bIc) badge = e('div', { key: 'b', 'aria-hidden': 'true', 'data-mocky-visual-badge': '', style: { flex: 'none', boxSizing: 'border-box', width: bS, height: bS, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(150deg, ' + light(c, 0.28) + ', ' + c + ' 72%)', border: Math.max(1.5, bS * 0.06).toFixed(1) + 'px solid ' + (mockyVisualLum(ground) > 0.4 ? '#ffffff' : light(ground, 0.15)), boxShadow: '0 ' + (bS * 0.1).toFixed(1) + 'px ' + (bS * 0.28).toFixed(1) + 'px ' + rgba(c, 0.35), marginBottom: nd.iconBadge ? s.L * 0.35 : 0 } }, bIc);
+      if (badge && nd.iconBadge) runsOut.push(badge);
+    }
+    if (nd.t.icon && !badge) { var ic = iconOf(nd.t.icon, s.L * 1.15, pnt.mark); if (ic) runsOut.push(e('div', { key: 'i', style: { marginBottom: s.L * 0.3 } }, ic)); }
     if (nd.t.value && !nd.inline) runsOut.push(e('div', { key: 'v', style: { fontSize: s.V, lineHeight: 1.08, fontWeight: 800, fontFamily: headFace, color: pnt.mark, letterSpacing: '-0.02em' } }, nd.t.value));
     if (nd.t.label) {
       // The star's own words are text, so measured at 4.5:1 rather than as a mark.
       var starInk = nd.starText ? mockyVisualMark(c, pnt.fill === 'transparent' ? ground : pnt.fill, ink, 4.5) : null;
+      // Illustrated: a title in its item's colour, deepened until it reads at 4.5:1.
+      if (!starInk && look === 'illustrated' && pnt.fill !== c && (nd.g === 'card' || nd.g === 'band' || nd.g === 'centre' || nd.g === 'vlabel' || nd.g === 'head')) starInk = mockyVisualMark(mockyVisualMix(c, '#000000', 0.15), pnt.fill === 'transparent' ? ground : pnt.fill, ink, 4.5);
       var labelColor = starInk || (nd.t.kicker ? pnt.mark : pnt.text);
       if (nd.inline) {
         runsOut.push(e('div', { key: 'l', style: { fontSize: s.L, lineHeight: 1.25, color: starInk || pnt.text } },
@@ -2594,6 +2673,12 @@ function Visual(props) {
     var dep = nd.depth || 0;
     if (face && !nd.vertical && nd.kind !== 'text') {
       if (look === 'gradient') style.background = gradientUnder(face, pnt.text);
+      if (look === 'illustrated') {
+        // Light from above (only towards the side the ink is not on), and a soft
+        // shadow of the box's own colour under it.
+        if (mockyVisualLum(pnt.text) < 0.4 && face !== c) style.background = 'linear-gradient(180deg, ' + mockyVisualMix(face, '#ffffff', 0.6) + ', ' + face + ' 70%)';
+        style.boxShadow = [style.boxShadow, '0 ' + (u * 0.35).toFixed(1) + 'px ' + (u * 1.1).toFixed(1) + 'px ' + rgba(c, 0.16), '0 1px 2px rgba(15,23,42,0.06)'].filter(Boolean).join(', ');
+      }
       if (look === 'glass') {
         // Glassmorphism: a pane lit from its edges — a bright rim, light caught
         // at the top and the bottom, the ground blurred through it, a glow of
@@ -2673,6 +2758,11 @@ function Visual(props) {
       children.push(e('div', { key: key, style: Object.assign({}, base, { display: 'flex', alignItems: 'center', justifyContent: 'center' }) },
         e('div', { style: { transform: 'rotate(-90deg)', whiteSpace: 'nowrap', fontSize: s.L, fontWeight: 600, color: muted } }, nd.t.label)));
       return;
+    }
+    if (badge && nd.iconSide) {
+      // The badge beside the words, on the side the box is read from.
+      runsOut = [e('div', { key: 'row', style: { display: 'flex', flexDirection: nd.align === 'right' ? 'row-reverse' : 'row', alignItems: 'center', gap: s.L * 0.7, width: '100%', justifyContent: nd.align === 'left' || nd.align === 'right' ? 'flex-start' : 'center' } },
+        badge, e('div', { style: { display: 'flex', flexDirection: 'column', alignItems: align, minWidth: 0, flex: nd.align === 'left' || nd.align === 'right' ? '1 1 auto' : '0 1 auto' } }, runsOut))];
     }
     children.push(e('div', { key: key, style: style }, runsOut));
     if (handBox) children.push(mockyHand(nd.x, nd.y, nd.w, nd.h, false, look === 'chalk' ? c : mockyVisualMark(dark(c, 0.25), ground, ink, 3), key + 'hd', i));

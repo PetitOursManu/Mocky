@@ -235,6 +235,40 @@ describe('<Visual> looks', () => {
     expect(seen).toBeGreaterThan(20)
   })
 
+  it('draws the illustrated finish: badges beside the words, lit panes, filled shapes in gradients', async () => {
+    const { VISUAL_OFFERED } = await import('../../visuals/families')
+    ;(globalThis as any).window = { MockyPhosphor: { line: { ticket: '<path d="M10 10h20v20z"/>' } } }
+    const withIcons = (family: VisualFamily) => { const d = docFor(family, VISUAL_BOUNDS[family].exact ? VISUAL_BOUNDS[family].min : 4); return { ...d, items: d.items.map((it) => ({ ...it, icon: 'ticket' })) } }
+    const at = (family: VisualFamily, ground = '#ffffff', ink = '#111827') => html({ family, look: 'illustrated', iconStyle: 'line', doc: withIcons(family), colors: ['#2647a7', '#f04624', '#28945b'], ink, ground, width: 1180, height: 620 })
+    for (const family of ['onion', 'iceberg', 'target', 'pyramid', 'puzzle', 'spiral'] as VisualFamily[]) expect(at(family), family).toContain('data-mocky-visual-badge')
+    expect(at('mountain')).toMatch(/<linearGradient/)
+    expect(at('iceberg')).toMatch(/<linearGradient/)
+    expect(at('onion')).toMatch(/radial-gradient/)
+    // Every offered family, on a light and a dark ground, with nothing undefined.
+    for (const family of VISUAL_OFFERED) for (const [g, i] of [['#ffffff', '#111827'], ['#0f172a', '#f8fafc']]) expect(at(family, g, i), `${family} on ${g}`).not.toMatch(/NaN|undefined|Infinity/)
+    delete (globalThis as any).window
+  })
+
+  it('fits the words of an illustrated box beside its badge, at every frame', async () => {
+    const { VISUAL_OFFERED } = await import('../../visuals/families')
+    let seen = 0
+    for (const family of VISUAL_OFFERED) {
+      for (const [W, H] of FRAMES) {
+        const base = docFor(family, VISUAL_BOUNDS[family].exact ? VISUAL_BOUNDS[family].min : 4)
+        const doc = { ...base, items: base.items.map((it) => ({ ...it, icon: 'ticket' })) }
+        const lay = lib.layout(family, doc, W, H, { look: 'illustrated' })
+        const sided = lay.nodes.filter((n) => (n as Node & { iconSide?: boolean }).iconSide)
+        for (const n of sided) {
+          const fit = lay.type[n.g]
+          // The badge is never wider than a third of its box, or the words have no room.
+          expect(fit.s.L * 2.4, `${family} ${W}×${H} ${n.g}`).toBeLessThan(n.w / 3)
+          seen++
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(40)
+  })
+
   it('draws 3D as faces, cylinders, spheres and a road with pins', () => {
     expect(html({ family: 'steps', look: 'block', doc: docFor('steps', 3), width: 1180, height: 620 })).toMatch(/skewX\(-45deg\)/)
     expect(html({ family: 'columns', look: 'block', doc: docFor('columns', 3), width: 1180, height: 620 })).toMatch(/border-radius:50%/)

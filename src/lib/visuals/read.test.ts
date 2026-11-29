@@ -149,6 +149,22 @@ describe('Créatif, on the visuals', () => {
   })
 })
 
+describe('the illustrated finish, on a new visual', () => {
+  it('is written on a visual that names no look, and on no other', async () => {
+    expect(await setVisualDirection(SCREEN, { illustrated: true })).toContain('<Visual look="illustrated"')
+    const neon = SCREEN.replace('<Visual', '<Visual look="neon"')
+    expect(await setVisualDirection(neon, { illustrated: true })).toBeNull()
+    const flat = SCREEN.replace('<Visual', '<Visual look="flat"')
+    expect(await setVisualDirection(flat, { illustrated: true })).toBeNull()
+  })
+
+  it('gives way to Créatif, which asks for a bolder look', async () => {
+    const next = await setVisualDirection(SCREEN, { creative: true, illustrated: true })
+    expect(next).toContain('look="block"')
+    expect(next).not.toContain('illustrated')
+  })
+})
+
 describe('icons, written without a model', () => {
   const WITH_ICONS = SCREEN.replace('{ label: "Bénévoles", value: 38 }', '{ label: "Bénévoles", value: 38, icon: "Users" }')
 

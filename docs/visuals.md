@@ -291,7 +291,8 @@ direction, and can be switched in **Visual…** → **Rendering** at no cost:
 
 | Rendering | What it draws |
 |---|---|
-| Flat | Plain boxes — sober, the default |
+| Illustrated | Pastel panes with a fine outline of their colour, every icon in a lit round badge beside its words, titles in their item's colour, soft light and shadow; mountains, icebergs and rings drawn in gradients — the default for a new visual |
+| Flat | Plain boxes — sober, no light: the look of a visual made before 2026-11-30 that names none |
 | Raised | Boxes lifted on a solid edge, like keys |
 | 3D | Fake 3D in CSS: boxes with a top and a side face, columns as cylinders, dots as spheres, a roadmap as a road with pins |
 | Glass | Glassmorphism: translucent panes lit from their edges, the background blurred through them, a soft glow of the colour |
@@ -314,6 +315,10 @@ A rendering moves nothing: the boxes keep their places and their text, which
 stays flat, readable and editable in PowerPoint. The faces of the 3D and the
 glass come out as pictures there.
 
+**Illustrated** is written on every new visual that names no rendering (and
+Créatif's bolder look wins over it). It only takes room for its badges: the
+type of a box is fitted beside its badge, so a rendering still moves no box.
+
 A visual also follows your direction's **corners** and **display typeface**:
 square boxes and bars under a direction that says `rounded-none`, its title,
 labels and figures in the direction's heading face. Mocky writes both on the
@@ -322,8 +327,8 @@ model to, and leaves alone a value already written there.
 
 In a project set to **Creative**, a diagram is asked not to look like an
 office-software chart: the most expressive family the content allows (a road for
-a plan, a staircase or a snake for steps, a funnel or a pyramid for levels, a hub
-for parts around a centre) rather than a row of boxes, a rendering that is not
+a plan, a mountain for a climb, an iceberg, a target or a pyramid for levels, a
+puzzle or a Venn for parts) rather than a row of boxes, a rendering that is not
 flat, strong colour fields and a real share of the page. A diagram the
 generation still leaves flat is given **3D** by Mocky — or **Glass** on a dark
 background. The palette, the typefaces and the figures do not change, and a

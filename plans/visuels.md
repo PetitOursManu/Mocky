@@ -53,6 +53,26 @@ rangée par les quatre intentions, les retirées en dernier ; le pack Charts en
 sort. `DonutChart` : sa mise en page ne dépend plus de Tailwind (le total
 recouvrait la légende sans lui).
 
+### État au 30/11/2026 — lot 2 livré
+
+Un quatorzième rendu, `illustrated`, écrit par Mocky sur chaque NOUVEAU visuel
+qui n'en nomme aucun (`setVisualDirection({ illustrated: true })` dans
+`runNewScreen` ; le Créatif l'emporte). Un écran existant sans `look` reste plat.
+Panneaux pastel au contour fin de leur couleur, lumière du haut et ombre douce
+de la même couleur ; chaque icône dans une pastille éclairée à liseré blanc —
+à côté des mots dans une case lue depuis son bord (`iconSide` : la mise en page
+ajuste le texte dans la largeur qui reste, aucune case ne bouge), au-dessus
+ailleurs (`iconBadge`) ; titres dans la couleur de leur élément, mesurés à 4,5:1.
+Pastilles des routes, de la spirale et de la montagne en jetons éclairés ;
+anneaux de l'oignon, de la cible et du Venn en dégradés radiaux. Montagne : un
+second sommet plus pâle, une face à l'ombre, une calotte de neige. Iceberg :
+eau qui fonce en profondeur, glace blanche. Pyramide : une icône par étage.
+Puzzle : les attaches prennent la couleur de leur pièce à leur hauteur, sans
+contour, pour se lire comme une bosse.
+
+Non fait : radar et positionnement sont inchangés (leurs points et leur
+polygone n'ont rien de « boîte »), à revoir avec le lot 4.
+
 ## Plan du 28/11/2026 — des schémas plus nombreux et plus originaux
 
 Demande de l'utilisateur (`plans/schemas-plus.md`) : les schémas « ne sont pas

@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 09c2088bb5fe
+source_hash: dc9cafdb4b16
 ---
 
 # Visuels
@@ -310,7 +310,8 @@ projet, et se change dans **Visuel…** → **Rendu** sans frais :
 
 | Rendu | Ce qu’il dessine |
 |---|---|
-| Plat | Des cases simples — sobre, par défaut |
+| Illustré | Des panneaux pastel au contour fin de leur couleur, chaque icône dans une pastille éclairée à côté de ses mots, les titres dans la couleur de leur élément, une lumière et une ombre douces ; montagnes, icebergs et anneaux en dégradés — par défaut pour un nouveau visuel |
+| Plat | Des cases simples — sobre, sans lumière : l’allure d’un visuel fait avant le 30/11/2026 qui n’en nomme aucun |
 | Relief | Des cases posées sur une tranche, comme des touches |
 | 3D | De la fausse 3D en CSS : des cases avec une face du dessus et une face de côté, des colonnes en cylindres, des pastilles en sphères, une feuille de route en vraie route avec des épingles |
 | Verre | Du glassmorphism : des panneaux translucides éclairés par leurs bords, le fond flouté au travers, un halo doux de la couleur |
@@ -333,6 +334,11 @@ Un rendu ne déplace rien : les cases gardent leur place et leur texte, qui rest
 à plat, lisible et modifiable dans PowerPoint. Les faces de la 3D et le verre y
 sortent en images.
 
+**Illustré** est écrit sur chaque nouveau visuel qui ne nomme aucun rendu (le
+rendu plus franc du Créatif l’emporte sur lui). Il ne prend de place que pour ses
+pastilles : le texte d’une case est ajusté à côté de sa pastille, si bien qu’un
+rendu ne déplace toujours aucune case.
+
 Un visuel suit aussi les **angles** et la **police de titre** de votre
 direction : des cases et des barres à angles droits sous une direction qui dit
 `rounded-none`, son titre, ses libellés et ses chiffres dans la police de titre
@@ -342,8 +348,8 @@ déjà écrite.
 
 Dans un projet en **Créatif**, un schéma ne doit pas ressembler à un graphique
 de bureautique : la famille la plus expressive que le contenu permet (une route
-pour un plan, un escalier ou un serpentin pour des étapes, un entonnoir ou une
-pyramide pour des niveaux, un moyeu pour des parties autour d’un centre) plutôt
+pour un plan, une montagne pour une ascension, un iceberg, une cible ou une
+pyramide pour des niveaux, un puzzle ou un Venn pour des parties) plutôt
 qu’une rangée de cases, un rendu qui n’est pas plat, des aplats de couleur francs
 et une vraie part de la page. Un schéma que la génération laisse quand même plat
 reçoit la **3D** de Mocky — ou le **Verre** sur fond sombre. La palette, les
