@@ -2133,27 +2133,27 @@
     ]
   },
   "jars": {
-    "title": "La recette du smoothie",
+    "title": "Les réserves de la cantine",
     "items": [
       {
-        "label": "Fraises",
-        "detail": "De la ferme voisine"
+        "label": "Riz",
+        "detail": "Pour les bols du midi"
       },
       {
-        "label": "Banane",
-        "detail": "Bien mûre"
+        "label": "Lentilles",
+        "detail": "Corail, en salade"
       },
       {
-        "label": "Menthe",
-        "detail": "Quelques feuilles"
+        "label": "Farine",
+        "detail": "Pour les crêpes"
       },
       {
-        "label": "Miel",
-        "detail": "Une cuillère"
+        "label": "Sucre",
+        "detail": "En vrac"
       },
       {
-        "label": "Lait d’avoine",
-        "detail": "Bien frais"
+        "label": "Café",
+        "detail": "Moulu le matin"
       }
     ]
   },

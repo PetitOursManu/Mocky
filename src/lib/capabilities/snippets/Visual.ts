@@ -451,11 +451,16 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
    */
   function objectRow(o) {
     var slot = bw / n, base = by + bh * o.base, room = base - by - (o.top || u * 0.4);
+    // \`uniform\`: every object scaled from ONE full size, the largest that fits
+    // both the room and a slot — so a size that grows keeps growing to the last
+    // (scaled by height alone, the last three blocks met the slot's width and
+    // came out the same).
+    var full = o.uniform ? Math.min(room, slot * (o.wFrac || 0.84) / (o.aspect || 1)) : 0;
     var placed = [];
     items.forEach(function (it, i) {
-      var cx = bx + slot * (i + 0.5), hh = room * (o.hOf ? o.hOf(i) : 1);
-      var ww = Math.min(slot * (o.wFrac || 0.84), hh * (o.aspect || 1));
-      if (o.keepAspect) hh = Math.min(hh, ww / (o.aspect || 1));
+      var cx = bx + slot * (i + 0.5), hh = (o.uniform ? full : room) * (o.hOf ? o.hOf(i) : 1);
+      var ww = o.uniform ? hh * (o.aspect || 1) : Math.min(slot * (o.wFrac || 0.84), hh * (o.aspect || 1));
+      if (o.keepAspect && !o.uniform) hh = Math.min(hh, ww / (o.aspect || 1));
       var mx = Math.max(bx, Math.min(bx + bw - ww, cx - ww / 2));
       var m = node('motif', mx, base - hh, ww, hh, 'none', {}, i, Object.assign({ item: i }, o.extra ? o.extra(i, it, ww, hh) : {}));
       placed.push(m);
@@ -828,33 +833,35 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       node('card', ldTx, Math.max(by, Math.min(by + bh - th, ry - th / 2)), bx + bw - ldTx, th, 'card', runs(it, { icon: true }), i, { plain: true, align: 'left' });
       links.push({ points: [[rx + d / 2 + u * 0.2, ry], [ldTx - u * 0.6, ry]], arrow: false, dotted: true, tone: i });
     });
-    scene = { kind: 'wall', x: bx, y: by, w: bw, h: bh, base: ldBot };
+    scene = { kind: 'climb', x: bx, y: by, w: bw, h: bh, base: ldBot, top: ldTop, col: ldX + ldW * 1.25 - bx };
   } else if (fam === 'tickets') {
-    // A strip of tickets, one per item, torn at the perforations: a stub in
-    // the item's ink, the words on the ticket itself.
-    var tkW = bw / n, tkH = Math.min(bh * 0.6, tkW * 0.75), tkY = by + (bh - tkH) / 2;
+    // Separate tickets, not a strip: room between them, each a little higher
+    // or lower than the last, each with its own shadow.
+    var tkGap = Math.max(u * 1.8, bw * 0.035), tkW = (bw - tkGap * (n - 1)) / n, tkH = Math.min(bh * 0.56, tkW * 0.72);
+    var tkOff = Math.max(0, Math.min(u * 1.4, (bh - tkH) / 2 - u * 1.2)), tkY0 = by + (bh - tkH) / 2;
     items.forEach(function (it, i) {
-      var x0 = bx + tkW * i + u * 0.25, w0 = tkW - u * 0.5;
-      node('motif', x0, tkY, w0, tkH, 'none', {}, i, { motif: 'ticket', item: i, tilt: ((i * 41) % 5) - 2 });
-      node('card', x0 + w0 * 0.3, tkY + tkH * 0.16, w0 * 0.64, tkH * 0.68, 'card', runs(it, {}), i, { onFill: true, align: 'left', pad: u * 0.3, padY: u * 0.2 });
+      var x0 = bx + (tkW + tkGap) * i, y0 = tkY0 + (i % 2 ? tkOff : -tkOff);
+      node('motif', x0, y0, tkW, tkH, 'none', {}, i, { motif: 'ticket', item: i });
+      node('card', x0 + tkW * 0.3, y0 + tkH * 0.16, tkW * 0.64, tkH * 0.68, 'card', runs(it, {}), i, { onFill: true, align: 'left', pad: u * 0.3, padY: u * 0.2 });
     });
-    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: tkY + tkH + u * 2 };
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: tkY0 + tkH + tkOff + u * 2 };
   } else if (fam === 'bus-line') {
-    // A bus line: the bus at the start, a stop per item along the line, the
-    // stops' words above and below in turn, a pale city behind.
-    var blY = by + bh * 0.52, blTw = Math.min(bw * 0.3, bw * 0.8 / Math.max(1, n - 1) * 1.5), blX0 = Math.max(bx + bw * 0.2, bx + blTw / 2), blX1 = bx + bw - Math.max(u * 1.8, blTw / 2), blStep = (blX1 - blX0) / Math.max(1, n - 1);
-    var blD = Math.min(u * 2.4, blStep * 0.32);
-    node('motif', bx, blY - bh * 0.17 - u * 0.2, bw * 0.17, bh * 0.17, 'none', {}, -1, { motif: 'bus', item: -1 });
-    links.push({ points: [[bx + bw * 0.02, blY], [blX1, blY]], arrow: false, w: Math.max(4, u * 0.7), tone: 0 });
+    // A bus line anyone reads as one: a road across the page with the bus on
+    // it, a bus stop per item on the pavement — a post and a sign in the
+    // item's ink with its number — and each stop's words under the road.
+    var blRoadY = by + bh * 0.5, blRoadH = Math.max(u * 2.4, bh * 0.1), blBusW = Math.min(bw * 0.2, bh * 0.5), blBusH = blBusW * 0.56;
+    var blX0 = bx + blBusW + u * 1.6, blStep = (bx + bw - blX0) / n;
+    node('motif', bx + u * 0.3, blRoadY + blRoadH * 0.62 - blBusH, blBusW, blBusH, 'none', {}, -1, { motif: 'bus', item: -1 });
+    var blPostH = Math.min(bh * 0.42, blRoadY - by - u * 0.4), blPostW = Math.min(blStep * 0.46, blPostH * 0.44);
     items.forEach(function (it, i) {
-      var cx = n > 1 ? blX0 + blStep * i : (blX0 + blX1) / 2, up = i % 2 === 0, tw = Math.min(blTw, blStep * 1.9);
-      dot(cx - blD / 2, blY - blD / 2, blD, i, { icon: '' });
-      var tx = Math.max(bx, Math.min(bx + bw - tw, cx - tw / 2));
-      if (up) node('card', tx, by, tw, blY - blD / 2 - u * 1.4 - by, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'end' });
-      else node('card', tx, blY + blD / 2 + u * 1.4, tw, by + bh - blY - blD / 2 - u * 1.4, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
-      links.push({ points: up ? [[cx, blY - blD / 2], [cx, blY - blD / 2 - u * 1.2]] : [[cx, blY + blD / 2], [cx, blY + blD / 2 + u * 1.2]], arrow: false, faint: true });
+      var cx = blX0 + blStep * (i + 0.5);
+      node('motif', cx - blPostW / 2, blRoadY - blPostH, blPostW, blPostH, 'none', {}, i, { motif: 'stop', item: i });
+      var d = Math.min(blPostW * 0.58, u * 2.6);
+      dot(cx - d / 2, blRoadY - blPostH + blPostW * 0.42 - d / 2, d, i, { icon: '' });
+      var ly = blRoadY + blRoadH + u * 1.2;
+      node('card', cx - blStep * 0.48, ly, blStep * 0.96, by + bh - ly, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
     });
-    scene = { kind: 'city', x: bx, y: by, w: bw, h: bh, line: blY };
+    scene = { kind: 'busroad', x: bx, y: by, w: bw, h: bh, road: blRoadY, rh: blRoadH };
   } else if (fam === 'rocket') {
     // A rocket built by stages, the first item the booster at the bottom,
     // the last the nose; flame and smoke under it, stars around.
@@ -891,7 +898,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   } else if (fam === 'toy-blocks') {
     // Wooden toy blocks, one per item, larger as they go, the item's icon
     // carved on the front; on a play mat.
-    objectRow({ base: 0.66, hOf: function (i) { return 0.45 + 0.55 * (n > 1 ? i / (n - 1) : 1); }, aspect: 1, wFrac: 0.8, keepAspect: true, extra: function () { return { motif: 'block' }; }, icon: function (m) { return [m.x + m.w * 0.42, m.y + m.h * 0.6, m.w * 0.38]; } });
+    objectRow({ base: 0.66, uniform: true, hOf: function (i) { return 0.42 + 0.58 * (n > 1 ? i / (n - 1) : 1); }, aspect: 1, wFrac: 0.82, extra: function () { return { motif: 'block' }; }, icon: function (m) { return [m.x + m.w * 0.42, m.y + m.h * 0.6, m.w * 0.38]; } });
     scene = { kind: 'mat', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.66 };
   } else if (fam === 'beehive') {
     // A comb of hexagonal cells, a cell per item, its icon and words inside;
@@ -907,12 +914,28 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     });
     scene = { kind: 'bees', x: bx, y: by, w: bw, h: bh };
   } else if (fam === 'gears') {
-    // Gears that turn each other, a gear per item, large and small in turn,
-    // the item's icon on its hub, its words under it.
-    var gr = objectRow({ base: 0.66, aspect: 1, keepAspect: true, wFrac: 1.18, hOf: function (i) { return i % 2 ? 0.66 : 0.9; }, extra: function (i) { return { motif: 'gear', rot: i % 2 ? 11 : 0 }; }, icon: function (m) { return [m.x + m.w / 2, m.y + m.h / 2, m.w * 0.2]; }, gap: 1.6 });
-    // Each gear rests on the base line at its own centre: lift the small ones to mesh.
-    gr.placed.forEach(function (m, i) { if (i % 2) { var lift = m.h * 0.18; m.y -= lift; } });
-    for (var gi = 0; gi < nodes.length; gi++) if (nodes[gi].kind === 'icon') { var mm = gr.placed[nodes[gi].tone]; if (mm) nodes[gi].y = mm.y + mm.h / 2 - nodes[gi].h / 2; }
+    // A real train of gears: large and small in turn, every one meshing with
+    // the next — the centres at the distance their teeth need (the pitch
+    // circles touch), the teeth of each turned to fall in the gaps of its
+    // neighbour — on a gentle zigzag, as in a movement.
+    var gTb = 14, gTs = 10, gk = gTs / gTb, gdy = 0.3, gpitch = 0.91;
+    var gdx = Math.sqrt(Math.pow(gpitch * (1 + gk), 2) - gdy * gdy);
+    var gSpan = 1 + gdx * (n - 1) + (n % 2 ? 1 : gk), gRoom = bh * 0.64;
+    var gR = Math.min((bw - u) / gSpan, gRoom / (2.1 + gdy));
+    var gx0 = bx + (bw - gR * gSpan) / 2 + gR, gcy = by + (gRoom - gR * (2 + gdy)) / 2 + gR;
+    var gears = items.map(function (it, i) { var big = i % 2 === 0; return { cx: gx0 + gR * gdx * i, cy: gcy + (big ? 0 : gR * gdy), R: big ? gR : gR * gk, teeth: big ? gTb : gTs, rot: 0 }; });
+    for (var gq = 1; gq < gears.length; gq++) {
+      var gA = gears[gq - 1], gB = gears[gq], gth = Math.atan2(gB.cy - gA.cy, gB.cx - gA.cx), gpA = 2 * Math.PI / gA.teeth, gpB = 2 * Math.PI / gB.teeth;
+      var gfA = (((gth - gA.rot) / gpA) % 1 + 1) % 1;
+      gB.rot = gth + Math.PI - (0.5 - gfA) * gpB;
+    }
+    var gLab = by + gRoom + u * 1.2;
+    gears.forEach(function (g, i) {
+      node('motif', g.cx - g.R, g.cy - g.R, g.R * 2, g.R * 2, 'none', {}, i, { motif: 'gear', item: i, teeth: g.teeth, rot: g.rot });
+      if (items[i].icon) node('icon', g.cx - g.R * 0.22, g.cy - g.R * 0.22, g.R * 0.44, g.R * 0.44, 'none', { icon: items[i].icon, on: true }, i, {});
+      var lw = gR * gdx * 0.97;
+      node('card', Math.max(bx, Math.min(bx + bw - lw, g.cx - lw / 2)), gLab, lw, by + bh - gLab, 'card', runs(items[i], {}), i, { plain: true, valign: 'start' });
+    });
   } else if (fam === 'road-signs') {
     // Road signs on their posts along a road, a sign per item — a triangle,
     // a disc, a square, an octagon, a diamond — the item's icon on the sign.
@@ -930,9 +953,19 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     });
     scene = { kind: 'film', x: fsX0 - u * 0.5, y: fsY, w: bx + bw - fsX0 + u * 0.5, h: fsH };
   } else if (fam === 'chain') {
-    // A chain, a link per item, each link through the next; the item's icon
-    // inside its link, its words under it.
-    objectRow({ base: 0.6, aspect: 2.1, wFrac: 1.36, keepAspect: true, hOf: function () { return 0.6; }, extra: function (i) { return { motif: 'link', flat: i % 2 === 1 }; }, icon: function (m) { return m.flat ? [m.x + m.w / 2, m.y + m.h * 0.12, m.h * 0.26] : [m.x + m.w / 2, m.y + m.h / 2, m.h * 0.3]; } });
+    // A real chain: links seen flat and links seen edgewise in turn, each
+    // passing THROUGH the next. Drawn as one piece (the motif 'chain'), so the
+    // over and under of every crossing is right: drawn link by link, each was
+    // simply laid on top of the last, and it read as rings, not as a chain.
+    var chLw = bw / (1 + (n - 1) * 0.68), chLh = Math.min(chLw * 0.52, bh * 0.4), chDx = chLw * 0.68, chCy = by + bh * 0.08 + chLh * 0.62;
+    var chLinks = items.map(function (it, i) { return chLw / 2 + chDx * i; });
+    node('motif', bx, chCy - chLh * 0.62, bw, chLh * 1.24, 'none', {}, -1, { motif: 'chain', item: -1, centres: chLinks, lw: chLw, lh: chLh });
+    items.forEach(function (it, i) {
+      var cx = bx + chLinks[i], flat = i % 2 === 0, isz = chLh * (flat ? 0.3 : 0.26);
+      if (it.icon) node('icon', cx - isz / 2, flat ? chCy - isz / 2 : chCy - chLh * 0.19 - isz - u * 0.3, isz, isz, 'none', { icon: it.icon, on: true }, i, {});
+      var ly = chCy + chLh * 0.62 + u * 1.2;
+      node('card', cx - chDx * 0.48, ly, chDx * 0.96, by + bh - ly, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
+    });
   } else if (fam === 'mountain' && comp === 'range') {
     // A range of summits, one per stage, rising to the last; the stages under
     // them, numbered, each with its words — a progression read left to right.
@@ -3253,13 +3286,46 @@ function Visual(props) {
         out.push(e('rect', { key: 'spe' + j, x: sc.x, y: y + u * 0.55, width: sc.w, height: u * 0.2, fill: nat('#a9845a') }));
         [sc.x + u * 2, sc.x + sc.w - u * 2].forEach(function (bx2, b) { out.push(e('path', { key: 'br' + j + b, d: 'M' + (bx2 - u * 0.3) + ' ' + (y + u * 0.75) + 'h' + (u * 0.6) + 'l' + (-u * 0.3) + ' ' + (u * 1.1) + 'Z', fill: nat('#a9845a') })); });
       });
-    } else if (sc.kind === 'wall') {
-      var wx3 = sc.x, ww3 = sc.w * 0.3, wT = sc.y + sc.h * 0.02, bric = '';
-      out.push(e('rect', { key: 'wl', x: wx3, y: wT, width: ww3, height: sc.base - wT, fill: nat('#ecdccb') }));
-      var bh2 = u * 1.2;
-      for (var by2 = wT; by2 < sc.base; by2 += bh2) { bric += 'M' + wx3 + ' ' + by2.toFixed(1) + 'h' + ww3.toFixed(1); var off = Math.round((by2 - wT) / bh2) % 2 ? u * 1.4 : 0; for (var bx3 = wx3 + off; bx3 < wx3 + ww3; bx3 += u * 2.8) bric += 'M' + bx3.toFixed(1) + ' ' + by2.toFixed(1) + 'v' + bh2.toFixed(1); }
-      out.push(e('path', { key: 'wb', d: bric, stroke: nat('#dcc6b0'), strokeWidth: 1 }));
-      out.push(e('rect', { key: 'wg', x: sc.x, y: sc.base - u * 0.2, width: ww3 * 1.1, height: u * 0.6, fill: nat('#cdddc9') }));
+    } else if (sc.kind === 'climb') {
+      // The ladder against the sky it climbs into: the sun by its pennant,
+      // two clouds, the grass and a bush at its foot — all within its column.
+      sc.x0 = sc.x; sc.x1 = sc.x + sc.col;
+      var clR = Math.min(u * 2.8, sc.h * 0.09), clX = sc.x + sc.col * 0.9, clY = sc.top + clR * 0.6;
+      out.push(e('circle', { key: 'halo', cx: clX, cy: clY, r: clR * 1.6, fill: nat('#f6e6c8') }));
+      out.push(e('circle', { key: 'sun', cx: clX, cy: clY, r: clR, fill: nat('#efd1a2') }));
+      var cloud = function (x, y, r, k) {
+        out.push(e('path', { key: 'cl' + k, d: 'M' + (x - r * 2.2) + ' ' + y + 'a' + r * 0.9 + ' ' + r * 0.9 + ' 0 0 1 ' + r * 1.4 + ' ' + (-r * 0.6) + 'a' + r * 1.1 + ' ' + r * 1.1 + ' 0 0 1 ' + r * 2 + ' ' + (-r * 0.2) + 'a' + r * 0.8 + ' ' + r * 0.8 + ' 0 0 1 ' + r * 1.2 + ' ' + r * 0.8 + 'Z', fill: nat('#e8ece9') }));
+        out.push(e('path', { key: 'cls' + k, d: 'M' + (x - r * 2.2) + ' ' + y + 'H' + (x + r * 2.4), stroke: nat('#d9dfdb'), strokeWidth: 1.2, strokeLinecap: 'round' }));
+      };
+      cloud(sc.x + sc.col * 0.3, sc.top + sc.h * 0.26, u * 1.1, 1);
+      cloud(sc.x + sc.col * 0.72, sc.top + sc.h * 0.5, u * 0.8, 2);
+      var cg = groundLine(sc.x, sc.x + sc.col, sc.base - u * 0.2, u * 0.25, 4);
+      out.push(band(cg, sc.x, sc.x + sc.col, sc.base + u * 0.8, nat('#cdddc9'), 'cg'));
+      var tf = '';
+      for (var tx3 = sc.x + u * 0.6; tx3 < sc.x + sc.col; tx3 += u * 1.7) tf += 'M' + tx3.toFixed(1) + ' ' + (cg(tx3) + u * 0.25).toFixed(1) + 'l' + (-u * 0.2) + ' ' + (-u * 0.6) + 'M' + tx3.toFixed(1) + ' ' + (cg(tx3) + u * 0.25).toFixed(1) + 'l' + (u * 0.25) + ' ' + (-u * 0.5);
+      out.push(e('path', { key: 'tf', d: tf, stroke: nat('#8fb595'), strokeWidth: 1.2, strokeLinecap: 'round' }));
+      [[0.06, 1], [0.13, 0.75]].forEach(function (q, j) { out.push(e('circle', { key: 'bu' + j, cx: sc.x + sc.col * q[0] + u, cy: sc.base - u * 0.4 * q[1], r: u * 1.1 * q[1], fill: nat(j ? '#9fc09f' : '#7fae8a') })); });
+    } else if (sc.kind === 'busroad') {
+      // A pale town behind the stops, the pavement they stand on, the road
+      // with its edge lines and dashes, a zebra crossing, the far pavement.
+      var tEls = [], trn = mockyVisualRand(13), tx4 = sc.x + sc.w * 0.18, pvT = sc.road - u * 0.7;
+      while (tx4 < sc.x + sc.w) {
+        var tbw = u * (2.6 + trn() * 3), tbh = sc.h * (0.14 + trn() * 0.18), ttop = pvT - tbh;
+        tbw = Math.min(tbw, sc.x + sc.w - tx4);
+        tEls.push(e('rect', { key: 'b' + tEls.length, x: tx4, y: ttop, width: Math.max(0, tbw - u * 0.3), height: tbh, fill: nat(trn() < 0.5 ? '#e5e8e4' : '#dce1df') }));
+        for (var twy = ttop + u * 0.6; twy < pvT - u * 0.9; twy += u * 1.2) for (var twx = tx4 + u * 0.5; twx < tx4 + tbw - u * 0.9; twx += u * 0.95) tEls.push(e('rect', { key: 'w' + tEls.length, x: twx, y: twy, width: u * 0.42, height: u * 0.55, fill: nat('#f2f2eb') }));
+        tx4 += tbw;
+      }
+      out.push(wordMasked(tEls, 'town'));
+      out.push(e('rect', { key: 'pv', x: sc.x, y: pvT, width: sc.w, height: u * 0.7, fill: nat('#e4dfd5') }));
+      out.push(e('rect', { key: 'kb', x: sc.x, y: sc.road - u * 0.15, width: sc.w, height: u * 0.25, fill: nat('#bdb5a6') }));
+      out.push(e('rect', { key: 'rd', x: sc.x, y: sc.road, width: sc.w, height: sc.rh, fill: nat('#d3d0c9') }));
+      out.push(e('path', { key: 'rde', d: 'M' + sc.x + ' ' + (sc.road + sc.rh * 0.12).toFixed(1) + 'H' + (sc.x + sc.w) + 'M' + sc.x + ' ' + (sc.road + sc.rh * 0.88).toFixed(1) + 'H' + (sc.x + sc.w), stroke: paperHi, strokeWidth: Math.max(1.2, sc.rh * 0.05) }));
+      var bd2 = ''; for (var bdx = sc.x + u; bdx < sc.x + sc.w; bdx += u * 3.4) bd2 += 'M' + bdx.toFixed(1) + ' ' + (sc.road + sc.rh / 2).toFixed(1) + 'h' + (u * 1.8).toFixed(1);
+      out.push(e('path', { key: 'rdl', d: bd2, stroke: paperHi, strokeWidth: Math.max(1.5, sc.rh * 0.07), strokeLinecap: 'round' }));
+      var zx = sc.x + sc.w * 0.2;
+      for (var zb = 0; zb < 5; zb++) out.push(e('rect', { key: 'z' + zb, x: zx - u * 0.4, y: sc.road + sc.rh * (0.16 + zb * 0.15), width: u * 2.6, height: sc.rh * 0.08, fill: paperHi }));
+      out.push(e('rect', { key: 'pv2', x: sc.x, y: sc.road + sc.rh, width: sc.w, height: u * 0.5, fill: nat('#e4dfd5') }));
     } else if (sc.kind === 'city') {
       // A pale city behind the line, cut away around the stops' words.
       var cityEls = [], crnd = mockyVisualRand(13), cx4 = sc.x;
@@ -3317,12 +3383,23 @@ function Visual(props) {
       });
       out.push(wordMasked(bees, 'bees'));
     } else if (sc.kind === 'road') {
-      var rT = sc.base - sc.h * 0.2, rH = sc.h * 0.13;
-      out.push(e('rect', { key: 'rd', x: sc.x, y: rT, width: sc.w, height: rH, fill: nat('#c8c6c1') }));
-      var dash = ''; for (var dx2 = sc.x + u; dx2 < sc.x + sc.w; dx2 += u * 3) dash += 'M' + dx2.toFixed(1) + ' ' + (rT + rH / 2).toFixed(1) + 'h' + (u * 1.6).toFixed(1);
-      out.push(e('path', { key: 'rdl', d: dash, stroke: paperHi, strokeWidth: Math.max(1.5, u * 0.25) }));
-      out.push(e('rect', { key: 'pv2', x: sc.x, y: rT + rH, width: sc.w, height: sc.base - rT - rH + u * 0.4, fill: nat('#e4dfd5') }));
-      out.push(e('rect', { key: 'kb2', x: sc.x, y: rT + rH, width: sc.w, height: u * 0.3, fill: nat('#b3ada2') }));
+      // A country road behind the signs: far hills and their trees, a soft
+      // grey road with its white edge lines and dashes, a grass verge in front.
+      sc.x0 = sc.x; sc.x1 = sc.x + sc.w;
+      var hz = sc.base - sc.h * 0.36, rT = sc.base - sc.h * 0.17, rH = sc.h * 0.1;
+      var hl1 = groundLine(sc.x, sc.x + sc.w, hz, sc.h * 0.035, 5), hl2 = groundLine(sc.x, sc.x + sc.w, hz + sc.h * 0.08, sc.h * 0.025, 9);
+      out.push(band(hl1, sc.x, sc.x + sc.w, rT, nat('#e1e6d9'), 'hl1'));
+      plant(out, hl1, sc.x, sc.x + sc.w, u * 2.4, Math.round(sc.w / (u * 9)), 71, 0);
+      out.push(band(hl2, sc.x, sc.x + sc.w, rT, nat('#d2dfcc'), 'hl2'));
+      out.push(e('rect', { key: 'rd', x: sc.x, y: rT, width: sc.w, height: rH, fill: nat('#d9d6cf') }));
+      out.push(e('rect', { key: 'rds', x: sc.x, y: rT + rH * 0.72, width: sc.w, height: rH * 0.28, fill: nat('#cfccc5') }));
+      out.push(e('path', { key: 'rde', d: 'M' + sc.x + ' ' + (rT + rH * 0.14).toFixed(1) + 'H' + (sc.x + sc.w) + 'M' + sc.x + ' ' + (rT + rH * 0.86).toFixed(1) + 'H' + (sc.x + sc.w), stroke: paperHi, strokeWidth: Math.max(1.2, rH * 0.06) }));
+      var dash = ''; for (var dx2 = sc.x + u; dx2 < sc.x + sc.w; dx2 += u * 3.4) dash += 'M' + dx2.toFixed(1) + ' ' + (rT + rH / 2).toFixed(1) + 'h' + (u * 1.8).toFixed(1);
+      out.push(e('path', { key: 'rdl', d: dash, stroke: paperHi, strokeWidth: Math.max(1.5, rH * 0.08), strokeLinecap: 'round' }));
+      var vg = groundLine(sc.x, sc.x + sc.w, rT + rH + u * 0.2, u * 0.15, 3);
+      out.push(band(vg, sc.x, sc.x + sc.w, sc.base + u * 0.6, nat('#c9dbc4'), 'vg'));
+      var tf2 = ''; for (var gx3 = sc.x + u * 0.5; gx3 < sc.x + sc.w; gx3 += u * 2.3) tf2 += 'M' + gx3.toFixed(1) + ' ' + (sc.base + u * 0.3).toFixed(1) + 'l' + (-u * 0.2) + ' ' + (-u * 0.55) + 'M' + gx3.toFixed(1) + ' ' + (sc.base + u * 0.3).toFixed(1) + 'l' + (u * 0.25) + ' ' + (-u * 0.45);
+      out.push(e('path', { key: 'tf2', d: tf2, stroke: nat('#8fb595'), strokeWidth: 1.1, strokeLinecap: 'round' }));
     } else if (sc.kind === 'film') {
       var dk = mockyVisualMix(ink, '#000000', 0.15), hole = Math.max(3, sc.h * 0.07), hs = '';
       out.push(e('rect', { key: 'fs', x: sc.x, y: sc.y, width: sc.w, height: sc.h, fill: dk }));
@@ -3875,17 +3952,27 @@ function Visual(props) {
         return true;
       }
       if (m === 'jar') {
-        var glass = mockyVisualMix(ground, nat('#cfe3e6'), 0.7), lvl = nd.level || 0.5;
+        // A glass storage jar: a screw lid in the item's ink with its ridges,
+        // a threaded neck, rounded shoulders, the contents in pieces through
+        // the glass, light down its side and the embossed rings at its foot.
+        var glass = mockyVisualMix(ground, nat('#d6e8ea'), 0.6), gEdge = mockyVisualMix(glass, ink, 0.28), lvl = nd.level || 0.5;
         el(0.5, 0.995, 0.46, 0.025, shadowC);
-        rr(0.12, 0.16, 0.88, 1, glass, Object.assign({ rx: w * 0.14 }, o1));
-        var top2 = 0.16 + (1 - lvl) * 0.84;
-        P('M' + F(w * 0.15) + ' ' + F(h * top2) + 'Q' + F(w * 0.35) + ' ' + F(h * (top2 - 0.03)) + ' ' + F(w * 0.5) + ' ' + F(h * top2) + 'T' + F(w * 0.85) + ' ' + F(h * top2) + 'L' + F(w * 0.85) + ' ' + F(h * 0.94) + 'Q' + F(w * 0.85) + ' ' + F(h * 0.98) + ' ' + F(w * 0.75) + ' ' + F(h * 0.98) + 'H' + F(w * 0.25) + 'Q' + F(w * 0.15) + ' ' + F(h * 0.98) + ' ' + F(w * 0.15) + ' ' + F(h * 0.94) + 'Z', mockyVisualMix(c, ground, 0.1));
-        for (var gr2 = 0; gr2 < 7; gr2++) C(w * (0.24 + ((gr2 * 37) % 6) * 0.1), h * Math.min(0.94, top2 + 0.06 + ((gr2 * 29) % 5) * (0.9 - top2) / 5), Math.max(1, w * 0.025), lt);
-        rr(0.24, 0.08, 0.76, 0.17, glass, o1);
-        P('M' + F(w * 0.14) + ' ' + F(h * 0.12) + 'Q' + F(w * 0.5) + ' ' + F(-h * 0.02) + ' ' + F(w * 0.86) + ' ' + F(h * 0.12) + 'L' + F(w * 0.9) + ' ' + F(h * 0.18) + 'Q' + F(w * 0.8) + ' ' + F(h * 0.2) + ' ' + F(w * 0.72) + ' ' + F(h * 0.17) + 'Q' + F(w * 0.6) + ' ' + F(h * 0.21) + ' ' + F(w * 0.5) + ' ' + F(h * 0.17) + 'Q' + F(w * 0.4) + ' ' + F(h * 0.21) + ' ' + F(w * 0.28) + ' ' + F(h * 0.17) + 'Q' + F(w * 0.2) + ' ' + F(h * 0.2) + ' ' + F(w * 0.1) + ' ' + F(h * 0.18) + 'Z', c);
-        [0.28, 0.44, 0.6, 0.76].forEach(function (x) { ln([[x - 0.05, 0.08], [x + 0.03, 0.16]], lt, 1); });
-        ln([[0.14, 0.15], [0.86, 0.15]], woodSh, 1.4);
-        ln([[0.2, 0.26], [0.2, 0.9]], pl, 2);
+        var jarD = 'M' + F(w * 0.2) + ' ' + F(h * 0.26) + 'Q' + F(w * 0.08) + ' ' + F(h * 0.28) + ' ' + F(w * 0.08) + ' ' + F(h * 0.4) + 'V' + F(h * 0.93) + 'Q' + F(w * 0.08) + ' ' + F(h * 0.995) + ' ' + F(w * 0.18) + ' ' + F(h * 0.995) + 'H' + F(w * 0.82) + 'Q' + F(w * 0.92) + ' ' + F(h * 0.995) + ' ' + F(w * 0.92) + ' ' + F(h * 0.93) + 'V' + F(h * 0.4) + 'Q' + F(w * 0.92) + ' ' + F(h * 0.28) + ' ' + F(w * 0.8) + ' ' + F(h * 0.26) + 'Z';
+        P(jarD, glass, { stroke: gEdge, strokeWidth: 1.2 });
+        var cTop = 0.34 + (1 - lvl) * 0.56, cc3 = mockyVisualMix(c, ground, 0.12);
+        P('M' + F(w * 0.12) + ' ' + F(h * cTop) + 'Q' + F(w * 0.3) + ' ' + F(h * (cTop - 0.035)) + ' ' + F(w * 0.5) + ' ' + F(h * cTop) + 'T' + F(w * 0.88) + ' ' + F(h * cTop) + 'V' + F(h * 0.92) + 'Q' + F(w * 0.88) + ' ' + F(h * 0.975) + ' ' + F(w * 0.8) + ' ' + F(h * 0.975) + 'H' + F(w * 0.2) + 'Q' + F(w * 0.12) + ' ' + F(h * 0.975) + ' ' + F(w * 0.12) + ' ' + F(h * 0.92) + 'Z', cc3);
+        for (var pc2 = 0; pc2 < 14; pc2++) {
+          var px3 = 0.18 + ((pc2 * 37) % 13) / 13 * 0.64, py3 = cTop + 0.04 + ((pc2 * 23) % 11) / 11 * (0.9 - cTop);
+          kids.push(e('ellipse', { key: 'pc' + pc2, cx: w * px3, cy: h * py3, rx: w * 0.045, ry: h * 0.02, fill: pc2 % 3 ? mockyVisualMix(cc3, '#000000', 0.15) : mockyVisualMix(cc3, '#ffffff', 0.3), transform: 'rotate(' + ((pc2 * 47) % 180) + ' ' + F(w * px3) + ' ' + F(h * py3) + ')' }));
+        }
+        L('M' + F(w * 0.16) + ' ' + F(h * 0.4) + 'V' + F(h * 0.9), pl, Math.max(2, w * 0.035));
+        L('M' + F(w * 0.84) + ' ' + F(h * 0.44) + 'V' + F(h * 0.6), mockyVisualMix(pl, glass, 0.3), Math.max(1.2, w * 0.018));
+        ln([[0.1, 0.94], [0.9, 0.94]], gEdge, 0.9);
+        rr(0.26, 0.16, 0.74, 0.27, glass, { stroke: gEdge, strokeWidth: 1 });
+        ln([[0.27, 0.2], [0.73, 0.21]], gEdge, 0.8); ln([[0.27, 0.235], [0.73, 0.245]], gEdge, 0.8);
+        rr(0.22, 0.04, 0.78, 0.17, c, { rx: h * 0.02 });
+        rr(0.22, 0.04, 0.78, 0.07, lt, { rx: h * 0.015 });
+        for (var rg3 = 0; rg3 < 10; rg3++) ln([[0.25 + rg3 * 0.056, 0.08], [0.25 + rg3 * 0.056, 0.16]], sh, 1);
         return true;
       }
       if (m === 'ladder') {
@@ -3905,6 +3992,7 @@ function Visual(props) {
       }
       if (m === 'ticket') {
         var stub = 0.27;
+        R(w * 0.025, h * 0.06, w, h, shadowC, { rx: h * 0.05 });
         rr(0, 0, 1, 1, face, Object.assign({ rx: h * 0.05 }, o1));
         rr(0, 0, stub, 1, c, { rx: h * 0.05 });
         R(w * stub - h * 0.05, 0, h * 0.05, h, c);
@@ -4060,10 +4148,11 @@ function Visual(props) {
         return true;
       }
       if (m === 'gear') {
-        var R0 = Math.min(w, h) / 2, cx2 = w / 2, cy2 = h / 2, teeth = Math.max(8, Math.min(18, Math.round(R0 / 6))), rot = (nd.rot || 0) * Math.PI / 180, gpts = [];
+        // Teeth and turn come from the layout, which sets them so each gear meshes with the next.
+        var R0 = Math.min(w, h) / 2, cx2 = w / 2, cy2 = h / 2, teeth = nd.teeth || Math.max(8, Math.min(18, Math.round(R0 / 6))), rot = nd.rot || 0, gpts = [];
         for (var t = 0; t < teeth; t++) {
           var a0 = rot + t * 2 * Math.PI / teeth, da = Math.PI / teeth;
-          [[a0 - da * 0.5, 0.82], [a0 - da * 0.3, 1], [a0 + da * 0.3, 1], [a0 + da * 0.5, 0.82], [a0 + da * 1.5, 0.82]].forEach(function (q) { gpts.push(F(cx2 + Math.cos(q[0]) * R0 * q[1]) + ' ' + F(cy2 + Math.sin(q[0]) * R0 * q[1])); });
+          [[a0 - da * 0.55, 0.83], [a0 - da * 0.32, 1], [a0 + da * 0.32, 1], [a0 + da * 0.55, 0.83], [a0 + da * 1.45, 0.83]].forEach(function (q) { gpts.push(F(cx2 + Math.cos(q[0]) * R0 * q[1]) + ' ' + F(cy2 + Math.sin(q[0]) * R0 * q[1])); });
         }
         kids.push(e('path', { key: 'gs', d: 'M' + gpts.join('L') + 'Z', fill: mockyVisualMix(ground, ink, 0.14), transform: 'translate(' + F(R0 * 0.05) + ' ' + F(R0 * 0.07) + ')' }));
         P('M' + gpts.join('L') + 'Z', c);
@@ -4104,14 +4193,51 @@ function Visual(props) {
         rr(0.02, 0.03, 0.98, 0.97, 'none', { stroke: mockyVisualMix(face, '#ffffff', 0.4), strokeWidth: 1, rx: Math.min(w, h) * 0.03 });
         return true;
       }
-      if (m === 'link') {
-        // A link turned edgewise between two flat ones: the same ring, seen thin.
-        var lt2 = Math.max(3, h * 0.18), lw = w - lt2, lh = (h - lt2) * (nd.flat ? 0.42 : 1), lr = lh / 2, x0 = lt2 / 2, y0 = lt2 / 2 + (h - lt2 - lh) / 2;
-        var stadium = 'M' + F(x0 + lr) + ' ' + F(y0) + 'H' + F(x0 + lw - lr) + 'A' + F(lr) + ' ' + F(lr) + ' 0 0 1 ' + F(x0 + lw - lr) + ' ' + F(y0 + lh) + 'H' + F(x0 + lr) + 'A' + F(lr) + ' ' + F(lr) + ' 0 0 1 ' + F(x0 + lr) + ' ' + F(y0) + 'Z';
-        kids.push(e('path', { key: 'ls', d: stadium, fill: 'none', stroke: mockyVisualMix(ground, ink, 0.15), strokeWidth: lt2, transform: 'translate(' + F(lt2 * 0.2) + ' ' + F(lt2 * 0.3) + ')' }));
-        kids.push(e('path', { key: 'lb', d: stadium, fill: 'none', stroke: nd.flat ? sh : c, strokeWidth: lt2 }));
-        kids.push(e('path', { key: 'll', d: 'M' + F(x0 + lr) + ' ' + F(y0 - lt2 * 0.2) + 'H' + F(x0 + lw - lr), fill: 'none', stroke: lt, strokeWidth: Math.max(1, lt2 * 0.25), strokeLinecap: 'round' }));
-        kids.push(e('path', { key: 'll2', d: 'M' + F(x0 + lr * 0.35) + ' ' + F(y0 + lh * 0.25) + 'A' + F(lr) + ' ' + F(lr) + ' 0 0 0 ' + F(x0 + lr * 0.35) + ' ' + F(y0 + lh * 0.75), fill: 'none', stroke: lt, strokeWidth: Math.max(1, lt2 * 0.2), strokeLinecap: 'round' }));
+      if (m === 'stop') {
+        // A bus stop: a sign in the item's ink (its number set on it), a post
+        // striped in the ink, the timetable, the base plate.
+        var ph = Math.min(h * 0.4, w * 0.84);
+        el(0.5, 0.995, 0.3, 0.012, shadowC);
+        R(w * 0.44, ph, w * 0.12, h - ph, metal); R(w * 0.5, ph, w * 0.06, h - ph, mockyVisualMix(metal, '#000000', 0.2));
+        R(w * 0.44, ph + (h - ph) * 0.55, w * 0.12, (h - ph) * 0.05, c); R(w * 0.44, ph + (h - ph) * 0.64, w * 0.12, (h - ph) * 0.05, c);
+        R(w * 0.16, ph + (h - ph) * 0.1, w * 0.68, (h - ph) * 0.34, pl, Object.assign({ rx: w * 0.04 }, o1));
+        for (var tt2 = 0; tt2 < 4; tt2++) L('M' + F(w * 0.24) + ' ' + F(ph + (h - ph) * (0.17 + tt2 * 0.065)) + 'H' + F(w * (tt2 % 2 ? 0.6 : 0.76)), edge, 1);
+        R(w * 0.28, h - (h - ph) * 0.03, w * 0.44, (h - ph) * 0.03, mockyVisualMix(metal, '#000000', 0.25));
+        R(w * 0.02, ph * 0.06, w, ph, mockyVisualMix(c, '#000000', 0.3), { rx: w * 0.1 });
+        R(0, 0, w, ph, c, { rx: w * 0.1 });
+        R(w * 0.06, ph * 0.06, w * 0.88, ph * 0.88, 'none', { rx: w * 0.07, stroke: lt, strokeWidth: 1.5 });
+        return true;
+      }
+      if (m === 'chain') {
+        // The whole chain, so the crossings come out right: the flat links,
+        // then the edgewise ones over them, then the bit of each flat link's
+        // end that passes IN FRONT of the edgewise link's lower rail — under
+        // one rail, over the other, the way a link passes through a link.
+        var cs2 = nd.centres || [], LW = nd.lw, LH = nd.lh, T = Math.max(3, LH * 0.18), mid = h / 2;
+        var stad = function (cx, lw2, lh2) { var r2 = lh2 / 2, x1 = cx - lw2 / 2 + r2, x2 = cx + lw2 / 2 - r2; return 'M' + F(x1) + ' ' + F(mid - r2) + 'H' + F(x2) + 'A' + F(r2) + ' ' + F(r2) + ' 0 0 1 ' + F(x2) + ' ' + F(mid + r2) + 'H' + F(x1) + 'A' + F(r2) + ' ' + F(r2) + ' 0 0 1 ' + F(x1) + ' ' + F(mid - r2) + 'Z'; };
+        var inkOf = function (j) { return itemTone({ item: j, tone: j }); };
+        var flatH = LH - T, edgeH = (LH - T) * 0.34;
+        cs2.forEach(function (cx, j) { kids.push(e('path', { key: 'sh' + j, d: stad(cx, LW - T, j % 2 ? edgeH : flatH), fill: 'none', stroke: shadowC, strokeWidth: T, transform: 'translate(' + F(T * 0.25) + ' ' + F(T * 0.35) + ')' })); });
+        cs2.forEach(function (cx, j) {
+          if (j % 2) return;
+          var col2 = inkOf(j);
+          kids.push(e('path', { key: 'f' + j, d: stad(cx, LW - T, flatH), fill: 'none', stroke: col2, strokeWidth: T }));
+          kids.push(e('path', { key: 'fh' + j, d: 'M' + F(cx - LW / 2 + LH / 2) + ' ' + F(mid - flatH / 2 - T * 0.18) + 'H' + F(cx + LW / 2 - LH / 2), fill: 'none', stroke: mockyVisualMix(col2, '#ffffff', 0.45), strokeWidth: Math.max(1, T * 0.22), strokeLinecap: 'round' }));
+        });
+        cs2.forEach(function (cx, j) {
+          if (!(j % 2)) return;
+          var col3 = inkOf(j);
+          kids.push(e('path', { key: 'e' + j, d: stad(cx, LW - T, edgeH), fill: 'none', stroke: mockyVisualMix(col3, '#000000', 0.08), strokeWidth: T * 0.9 }));
+          kids.push(e('path', { key: 'eh' + j, d: 'M' + F(cx - LW / 2 + edgeH) + ' ' + F(mid - edgeH / 2 - T * 0.15) + 'H' + F(cx + LW / 2 - edgeH), fill: 'none', stroke: mockyVisualMix(col3, '#ffffff', 0.5), strokeWidth: Math.max(1, T * 0.2), strokeLinecap: 'round' }));
+          [j - 1, j + 1].forEach(function (f3) {
+            if (f3 < 0 || f3 >= cs2.length) return;
+            // Only across the lower rail, and along the end's own curve.
+            var r2 = flatH / 2, right = f3 < j, cxc = right ? cs2[f3] + (LW - T) / 2 - r2 : cs2[f3] - (LW - T) / 2 + r2;
+            var ya = mid + edgeH / 2 - T * 0.75, yb = Math.min(mid + r2 * 0.95, mid + edgeH / 2 + T * 0.8);
+            var xa = cxc + (right ? 1 : -1) * Math.sqrt(Math.max(0, r2 * r2 - (ya - mid) * (ya - mid))), xb = cxc + (right ? 1 : -1) * Math.sqrt(Math.max(0, r2 * r2 - (yb - mid) * (yb - mid)));
+            kids.push(e('path', { key: 'x' + j + '-' + f3, d: 'M' + F(xa) + ' ' + F(ya) + 'A' + F(r2) + ' ' + F(r2) + ' 0 0 ' + (right ? 1 : 0) + ' ' + F(xb) + ' ' + F(yb), fill: 'none', stroke: inkOf(f3), strokeWidth: T }));
+          });
+        });
         return true;
       }
       return false;
