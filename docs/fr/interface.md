@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: 15e3b8e61261
+source_hash: 7b17f7bd9318
 ---
 
 # L’interface
@@ -670,7 +670,7 @@ sur une tablette ou un téléphone déplié, deux rangées à partir de 1024 px.
 
 | | Puce | Ce qu’elle fait | Coût |
 |---|---|---|---|
-| | `Nouvelle direction` | Ce prompt-ci écrira la direction artistique du projet, que tous les écrans suivants suivront. **La case se décoche toute seule après la génération.** Cachée pendant une édition — une édition retravaille ce qu’une direction a produit, et la laisser réécrire cette direction reviendrait à réattribuer tous les autres écrans du projet. | libre (arme la génération suivante) |
+| | `Nouvelle direction` | Ce prompt-ci écrira la direction artistique du projet, que tous les écrans suivants suivront. **La case se décoche toute seule après la génération.** Cachée pendant une édition — une édition retravaille ce qu’une direction a produit, et laisser une case réécrire cette direction reviendrait à réattribuer tous les autres écrans du projet. Pour changer de direction depuis un écran sélectionné, dites-le dans la demande (voir [le champ](#le-champ-et-ses-deux-boutons)). | libre (arme la génération suivante) |
 | | `Trois directions` | Ouvre trois directions artistiques pour la demande, de trois écoles, côte à côte ; celle que vous choisissez devient la direction du projet. Rien n’est généré avant votre choix. Aussi une tuile sur un projet vide. Voir [Trois directions au choix](muse/overview.md#trois-directions-au-choix). | un appel au modèle |
 | | `Schémas` | Sur un document qui ne dessine de schémas que sur demande (un flyer, une affiche, un menu…) : les informations de la demande sont dessinées en schémas — un programme en frise, des étapes, des chiffres clés — quels que soient ses mots. Toujours affiché : grisé sur une page web ou un écran d’application (il dit de choisir un type de document) et sur un rapport, un post ou un visuel (il dit que les schémas y sont déjà inclus). Pour la session du composeur ; en Auto, le modèle de décision le décide. Voir [Visuels](visuals.md#des-visuels-dans-les-autres-écrans). | libre (arme la génération suivante) |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 4.5-12.5 11L6 20M20 4c0 6-4.5 10.5-11 11.5M20 4 9 15M5 20h6"/></svg> | `Muse` | Inspiration, direction artistique, vraie copie et images. **Activé par défaut** ; le désactiver rend la génération simple, à l’octet près. Ses réglages — liens d’inspiration, vos images, combien d’images créer, la vidéo — sont dans le panneau Muse. Voir [Muse](muse/overview.md). | libre (arme la génération suivante) |
@@ -717,6 +717,24 @@ et un navigateur sans l’API Vibration reste simplement silencieux.
 Ce bouton qui fait deux métiers est la surprise la plus fréquente de Mocky : si
 un écran est sélectionné, vous êtes en train de le modifier, et aucun nouvel
 écran n’arrivera. `tout désélectionner`, à côté des puces, est la sortie.
+
+**Changer tout le look pendant une modification.** Une modification garde la
+direction artistique en vigueur : « passe l’en-tête en sombre » change
+l’en-tête, dans la palette du projet. Une demande qui nomme le look entier —
+« un thème visuel complètement différent, couleurs comprises », « une nouvelle
+direction artistique, noir et jaune », « change the entire style » — est lue
+comme telle, avant tout appel au modèle, et ne suit pas le même chemin : le
+modèle écrit d’abord une **nouvelle direction artistique** à partir de vos mots
+(en quittant la palette et les polices actuelles, ce qui est mesuré et non
+supposé), puis **restyle** les écrans sélectionnés sous cette direction —
+chaque couleur, police et traitement change, le texte, les sections, les liens
+et les interactions restent. Cette direction devient celle du projet : les
+écrans suivants la suivent, le panneau `Design System` peut remettre
+l’ancienne, et les écrans encore peints dans l’ancienne se voient proposer les
+nouvelles valeurs. « Applique la direction artistique du projet à cet écran »
+restyle un écran sous la direction déjà en vigueur, sans nouveau document. Une
+demande sur une seule partie (« change complètement le style du bouton ») reste
+une modification ordinaire. Depuis un assistant, `edit_design` fait de même.
 
 ### Captures d’un site existant
 

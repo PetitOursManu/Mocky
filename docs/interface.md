@@ -636,7 +636,7 @@ a phone, three on a tablet or an unfolded phone, two rows from 1024px.
 
 | | Chip | What it does | Cost |
 |---|---|---|---|
-| | `New direction` | This prompt writes the project's art direction, which every screen after it follows. **It unticks itself once the screen is generated.** Hidden while editing a screen — an edit reworks what a direction produced, and letting it rewrite that direction would reattribute every other screen in the project. | free (arms the next generation) |
+| | `New direction` | This prompt writes the project's art direction, which every screen after it follows. **It unticks itself once the screen is generated.** Hidden while editing a screen — an edit reworks what a direction produced, and letting a chip rewrite that direction would reattribute every other screen in the project. To change the direction from a selected screen, say so in the request (see [the field](#the-field-and-its-two-buttons)). | free (arms the next generation) |
 | | `Three directions` | Opens three art directions for the request, from three schools, side by side; the one you choose becomes the project's direction. Nothing is generated until you choose. Also a tile on an empty project. See [Three directions to choose from](muse/overview.md#three-directions-to-choose-from). | one model call |
 | | `Diagrams` | On a document that draws diagrams only when asked (a flyer, a poster, a menu…): the request's information is drawn as diagrams — a programme as a timeline, steps, key figures — whatever words it uses. Always shown: greyed on a web page or an app screen (it says to pick a document type) and on a report, a post or a visual (it says diagrams are already included). For this composer's session; in Auto the decision model decides it. See [Visuals](visuals.md#visuals-in-other-screens). | free (arms the next generation) |
 | | `Creative` | A **project** setting: Normal (off, the default) or Creative. In Creative, new screens are asked for less expected compositions — asymmetric grids, scale contrast, varied rhythm between sections — inside the same art direction, and Muse writes a bolder dossier. The palette, the typefaces and accessibility do not change, and neither do the corrections (repair, Polish, accessibility fix, Fit). Ignored in `Reproduce`. Hidden while editing. | free (no extra call; at most one more dossier revision with Muse) |
@@ -683,6 +683,23 @@ silent.
 That one button doing two jobs is the single most common surprise in Mocky: if
 a screen is selected, you are editing it, and there is no new screen coming.
 `clear` next to the chips is the way out.
+
+**Changing the whole look while editing.** An edit keeps the art direction in
+force: "make the header dark" changes the header, in the project's palette. A
+request that names the whole look — "a completely different visual theme,
+colours included", "une nouvelle direction artistique, noir et jaune", "change
+the entire style" — is read as such, before any model call, and runs
+differently: the model first writes a **new art direction** from your words
+(leaving the current palette and typefaces, measured, not trusted), then
+**restyles** the selected screens under it — every colour, typeface and
+treatment changes, the text, the sections, the links and the interactions stay.
+That direction becomes the project's: the next screens follow it, the
+`Design System` panel can put the old one back, and the screens still painted
+in the old one are offered the new values. "Apply the project's art direction
+to this screen" restyles a screen under the direction already in force, with no
+new document. A request about one part ("change the style of the button
+completely") stays an ordinary edit. From an assistant, `edit_design` does the
+same.
 
 ### Screenshots of an existing site
 

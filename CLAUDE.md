@@ -153,6 +153,15 @@ same for Mocky's own screens, through the same copy (`lib/stillCopy.ts`): the li
 frame is `allow-scripts`, the frame the exports walk is `allow-same-origin`, and
 no frame is ever both.
 
+**An edit that asks for a whole new look** (`lib/redirection.ts`, read with no
+model) does not run EDIT_RULES: the direction in force ("authoritative") and
+"keep every colour byte-for-byte" both beat the request, and the screen came
+back in the same palette. `resolveEditDirection` (screenPasses.ts) writes a new
+direction first (`writeNewDirection`, palette departure MEASURED by
+`paletteLeft`), once for every selected screen, then the edit runs
+`RESTYLE_RULES` under it and the caller stores it as the project's direction —
+ProjectView and the MCP runner alike.
+
 **Locked elements** (`lib/locks.ts`): a lock is the attribute
 `data-mocky-lock` IN the code, so copies, versions, templates and direct
 writes carry it with no bookkeeping. `keepLocks` in `generate.ts` runs in the
