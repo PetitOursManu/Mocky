@@ -96,6 +96,10 @@ describe('the section a document gets when the request asks for diagrams', () =>
     expect(VISUAL_ASKED_SECTION).toMatch(/do NOT also write them out/)
     expect(VISUAL_ASKED_SECTION).toMatch(/never repeats what the page already says/)
     expect(VISUAL_ASKED_SECTION).toMatch(/never a strip/)
+    // A flyer asked for diagrams came back with numbered steps and a hand-drawn
+    // line between them: Libre mode's "kits are shortcuts" had won.
+    expect(VISUAL_ASKED_SECTION).toMatch(/AT LEAST ONE/)
+    expect(VISUAL_ASKED_SECTION).toMatch(/not even in Libre mode/)
     expect(VISUAL_ASKED_SECTION).toMatch(/colors/)
   })
 })

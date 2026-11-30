@@ -1587,6 +1587,12 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // (lib/visuals/read.ts): on any screen that drew one, the assistant's code
     // included. The icon style is written with or without a direction — a new
     // visual draws Phosphor's icons (lib/visuals/icons.ts).
+    // "Schémas" ticked and no <Visual> in the page: said, never hidden. A flyer
+    // came back with numbered steps and a line drawn between them by hand, and
+    // nothing told the person their box had not been honoured.
+    if (req.diagrams === true && pipe.document && !result.truncated && !/<Visual[\s>]/.test(result.code)) {
+      hooks.notice(t('visuals.diagramsMissing'))
+    }
     if (result.code.includes('<Visual') && !result.truncated) {
       try {
         const next = await setVisualDirection(result.code, {
