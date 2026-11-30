@@ -10,6 +10,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `edit` | une demande de look entièrement nouveau change vraiment la direction artistique | `99bfcf9` |
 | `motion` | une sorte « ouverture » sans mots pour Vidéo · Motion, et Créations à l'accueil | `184d4f2` |
 | `composeur` | « Schémas » toujours visible, grisé avec la raison quand il ne s'applique pas | `9304d23` |
 | `composeur` | Schémas, Jev qui choisit type et vidéo, film en décalé, Améliorer qui connaît Mocky | `789b1e6` |
