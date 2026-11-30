@@ -221,6 +221,18 @@ describe('the decor, checked without a model', () => {
     expect(out.removed).toBe(1)
     expect(out.code).toBe(SCREEN)
   })
+
+  it('holds the model’s own drawings (motifs, scene) to the same rule', async () => {
+    const withArt = (name: string, svg: string) => SCREEN.replace('<Visual\n', `<Visual ${name}="${svg}"\n`).replace('<Visual\r\n', `<Visual ${name}="${svg}"\r\n`)
+    const { checkVisualDecor } = await import('./check')
+    const kept = withArt('motifs', "<g id='m1'><circle cx='50' cy='50' r='20' fill='#0f766e'/></g>")
+    expect((await findScreenVisuals(kept))[0].motifs).toContain('m1')
+    expect(await checkVisualDecor(kept)).toEqual({ code: kept, removed: 0 })
+    const refused = withArt('scene', "<rect width='100' height='100'/><image href='x.png'/>")
+    const out = await checkVisualDecor(refused)
+    expect(out.removed).toBe(1)
+    expect(out.code).toBe(SCREEN)
+  })
 })
 
 describe('the figures of the data families', () => {

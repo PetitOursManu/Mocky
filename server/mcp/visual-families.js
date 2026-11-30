@@ -75,6 +75,11 @@ export const VISUAL_FAMILY_USES = {
   diamonds: 'a few stages or key points read left to right, each a lit diamond with its icon, set above and below a line in turn (a method, the strengths of an offer, the stops of a tour): three to eight — for dated stages on a strip, use chevrons',
   'trend-arrow': 'the stages of a progression with its ups and downs, along one big zigzag arrow that rises (the "falling" composition makes it fall): an item per bend, three to six — for a climb to one summit, use mountain',
   wordcloud: 'the words a text or a survey keeps coming back to (what the public says, the themes of a debate): an item per word or short phrase, `value` its count when the text gives one, else the most important first; five to thirty — not for the parts of a whole',
+  train: 'several factors, causes or forces that pull ONE outcome along together (what slows a project, what drives growth): a car per item behind an engine, the first item the engine — the one that pulls hardest — not for a sequence in time (that is chevrons)',
+  ripple: 'one subject at the centre and what feeds it or spreads from it (the sources of an energy mix, the effects of a decision): the centre is the item marked `emphasis`, or the title; the others stand on either side, led to the water — not for nested layers (that is an onion)',
+  metamorphosis: 'a transformation through stages, from a beginning to an accomplished state (a learner becoming an expert, a product maturing): the first item is the beginning, the last the accomplished state — not for the steps of a procedure (that is flow)',
+  growth: 'something that grows stage by stage (a brand, a community, a skill), the smallest first: a pot per item and the plant bigger in each — give every item an icon, drawn on its pot',
+  custom: 'ONLY when none of the families above fits the content or its subject: a stage per item drawn as YOUR OWN illustration (see `motifs`, required here) standing on a ground, the first to the last',
 }
 
 export const VISUAL_FAMILY_IDS = Object.keys(VISUAL_FAMILY_USES)

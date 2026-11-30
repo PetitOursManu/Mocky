@@ -29,6 +29,9 @@ export interface ScreenVisual {
   layout: string | null
   /** The decor the model drew (lib/visuals/decor.ts), as written; null when none or computed. */
   decor: string | null
+  /** The model's own drawings: one group per item, and a plate of its own (lib/visuals/decor.ts, ART_LIMITS). */
+  motifs: string | null
+  scene: string | null
   /** Phosphor's style for its icons (lib/visuals/icons.ts); null draws the icons a visual drew before Phosphor. */
   iconStyle: string | null
   /** The other families the generation proposed for this content, best first. */
@@ -177,6 +180,8 @@ export async function findScreenVisuals(source: string): Promise<ScreenVisual[]>
       iconStyle: literal(attrOf(opening, 'iconStyle')),
       layout: literal(attrOf(opening, 'layout')),
       decor: literal(attrOf(opening, 'decor')),
+      motifs: literal(attrOf(opening, 'motifs')),
+      scene: literal(attrOf(opening, 'scene')),
       alternatives: Array.isArray(altValue) ? altValue.filter((f): f is VisualFamily => isVisualFamily(f)) : [],
       doc: value === NOT_DATA ? null : asDoc(value),
     }
@@ -329,10 +334,10 @@ export async function dropVisualValues(source: string, index: number, items: rea
  * decor that carried anything the allow-list refuses (G5: removed, never
  * repaired), and what "Remove the decor" writes. Null when it has none.
  */
-export async function dropVisualDecor(source: string, index: number): Promise<string | null> {
+export async function dropVisualDecor(source: string, index: number, name: 'decor' | 'motifs' | 'scene' = 'decor'): Promise<string | null> {
   const found = await visit(source)
   const el = found?.find((v) => v.index === index)
-  const attr = el ? attrOf(el.opening, 'decor') : null
+  const attr = el ? attrOf(el.opening, name) : null
   if (!attr || typeof attr.start !== 'number') return null
   // With the space before it, so the tag reads as if it had never had one.
   const start = source.charAt(attr.start - 1) === ' ' ? attr.start - 1 : attr.start

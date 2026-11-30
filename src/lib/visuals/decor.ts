@@ -24,6 +24,12 @@
 
 export const DECOR_MAX_ELEMENTS = 80
 export const DECOR_MAX_CHARS = 8000
+/**
+ * The model's own DRAWINGS — `motifs` (one group per item) and `scene` (a
+ * plate of its own) — go through the same allow-list with a larger budget: they
+ * are illustrations at the level of the plates, not a few strokes.
+ */
+export const ART_LIMITS = { motifs: { elements: 900, chars: 90000 }, scene: { elements: 500, chars: 50000 } } as const
 
 export interface DecorResult {
   /** The markup kept, rebuilt from what passed: never the input as it came. */
@@ -37,18 +43,19 @@ export interface DecorResult {
  * (`colors`, `ink`, `ground`): every colour the decor names is replaced by the
  * nearest of them, so an ornament cannot bring a hue the page does not have.
  */
-export function cleanVisualDecor(raw: unknown, palette?: readonly string[]): DecorResult {
+export function cleanVisualDecor(raw: unknown, palette?: readonly string[], limits?: { elements: number; chars: number }): DecorResult {
   var ELEMENTS: Record<string, number> = { path: 1, circle: 1, ellipse: 1, rect: 1, line: 1, polyline: 1, polygon: 1, g: 2, defs: 2, lineargradient: 2, radialgradient: 2, stop: 1 }
   var CASE: Record<string, string> = { lineargradient: 'linearGradient', radialgradient: 'radialGradient' }
-  var NUMERIC: Record<string, number> = { cx: 1, cy: 1, r: 1, rx: 1, ry: 1, x: 1, y: 1, x1: 1, y1: 1, x2: 1, y2: 1, width: 1, height: 1, fx: 1, fy: 1, opacity: 1, 'fill-opacity': 1, 'stroke-opacity': 1, 'stop-opacity': 1, 'stroke-width': 1, offset: 1 }
+  var NUMERIC: Record<string, number> = { 'stroke-miterlimit': 1, cx: 1, cy: 1, r: 1, rx: 1, ry: 1, x: 1, y: 1, x1: 1, y1: 1, x2: 1, y2: 1, width: 1, height: 1, fx: 1, fy: 1, opacity: 1, 'fill-opacity': 1, 'stroke-opacity': 1, 'stop-opacity': 1, 'stroke-width': 1, offset: 1 }
   var COLOURS: Record<string, number> = { fill: 1, stroke: 1, 'stop-color': 1 }
   var WORDS: Record<string, Record<string, number>> = {
     'stroke-linecap': { butt: 1, round: 1, square: 1 },
     'stroke-linejoin': { miter: 1, round: 1, bevel: 1 },
     gradientUnits: { userSpaceOnUse: 1, objectBoundingBox: 1 },
     'fill-rule': { nonzero: 1, evenodd: 1 },
+    'clip-rule': { nonzero: 1, evenodd: 1 },
   }
-  var MAX_ELEMENTS = 80, MAX_CHARS = 8000
+  var MAX_ELEMENTS = limits && limits.elements > 0 ? limits.elements : 80, MAX_CHARS = limits && limits.chars > 0 ? limits.chars : 8000
   var dropped = 0
   var text = typeof raw === 'string' ? raw : ''
   if (!text) return { svg: '', dropped: raw == null || raw === '' ? 0 : 1 }
@@ -89,7 +96,7 @@ export function cleanVisualDecor(raw: unknown, palette?: readonly string[]): Dec
     if (WORDS[name]) return WORDS[name][v] ? v : null
     return null
   }
-  var ALLOWED_ATTRS: Record<string, number> = { d: 1, points: 1, id: 1, transform: 1, gradientTransform: 1, 'stroke-dasharray': 1, 'stroke-linecap': 1, 'stroke-linejoin': 1, gradientUnits: 1, 'fill-rule': 1 }
+  var ALLOWED_ATTRS: Record<string, number> = { d: 1, points: 1, id: 1, transform: 1, gradientTransform: 1, 'stroke-dasharray': 1, 'stroke-linecap': 1, 'stroke-linejoin': 1, gradientUnits: 1, 'fill-rule': 1, 'clip-rule': 1 }
   for (var k in NUMERIC) ALLOWED_ATTRS[k] = 1
   for (var c in COLOURS) ALLOWED_ATTRS[c] = 1
 

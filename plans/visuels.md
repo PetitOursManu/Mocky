@@ -45,8 +45,18 @@ Les seize familles sans planche en reçoivent une, posée par le moteur de rendu
 - chaîne de montagnes : flancs à l'ombre, neige, chaîne lointaine, soleil, oiseaux.
 Les huit schémas de Codex gardent leur planche telle quelle.
 
-Reste : une vraie génération dans l'application, l'export PowerPoint des
-planches, et le bleu de la palette qui tourne au gris mauve une fois adouci.
+Puis, le même soir : quatre familles d'après des références de l'utilisateur,
+dessinées par Mocky (train, goutte, métamorphose, pousse), une famille
+`custom` (« planche libre ») pour ce qu'aucune ne couvre, et les dessins du
+modèle : `motifs` (un groupe par élément, il remplace les objets du train, de la
+métamorphose, de la pousse, ou fait la planche libre) et `scene` (un paysage à
+lui sous n'importe quelle famille). Liste blanche du décor avec un budget plus
+large (`ART_LIMITS`), couleurs ramenées aux encres de la planche, plancher de
+détail (6 formes par motif, 20 par scène) sous lequel le dessin de Mocky revient.
+L'adoucissement passe de 28 % à 14 % : le bleu restait gris mauve.
+
+Reste : une vraie génération dans l'application (le modèle dessine-t-il au
+niveau demandé ?) et l'export PowerPoint des planches.
 
 ## Plan du 29/11/2026 — le genre Napkin, sur un catalogue trié
 

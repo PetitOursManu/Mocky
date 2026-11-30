@@ -8,7 +8,7 @@
  * text that did not say — and the dialog offers the families that need none.
  */
 import { findScreenVisuals, dropVisualDecor, dropVisualFlowValues, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
-import { cleanVisualDecor } from './decor'
+import { ART_LIMITS, cleanVisualDecor } from './decor'
 import { inventedFlows, inventedReference, inventedValues } from './numbers'
 
 export interface DroppedFigure {
@@ -66,16 +66,20 @@ export async function checkVisualFigures(code: string, text: string): Promise<{ 
  * a drawing nobody chose (G5). The count is for the notice. No model.
  */
 export async function checkVisualDecor(code: string): Promise<{ code: string; removed: number }> {
-  if (!code.includes(`<${VISUAL_COMPONENT}`) || !code.includes('decor')) return { code, removed: 0 }
+  if (!code.includes(`<${VISUAL_COMPONENT}`) || !/decor|motifs|scene/.test(code)) return { code, removed: 0 }
   let out = code
   let removed = 0
-  const visuals = await findScreenVisuals(code)
-  for (const v of [...visuals].reverse()) {
-    if (v.decor == null || cleanVisualDecor(v.decor).dropped === 0) continue
-    const next = await dropVisualDecor(out, v.index)
-    if (next == null) continue
-    out = next
-    removed++
+  // The model's own drawings (motifs, scene) answer to the same rule, with their budget.
+  for (const name of ['decor', 'motifs', 'scene'] as const) {
+    const visuals = await findScreenVisuals(out)
+    for (const v of [...visuals].reverse()) {
+      const raw = v[name]
+      if (raw == null || cleanVisualDecor(raw, undefined, name === 'decor' ? undefined : ART_LIMITS[name]).dropped === 0) continue
+      const next = await dropVisualDecor(out, v.index, name)
+      if (next == null) continue
+      out = next
+      removed++
+    }
   }
   return { code: out, removed }
 }

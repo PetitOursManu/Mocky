@@ -23,6 +23,8 @@ function renderAll() {
       variant: state.variant, motion: state.motion, iconStyle: state.iconStyle || undefined,
       // The family's n-th composition; a family with fewer keeps its last one.
       decor: state.decor === 'on' ? DECORS[fam] : undefined,
+      // A sample may carry the drawings a model would write for it.
+      motifs: SAMPLES[fam].motifs, scene: SAMPLES[fam].scene,
       layout: (function (l) { return l.length ? l[Math.min(l.length - 1, Number(state.comp))] : undefined; })(MOCKY_VISUAL_LAYOUTS[fam] || []),
     }));
   });

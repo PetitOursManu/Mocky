@@ -1261,7 +1261,13 @@ boxes) and mutes the palette. Every OTHER family gets a plate in the renderer
 neat line, compass rose, scale bar and relief), clipped to the sheet and masked
 around every word; words set straight on a landscape become paper cards
 (`plate`). The plate's tints are a map's, not the palette's, and carry no word —
-words on the sea are measured on the sea (`under: 'water'`).
+words on the sea are measured on the sea (`under: 'water'`). The model may draw
+too, under the decor's allow-list (`cleanVisualDecor` with `ART_LIMITS`):
+`motifs` (one `<g id="mN">` per item, the objects of `train`, `metamorphosis`,
+`growth` and the whole of `custom`) and `scene` (its own plate); a drawing
+under `MOCKY_VISUAL_MOTIF_FLOOR` / `MOCKY_VISUAL_SCENE_FLOOR` shapes is ignored
+and the family's own is drawn, and `checkVisualDecor` removes a refused one
+whole.
 
 A visual follows its PAGE and its DIRECTION without the model's help: inside a
 `<Doc>` it reads the format from `MockyDocContext` and never sets type under

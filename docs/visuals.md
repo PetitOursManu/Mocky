@@ -26,7 +26,7 @@ would be a call for nothing.
 
 ## The families
 
-Twenty-five families, grouped by what the text does:
+Thirty families, grouped by what the text does:
 
 | Family | For |
 |---|---|
@@ -40,6 +40,8 @@ Twenty-five families, grouped by what the text does:
 | Trend arrow | One big zigzag arrow that rises (or falls): a stage at each bend, its ups and downs |
 | Switchback road | A mountain road in wide bends, from the top of the frame to the bottom, the texts in the pockets it leaves |
 | Winding road | Milestones on a road that winds, every turn rounded |
+| Metamorphosis | A transformation through stages: a caterpillar on a branch, chrysalises, the wings coming out, a butterfly in flight |
+| Growth | What grows stage by stage: a pot per item, the plant bigger in each, the item's icon on its pot |
 | Iceberg | What shows above the water, and what lies beneath |
 | Target | A goal at the centre and the circles around it, with an arrow in its heart |
 | Onion | Layers around a core |
@@ -52,9 +54,12 @@ Twenty-five families, grouped by what the text does:
 | Segmented ring | Stages or parts around a whole, an icon on each segment, the words outside |
 | Wheel | A whole in equal, named slices, the words inside them, the title at the centre |
 | Tiles | Two to six ideas of equal weight as large coloured tiles, each with its icon |
+| Train | Factors that pull one outcome along together: an engine and a car per item, each car's words held up to it by an arrow |
+| Drop | One subject at the centre and what feeds it: a drop falling into rings of water, the parts on either side led down to it |
 | Positioning | Things placed on two axes (impact / effort…) |
 | Radar | A profile scored on several axes |
 | Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
+| Free plate | When none of the others fits: a stage per item, drawn by the generation itself (see *Drawings of its own*) |
 
 :::why
 Mocky drew sixty-three families, chosen from what the tools of this kind draw —
@@ -199,6 +204,33 @@ of a line of text. It is allowed on every screen, printed documents included.
 In **Visual…**, **Remove the decor** takes it off. In the PowerPoint export it
 comes out as one picture under the shapes.
 
+## Drawings of its own
+
+:::why
+Thirty families never cover every subject, and a train of wagons says little to
+a space agency. Rather than force the content into a shape that does not fit,
+the generation may draw the objects itself — held to the same rules as the
+decor, and to the level of detail of the plates.
+:::
+
+Two more attributes take the generation's own drawings:
+
+- **`motifs`**: one drawing per item. On a **free plate** they are the drawing;
+  on a **train**, a **metamorphosis** or a **growth** they replace the family's
+  own objects, which gives the family a theme of the project's — a caravan
+  instead of a train, trees instead of potted plants, a rocket's stages instead
+  of a butterfly's.
+- **`scene`**: a landscape of its own under any family — a city skyline, a
+  coast, a field of stars — in place of Mocky's plate, cut away around every
+  word.
+
+Both go through the decor's allow-list (shapes, lines and gradients, no text,
+no picture) with a larger budget, and their colours are snapped to the plate's
+inks: your palette, softened, and the tints of an illustrated map. A drawing
+that carries anything refused is removed whole, like a decor. A drawing too
+thin for the plates — fewer than six shapes for an item, twenty for a scene —
+is not drawn: the family's own drawing is used instead.
+
 ## Icons
 
 :::why
@@ -326,6 +358,10 @@ Every family gets a plate under it, and none of it carries a word:
 | Iceberg | A faceted berg in a sea of three depths |
 | Pyramid | Dunes at its foot, the wind's lines on them, the sun |
 | Hub, ring, wheel, target, spiral, radar | Orbits and a pale halo around what is round |
+| Train | A pale wood behind it, rails and sleepers, the engine's smoke |
+| Drop | The rings of still water, the splash and the drop |
+| Metamorphosis | The branch, its bark lit along the top, a few leaves |
+| Growth | A wooden shelf and a watering can |
 | Cycle | A worn track around its title |
 | Flow, equation, Venn, tiles, quadrant chart, word cloud and the round ones | A map's furniture: a neat line with a graduated border, a compass rose, a scale bar, relief lines in the free corners |
 

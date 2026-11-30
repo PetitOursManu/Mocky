@@ -16,7 +16,7 @@ type Layout = { nodes: Node[]; links: { points: number[][] }[]; type: Record<str
 
 const lib = new Function(
   'React',
-  `${VisualSource}\nreturn { Visual: Visual, layout: mockyVisualLayout, timeline: mockyVisualTimeline, contrast: mockyVisualContrast, mute: mockyVisualMute, mark: mockyVisualMark, inkOn: mockyVisualInkOn, lines: mockyVisualLines, bounds: MOCKY_VISUAL_BOUNDS, families: MOCKY_VISUAL_FAMILIES };`,
+  `${VisualSource}\nreturn { Visual: Visual, layout: mockyVisualLayout, timeline: mockyVisualTimeline, contrast: mockyVisualContrast, mute: mockyVisualMute, groups: mockyVisualArtGroups, mark: mockyVisualMark, inkOn: mockyVisualInkOn, lines: mockyVisualLines, bounds: MOCKY_VISUAL_BOUNDS, families: MOCKY_VISUAL_FAMILIES };`,
 )(React) as {
   Visual: React.FC<Record<string, unknown>>
   layout: (family: string, doc: unknown, W: number, H: number, opts?: Record<string, unknown>) => Layout
@@ -25,6 +25,7 @@ const lib = new Function(
   mark: (c: string, bg: string, ink: string, floor: number) => string
   inkOn: (bg: string, prefs: string[], floor?: number) => string
   mute: (c: string) => string
+  groups: (svg: string) => Record<string, string>
   lines: (text: string, size: number, width: number) => number
   bounds: unknown
   families: unknown
@@ -553,6 +554,35 @@ describe('<Visual> compositions', () => {
       const usual = JSON.stringify(lib.layout(family, doc, 1180, 620).nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h, (n as any).shape, !!(n as any).plain]))
       for (const layout of layouts.slice(1)) expect(JSON.stringify(layoutWith(family, doc, 1180, 620, { layout }).nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h, (n as any).shape, !!(n as any).plain])), `${family}/${layout}`).not.toBe(usual)
     }
+  })
+})
+
+describe('<Visual> drawings the model writes (motifs, scene)', () => {
+  const html = (props: Record<string, unknown>) =>
+    renderToStaticMarkup(React.createElement(lib.Visual, { family: 'custom', doc: docFor('custom', 3), colors: ['#e11d48', '#2563eb'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620, ...props }))
+  const shapes = (k: number) => Array.from({ length: k }, (_, j) => `<circle cx='${10 + j * 10}' cy='50' r='4' fill='#e11d48'/>`).join('')
+
+  it('reads one group per item, nested groups included', () => {
+    expect(lib.groups('<g id="m1"><g><circle/></g><path/></g><g id="m2"><rect/></g>')).toEqual({ 1: '<g><circle/></g><path/>', 2: '<rect/>' })
+  })
+
+  it('draws a motif detailed enough, and the family’s own for a thin one', () => {
+    const out = html({ motifs: `<g id='m1'>${shapes(8)}</g><g id='m2'>${shapes(2)}</g>` })
+    expect(out.match(/data-mocky-visual-motif="drawn"/g)).toHaveLength(1)
+    expect(out.match(/data-mocky-visual-motif="medal"/g)).toHaveLength(2)
+    // Its colours are the plate's inks, never the hex it named.
+    expect(out).not.toContain('#e11d48')
+  })
+
+  it('replaces the plate with a scene of twenty shapes, and keeps Mocky’s under a thinner one', () => {
+    expect(html({ scene: shapes(24) })).toContain('data-mocky-visual-plate="drawn"')
+    expect(html({ scene: shapes(5) })).toContain('data-mocky-visual-plate="ground"')
+  })
+
+  it('gives a family its theme: a train of the model’s own cars', () => {
+    const out = html({ family: 'train', doc: docFor('train', 3), motifs: `<g id='m1'>${shapes(9)}</g><g id='m2'>${shapes(9)}</g><g id='m3'>${shapes(9)}</g>` })
+    expect(out.match(/data-mocky-visual-motif="drawn"/g)).toHaveLength(3)
+    expect(out).toContain('data-mocky-visual-plate="rail"')
   })
 })
 

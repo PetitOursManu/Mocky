@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: f415cacd6cfe
+source_hash: 5da55e8407a4
 ---
 
 # Visuels
@@ -30,7 +30,7 @@ image, le dossier serait un appel pour rien.
 
 ## Les familles
 
-Vingt-cinq familles, rangées par ce que fait le texte :
+Trente familles, rangées par ce que fait le texte :
 
 | Famille | Pour |
 |---|---|
@@ -44,6 +44,8 @@ Vingt-cinq familles, rangées par ce que fait le texte :
 | Flèche de tendance | Une grande flèche en dents de scie qui monte (ou descend) : une étape à chaque coude, ses hauts et ses bas |
 | Route en lacets | Une route de montagne en grands virages, du haut du cadre vers le bas, les textes dans les poches qu’elle laisse |
 | Route sinueuse | Des jalons sur une route qui serpente, chaque virage arrondi |
+| Métamorphose | Une transformation par étapes : une chenille sur une branche, des chrysalides, les ailes qui sortent, un papillon en vol |
+| Pousse | Ce qui grandit étape par étape : un pot par élément, la plante plus grande dans chacun, l’icône de l’élément sur son pot |
 | Iceberg | Ce qui se voit au-dessus de l’eau, et ce qui est dessous |
 | Cible | Un objectif au centre et les cercles autour, une flèche en plein cœur |
 | Oignon | Des couches autour d’un cœur |
@@ -56,9 +58,12 @@ Vingt-cinq familles, rangées par ce que fait le texte :
 | Anneau de segments | Des étapes ou des parties autour d’un tout, une icône sur chaque segment, les mots à l’extérieur |
 | Roue | Un tout en parts égales et nommées, les mots dedans, le titre au centre |
 | Tuiles | Deux à six idées de même poids en grandes tuiles colorées, chacune avec son icône |
+| Train | Des facteurs qui tirent un même résultat : une locomotive et un wagon par élément, les mots de chaque wagon reliés à lui par une flèche |
+| Goutte | Un sujet au centre et ce qui l’alimente : une goutte qui tombe dans des cercles d’eau, les parties de chaque côté reliées à elle |
 | Positionnement | Des éléments placés sur deux axes (impact / effort…) |
 | Radar | Un profil noté sur plusieurs axes |
 | Nuage de mots | Les mots auxquels un texte revient, les plus lourds plus grands, tous à plat et modifiables |
+| Planche libre | Quand aucune autre ne convient : une étape par élément, dessinée par la génération elle-même (voir *Ses propres dessins*) |
 
 :::why
 Mocky dessinait soixante-trois familles, choisies parmi ce que dessinent les
@@ -212,6 +217,34 @@ les écrans, documents imprimés compris.
 Dans **Visuel…**, **Retirer le décor** l’enlève. Dans l’export PowerPoint, il
 sort en une image sous les formes.
 
+## Ses propres dessins
+
+:::why
+Trente familles ne couvriront jamais tous les sujets, et un train de wagons dit
+peu de chose à une agence spatiale. Plutôt que de forcer le contenu dans une
+forme qui ne lui va pas, la génération peut dessiner elle-même les objets —
+tenue aux mêmes règles que le décor, et au niveau de détail des planches.
+:::
+
+Deux attributs de plus reçoivent les dessins de la génération :
+
+- **`motifs`** : un dessin par élément. Sur une **planche libre**, ils sont le
+  dessin ; sur un **train**, une **métamorphose** ou une **pousse**, ils
+  remplacent les objets de la famille, ce qui lui donne un thème propre au
+  projet — une caravane au lieu d’un train, des arbres au lieu de plantes en pot,
+  les étages d’une fusée au lieu de ceux d’un papillon.
+- **`scene`** : un paysage à soi sous n’importe quelle famille — une ligne
+  d’immeubles, une côte, un champ d’étoiles — à la place de la planche de Mocky,
+  découpé autour de chaque mot.
+
+Les deux passent par la liste blanche du décor (formes, traits et dégradés, ni
+texte ni image) avec un budget plus large, et leurs couleurs sont ramenées aux
+encres de la planche : votre palette, adoucie, et les teintes d’une carte
+illustrée. Un dessin qui contient quelque chose de refusé est retiré entier,
+comme un décor. Un dessin trop maigre pour les planches — moins de six formes
+pour un élément, vingt pour une scène — n’est pas dessiné : celui de la famille
+le remplace.
+
 ## Les icônes
 
 :::why
@@ -346,6 +379,10 @@ Chaque famille a une planche sous elle, et rien n’y porte un mot :
 | Iceberg | Un iceberg à facettes dans une mer en trois profondeurs |
 | Pyramide | Des dunes à son pied, les lignes du vent, le soleil |
 | Moyeu, anneau, roue, cible, spirale, radar | Des orbites et un halo pâle autour de ce qui est rond |
+| Train | Un bois pâle derrière lui, des rails et leurs traverses, la fumée de la locomotive |
+| Goutte | Les cercles de l’eau calme, l’éclaboussure et la goutte |
+| Métamorphose | La branche, son écorce éclairée sur le dessus, quelques feuilles |
+| Pousse | Une étagère en bois et un arrosoir |
 | Cycle | Une piste usée autour de son titre |
 | Logigramme, équation, Venn, tuiles, positionnement, nuage de mots et les familles rondes | Le mobilier d’une carte : un cadre au bord gradué, une rose des vents, une échelle, des courbes de niveau dans les coins libres |
 

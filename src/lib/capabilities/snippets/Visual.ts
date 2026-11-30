@@ -61,12 +61,13 @@ var MOCKY_VISUAL_LAYOUTS = ${JSON.stringify(VISUAL_LAYOUTS)};
  * keeps its ground), the inks are the page's own palette muted, never another.
  */
 var MOCKY_VISUAL_ATLAS = { paper: '#f6efe2', ink: '#17344a', grey: '#7d7262', serif: 'Georgia, "Times New Roman", serif' };
-/** A colour a third of the way to its own grey, warmed a little: the atlas's inks. */
+/** A colour a seventh of the way to its own grey, warmed a little: the atlas's inks. */
 function mockyVisualMute(c) {
   var v = mockyVisualRgb(c);
   if (!v) return c;
   var g = (v[0] + v[1] + v[2]) / 3;
-  return mockyVisualMix(mockyVisualHex([v[0] * 0.72 + g * 0.28, v[1] * 0.72 + g * 0.28, v[2] * 0.72 + g * 0.28]), MOCKY_VISUAL_ATLAS.grey, 0.06);
+  // Softened, not greyed: a blue stays a blue on the paper (at 28% it read as lavender grey).
+  return mockyVisualMix(mockyVisualHex([v[0] * 0.86 + g * 0.14, v[1] * 0.86 + g * 0.14, v[2] * 0.86 + g * 0.14]), MOCKY_VISUAL_ATLAS.grey, 0.03);
 }
 
 /** A seeded generator, so a capture and the preview plant the same trees. */
@@ -74,6 +75,31 @@ function mockyVisualRand(seed) {
   var s = Math.abs(Math.floor(seed)) % 2147483647;
   if (s <= 0) s += 2147483646;
   return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+}
+/*
+ * The model's own drawings (lib/visuals/decor.ts, G5): \`motifs\` holds one
+ * group per item, \`<g id="m1">\` for the first, each in its own 0–100 box; the
+ * groups are read back out of the cleaned markup here. A drawing with fewer
+ * shapes than the floor is not the level of detail a plate asks for, and the
+ * family's own drawing is used instead.
+ */
+var MOCKY_VISUAL_MOTIF_FLOOR = 6, MOCKY_VISUAL_SCENE_FLOOR = 20;
+function mockyVisualArtGroups(svg) {
+  var out = {}, head = /<g id="m(\\d+)"[^>]*>/g, m;
+  while ((m = head.exec(svg))) {
+    var depth = 1, start = head.lastIndex, tag = /<(\\/?)g\\b[^>]*?(\\/?)>/g, t;
+    tag.lastIndex = start;
+    while ((t = tag.exec(svg))) {
+      if (t[2]) continue;
+      depth += t[1] ? -1 : 1;
+      if (!depth) { out[m[1]] = svg.slice(start, t.index); break; }
+    }
+  }
+  return out;
+}
+function mockyVisualShapeCount(svg) {
+  var m = String(svg || '').match(/<(path|circle|ellipse|rect|line|polyline|polygon)\\b/g);
+  return m ? m.length : 0;
 }
 var mockyVisualSeq = 0;
 /** The decor's allow-list: lib/visuals/decor.ts, this very function (G5). */
@@ -370,7 +396,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   // which then is not set a second time above the drawing.
   var items = all.slice(0, bounds.max);
   if (centerIdx >= items.length) centerIdx = -1;
-  var titleIsCentre = ((fam === 'hub' || fam === 'mindmap' || fam === 'tree' || fam === 'fishbone') && centerIdx < 0) || (fam === 'wheel' && !!doc.title) || (fam === 'cycle' && !!doc.title);
+  var titleIsCentre = ((fam === 'hub' || fam === 'mindmap' || fam === 'tree' || fam === 'fishbone') && centerIdx < 0) || (fam === 'wheel' && !!doc.title) || (fam === 'cycle' && !!doc.title) || (fam === 'ripple' && centerIdx < 0 && !!doc.title);
   var n = items.length;
 
   // ---- header and footer ----
@@ -624,6 +650,84 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       node('card', tx, ty, tw, th, 'card', runs(items[t], { kicker: true }), t, { align: 'left', valign: up ? 'end' : 'start', plain: true });
       links.push({ points: up ? [[c, axisY - dd / 2], [c, axisY - dd / 2 - u]] : [[c, axisY + dd / 2], [c, axisY + dd / 2 + u]], arrow: false });
     }
+  } else if (fam === 'train') {
+    // A train, the engine first and a car per item after it, on its rails;
+    // each car's words under it, held up to it by an arrow, in two staggered
+    // rows so a long word has the width of nearly two cars.
+    var trSlot = bw / n, trGap = Math.max(u * 0.4, trSlot * 0.05);
+    var trCarH = Math.min(trSlot * 0.52, bh * 0.27), trTop = by + bh * 0.1 + u, trRail = trTop + trCarH;
+    var trKinds = ['tank', 'box', 'coach', 'hopper'];
+    var trL0 = trRail + u * 3.6, trRows = n >= 4 ? 2 : 1, trBand = (by + bh - trL0) / trRows;
+    items.forEach(function (it, i) {
+      var x0 = bx + trSlot * i, cx = x0 + trSlot / 2;
+      node('motif', x0 + trGap / 2, trTop, trSlot - trGap, trCarH, 'none', {}, i, { motif: i === 0 ? 'loco' : trKinds[(i - 1) % trKinds.length], item: i });
+      var row = trRows > 1 ? i % 2 : 0, lw = Math.min(bw, trSlot * (trRows > 1 ? 1.6 : 0.96));
+      var lx = Math.max(bx, Math.min(bx + bw - lw, cx - lw / 2)), ly = trL0 + row * trBand;
+      node('card', lx, ly, lw, trBand - u * 0.4, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
+      links.push({ points: [[cx, ly - u * 0.3], [cx, trRail + u * 1.2]], arrow: true });
+    });
+    scene = { kind: 'rail', x: bx, y: by, w: bw, h: bh, top: trTop, rail: trRail, slot: trSlot };
+  } else if (fam === 'ripple') {
+    // A drop falling into still water: the subject over the drop, the parts on
+    // either side, each led down to the rings by a dotted line — the highest
+    // to the innermost, so no two leaders cross.
+    var rpC = centerIdx >= 0 ? items[centerIdx] : null;
+    var rpIdx = items.map(function (it, i) { return i; }).filter(function (i) { return i !== centerIdx; });
+    var rpCx = bx + bw / 2, rpRx = Math.min(bw * 0.3, bh * 0.95), rpRy = rpRx * 0.2, rpCy = by + bh - rpRy - u * 0.4;
+    var rpDrop = Math.min(u * 2.2, bh * 0.07), rpDy = rpCy - Math.min(bh * 0.34, rpRy * 4.2);
+    var rpCw = bw * 0.26, rpCh = Math.max(u * 3, rpDy - rpDrop * 1.6 - by);
+    if (rpC || doc.title) node('centre', rpCx - rpCw / 2, by, rpCw, rpCh, 'centre', rpC ? runs(rpC, { noDetail: true }) : { label: doc.title }, rpC ? centerIdx : 0, { plain: true, valign: 'end' });
+    var rpL = Math.ceil(rpIdx.length / 2), rpColW = bw * 0.25, rpBot = rpCy - rpRy * 0.4;
+    rpIdx.forEach(function (ii, k) {
+      var left = k < rpL, j = left ? k : k - rpL, cnt = left ? rpL : rpIdx.length - rpL;
+      var rowH = (rpBot - by) / Math.max(1, cnt), y0 = by + rowH * j, x0 = left ? bx : bx + bw - rpColW;
+      node('card', x0, y0 + u * 0.2, rpColW, rowH - u * 0.4, 'card', runs(items[ii], { icon: true }), ii, { plain: true, align: left ? 'right' : 'left', valign: 'start' });
+      var ly = y0 + u * 1.3, ex = left ? x0 + rpColW + u * 0.5 : x0 - u * 0.5;
+      var reach = 0.5 + 0.42 * (j + 1) / (cnt + 1), rimX = rpCx + (left ? -1 : 1) * rpRx * reach;
+      var rimY = rpCy - rpRy * Math.sqrt(Math.max(0, 1 - reach * reach));
+      links.push({ points: [[ex, ly], [rimX, ly], [rimX, rimY]], arrow: false, dotted: true, tone: ii });
+    });
+    scene = { kind: 'pool', x: bx, y: by, w: bw, h: bh, cx: rpCx, cy: rpCy, rx: rpRx, ry: rpRy, dx: rpCx, dy: rpDy, dr: rpDrop };
+  } else if (fam === 'metamorphosis') {
+    // A branch across the page and, along it, the creature changing: a
+    // caterpillar on the branch, chrysalises hanging from it, the wings coming
+    // out, a butterfly in flight; each stage's words under it.
+    var mtSlot = bw / n, mtY0 = by + bh * 0.31, mtAmp = Math.min(u * 0.8, bh * 0.025), mtBoxH = bh * 0.54;
+    var mtAt = function (x) { return mtY0 + mtAmp * Math.sin((x - bx) / bw * Math.PI * 2.2 + 0.6); };
+    var mtPts = [];
+    for (var mtx = 0; mtx <= 40; mtx++) mtPts.push([bx + bw * mtx / 40, mtAt(bx + bw * mtx / 40)]);
+    var mtMid = ['pupa', 'chrysalis', 'emerging', 'hatching'], mtM = n - 2;
+    items.forEach(function (it, i) {
+      var cx = bx + mtSlot * (i + 0.5), kind = i === 0 ? 'larva' : i === n - 1 ? 'butterfly' : mtM === 1 ? 'chrysalis' : mtMid[Math.round((i - 1) * 3 / (mtM - 1))];
+      var mw = Math.min(mtSlot * 0.94, mtBoxH * 0.95), yb = mtAt(cx);
+      node('motif', cx - mw / 2, yb - mtBoxH / 2, mw, mtBoxH, 'none', {}, i, { motif: kind, item: i });
+      var ly = by + bh * 0.62;
+      node('card', bx + mtSlot * i + u * 0.2, ly, mtSlot - u * 0.4, by + bh - ly, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
+    });
+    scene = { kind: 'branch', x: bx, y: by, w: bw, h: bh, pts: mtPts, th: Math.max(u * 1.4, bh * 0.055) };
+  } else if (fam === 'growth') {
+    // A row of pots and a plant growing in each, from a sprout to a full
+    // plant; the item's icon on its pot and its words under the shelf.
+    var gwSlot = bw / n, gwBase = by + bh * 0.64, gwPotH = Math.min(gwSlot * 0.36, bh * 0.17), gwPotW = gwPotH * 1.15;
+    items.forEach(function (it, i) {
+      var cx = bx + gwSlot * (i + 0.5), grow = n > 1 ? i / (n - 1) : 1, plantH = (gwBase - gwPotH - by - u * 0.4) * (0.26 + 0.74 * grow);
+      var mw = Math.min(gwSlot * 0.94, Math.max(gwPotW * 1.4, plantH * 0.95));
+      node('motif', cx - mw / 2, gwBase - gwPotH - plantH, mw, gwPotH + plantH, 'none', {}, i, { motif: 'plant', grow: grow, potH: gwPotH, potW: gwPotW, item: i });
+      if (it.icon) node('icon', cx - gwPotH * 0.24, gwBase - gwPotH * 0.66, gwPotH * 0.48, gwPotH * 0.48, 'none', { icon: it.icon, on: true }, i, {});
+      node('card', bx + gwSlot * i + u * 0.2, gwBase + u * 1.6, gwSlot - u * 0.4, by + bh - gwBase - u * 1.6, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
+    });
+    scene = { kind: 'shelf', x: bx, y: by, w: bw, h: bh, base: gwBase };
+  } else if (fam === 'custom') {
+    // A family the model invents when none fits: a stage per item, the model's
+    // own drawing in it (\`motifs\`), the words under the ground line. With no
+    // drawing, a medallion with the item's icon stands in.
+    var cuSlot = bw / n, cuBase = by + bh * 0.6, cuS = Math.min(cuSlot * 0.86, cuBase - by - u * 0.6);
+    items.forEach(function (it, i) {
+      var cx = bx + cuSlot * (i + 0.5);
+      node('motif', cx - cuS / 2, cuBase - cuS, cuS, cuS, 'none', {}, i, { motif: 'medal', item: i, icon: it.icon || '', num: String(i + 1) });
+      node('card', bx + cuSlot * i + u * 0.2, cuBase + u * 1.4, cuSlot - u * 0.4, by + bh - cuBase - u * 1.4, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
+    });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: cuBase };
   } else if (fam === 'mountain' && comp === 'range') {
     // A range of summits, one per stage, rising to the last; the stages under
     // them, numbered, each with its words — a progression read left to right.
@@ -2780,6 +2884,76 @@ function Visual(props) {
       for (var wx2 = Xs; wx2 <= Xe + 0.1; wx2 += sc.bw / 40) wpts.push([wx2, wl(wx2)]);
       out.push(e('path', { key: 'wl', d: smooth(wpts), fill: 'none', stroke: nat('#386d83'), strokeWidth: 2 }));
       out.push(e('path', { key: 'wl2', d: smooth(wpts.map(function (p) { return [p[0], p[1] + u * 0.4]; })), fill: 'none', stroke: paperHi, strokeOpacity: 0.7, strokeWidth: 1.5 }));
+    } else if (sc.kind === 'rail') {
+      // A pale wood behind the train, the rails and their sleepers under it,
+      // the engine's smoke rising.
+      sc.x0 = sc.x; sc.x1 = sc.x + sc.w;
+      var rH = sc.rail - sc.top, fTop = sc.top - rH * 0.55, rnd2 = mockyVisualRand(5), wood = [];
+      for (var wx = sc.x - u; wx < sc.x + sc.w + u; wx += rH * (0.22 + rnd2() * 0.16)) {
+        var th = rH * (0.75 + rnd2() * 0.75), tw2 = th * (0.4 + rnd2() * 0.2), gy = sc.rail - rH * 0.05;
+        if (rnd2() < 0.55) wood.push('M' + (wx - tw2 / 2).toFixed(1) + ' ' + gy.toFixed(1) + 'L' + wx.toFixed(1) + ' ' + (gy - th - rH * 0.3).toFixed(1) + 'L' + (wx + tw2 / 2).toFixed(1) + ' ' + gy.toFixed(1) + 'Z');
+        else wood.push('M' + (wx - tw2 * 0.6).toFixed(1) + ' ' + gy.toFixed(1) + 'a' + (tw2 * 0.6).toFixed(1) + ' ' + (th * 0.55).toFixed(1) + ' 0 0 1 ' + (tw2 * 1.2).toFixed(1) + ' 0Z');
+      }
+      out.push(e('path', { key: 'wood', d: wood.join(''), fill: nat('#d9e5e2') }));
+      out.push(e('rect', { key: 'woodb', x: sc.x, y: sc.rail - rH * 0.3, width: sc.w, height: rH * 0.3, fill: nat('#d9e5e2') }));
+      var sm = [[0.2, 0.05, 0.16], [0.34, -0.12, 0.2], [0.52, -0.3, 0.24]];
+      sm.forEach(function (q, j) { out.push(e('circle', { key: 'sm' + j, cx: sc.x + sc.slot * q[0], cy: sc.top + rH * q[1], r: rH * q[2], fill: nat('#e7ebe6') })); });
+      var sl = [];
+      for (var sx = sc.x; sx <= sc.x + sc.w; sx += u * 1.3) sl.push('M' + sx.toFixed(1) + ' ' + (sc.rail + u * 0.25).toFixed(1) + 'v' + (u * 0.55).toFixed(1));
+      out.push(e('path', { key: 'sleep', d: sl.join(''), stroke: nat('#a89276'), strokeWidth: Math.max(2, u * 0.32) }));
+      out.push(e('path', { key: 'rails', d: 'M' + sc.x + ' ' + (sc.rail + u * 0.3).toFixed(1) + 'H' + (sc.x + sc.w) + 'M' + sc.x + ' ' + (sc.rail + u * 0.72).toFixed(1) + 'H' + (sc.x + sc.w), stroke: mockyVisualMix(ink, ground, 0.35), strokeWidth: 1.4 }));
+    } else if (sc.kind === 'pool') {
+      // Still water under the drop: rings of one ink, the darkest outside,
+      // each with a lit rim; the splash rising from the middle, the drop over it.
+      var pc0 = tone(0), lightP = mockyVisualLum(ground) > 0.45;
+      for (var pr = 0; pr < 6; pr++) {
+        var f = 1 - pr * 0.15, fillP = pr === 0 ? mockyVisualMix(pc0, '#0c1a24', lightP ? 0.62 : 0.2) : mockyVisualMix(pc0, lightP ? '#ffffff' : ground, 0.12 + pr * 0.1);
+        out.push(e('ellipse', { key: 'pr' + pr, cx: sc.cx, cy: sc.cy, rx: sc.rx * f, ry: sc.ry * f, fill: fillP, stroke: pr ? paperHi : 'none', strokeWidth: pr ? 1.4 : 0, strokeOpacity: 0.85 }));
+      }
+      var spW = sc.rx * 0.13, spH = sc.ry * 2.1;
+      out.push(e('path', { key: 'splash', d: 'M' + (sc.cx - spW).toFixed(1) + ' ' + sc.cy.toFixed(1) + 'C' + (sc.cx - spW * 0.3).toFixed(1) + ' ' + sc.cy.toFixed(1) + ' ' + (sc.cx - spW * 0.22).toFixed(1) + ' ' + (sc.cy - spH).toFixed(1) + ' ' + sc.cx.toFixed(1) + ' ' + (sc.cy - spH).toFixed(1) + 'C' + (sc.cx + spW * 0.22).toFixed(1) + ' ' + (sc.cy - spH).toFixed(1) + ' ' + (sc.cx + spW * 0.3).toFixed(1) + ' ' + sc.cy.toFixed(1) + ' ' + (sc.cx + spW).toFixed(1) + ' ' + sc.cy.toFixed(1) + 'Z', fill: mockyVisualMix(pc0, lightP ? '#ffffff' : ground, 0.15) }));
+      var midY = (sc.dy + sc.cy - spH) / 2;
+      out.push(e('circle', { key: 'drop2', cx: sc.cx, cy: midY, r: sc.dr * 0.5, fill: pc0 }));
+      out.push(e('path', { key: 'drop', d: 'M' + sc.dx.toFixed(1) + ' ' + (sc.dy - sc.dr * 1.7).toFixed(1) + 'C' + (sc.dx + sc.dr * 0.4).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.9).toFixed(1) + ' ' + (sc.dx + sc.dr).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.4).toFixed(1) + ' ' + (sc.dx + sc.dr).toFixed(1) + ' ' + sc.dy.toFixed(1) + 'A' + sc.dr + ' ' + sc.dr + ' 0 0 1 ' + (sc.dx - sc.dr).toFixed(1) + ' ' + sc.dy.toFixed(1) + 'C' + (sc.dx - sc.dr).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.4).toFixed(1) + ' ' + (sc.dx - sc.dr * 0.4).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.9).toFixed(1) + ' ' + sc.dx.toFixed(1) + ' ' + (sc.dy - sc.dr * 1.7).toFixed(1) + 'Z', fill: pc0 }));
+      out.push(e('path', { key: 'droph', d: 'M' + (sc.dx - sc.dr * 0.5).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.1).toFixed(1) + 'a' + (sc.dr * 0.55).toFixed(1) + ' ' + (sc.dr * 0.55).toFixed(1) + ' 0 0 1 ' + (sc.dr * 0.3).toFixed(1) + ' ' + (-sc.dr * 0.6).toFixed(1), fill: 'none', stroke: paperHi, strokeWidth: Math.max(1.2, sc.dr * 0.12), strokeLinecap: 'round' }));
+    } else if (sc.kind === 'branch') {
+      // A branch, thicker at the start, its bark lit along the top, a few
+      // leaves and a twig at its end.
+      var bt = sc.th, top2 = [], bot2 = [], bc = mockyVisualMix(accent, ground, 0.12);
+      sc.pts.forEach(function (q, j) { var k = 1 - 0.45 * j / (sc.pts.length - 1); top2.push([q[0], q[1] - bt * k / 2]); bot2.push([q[0], q[1] + bt * k / 2]); });
+      out.push(e('path', { key: 'br', d: smooth(top2) + ' L' + bot2[bot2.length - 1][0].toFixed(1) + ' ' + bot2[bot2.length - 1][1].toFixed(1) + smooth(bot2.slice().reverse()).replace(/^M/, ' L') + 'Z', fill: bc }));
+      out.push(e('path', { key: 'brl', d: smooth(top2.map(function (q) { return [q[0], q[1] + bt * 0.18]; })), fill: 'none', stroke: mockyVisualMix(bc, '#ffffff', 0.35), strokeWidth: Math.max(1, bt * 0.12), strokeLinecap: 'round' }));
+      var tip = sc.pts[sc.pts.length - 1], tw3 = bt * 2.6;
+      out.push(e('path', { key: 'twig', d: 'M' + (tip[0] - tw3 * 1.6).toFixed(1) + ' ' + tip[1].toFixed(1) + 'q' + (tw3 * 0.8).toFixed(1) + ' ' + (-tw3 * 0.2).toFixed(1) + ' ' + (tw3 * 1.4).toFixed(1) + ' ' + (-tw3 * 0.9).toFixed(1), fill: 'none', stroke: bc, strokeWidth: Math.max(1.5, bt * 0.3), strokeLinecap: 'round' }));
+      [[0.13, -1], [0.41, 1], [0.69, -1], [0.93, 1]].forEach(function (q, j) {
+        var x = sc.x + sc.w * q[0], pt = sc.pts[Math.round(q[0] * (sc.pts.length - 1))], ly2 = pt[1] + q[1] * bt * 0.3, L2 = bt * 2.2;
+        var r = { x: x - L2, y: ly2 - L2, w: L2 * 2, h: L2 * 2 };
+        if (!sceneClear(r, 0)) return;
+        out.push(e('path', { key: 'lf' + j, d: 'M' + x.toFixed(1) + ' ' + ly2.toFixed(1) + 'q' + (L2 * 0.5).toFixed(1) + ' ' + (q[1] * L2 * 0.9).toFixed(1) + ' ' + (L2 * 1.3).toFixed(1) + ' ' + (q[1] * L2 * 0.5).toFixed(1) + 'q' + (-L2 * 0.6).toFixed(1) + ' ' + (-q[1] * L2 * 0.5).toFixed(1) + ' ' + (-L2 * 1.3).toFixed(1) + ' ' + (-q[1] * L2 * 0.5).toFixed(1) + 'Z', fill: nat('#8fb595') }));
+      });
+    } else if (sc.kind === 'shelf') {
+      // A wooden shelf the pots stand on, its shadow, and a watering can
+      // where there is room.
+      var shY = sc.base, shH = Math.max(6, u * 0.75);
+      out.push(e('rect', { key: 'shs', x: sc.x + u * 0.6, y: shY + shH, width: sc.w - u * 1.2, height: shH * 0.7, fill: nat('#e6dccb') }));
+      out.push(e('rect', { key: 'sh', x: sc.x, y: shY, width: sc.w, height: shH, rx: shH * 0.25, fill: nat('#c9a57a') }));
+      out.push(e('path', { key: 'shg', d: 'M' + (sc.x + u) + ' ' + (shY + shH * 0.45).toFixed(1) + 'H' + (sc.x + sc.w * 0.4) + 'M' + (sc.x + sc.w * 0.55) + ' ' + (shY + shH * 0.6).toFixed(1) + 'H' + (sc.x + sc.w - u), stroke: nat('#a9845a'), strokeWidth: 1 }));
+      var wc = u * 2.6, wcx = sc.x + sc.w - wc * 1.8, wcy = shY - wc * 0.95;
+      if (sceneClear({ x: wcx - wc * 1.4, y: wcy - wc, w: wc * 2.6, h: wc * 1.95 }, 0)) {
+        out.push(e('g', { key: 'can', transform: 'translate(' + wcx.toFixed(1) + ' ' + wcy.toFixed(1) + ') scale(' + (wc / 20).toFixed(3) + ')' },
+          e('path', { d: 'M-12 -6H10L12 18H-14Z', fill: nat('#9fb7b4') }),
+          e('path', { d: 'M-12 -6H10L11 2H-13Z', fill: nat('#b7cbc8') }),
+          e('path', { d: 'M-13 4L-30 -10L-28 -13L-11 -1Z', fill: nat('#9fb7b4') }),
+          e('path', { d: 'M-33 -16L-27 -9L-25 -15Z', fill: nat('#87a19e') }),
+          e('path', { d: 'M8 -2C22 -6 22 12 11 14', fill: 'none', stroke: nat('#87a19e'), strokeWidth: 3 })));
+      }
+    } else if (sc.kind === 'ground') {
+      // The ground the model's stages stand on, its grass in tufts.
+      var g1 = groundLine(sc.x, sc.x + sc.w, sc.base, u * 0.25, 3);
+      out.push(band(g1, sc.x, sc.x + sc.w, sc.base + u * 1, nat('#d7e4d2'), 'g1'));
+      var tufts = [], rnd3 = mockyVisualRand(9);
+      for (var gx = sc.x + u; gx < sc.x + sc.w; gx += u * (2 + rnd3() * 3)) tufts.push('M' + gx.toFixed(1) + ' ' + (g1(gx) + u * 0.3).toFixed(1) + 'l' + (-u * 0.25).toFixed(1) + ' ' + (-u * 0.7).toFixed(1) + 'M' + gx.toFixed(1) + ' ' + (g1(gx) + u * 0.3).toFixed(1) + 'l' + (u * 0.3).toFixed(1) + ' ' + (-u * 0.6).toFixed(1));
+      out.push(e('path', { key: 'tufts', d: tufts.join(''), stroke: nat('#8fb595'), strokeWidth: 1.2, strokeLinecap: 'round' }));
     } else if (sc.kind === 'map') {
       // Only the map's furniture (atlasMap).
     } else if (sc.kind === 'orbit') {
@@ -2857,6 +3031,24 @@ function Visual(props) {
     return out;
   }
   /*
+   * The model's own drawings, in the plate's inks: its colours snapped to the
+   * palette, the map's natural tints, the paper, the deep colour and the accent.
+   */
+  var artInks = colors.concat([ink, ground, paperHi, deep, accent]).concat(['#cdddc9', '#b9ceb8', '#769480', '#426b60', '#e1e6d9', '#efd1a2', '#adcdd2', '#c7dfe0', '#6f5a43', '#e8d6b0', '#f5f5e8', '#c9a57a'].map(nat));
+  var artScoped = function (svg, tag) { return svg.replace(/id="([A-Za-z][A-Za-z0-9_-]*)"/g, 'id="' + id + '-' + tag + '-$1"').replace(/url\\(#([A-Za-z][A-Za-z0-9_-]*)\\)/g, 'url(#' + id + '-' + tag + '-$1)'); };
+  var motifArt = {};
+  if (p.motifs) {
+    var mc = mockyVisualDecorClean(p.motifs, artInks, { elements: 900, chars: 90000 });
+    var groups = mockyVisualArtGroups(mc.svg || '');
+    for (var gk in groups) if (mockyVisualShapeCount(groups[gk]) >= MOCKY_VISUAL_MOTIF_FLOOR) motifArt[Number(gk) - 1] = artScoped(groups[gk], 'm' + gk);
+  }
+  var sceneArt = null;
+  if (p.scene) {
+    var scc = mockyVisualDecorClean(p.scene, artInks, { elements: 500, chars: 50000 });
+    if (scc.svg && mockyVisualShapeCount(scc.svg) >= MOCKY_VISUAL_SCENE_FLOOR) sceneArt = artScoped(scc.svg, 'scene');
+  }
+
+  /*
    * The families that are not a place still get a plate, so no diagram is a
    * row of boxes on bare paper: a landscape behind a row of arrows, dunes at
    * the foot of a pyramid, orbits around what is round, and for the rest the
@@ -2908,7 +3100,15 @@ function Visual(props) {
   if (lay.scene && (lay.scene.kind === 'land' || lay.scene.kind === 'dunes') && !lay.nodes.some(function (nd) { return nd.plate; })) {
     lay.nodes.forEach(function (nd) { if (nd.plain && nd.t && (nd.t.label || nd.t.value) && nd.kind !== 'icon') { nd.plain = false; nd.plate = true; } });
   }
-  if (lay.scene) {
+  if (sceneArt) {
+    // The model's own plate replaces Mocky's, stretched over the sheet and
+    // cut away around every word, as a decor is.
+    var shm = u * 0.45, sHoles = [e('rect', { key: 'all', x: 0, y: plateTop, width: W, height: plateBot - plateTop, fill: '#ffffff' })];
+    lay.nodes.forEach(function (nd, k) { var t = nd.t || {}; if (t.label || t.value || t.detail || t.num) sHoles.push(e('rect', { key: 'h' + k, x: nd.x - shm, y: nd.y - shm, width: nd.w + 2 * shm, height: nd.h + 2 * shm, rx: shm, fill: '#000000' })); });
+    children.push(e('svg', { key: 'plate', width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', 'data-mocky-visual-plate': 'drawn', style: { position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' } },
+      e('defs', null, e('mask', { id: id + '-scmask', maskUnits: 'userSpaceOnUse', x: 0, y: plateTop, width: W, height: plateBot - plateTop }, sHoles)),
+      e('g', { mask: 'url(#' + id + '-scmask)' }, e('svg', { x: 0, y: plateTop, width: W, height: plateBot - plateTop, viewBox: '0 0 100 100', preserveAspectRatio: 'none', dangerouslySetInnerHTML: { __html: sceneArt } }))));
+  } else if (lay.scene) {
     var plate = atlasScene();
     if (PLATE_MAP[lay.family]) {
       // Inside the neat line, under the title: a plate never runs behind the words over it.
@@ -2943,7 +3143,7 @@ function Visual(props) {
   drawn.forEach(function (l, i) {
     var st = straightOf(l);
     // A dashed line (a chart's reference) stays SVG: a dash is not a shape.
-    if (!st || l.fill || l.dash || l.ribbon) return;
+    if (!st || l.fill || l.dash || l.ribbon || l.dotted) return;
     var col = linkCol(l), strokeW = linkW(l);
     var x0 = Math.min(st.a[0], st.b[0]), y0 = Math.min(st.a[1], st.b[1]);
     var len = st.h ? Math.abs(st.b[0] - st.a[0]) : Math.abs(st.b[1] - st.a[1]);
@@ -2967,6 +3167,7 @@ function Visual(props) {
     drawn.map(function (l, i) {
       var drew = (function () {
       var col = linkCol(l), sw = linkW(l);
+      if (l.dotted) return e('path', { key: i, d: mockyVisualPath(l.points), fill: 'none', stroke: mockyVisualMark(mockyVisualMix(tone(l.tone != null ? l.tone : 0), ink, 0.25), ground, ink, 3), strokeWidth: 1.3, strokeDasharray: '2.5 3.5', strokeLinecap: 'round', strokeLinejoin: 'round' });
       if (l.trail) return e('path', { key: i, d: mockyVisualPath(l.points), fill: 'none', stroke: col, strokeWidth: Math.max(1.5, stroke * 0.9), strokeDasharray: (u * 0.55).toFixed(1) + ' ' + (u * 0.45).toFixed(1), strokeLinecap: 'round', strokeLinejoin: 'round' });
       if (l.asphalt || l.road) {
         // A country road: an earth verge, a pale surface, a dashed line down
@@ -3014,7 +3215,7 @@ function Visual(props) {
       // A plain curve draws itself along its length (and its tip fades in with
       // it); a road, a trail, a filled area or a lone tip fades in, because their dashes
       // and their fill are not a length to draw.
-      if (drew.type === 'path' && !l.fill && !l.dash && !l.trail && !straightOf(l)) return React.cloneElement(drew, { pathLength: 1, strokeDasharray: '1 1', style: anim('mocky-vz-draw', MOCKY_VZ_LINK_MS, at) });
+      if (drew.type === 'path' && !l.fill && !l.dash && !l.trail && !l.dotted && !straightOf(l)) return React.cloneElement(drew, { pathLength: 1, strokeDasharray: '1 1', style: anim('mocky-vz-draw', MOCKY_VZ_LINK_MS, at) });
       return straightOf(l) ? withStyle(drew, anim('mocky-vz-fade', 240, at + MOCKY_VZ_LINK_MS * 0.8)) : withStyle(drew, anim('mocky-vz-fade', MOCKY_VZ_LINK_MS, at));
     })));
   var lateLabels = [];
@@ -3044,6 +3245,184 @@ function Visual(props) {
       : anim('mocky-vz-in', MOCKY_VZ_NODE_MS, tl.nodes[i], rise);
     for (var j = first; j < children.length; j++) children[j] = withStyle(children[j], how);
   });
+  /*
+   * A family's own drawings — the train's cars, the creature's stages, a plant
+   * in its pot, a medallion — or the model's drawing for that item when it
+   * gave one with enough detail. Flat shapes of the item's ink, its shade and
+   * its light, and lines of paper for the detail, as an engraver would.
+   */
+  function drawMotif(nd, key, c) {
+    var w = nd.w, h = nd.h, sh = mockyVisualMix(c, '#000000', 0.28), lt = mockyVisualMix(c, '#ffffff', 0.32), pl = paperHi;
+    var metal = mockyVisualMix(ink, ground, 0.18), kids = [];
+    var P = function (d, fill, extra) { kids.push(e('path', Object.assign({ key: 'k' + kids.length, d: d, fill: fill }, extra || {}))); };
+    var C = function (x, y, r, fill, extra) { kids.push(e('circle', Object.assign({ key: 'k' + kids.length, cx: x, cy: y, r: r, fill: fill }, extra || {}))); };
+    var R = function (x, y, ww, hh, fill, extra) { kids.push(e('rect', Object.assign({ key: 'k' + kids.length, x: x, y: y, width: ww, height: hh, fill: fill }, extra || {}))); };
+    var L = function (d, col, sw) { kids.push(e('path', { key: 'k' + kids.length, d: d, fill: 'none', stroke: col, strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round' })); };
+    var art = motifArt[nd.item];
+    if (art) {
+      children.push(e('svg', { key: key, 'aria-hidden': 'true', 'data-mocky-visual-motif': 'drawn', width: w, height: h, viewBox: '0 0 100 100', preserveAspectRatio: nd.motif === 'plant' ? 'xMidYMax meet' : 'xMidYMid meet', style: { position: 'absolute', left: nd.x, top: nd.y, overflow: 'visible', color: c }, dangerouslySetInnerHTML: { __html: art } }));
+      return;
+    }
+    // A pair of wheels under a car: a rim, six spokes, a hub.
+    var wheel = function (x, y, r) {
+      C(x, y, r, metal); C(x, y, r * 0.72, pl, { fillOpacity: 0.25 });
+      var sp = '';
+      for (var a = 0; a < 6; a++) { var an = a * Math.PI / 3; sp += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'l' + (Math.cos(an) * r * 0.72).toFixed(1) + ' ' + (Math.sin(an) * r * 0.72).toFixed(1); }
+      L(sp, pl, Math.max(1, r * 0.12)); C(x, y, r * 0.22, pl);
+    };
+    var bogies = function (x0, x1, yb) { var r = h * 0.11; R(x0, yb - r * 1.6, x1 - x0, r * 0.7, metal, { rx: r * 0.3 }); [x0 + r * 1.3, x0 + r * 3.7, x1 - r * 3.7, x1 - r * 1.3].forEach(function (x) { wheel(x, yb - r, r); }); };
+    var coupler = function () { R(w - w * 0.03, h * 0.66, w * 0.06, h * 0.05, metal); };
+    var m = nd.motif;
+    if (m === 'loco') {
+      var D = deep;
+      R(w * 0.02, h * 0.68, w * 0.94, h * 0.09, metal, { rx: h * 0.03 });
+      P('M' + w * 0.02 + ' ' + h * 0.77 + 'L' + w * -0.04 + ' ' + h * 0.95 + 'H' + w * 0.12 + 'L' + w * 0.12 + ' ' + h * 0.77 + 'Z', metal);
+      R(w * 0.12, h * 0.36, w * 0.5, h * 0.33, D, { rx: h * 0.15 });
+      R(w * 0.12, h * 0.36, w * 0.5, h * 0.08, mockyVisualMix(D, '#ffffff', 0.2), { rx: h * 0.04 });
+      L('M' + w * 0.24 + ' ' + h * 0.37 + 'v' + h * 0.3 + 'M' + w * 0.4 + ' ' + h * 0.37 + 'v' + h * 0.3 + 'M' + w * 0.54 + ' ' + h * 0.37 + 'v' + h * 0.3, pl, 1.2);
+      R(w * 0.06, h * 0.4, w * 0.08, h * 0.28, mockyVisualMix(D, '#000000', 0.3), { rx: h * 0.03 });
+      P('M' + w * 0.17 + ' ' + h * 0.36 + 'L' + w * 0.16 + ' ' + h * 0.14 + 'H' + w * 0.28 + 'L' + w * 0.26 + ' ' + h * 0.36 + 'Z', D);
+      R(w * 0.14, h * 0.1, w * 0.16, h * 0.06, D, { rx: h * 0.02 });
+      P('M' + w * 0.36 + ' ' + h * 0.37 + 'a' + w * 0.06 + ' ' + h * 0.1 + ' 0 0 1 ' + w * 0.12 + ' 0Z', c);
+      P('M' + w * 0.58 + ' ' + h * 0.69 + 'V' + h * 0.18 + 'H' + w * 0.95 + 'V' + h * 0.69 + 'Z', D);
+      R(w * 0.55, h * 0.12, w * 0.43, h * 0.07, c, { rx: h * 0.03 });
+      R(w * 0.65, h * 0.26, w * 0.12, h * 0.16, pl, { rx: h * 0.02 }); R(w * 0.81, h * 0.26, w * 0.1, h * 0.16, pl, { rx: h * 0.02 });
+      R(w * 0.58, h * 0.52, w * 0.37, h * 0.04, c);
+      wheel(w * 0.18, h * 0.86, h * 0.09); wheel(w * 0.4, h * 0.8, h * 0.15); wheel(w * 0.72, h * 0.8, h * 0.15);
+      L('M' + w * 0.4 + ' ' + h * 0.8 + 'H' + w * 0.72, pl, Math.max(1.5, h * 0.03));
+      coupler();
+    } else if (m === 'tank') {
+      R(w * 0.04, h * 0.66, w * 0.92, h * 0.07, metal);
+      R(w * 0.06, h * 0.3, w * 0.88, h * 0.36, c, { rx: h * 0.18 });
+      R(w * 0.06, h * 0.3, w * 0.88, h * 0.09, lt, { rx: h * 0.05 });
+      R(w * 0.06, h * 0.56, w * 0.88, h * 0.1, sh, { rx: h * 0.05 });
+      L('M' + w * 0.24 + ' ' + h * 0.31 + 'v' + h * 0.34 + 'M' + w * 0.76 + ' ' + h * 0.31 + 'v' + h * 0.34, pl, 1.3);
+      R(w * 0.44, h * 0.2, w * 0.12, h * 0.1, sh, { rx: h * 0.02 });
+      L('M' + w * 0.6 + ' ' + h * 0.3 + 'v' + h * 0.36 + 'M' + w * 0.68 + ' ' + h * 0.3 + 'v' + h * 0.36 + 'M' + w * 0.6 + ' ' + h * 0.4 + 'h' + w * 0.08 + 'M' + w * 0.6 + ' ' + h * 0.5 + 'h' + w * 0.08 + 'M' + w * 0.6 + ' ' + h * 0.6 + 'h' + w * 0.08, pl, 1.2);
+      bogies(w * 0.06, w * 0.94, h);
+      coupler();
+    } else if (m === 'box') {
+      R(w * 0.04, h * 0.7, w * 0.92, h * 0.06, metal);
+      R(w * 0.05, h * 0.22, w * 0.9, h * 0.48, c, { rx: h * 0.03 });
+      R(w * 0.03, h * 0.18, w * 0.94, h * 0.06, sh, { rx: h * 0.02 });
+      var sl2 = '';
+      for (var k = 1; k < 9; k++) sl2 += 'M' + (w * 0.05 + w * 0.9 * k / 9).toFixed(1) + ' ' + h * 0.26 + 'v' + h * 0.4;
+      L(sl2, pl, 1.1);
+      R(w * 0.05, h * 0.62, w * 0.9, h * 0.08, sh);
+      bogies(w * 0.06, w * 0.94, h);
+      coupler();
+    } else if (m === 'coach') {
+      R(w * 0.04, h * 0.7, w * 0.92, h * 0.06, metal);
+      R(w * 0.05, h * 0.24, w * 0.9, h * 0.46, c, { rx: h * 0.04 });
+      P('M' + w * 0.03 + ' ' + h * 0.26 + 'Q' + w * 0.5 + ' ' + h * 0.06 + ' ' + w * 0.97 + ' ' + h * 0.26 + 'Z', sh);
+      for (var k2 = 0; k2 < 5; k2++) R(w * 0.1 + k2 * w * 0.165, h * 0.33, w * 0.11, h * 0.15, pl, { rx: h * 0.02, stroke: sh, strokeWidth: 1 });
+      L('M' + w * 0.05 + ' ' + h * 0.55 + 'H' + w * 0.95 + 'M' + w * 0.05 + ' ' + h * 0.6 + 'H' + w * 0.95, lt, 1.2);
+      bogies(w * 0.06, w * 0.94, h);
+      coupler();
+    } else if (m === 'hopper') {
+      R(w * 0.04, h * 0.7, w * 0.92, h * 0.06, metal);
+      P('M' + w * 0.12 + ' ' + h * 0.3 + 'Q' + w * 0.5 + ' ' + h * 0.04 + ' ' + w * 0.88 + ' ' + h * 0.3 + 'Z', nat('#b9a483'));
+      P('M' + w * 0.05 + ' ' + h * 0.28 + 'H' + w * 0.95 + 'L' + w * 0.88 + ' ' + h * 0.7 + 'H' + w * 0.12 + 'Z', c);
+      R(w * 0.04, h * 0.26, w * 0.92, h * 0.06, sh, { rx: h * 0.02 });
+      var rb = '';
+      for (var k3 = 1; k3 < 6; k3++) rb += 'M' + (w * 0.08 + w * 0.84 * k3 / 6).toFixed(1) + ' ' + h * 0.32 + 'v' + h * 0.36;
+      L(rb, sh, Math.max(1.5, w * 0.012));
+      L('M' + w * 0.1 + ' ' + h * 0.45 + 'H' + w * 0.9, lt, 1.2);
+      bogies(w * 0.06, w * 0.94, h);
+      coupler();
+    }
+    // The creature, in a 100 × 120 box whose middle is the branch.
+    var V = function (d, fill, extra) { P(d, fill, extra); };
+    var wingC = mockyVisualMix(tone(nd.item + 2), '#1a1530', 0.25), wingL = mockyVisualMix(wingC, '#ffffff', 0.25);
+    var thread = function (y1) { L('M50 60V' + y1, mockyVisualMix(ink, ground, 0.5), 0.8); };
+    var cocoon = function (x, yTop, ww, hh, veins) {
+      V('M' + x + ' ' + yTop + 'C' + (x + ww * 0.55) + ' ' + (yTop + hh * 0.15) + ' ' + (x + ww * 0.62) + ' ' + (yTop + hh * 0.62) + ' ' + x + ' ' + (yTop + hh) + 'C' + (x - ww * 0.62) + ' ' + (yTop + hh * 0.62) + ' ' + (x - ww * 0.55) + ' ' + (yTop + hh * 0.15) + ' ' + x + ' ' + yTop + 'Z', c);
+      V('M' + x + ' ' + yTop + 'C' + (x - ww * 0.55) + ' ' + (yTop + hh * 0.15) + ' ' + (x - ww * 0.62) + ' ' + (yTop + hh * 0.62) + ' ' + x + ' ' + (yTop + hh) + 'C' + (x - ww * 0.2) + ' ' + (yTop + hh * 0.6) + ' ' + (x - ww * 0.22) + ' ' + (yTop + hh * 0.2) + ' ' + x + ' ' + yTop + 'Z', lt);
+      for (var v = 0; v < veins; v++) { var vy = yTop + hh * (0.2 + 0.6 * v / Math.max(1, veins - 1)); L('M' + (x - ww * 0.42) + ' ' + vy + 'Q' + x + ' ' + (vy + hh * 0.08) + ' ' + (x + ww * 0.42) + ' ' + (vy - hh * 0.04), pl, 1); }
+      L('M' + x + ' ' + (yTop + 3) + 'C' + (x + ww * 0.1) + ' ' + (yTop + hh * 0.4) + ' ' + (x - ww * 0.1) + ' ' + (yTop + hh * 0.7) + ' ' + x + ' ' + (yTop + hh - 2), pl, 1);
+    };
+    var wing = function (x, y, sx, sy, flip) {
+      var f = flip ? -1 : 1;
+      V('M' + x + ' ' + y + 'C' + (x + f * 10 * sx) + ' ' + (y - 34 * sy) + ' ' + (x + f * 40 * sx) + ' ' + (y - 40 * sy) + ' ' + (x + f * 42 * sx) + ' ' + (y - 20 * sy) + 'C' + (x + f * 44 * sx) + ' ' + (y - 4 * sy) + ' ' + (x + f * 22 * sx) + ' ' + (y + 2 * sy) + ' ' + x + ' ' + y + 'Z', wingC, { stroke: pl, strokeWidth: 1.2 });
+      V('M' + x + ' ' + (y + 2 * sy) + 'C' + (x + f * 26 * sx) + ' ' + (y + 2 * sy) + ' ' + (x + f * 32 * sx) + ' ' + (y + 18 * sy) + ' ' + (x + f * 22 * sx) + ' ' + (y + 26 * sy) + 'C' + (x + f * 12 * sx) + ' ' + (y + 30 * sy) + ' ' + (x + f * 4 * sx) + ' ' + (y + 16 * sy) + ' ' + x + ' ' + (y + 2 * sy) + 'Z', wingL, { stroke: pl, strokeWidth: 1.2 });
+      L('M' + x + ' ' + y + 'L' + (x + f * 30 * sx) + ' ' + (y - 30 * sy) + 'M' + x + ' ' + y + 'L' + (x + f * 38 * sx) + ' ' + (y - 14 * sy) + 'M' + x + ' ' + (y + 2 * sy) + 'L' + (x + f * 20 * sx) + ' ' + (y + 20 * sy), pl, 0.9);
+    };
+    var creature = true;
+    if (m === 'larva') {
+      for (var sg = 0; sg < 9; sg++) {
+        var sx2 = 14 + sg * 8.2, sy2 = 52 - Math.sin(sg / 8 * Math.PI) * 6, sr = sg === 8 ? 8.5 : 7 + Math.sin(sg / 8 * Math.PI) * 1.5;
+        C(sx2, sy2, sr, sg % 2 ? c : lt);
+        L('M' + (sx2 - sr * 0.2) + ' ' + (sy2 - sr * 0.8) + 'q' + sr * 0.5 + ' ' + sr * 0.8 + ' 0 ' + sr * 1.6, pl, 0.9);
+        if (sg < 8) L('M' + sx2 + ' ' + (sy2 + sr * 0.9) + 'v3', sh, 1.4);
+      }
+      C(84, 41, 1.4, ink);
+      L('M83 34q2 -8 -3 -10M87 35q4 -7 1 -11', sh, 1.2);
+    } else if (m === 'pupa') {
+      thread(64); cocoon(50, 64, 30, 40, 4);
+    } else if (m === 'chrysalis') {
+      thread(62); cocoon(50, 62, 34, 52, 5);
+      V('M50 62l-6 6h12Z', sh);
+    } else if (m === 'emerging') {
+      thread(62); cocoon(46, 62, 32, 50, 4);
+      wing(52, 92, 0.5, 0.6, false);
+    } else if (m === 'hatching') {
+      thread(62); cocoon(40, 62, 30, 46, 3);
+      wing(48, 84, 0.9, 0.9, false);
+      L('M47 84l-1 -10', ink, 1.6);
+    } else if (m === 'butterfly') {
+      wing(50, 34, 0.95, 0.95, false); wing(50, 34, 0.95, 0.95, true);
+      V('M48.5 18C47 26 47 42 50 50C53 42 53 26 51.5 18Z', ink);
+      L('M49.5 18q-4 -9 -9 -11M50.5 18q4 -9 9 -11', ink, 1.1);
+    } else creature = false;
+    if (creature) {
+      // What hangs from the branch is drawn larger, from the point it hangs by.
+      var grow2 = m === 'larva' ? 1.1 : m === 'butterfly' ? 1.15 : 1.4;
+      children.push(e('svg', { key: key, 'aria-hidden': 'true', 'data-mocky-visual-motif': m, width: w, height: h, viewBox: '0 0 100 120', preserveAspectRatio: 'xMidYMid meet', style: { position: 'absolute', left: nd.x, top: nd.y, overflow: 'visible' } },
+        e('g', { transform: 'translate(50 60) scale(' + grow2 + ') translate(-50 -60)' }, kids)));
+      return;
+    }
+    if (m === 'plant') {
+      // A pot, a band of the item's ink on it, the stem and leaves growing.
+      var pw = nd.potW, ph = nd.potH, cx = w / 2, pTop = h - ph;
+      kids.push(e('ellipse', { key: 'shd', cx: cx, cy: h, rx: pw * 0.55, ry: ph * 0.08, fill: mockyVisualMix(ground, ink, 0.12) }));
+      P('M' + (cx - pw * 0.46) + ' ' + (pTop + ph * 0.18) + 'L' + (cx - pw * 0.36) + ' ' + h + 'H' + (cx + pw * 0.36) + 'L' + (cx + pw * 0.46) + ' ' + (pTop + ph * 0.18) + 'Z', pl, { stroke: mockyVisualMix(ground, ink, 0.3), strokeWidth: 1 });
+      P('M' + (cx + pw * 0.1) + ' ' + (pTop + ph * 0.18) + 'L' + (cx + pw * 0.08) + ' ' + h + 'H' + (cx + pw * 0.36) + 'L' + (cx + pw * 0.46) + ' ' + (pTop + ph * 0.18) + 'Z', mockyVisualMix(pl, ink, 0.07));
+      R(cx - pw * 0.52, pTop, pw * 1.04, ph * 0.2, pl, { rx: ph * 0.04, stroke: mockyVisualMix(ground, ink, 0.3), strokeWidth: 1 });
+      R(cx - pw * 0.44, pTop + ph * 0.86, pw * 0.88, ph * 0.08, c);
+      var stemH = pTop - h * 0.02, g = nd.grow, leafC = nat('#7fae8a'), leafD = nat('#5e9270');
+      var bend = function (t) { return cx + Math.sin(t * Math.PI * 1.5) * pw * 0.06; };
+      L('M' + cx + ' ' + pTop + 'C' + bend(0.3) + ' ' + (pTop - stemH * 0.4) + ' ' + bend(0.7) + ' ' + (pTop - stemH * 0.7) + ' ' + bend(1) + ' ' + (pTop - stemH * 0.98), leafD, Math.max(1.5, pw * 0.035 + g * 1.5));
+      var nLeaf = 2 + Math.round(g * 7);
+      for (var lf = 0; lf < nLeaf; lf++) {
+        var t2 = nLeaf === 1 ? 1 : 0.25 + 0.75 * lf / (nLeaf - 1), ly3 = pTop - stemH * t2, side = lf % 2 ? 1 : -1;
+        var sz = Math.min(w * 0.42, pw * (0.38 + 0.5 * g) * (1.1 - 0.45 * t2)), lx3 = bend(t2);
+        var tipX = lx3 + side * sz, tipY = ly3 - sz * 0.45;
+        P('M' + lx3 + ' ' + ly3 + 'C' + (lx3 + side * sz * 0.2) + ' ' + (ly3 - sz * 0.6) + ' ' + (tipX - side * sz * 0.2) + ' ' + (tipY - sz * 0.25) + ' ' + tipX + ' ' + tipY + 'C' + (tipX - side * sz * 0.1) + ' ' + (tipY + sz * 0.4) + ' ' + (lx3 + side * sz * 0.4) + ' ' + (ly3 + sz * 0.15) + ' ' + lx3 + ' ' + ly3 + 'Z', lf % 3 === 1 ? leafD : leafC);
+        L('M' + lx3 + ' ' + ly3 + 'Q' + (lx3 + side * sz * 0.5) + ' ' + (ly3 - sz * 0.35) + ' ' + (tipX - side * sz * 0.12) + ' ' + (tipY + sz * 0.02), pl, 0.9);
+      }
+      var top3 = pTop - stemH * 0.98;
+      P('M' + bend(1) + ' ' + top3 + 'c' + (-pw * 0.12) + ' ' + (-pw * 0.1) + ' ' + (-pw * 0.08) + ' ' + (-pw * 0.28) + ' 0 ' + (-pw * 0.3) + 'c' + pw * 0.08 + ' ' + pw * 0.02 + ' ' + pw * 0.12 + ' ' + pw * 0.2 + ' 0 ' + pw * 0.3 + 'Z', leafC);
+    } else if (m === 'medal') {
+      // A medallion: a ring of the item's ink, a paper face, a laurel of two
+      // branches; the icon (or the number) set in it as HTML.
+      var r0 = Math.min(w, h) / 2, cxm = w / 2, cym = h / 2;
+      C(cxm, cym + r0 * 0.04, r0 * 0.96, sh);
+      C(cxm, cym, r0 * 0.94, c);
+      C(cxm, cym, r0 * 0.76, pl);
+      C(cxm, cym, r0 * 0.68, 'none', { stroke: lt, strokeWidth: 1.2, strokeDasharray: '2 3' });
+      for (var lv = 0; lv < 6; lv++) {
+        [-1, 1].forEach(function (sd) {
+          var an = Math.PI * (0.62 + lv * 0.07), lx4 = cxm + sd * Math.cos(an) * r0 * 0.86 * -1, ly4 = cym + Math.sin(an) * r0 * 0.86;
+          kids.push(e('ellipse', { key: 'lv' + lv + sd, cx: lx4, cy: ly4, rx: r0 * 0.09, ry: r0 * 0.04, fill: lt, transform: 'rotate(' + (sd * (60 - lv * 14)) + ' ' + lx4.toFixed(1) + ' ' + ly4.toFixed(1) + ')' }));
+        });
+      }
+      children.push(e('svg', { key: key, 'aria-hidden': 'true', 'data-mocky-visual-motif': m, width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, style: { position: 'absolute', left: nd.x, top: nd.y, overflow: 'visible' } }, kids));
+      var mi = nd.icon ? iconOf(nd.icon, r0 * 0.7, mockyVisualMark(sh, pl, ink, 3)) : null;
+      children.push(e('div', { key: key + 'c', style: { position: 'absolute', left: nd.x, top: nd.y, width: w, height: h, display: 'flex', alignItems: 'center', justifyContent: 'center', color: mockyVisualMark(sh, pl, ink, 4.5), fontFamily: headFace, fontSize: r0 * 0.6, lineHeight: 1 } }, mi || nd.num));
+      return;
+    }
+    children.push(e('svg', { key: key, 'aria-hidden': 'true', 'data-mocky-visual-motif': m, width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, style: { position: 'absolute', left: nd.x, top: nd.y, overflow: 'visible' } }, kids));
+  }
   function drawNode(nd, i) {
     var key = 'n' + i;
     var base = { position: 'absolute', left: nd.x, top: nd.y, width: nd.w, height: nd.h, boxSizing: 'border-box' };
@@ -3090,6 +3469,7 @@ function Visual(props) {
       }
       return;
     }
+    if (nd.kind === 'motif') { drawMotif(nd, key, c); return; }
     if (nd.kind === 'gauge') {
       var gsw = Math.max(3, nd.w * 0.11), gr = nd.w / 2 - gsw / 2, circ = 2 * Math.PI * gr;
       children.push(e('svg', { key: key, width: nd.w, height: nd.h, viewBox: '0 0 ' + nd.w + ' ' + nd.h, 'aria-hidden': 'true', style: { position: 'absolute', left: nd.x, top: nd.y } },

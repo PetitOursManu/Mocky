@@ -187,6 +187,11 @@ export const VISUAL_FAMILIES = [
   'diamonds',
   'trend-arrow',
   'wordcloud',
+  'train',
+  'ripple',
+  'metamorphosis',
+  'growth',
+  'custom',
 ] as const
 
 export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
@@ -430,6 +435,11 @@ export const VISUAL_BOUNDS: Record<VisualFamily, FamilyBounds> = {
   diamonds: { min: 3, max: 8 },
   'trend-arrow': { min: 3, max: 6 },
   wordcloud: { min: 5, max: 30 },
+  train: { min: 3, max: 6 },
+  ripple: { min: 3, max: 7 },
+  metamorphosis: { min: 3, max: 6 },
+  growth: { min: 2, max: 6 },
+  custom: { min: 2, max: 6 },
 }
 
 /** The most items any family draws; the schema refuses more. */
@@ -513,6 +523,11 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   diamonds: 'a few stages or key points read left to right, each a lit diamond with its icon, set above and below a line in turn (a method, the strengths of an offer, the stops of a tour): three to eight — for dated stages on a strip, use chevrons',
   'trend-arrow': 'the stages of a progression with its ups and downs, along one big zigzag arrow that rises (the "falling" composition makes it fall): an item per bend, three to six — for a climb to one summit, use mountain',
   wordcloud: 'the words a text or a survey keeps coming back to (what the public says, the themes of a debate): an item per word or short phrase, `value` its count when the text gives one, else the most important first; five to thirty — not for the parts of a whole',
+  train: 'several factors, causes or forces that pull ONE outcome along together (what slows a project, what drives growth): a car per item behind an engine, the first item the engine — the one that pulls hardest — not for a sequence in time (that is chevrons)',
+  ripple: 'one subject at the centre and what feeds it or spreads from it (the sources of an energy mix, the effects of a decision): the centre is the item marked `emphasis`, or the title; the others stand on either side, led to the water — not for nested layers (that is an onion)',
+  metamorphosis: 'a transformation through stages, from a beginning to an accomplished state (a learner becoming an expert, a product maturing): the first item is the beginning, the last the accomplished state — not for the steps of a procedure (that is flow)',
+  growth: 'something that grows stage by stage (a brand, a community, a skill), the smallest first: a pot per item and the plant bigger in each — give every item an icon, drawn on its pot',
+  custom: 'ONLY when none of the families above fits the content or its subject: a stage per item drawn as YOUR OWN illustration (see `motifs`, required here) standing on a ground, the first to the last',
 }
 
 /**
@@ -550,11 +565,12 @@ export function isOfferedFamily(v: unknown): v is VisualFamily {
  * Decided in plans/visuels.md, lot 10; regrouped when the catalogue shrank.
  */
 export const VISUAL_INTENTS: readonly (readonly [string, readonly VisualFamily[]])[] = [
-  ['a process, a journey or a progression', ['flow', 'decision-tree', 'cycle', 'mountain', 'trend-arrow', 'spiral', 'chevrons', 'diamonds', 'switchback', 'winding-road']],
+  ['a process, a journey or a progression', ['flow', 'decision-tree', 'cycle', 'mountain', 'trend-arrow', 'spiral', 'chevrons', 'diamonds', 'switchback', 'winding-road', 'metamorphosis', 'growth']],
   ['levels, layers or a hierarchy', ['iceberg', 'target', 'onion', 'pyramid']],
-  ['parts that combine, surround a whole or overlap', ['hub', 'converging', 'equation', 'puzzle', 'ring', 'wheel', 'venn', 'tiles']],
+  ['parts that combine, surround a whole or overlap', ['hub', 'converging', 'equation', 'puzzle', 'ring', 'wheel', 'venn', 'tiles', 'train', 'ripple']],
   ['things placed or scored on axes', ['quadrant-chart', 'radar']],
   ['the words a text keeps saying', ['wordcloud']],
+  ['nothing above fits: an illustration of your own', ['custom']],
 ]
 
 export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans' | 'froms' | 'totals' | 'flows' | 'lanes'
