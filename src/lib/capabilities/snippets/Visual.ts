@@ -2905,17 +2905,62 @@ function Visual(props) {
     } else if (sc.kind === 'pool') {
       // Still water under the drop: rings of one ink, the darkest outside,
       // each with a lit rim; the splash rising from the middle, the drop over it.
-      var pc0 = tone(0), lightP = mockyVisualLum(ground) > 0.45;
-      for (var pr = 0; pr < 6; pr++) {
-        var f = 1 - pr * 0.15, fillP = pr === 0 ? mockyVisualMix(pc0, '#0c1a24', lightP ? 0.62 : 0.2) : mockyVisualMix(pc0, lightP ? '#ffffff' : ground, 0.12 + pr * 0.1);
-        out.push(e('ellipse', { key: 'pr' + pr, cx: sc.cx, cy: sc.cy, rx: sc.rx * f, ry: sc.ry * f, fill: fillP, stroke: pr ? paperHi : 'none', strokeWidth: pr ? 1.4 : 0, strokeOpacity: 0.85 }));
+      var pc0 = tone(0), lightP = mockyVisualLum(ground) > 0.45, hiW = lightP ? '#ffffff' : ground;
+      var waterC = function (t) { return mockyVisualMix(pc0, hiW, t); }, deepC = function (t) { return mockyVisualMix(pc0, '#0c1a24', t); };
+      var arc = function (rx, ry, oy, up) {
+        var pts = [];
+        for (var q = 0; q <= 24; q++) { var a = (up ? Math.PI : 0) + Math.PI * (0.16 + 0.68 * q / 24); pts.push([sc.cx + Math.cos(a) * rx, sc.cy + oy + Math.sin(a) * ry]); }
+        return 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L');
+      };
+      // The pool: a dark rim, then rings of water that RISE — each a crest
+      // lit along its far edge and shaded on its near one, with a trough
+      // before it — lighter towards the middle, where the water is struck.
+      out.push(e('ellipse', { key: 'rim', cx: sc.cx, cy: sc.cy + sc.ry * 0.04, rx: sc.rx, ry: sc.ry, fill: deepC(lightP ? 0.6 : 0.2) }));
+      out.push(e('ellipse', { key: 'water', cx: sc.cx, cy: sc.cy, rx: sc.rx * 0.93, ry: sc.ry * 0.93, fill: waterC(0.04) }));
+      for (var pr = 0; pr < 4; pr++) {
+        var f = 0.86 - pr * 0.19, rxo = sc.rx * f, ryo = sc.ry * f, lift = sc.ry * 0.05;
+        // the trough, darker, then the crest raised a little above it
+        out.push(e('ellipse', { key: 'tr' + pr, cx: sc.cx, cy: sc.cy, rx: rxo, ry: ryo, fill: deepC(0.08 - pr * 0.02) }));
+        out.push(e('ellipse', { key: 'cr' + pr, cx: sc.cx, cy: sc.cy - lift, rx: rxo * 0.95, ry: ryo * 0.92, fill: waterC(0.2 + pr * 0.09) }));
+        out.push(e('ellipse', { key: 'in' + pr, cx: sc.cx, cy: sc.cy - lift * 0.6, rx: rxo * 0.86, ry: ryo * 0.8, fill: waterC(0.1 + pr * 0.09) }));
+        // light caught on the crest's far side, shade under its near side
+        out.push(e('path', { key: 'hl' + pr, d: arc(rxo * 0.93, ryo * 0.9, -lift, true), fill: 'none', stroke: paperHi, strokeOpacity: 0.9, strokeWidth: Math.max(1.2, sc.ry * 0.035), strokeLinecap: 'round' }));
+        out.push(e('path', { key: 'sd' + pr, d: arc(rxo * 0.97, ryo * 0.97, 0, false), fill: 'none', stroke: deepC(0.3), strokeOpacity: 0.4, strokeWidth: Math.max(1.2, sc.ry * 0.05), strokeLinecap: 'round' }));
       }
-      // The splash: a column with a bead on top and a crown of droplets.
-      var spW = sc.rx * 0.11, spH = sc.ry * 1.9, spC = mockyVisualMix(pc0, lightP ? '#ffffff' : ground, 0.18), spT = sc.cy - spH;
-      out.push(e('path', { key: 'splash', d: 'M' + (sc.cx - spW).toFixed(1) + ' ' + sc.cy.toFixed(1) + 'C' + (sc.cx - spW * 0.25).toFixed(1) + ' ' + (sc.cy - spH * 0.1).toFixed(1) + ' ' + (sc.cx - spW * 0.2).toFixed(1) + ' ' + (spT + spW * 0.4).toFixed(1) + ' ' + sc.cx.toFixed(1) + ' ' + (spT + spW * 0.2).toFixed(1) + 'C' + (sc.cx + spW * 0.2).toFixed(1) + ' ' + (spT + spW * 0.4).toFixed(1) + ' ' + (sc.cx + spW * 0.25).toFixed(1) + ' ' + (sc.cy - spH * 0.1).toFixed(1) + ' ' + (sc.cx + spW).toFixed(1) + ' ' + sc.cy.toFixed(1) + 'Z', fill: spC }));
-      out.push(e('path', { key: 'splashl', d: 'M' + (sc.cx - spW * 0.08).toFixed(1) + ' ' + (sc.cy - spH * 0.15).toFixed(1) + 'Q' + (sc.cx - spW * 0.12).toFixed(1) + ' ' + (sc.cy - spH * 0.55).toFixed(1) + ' ' + (sc.cx - spW * 0.05).toFixed(1) + ' ' + (spT + spW * 0.6).toFixed(1), fill: 'none', stroke: paperHi, strokeOpacity: 0.8, strokeWidth: Math.max(1, spW * 0.08), strokeLinecap: 'round' }));
-      [[-1.9, 0.32, 0.17], [1.9, 0.32, 0.17], [-1.25, 0.58, 0.13], [1.25, 0.58, 0.13], [-2.6, 0.12, 0.11], [2.6, 0.12, 0.11]].forEach(function (q, j) {
-        out.push(e('circle', { key: 'cr' + j, cx: sc.cx + q[0] * spW, cy: sc.cy - q[1] * spH, r: q[2] * spW * 1.6, fill: spC }));
+      // The struck middle: a shallow bowl, lighter, its own lit rim.
+      out.push(e('ellipse', { key: 'bowl', cx: sc.cx, cy: sc.cy - sc.ry * 0.06, rx: sc.rx * 0.13, ry: sc.ry * 0.12, fill: waterC(0.42) }));
+      // The crown: a sheet of water thrown up in points around the column,
+      // its back half behind the column, its front half before it, a drop at
+      // the tip of the tallest points.
+      var spW = sc.rx * 0.1, spH = sc.ry * 1.9, spT = sc.cy - spH, spC = waterC(0.2);
+      var crX = sc.rx * 0.19, crY = sc.ry * 0.16, crC = sc.cy - sc.ry * 0.08, nCr = 10;
+      var crownHalf = function (front) {
+        var pts = [], tips = [];
+        for (var q = 0; q <= nCr / 2; q++) {
+          var a = (front ? 0 : Math.PI) + Math.PI * q / (nCr / 2), bx2 = sc.cx + Math.cos(a) * crX, by2 = crC + Math.sin(a) * crY;
+          pts.push([bx2, by2]);
+          if (q < nCr / 2) {
+            var am = a + Math.PI / nCr, hh = sc.ry * (0.38 + 0.26 * Math.abs(Math.sin(am * 2.3 + 0.4))) * (front ? 0.8 : 1);
+            var tx2 = sc.cx + Math.cos(am) * crX * 1.22, ty2 = crC + Math.sin(am) * crY - hh;
+            pts.push([tx2, ty2]); tips.push([tx2, ty2, hh]);
+          }
+        }
+        // Rounded crests through the points, closed along the base ellipse.
+        var d = smooth(pts) + 'A' + crX.toFixed(1) + ' ' + crY.toFixed(1) + ' 0 0 0 ' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1) + 'Z';
+        return { d: d, tips: tips };
+      };
+      var back = crownHalf(false), front = crownHalf(true);
+      out.push(e('path', { key: 'crb', d: back.d, fill: waterC(0.3), strokeLinejoin: 'round' }));
+      // The column, thinning to a point, a line of light up its side.
+      out.push(e('path', { key: 'splash', d: 'M' + (sc.cx - spW).toFixed(1) + ' ' + crC.toFixed(1) + 'C' + (sc.cx - spW * 0.25).toFixed(1) + ' ' + (crC - spH * 0.1).toFixed(1) + ' ' + (sc.cx - spW * 0.2).toFixed(1) + ' ' + (spT + spW * 0.4).toFixed(1) + ' ' + sc.cx.toFixed(1) + ' ' + (spT + spW * 0.2).toFixed(1) + 'C' + (sc.cx + spW * 0.2).toFixed(1) + ' ' + (spT + spW * 0.4).toFixed(1) + ' ' + (sc.cx + spW * 0.25).toFixed(1) + ' ' + (crC - spH * 0.1).toFixed(1) + ' ' + (sc.cx + spW).toFixed(1) + ' ' + crC.toFixed(1) + 'Z', fill: spC }));
+      out.push(e('path', { key: 'splashs', d: 'M' + sc.cx.toFixed(1) + ' ' + (spT + spW * 0.2).toFixed(1) + 'C' + (sc.cx + spW * 0.2).toFixed(1) + ' ' + (spT + spW * 0.4).toFixed(1) + ' ' + (sc.cx + spW * 0.25).toFixed(1) + ' ' + (crC - spH * 0.1).toFixed(1) + ' ' + (sc.cx + spW).toFixed(1) + ' ' + crC.toFixed(1) + 'H' + sc.cx.toFixed(1) + 'Z', fill: deepC(0.08) }));
+      out.push(e('path', { key: 'splashl', d: 'M' + (sc.cx - spW * 0.3).toFixed(1) + ' ' + (crC - spH * 0.12).toFixed(1) + 'Q' + (sc.cx - spW * 0.2).toFixed(1) + ' ' + (crC - spH * 0.55).toFixed(1) + ' ' + (sc.cx - spW * 0.06).toFixed(1) + ' ' + (spT + spW * 0.7).toFixed(1), fill: 'none', stroke: paperHi, strokeOpacity: 0.85, strokeWidth: Math.max(1, spW * 0.09), strokeLinecap: 'round' }));
+      out.push(e('path', { key: 'crf', d: front.d, fill: waterC(0.16) }));
+      // light along the front points, and drops flung from the tallest
+      // The crown's lip catches the light; two drops thrown out on each side.
+      out.push(e('path', { key: 'crl', d: arc(crX * 1.05, crY * 1.05, -sc.ry * 0.08, false), fill: 'none', stroke: paperHi, strokeOpacity: 0.8, strokeWidth: Math.max(1, sc.ry * 0.03), strokeLinecap: 'round' }));
+      [[-1, 1.5, 0.75, 0.2], [1, 1.5, 0.7, 0.2], [-1, 1.85, 0.4, 0.14], [1, 1.9, 0.45, 0.14]].forEach(function (q, k) {
+        out.push(e('circle', { key: 'fl' + k, cx: sc.cx + q[0] * crX * q[1], cy: crC - sc.ry * q[2], r: Math.max(1.2, spW * q[3] * 1.6), fill: spC }));
       });
       // The drop: a tear, its far side in shade, a window of light on the near one.
       var dx = sc.dx, dy = sc.dy, dr = sc.dr, dFill = mockyVisualMix(pc0, '#ffffff', 0.1), dShade = mockyVisualMix(pc0, '#0c1a24', 0.3);
