@@ -26,7 +26,7 @@ would be a call for nothing.
 
 ## The families
 
-Thirty families, grouped by what the text does:
+Forty-eight families, grouped by what the text does, then by theme:
 
 | Family | For |
 |---|---|
@@ -60,6 +60,29 @@ Thirty families, grouped by what the text does:
 | Radar | A profile scored on several axes |
 | Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
 | Free plate | When none of the others fits: a stage per item, drawn by the generation itself (see *Drawings of its own*) |
+
+Eighteen more are drawn for a THEME — each an illustrated object per item, at the level of detail of the plates:
+
+| Family | Theme, and what it draws |
+|---|---|
+| First-aid kit | Health and care: an open first-aid case, one object per tip (a bandage, pills, a thermometer, a plaster, hand gel, scissors) |
+| Pile of books | Education: knowledge piling up, the basics at the bottom, an apple and a pencil on top |
+| Coin stacks | Money: an amount that grows, a stack of coins per step, taller each time (or by its figure) |
+| Sorting bins | Ecology: a bin per kind of thing to sort, its icon on the bin |
+| Jars | Cooking: ingredients or supplies in jars on a pantry's shelves, the words on each jar's label |
+| Ladder | Employment: a career climbed rung by rung, a pennant at the top |
+| Tickets | Events: tear-off tickets, one per formula, the words on the ticket |
+| Bus line | Transport: a route and its stops, the bus at the start, a pale city behind |
+| Rocket | Digital: a launch in stages, the booster first, the nose last, flame and stars |
+| House | Housing: built from the foundations to the roof, a floor per item |
+| Folders | Paperwork: the papers of a file, a folder each, its words on the folder |
+| Podium | Sport: a ranking, the first on the highest step with a cup, medals on the others |
+| Toy blocks | Childhood: wooden blocks that grow, the item's icon carved on each |
+| Beehive | Agriculture and cooperation: a comb, a cell per role, bees about it |
+| Gears | Industry: gears that drive each other, the item's icon on each hub |
+| Road signs | Safety: rules as road signs on their posts along a road |
+| Film strip | Culture: the scenes of a story, a frame of film each, off its reel |
+| Chain | Solidarity: links that hold together, each through the next |
 
 :::why
 Mocky drew sixty-three families, chosen from what the tools of this kind draw —

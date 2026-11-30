@@ -2035,5 +2035,440 @@
         "detail": "À 23 h"
       }
     ]
+  },
+  "first-aid": {
+    "title": "Les bons réflexes au festival",
+    "items": [
+      {
+        "label": "Se protéger",
+        "detail": "Pansement sur la moindre ampoule"
+      },
+      {
+        "label": "Ses médicaments",
+        "detail": "Dans le sac, avec l’ordonnance"
+      },
+      {
+        "label": "La fièvre",
+        "detail": "Poste de secours près de l’entrée"
+      },
+      {
+        "label": "Les petites plaies",
+        "detail": "Désinfecter, puis couvrir"
+      },
+      {
+        "label": "Les mains",
+        "detail": "Gel à chaque bar"
+      }
+    ]
+  },
+  "books": {
+    "title": "Le parcours des bénévoles",
+    "items": [
+      {
+        "label": "Les bases",
+        "detail": "Sécurité et accueil",
+        "icon": "shield-check"
+      },
+      {
+        "label": "Le terrain",
+        "detail": "Une journée en binôme",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Les outils",
+        "detail": "Radio et caisse",
+        "icon": "wrench"
+      },
+      {
+        "label": "L’encadrement",
+        "detail": "Former à son tour",
+        "icon": "users-three"
+      }
+    ]
+  },
+  "coins": {
+    "title": "Le budget du festival",
+    "items": [
+      {
+        "label": "2023",
+        "detail": "Première édition"
+      },
+      {
+        "label": "2024",
+        "detail": "Deux scènes"
+      },
+      {
+        "label": "2025",
+        "detail": "Un mécène"
+      },
+      {
+        "label": "2026",
+        "detail": "Trois scènes"
+      }
+    ]
+  },
+  "recycling": {
+    "title": "Trier au festival",
+    "items": [
+      {
+        "label": "Verre",
+        "detail": "Bouteilles et bocaux",
+        "icon": "wine"
+      },
+      {
+        "label": "Emballages",
+        "detail": "Canettes et cartons",
+        "icon": "package"
+      },
+      {
+        "label": "Compost",
+        "detail": "Restes des food trucks",
+        "icon": "leaf"
+      },
+      {
+        "label": "Gobelets",
+        "detail": "Rendus contre 1 €",
+        "icon": "coffee"
+      }
+    ]
+  },
+  "jars": {
+    "title": "La recette du smoothie",
+    "items": [
+      {
+        "label": "Fraises",
+        "detail": "De la ferme voisine"
+      },
+      {
+        "label": "Banane",
+        "detail": "Bien mûre"
+      },
+      {
+        "label": "Menthe",
+        "detail": "Quelques feuilles"
+      },
+      {
+        "label": "Miel",
+        "detail": "Une cuillère"
+      },
+      {
+        "label": "Lait d’avoine",
+        "detail": "Bien frais"
+      }
+    ]
+  },
+  "ladder": {
+    "title": "De bénévole à directeur",
+    "items": [
+      {
+        "label": "Bénévole",
+        "detail": "Une journée par an",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "Chef de poste",
+        "detail": "Un bar ou une entrée",
+        "icon": "flag"
+      },
+      {
+        "label": "Coordinateur",
+        "detail": "Toute une zone",
+        "icon": "map-trifold"
+      },
+      {
+        "label": "Directeur",
+        "detail": "Le festival entier",
+        "icon": "crown"
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Les formules",
+    "items": [
+      {
+        "label": "Samedi",
+        "detail": "Six concerts, 25 €"
+      },
+      {
+        "label": "Dimanche",
+        "detail": "Familles, 15 €"
+      },
+      {
+        "label": "Pass week-end",
+        "detail": "Les deux jours, 35 €"
+      }
+    ]
+  },
+  "bus-line": {
+    "title": "La navette du festival",
+    "items": [
+      {
+        "label": "Gare",
+        "detail": "Départ toutes les 20 min",
+        "icon": "train"
+      },
+      {
+        "label": "Centre-ville",
+        "detail": "Place du marché",
+        "icon": "buildings"
+      },
+      {
+        "label": "Université",
+        "detail": "Arrêt Campus",
+        "icon": "student"
+      },
+      {
+        "label": "Camping",
+        "detail": "Côté rivière",
+        "icon": "tent"
+      },
+      {
+        "label": "Le parc",
+        "detail": "Entrée principale",
+        "icon": "tree"
+      }
+    ]
+  },
+  "rocket": {
+    "title": "Lancer la billetterie en ligne",
+    "items": [
+      {
+        "label": "Le site",
+        "detail": "Une page par concert",
+        "icon": "globe"
+      },
+      {
+        "label": "Le paiement",
+        "detail": "Carte et sans contact",
+        "icon": "credit-card"
+      },
+      {
+        "label": "L’appli",
+        "detail": "Les billets dans le téléphone",
+        "icon": "device-mobile"
+      },
+      {
+        "label": "Le lancement",
+        "detail": "Le 1er mars",
+        "icon": "rocket-launch"
+      }
+    ]
+  },
+  "house": {
+    "title": "Construire la maison du festival",
+    "items": [
+      {
+        "label": "Les fondations",
+        "detail": "Les bénévoles",
+        "icon": "users"
+      },
+      {
+        "label": "Le rez-de-chaussée",
+        "detail": "L’accueil et le bar",
+        "icon": "door"
+      },
+      {
+        "label": "L’étage",
+        "detail": "Les loges des artistes",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "Le toit",
+        "detail": "La scène en plein air",
+        "icon": "sun"
+      }
+    ]
+  },
+  "folders": {
+    "title": "Pour être exposant",
+    "items": [
+      {
+        "label": "L’assurance",
+        "detail": "Attestation de l’année",
+        "icon": "shield"
+      },
+      {
+        "label": "Le Kbis",
+        "detail": "De moins de 3 mois",
+        "icon": "file-text"
+      },
+      {
+        "label": "Le menu",
+        "detail": "Avec les prix",
+        "icon": "fork-knife"
+      }
+    ]
+  },
+  "podium": {
+    "title": "La course des bénévoles",
+    "items": [
+      {
+        "label": "Équipe Bar",
+        "detail": "42 min"
+      },
+      {
+        "label": "Équipe Accueil",
+        "detail": "45 min"
+      },
+      {
+        "label": "Équipe Scène",
+        "detail": "47 min"
+      }
+    ]
+  },
+  "toy-blocks": {
+    "title": "Le coin des enfants",
+    "items": [
+      {
+        "label": "Les tout-petits",
+        "detail": "Éveil musical",
+        "icon": "baby"
+      },
+      {
+        "label": "3 à 5 ans",
+        "detail": "Atelier percussions",
+        "icon": "drum"
+      },
+      {
+        "label": "6 à 9 ans",
+        "detail": "Mini-concert",
+        "icon": "music-notes"
+      },
+      {
+        "label": "10 ans et plus",
+        "detail": "Initiation DJ",
+        "icon": "headphones"
+      }
+    ]
+  },
+  "beehive": {
+    "title": "Le réseau des producteurs",
+    "items": [
+      {
+        "label": "Maraîchers",
+        "detail": "Légumes de saison",
+        "icon": "carrot"
+      },
+      {
+        "label": "Apiculteurs",
+        "detail": "Miel du parc",
+        "icon": "flower"
+      },
+      {
+        "label": "Boulangers",
+        "detail": "Pain au levain",
+        "icon": "bread"
+      },
+      {
+        "label": "Fromagers",
+        "detail": "Lait de la vallée",
+        "icon": "cheese"
+      },
+      {
+        "label": "Brasseurs",
+        "detail": "Bière locale",
+        "icon": "beer-stein"
+      }
+    ]
+  },
+  "gears": {
+    "title": "Comment le festival tourne",
+    "items": [
+      {
+        "label": "La technique",
+        "detail": "Son et lumière",
+        "icon": "speaker-high"
+      },
+      {
+        "label": "La logistique",
+        "detail": "Montage en 3 jours",
+        "icon": "truck"
+      },
+      {
+        "label": "La sécurité",
+        "detail": "30 agents",
+        "icon": "shield-check"
+      },
+      {
+        "label": "L’accueil",
+        "detail": "Les bénévoles",
+        "icon": "hand-waving"
+      }
+    ]
+  },
+  "road-signs": {
+    "title": "Les règles du site",
+    "items": [
+      {
+        "label": "Attention",
+        "detail": "Sol glissant près de la scène",
+        "icon": "warning"
+      },
+      {
+        "label": "Interdit",
+        "detail": "Pas de verre sur le site",
+        "icon": "prohibit"
+      },
+      {
+        "label": "Info",
+        "detail": "Secours à l’entrée",
+        "icon": "first-aid"
+      },
+      {
+        "label": "Stop",
+        "detail": "Fermeture à minuit",
+        "icon": "hand-palm"
+      }
+    ]
+  },
+  "film-strip": {
+    "title": "Une journée au parc",
+    "items": [
+      {
+        "label": "Midi",
+        "detail": "Pique-nique",
+        "icon": "sun"
+      },
+      {
+        "label": "16 h",
+        "detail": "Premier concert",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "20 h",
+        "detail": "Tête d’affiche",
+        "icon": "star"
+      },
+      {
+        "label": "23 h",
+        "detail": "Feu d’artifice",
+        "icon": "sparkle"
+      }
+    ]
+  },
+  "chain": {
+    "title": "La chaîne des partenaires",
+    "items": [
+      {
+        "label": "La mairie",
+        "detail": "Le parc prêté",
+        "icon": "bank"
+      },
+      {
+        "label": "Les commerçants",
+        "detail": "Les stands",
+        "icon": "storefront"
+      },
+      {
+        "label": "Les associations",
+        "detail": "Les bénévoles",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "Le public",
+        "detail": "Les dons",
+        "icon": "heart"
+      }
+    ]
   }
 }

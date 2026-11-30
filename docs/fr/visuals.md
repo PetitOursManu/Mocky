@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 5da55e8407a4
+source_hash: 0d08ec15e687
 ---
 
 # Visuels
@@ -30,7 +30,7 @@ image, le dossier serait un appel pour rien.
 
 ## Les familles
 
-Trente familles, rangées par ce que fait le texte :
+Quarante-huit familles, rangées par ce que fait le texte, puis par thème :
 
 | Famille | Pour |
 |---|---|
@@ -64,6 +64,29 @@ Trente familles, rangées par ce que fait le texte :
 | Radar | Un profil noté sur plusieurs axes |
 | Nuage de mots | Les mots auxquels un texte revient, les plus lourds plus grands, tous à plat et modifiables |
 | Planche libre | Quand aucune autre ne convient : une étape par élément, dessinée par la génération elle-même (voir *Ses propres dessins*) |
+
+Dix-huit autres sont dessinées pour un THÈME — chacune un objet illustré par élément, au niveau de détail des planches :
+
+| Famille | Thème, et ce qu’elle dessine |
+|---|---|
+| Trousse de secours | Santé et soins : une trousse ouverte, un objet par conseil (bande, médicaments, thermomètre, pansement, gel, ciseaux) |
+| Pile de livres | Éducation : des savoirs qui s’empilent, la base en bas, une pomme et un crayon au sommet |
+| Piles de pièces | Argent : une somme qui grandit, une pile par étape, plus haute à chaque fois (ou selon son chiffre) |
+| Bacs de tri | Écologie : un bac par sorte de chose à trier, son icône sur le bac |
+| Bocaux | Cuisine : des ingrédients ou des réserves en bocaux sur les étagères, les mots sur l’étiquette de chaque bocal |
+| Échelle | Emploi : une carrière gravie barreau par barreau, un fanion au sommet |
+| Billets | Événementiel : des billets détachables, un par formule, les mots sur le billet |
+| Ligne de bus | Transport : un trajet et ses arrêts, le bus au départ, une ville pâle derrière |
+| Fusée | Numérique : un lancement par étages, du moteur à la coiffe, la flamme et les étoiles |
+| Maison | Habitat : construite des fondations au toit, un étage par élément |
+| Dossiers | Administratif : les pièces d’un dossier, une chemise chacune, les mots sur la chemise |
+| Podium | Sport : un classement, le premier sur la plus haute marche avec une coupe, des médailles pour les autres |
+| Cubes | Petite enfance : des cubes de bois qui grandissent, l’icône de l’élément gravée sur chacun |
+| Ruche | Agriculture et coopération : des alvéoles, une par rôle, des abeilles autour |
+| Engrenages | Industrie : des rouages qui s’entraînent, l’icône de l’élément sur chaque moyeu |
+| Panneaux | Sécurité : des consignes en panneaux de signalisation le long d’une route |
+| Pellicule | Culture : les scènes d’une histoire, une image de film chacune, sortie de sa bobine |
+| Chaîne | Solidarité : des maillons qui tiennent ensemble, chacun passé dans le suivant |
 
 :::why
 Mocky dessinait soixante-trois familles, choisies parmi ce que dessinent les

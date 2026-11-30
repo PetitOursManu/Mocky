@@ -58,6 +58,14 @@ L'adoucissement passe de 28 % à 14 % : le bleu restait gris mauve.
 Reste : une vraie génération dans l'application (le modèle dessine-t-il au
 niveau demandé ?) et l'export PowerPoint des planches.
 
+Puis : dix-huit familles par thème (santé, éducation, argent, écologie,
+cuisine, emploi, événementiel, transport, numérique, habitat, administratif,
+sport, petite enfance, agriculture, industrie, sécurité, culture, solidarité),
+chacune un objet illustré par élément, posées par deux moteurs communs
+(`objectRow`, `objectStack`) ; les textes posés sur un objet le sont sur la
+teinte où ils sont mesurés (`onFill`), les décors qui passent derrière des mots
+sont masqués autour d'eux (`wordMasked`).
+
 ## Plan du 29/11/2026 — le genre Napkin, sur un catalogue trié
 
 Demande : les schémas sont « beaucoup trop simplistes et vraiment pas
