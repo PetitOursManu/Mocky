@@ -1255,7 +1255,13 @@ brutal, riso, blueprint, paper, chalk — the last two paint their OWN ground an
 measure every word against it) is a RENDERING: it repaints the rectangles the layout
 gave and never moves one (a test holds that), except the room a roadmap's pins
 need; a box in relief gives its `depth` to its edge and the text is fitted in
-the face that is left.
+the face that is left. The ONE exception is `atlas`, the default since
+2026-11-30 (`setVisualDirection`'s `finish`): a printed plate, so it lays the
+families that are a place out again (`atl` in the layout, `scene` → the plate
+drawn under everything, `over` leaders and dots drawn after the boxes) and
+mutes the palette; the test lists those families. The plate's tints are a
+map's, not the palette's, and carry no word — words on the sea are measured on
+the sea (`under: 'water'`).
 
 A visual follows its PAGE and its DIRECTION without the model's help: inside a
 `<Doc>` it reads the format from `MockyDocContext` and never sets type under

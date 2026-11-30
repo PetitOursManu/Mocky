@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: fa22b978b071
+source_hash: 9ef941904d19
 ---
 
 # Visuels
@@ -30,11 +30,13 @@ image, le dossier serait un appel pour rien.
 
 ## Les familles
 
-Vingt et une familles, rangées par ce que fait le texte :
+Vingt-cinq familles, rangées par ce que fait le texte :
 
 | Famille | Pour |
 |---|---|
 | Logigramme | Des chemins, des choix, des retours |
+| Arbre de décision | Des questions à réponse oui ou non qui mènent à des issues, les réponses en pastilles sur les branches |
+| Cycle | Un processus qui revient à son début, sur une piste usée autour de son titre |
 | Montagne | Une ascension vers un but, étape par étape, la dernière au sommet |
 | Spirale | Une progression qui revient au même endroit, plus haut |
 | Chevrons | Des étapes datées ou ordonnées sur une bande de flèches, leurs mots au-dessus et au-dessous en alternance |
@@ -46,6 +48,8 @@ Vingt et une familles, rangées par ce que fait le texte :
 | Cible | Un objectif au centre et les cercles autour, une flèche en plein cœur |
 | Oignon | Des couches autour d’un cœur |
 | Pyramide | Une hiérarchie, le sommet d’abord |
+| Moyeu | Une idée centrale et les parties autour, en constellation |
+| Convergence | Plusieurs causes ou apports qui se rejoignent en un seul résultat |
 | Équation | Quelques ingrédients qui donnent un résultat |
 | Puzzle | Les pièces qui ne font un tout qu’ensemble |
 | Venn | Deux ou trois ensembles et ce qu’ils partagent |
@@ -67,12 +71,14 @@ puces ne dirait. Chaque famille est dessinée par la mise en page de Mocky ;
 aucun code de ces outils n’est utilisé.
 :::
 
-Les quarante-neuf autres — étapes, cycle, frise, chiffres clés, barres,
+Les quarante-cinq autres — étapes, frise, chiffres clés, barres,
 anneau, SWOT, Gantt et le reste — ne sont **plus proposées** : la génération,
 un assistant (MCP) et **Visuel…** ne les proposent plus. Un écran fait avec
 l’une d’elles avant se dessine toujours exactement pareil, et garde ses
 compositions ; le passer à l’une des familles proposées reste un clic. Une structure
 qu’aucune famille ne dessine est mise en page par la page elle-même.
+Quatre des familles écartées (moyeu, cycle, arbre de décision et convergence)
+sont revenues le 30/11/2026, redessinées en planches d’atlas.
 
 ## Illustrer un texte long
 
@@ -328,7 +334,8 @@ projet, et se change dans **Visuel…** → **Rendu** sans frais :
 
 | Rendu | Ce qu’il dessine |
 |---|---|
-| Illustré | Des panneaux pastel au contour fin de leur couleur, chaque icône dans une pastille éclairée à côté de ses mots, les titres dans la couleur de leur élément, une lumière et une ombre douces ; montagnes, icebergs et anneaux en dégradés — par défaut pour un nouveau visuel |
+| Atlas | Une planche d’atlas imprimée : un papier chaud, vos couleurs adoucies, les libellés en serif, une couleur profonde pour ce autour de quoi tourne le schéma, et les familles qui sont un lieu dessinées comme tel — une route entre collines et arbres, un iceberg dans sa mer, un sommet et sa neige, une piste, des orbites — par défaut pour un nouveau visuel |
+| Illustré | Des panneaux pastel au contour fin de leur couleur, chaque icône dans une pastille éclairée à côté de ses mots, les titres dans la couleur de leur élément, une lumière et une ombre douces ; montagnes, icebergs et anneaux en dégradés |
 | Plat | Des cases simples — sobre, sans lumière : l’allure d’un visuel fait avant le 30/11/2026 qui n’en nomme aucun |
 | Relief | Des cases posées sur une tranche, comme des touches |
 | 3D | De la fausse 3D en CSS : des cases avec une face du dessus et une face de côté, des colonnes en cylindres, des pastilles en sphères, une feuille de route en vraie route avec des épingles |
@@ -352,10 +359,20 @@ Un rendu ne déplace rien : les cases gardent leur place et leur texte, qui rest
 à plat, lisible et modifiable dans PowerPoint. Les faces de la 3D et le verre y
 sortent en images.
 
-**Illustré** est écrit sur chaque nouveau visuel qui ne nomme aucun rendu (le
-rendu plus franc du Créatif l’emporte sur lui). Il ne prend de place que pour ses
-pastilles : le texte d’une case est ajusté à côté de sa pastille, si bien qu’un
-rendu ne déplace toujours aucune case.
+**Atlas** est écrit sur chaque nouveau visuel qui ne nomme aucun rendu (le
+rendu plus franc du Créatif l’emporte sur lui). C’est le seul rendu qui remet en
+page certaines familles, parce qu’une planche est une composition : les légendes
+d’un iceberg, d’un oignon ou d’une cible quittent les cases pour la marge,
+chacune avec un trait de rappel parti d’un point à sa propre profondeur ; les
+mots d’une route tiennent sur des cartons de papier plantés sur un piquet ; les
+parties d’un moyeu deviennent des pastilles dans les coins. Ses paysages, ses
+mers et ses sommets sont un décor sous le schéma, dessinés dans les teintes d’une
+carte illustrée plutôt que dans votre palette, et ne portent jamais un mot : les
+mots posés sur la mer sont mesurés sur la mer. Dans PowerPoint, la planche est
+une image sous les cases.
+
+**Illustré** ne prend de place que pour ses pastilles : le texte d’une case est
+ajusté à côté de sa pastille, si bien qu’il ne déplace aucune case.
 
 Un visuel suit aussi les **angles** et la **police de titre** de votre
 direction : des cases et des barres à angles droits sous une direction qui dit

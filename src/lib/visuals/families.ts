@@ -197,7 +197,7 @@ export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
  * pins), frosted glass, gradients. The model picks it from the request and the
  * project's direction; the person switches it in "Visual…" for free.
  */
-export const VISUAL_LOOKS = ['flat', 'raised', 'block', 'glass', 'gradient', 'neon', 'editorial', 'sketch', 'brutal', 'riso', 'blueprint', 'paper', 'chalk', 'illustrated'] as const
+export const VISUAL_LOOKS = ['flat', 'raised', 'block', 'glass', 'gradient', 'neon', 'editorial', 'sketch', 'brutal', 'riso', 'blueprint', 'paper', 'chalk', 'illustrated', 'atlas'] as const
 export type VisualLook = (typeof VISUAL_LOOKS)[number]
 export function isVisualLook(v: unknown): v is VisualLook {
   return typeof v === 'string' && (VISUAL_LOOKS as readonly string[]).includes(v)
@@ -465,7 +465,7 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   comparison: 'two or three options compared point by point: each item is an option, its children are its points — with many points on the same criteria, a comparison-table reads better',
   'pros-cons': 'exactly two columns, advantages then drawbacks: the first item is the pros, the second the cons, the points are children',
   matrix: 'a 2×2 grid (priorities, positioning): exactly four items in reading order (top-left, top-right, bottom-left, bottom-right) and the two axes in `axes` — to place many things on two axes, use quadrant-chart',
-  hub: 'one central idea and the parts around it (pillars, components, stakeholders): mark the centre `emphasis`, or it is the title — when the parts have sub-points of their own, use mindmap',
+  hub: 'one central idea and the parts around it (pillars, components, stakeholders), drawn as a constellation: mark the centre `emphasis`, or it is the title — when the parts are equal slices of one whole, use wheel',
   mindmap: 'a topic split into branches with sub-points: the title is the centre, each item a branch, its children the sub-points — when the links between notions have names, use concept-map',
   flow: 'a flowchart with branches or merges: give `relations` between item indexes, with a short label for a decision path ("Oui", "Non") — for a journey with no branches, use winding-road',
   stats: 'a few key figures, each item a number with its unit and what it measures — only figures the text states — when ONE figure is the point, use hero-stat; to compare the figures with each other, use bars',
@@ -479,7 +479,7 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
   onion: 'nested layers from a core outwards (an ecosystem, circles of influence): the FIRST item is the core, the last the outer ring — when the centre is a goal to aim at, use target',
   snake: 'a long process (six to twelve steps) laid in rows that turn back, like a board game — for five steps or fewer, use steps',
   staircase: 'a progression that climbs (maturity levels, a career, growing stakes), lowest step first — when the last stage is a summit reached, mountain says it more strongly',
-  converging: 'several causes, inputs or contributions that lead to ONE result: the result is the item marked `emphasis` (or the last) — when the quantities matter, use sankey',
+  converging: 'several causes, inputs or contributions that lead to ONE result, drawn as streams meeting: the result is the item marked `emphasis` (or the last) — when the parts simply add up, use equation',
   diverging: 'ONE source that leads to several outcomes or uses: the source is the item marked `emphasis` (or the first) — when the quantities matter, use sankey',
   equation: 'a few ingredients that add up to a result (A + B + C = D): the result is the last item — when the pieces fit together with no result of their own, use puzzle',
   'decision-tree': 'questions answered yes or no that lead to outcomes: the first item is the first question, `relations` go from a question to its answers with the answer ("Oui", "Non") as label',
@@ -540,10 +540,10 @@ export const FAMILY_USE: Record<VisualFamily, string> = {
  * prompt went with it, or a model told "a timeline for dates" writes one anyway.
  */
 export const VISUAL_RETIRED: readonly VisualFamily[] = [
-  'steps', 'cycle', 'timeline', 'snake', 'staircase', 'roadmap', 'gantt', 'decision-tree', 'user-journey',
-  'tree', 'layers', 'hub', 'mindmap', 'concept-map', 'card-grid', 'zigzag', 'checklist', 'kanban',
+  'steps', 'timeline', 'snake', 'staircase', 'roadmap', 'gantt', 'user-journey',
+  'tree', 'layers', 'mindmap', 'concept-map', 'card-grid', 'zigzag', 'checklist', 'kanban',
   'comparison', 'pros-cons', 'comparison-table', 'before-after', 'matrix', 'swot', 'force-field',
-  'converging', 'diverging', 'fishbone', 'stats', 'bars', 'columns', 'line', 'donut', 'treemap',
+  'diverging', 'fishbone', 'stats', 'bars', 'columns', 'line', 'donut', 'treemap',
   'progress', 'pictogram', 'funnel', 'hero-stat', 'quote-stat', 'big-list', 'waterfall', 'slope',
   'bullet', 'gauge', 'bubbles', 'sankey', 'swimlane', 'hourglass', 'heatmap',
 ]
@@ -564,9 +564,9 @@ export function isOfferedFamily(v: unknown): v is VisualFamily {
  * Decided in plans/visuels.md, lot 10; regrouped when the catalogue shrank.
  */
 export const VISUAL_INTENTS: readonly (readonly [string, readonly VisualFamily[]])[] = [
-  ['a process, a journey or a progression', ['flow', 'mountain', 'trend-arrow', 'spiral', 'chevrons', 'diamonds', 'switchback', 'winding-road']],
+  ['a process, a journey or a progression', ['flow', 'decision-tree', 'cycle', 'mountain', 'trend-arrow', 'spiral', 'chevrons', 'diamonds', 'switchback', 'winding-road']],
   ['levels, layers or a hierarchy', ['iceberg', 'target', 'onion', 'pyramid']],
-  ['parts that combine, surround a whole or overlap', ['equation', 'puzzle', 'ring', 'wheel', 'venn', 'tiles']],
+  ['parts that combine, surround a whole or overlap', ['hub', 'converging', 'equation', 'puzzle', 'ring', 'wheel', 'venn', 'tiles']],
   ['things placed or scored on axes', ['quadrant-chart', 'radar']],
   ['the words a text keeps saying', ['wordcloud']],
 ]

@@ -479,11 +479,13 @@ export interface VisualDirection {
    */
   icons?: boolean
   /**
-   * Write the illustrated look on a visual that says none — the finish a new
-   * visual is drawn with since 2026-11-30 (pastel panes, fine outlines, icons in
-   * lit badges). Créatif wins where both apply: it asks for a bolder look.
+   * The look written on a visual that says none — the finish a new visual is
+   * drawn with: "atlas" since 2026-11-30 (a printed plate: warm paper, muted
+   * inks, a serif, landscapes and seas under the families that are a place),
+   * "illustrated" for a few hours before it. Créatif wins where both apply: it
+   * asks for a bolder look.
    */
-  illustrated?: boolean
+  finish?: string
 }
 
 /** Whether a visual draws icons: an item names one, or it is a pictogram (which draws people by default). */
@@ -506,7 +508,8 @@ function drawsIcons(el: Visited): boolean {
 export async function setVisualDirection(source: string, dir: VisualDirection): Promise<string | null> {
   const radius = typeof dir.radius === 'string' && /^\d+(?:\.\d+)?(?:px|rem)$/.test(dir.radius.trim()) ? dir.radius.trim() : null
   const face = typeof dir.headingFont === 'string' && /^[\p{L}\p{N} -]{1,48}$/u.test(dir.headingFont.trim()) ? dir.headingFont.trim() : null
-  if (!radius && !face && !dir.creative && !dir.icons && !dir.illustrated) return null
+  const finish = isVisualLook(dir.finish) ? dir.finish : null
+  if (!radius && !face && !dir.creative && !dir.icons && !finish) return null
   const found = await visit(source)
   if (!found?.length) return null
   const edits: Edit[] = []
@@ -527,8 +530,8 @@ export async function setVisualDirection(source: string, dir: VisualDirection): 
         if (lookAttr && typeof lookAttr.start === 'number') edits.push({ start: lookAttr.start, end: lookAttr.end, text })
         else edits.push({ start: at, end: at, text: ` ${text}` })
       }
-    } else if (dir.illustrated && !attrOf(el.opening, 'look')) {
-      edits.push({ start: at, end: at, text: ' look="illustrated"' })
+    } else if (finish && !attrOf(el.opening, 'look')) {
+      edits.push({ start: at, end: at, text: ` look="${finish}"` })
     }
   }
   if (!edits.length) return null

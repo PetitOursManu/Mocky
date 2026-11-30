@@ -10,6 +10,30 @@ de référence, pas un résultat d'essai.
 
 ---
 
+## 30/11/2026 — le rendu « Atlas », d'après la page de Codex
+
+Retour de l'utilisateur après les lots 1 à 5 : « toujours moche », il manque
+du détail (la montagne en exemple) ; moins de rendus, des dessins plus beaux.
+Il a fait retravailler huit schémas par un autre modèle (fichier
+`atlas-schemas-mocky.html`, hors dépôt) et demande de les intégrer et
+d'appliquer le même niveau aux autres. Fait :
+
+- un rendu `atlas`, écrit sur chaque nouveau visuel : papier chaud, palette
+  adoucie, libellés en serif, une couleur profonde, un accent chaud pour les
+  repères et les pastilles ;
+- des PLANCHES sous les familles qui sont un lieu : paysage (route sinueuse,
+  route en lacets), sommet (montagne), mer et iceberg à facettes, orbites
+  (moyeu), piste (cycle), courbes de niveau (convergence), prairie (arbre de
+  décision), repères d'imprimeur (puzzle) ;
+- les compositions de la page : légendes en marge avec traits de rappel
+  (iceberg, oignon, cible), cartons sur piquet (routes), pilules aux coins
+  (moyeu), jonction cerclée (convergence), pastilles oui/non (arbre) ;
+- moyeu, cycle, arbre de décision et convergence reviennent au catalogue (25).
+
+Reste : les autres familles ont le papier, la palette et la typographie mais pas
+encore de planche (spirale, chevrons, losanges, flèche de tendance, pyramide,
+équation, anneau, roue, Venn, tuiles, positionnement, radar, nuage, logigramme).
+
 ## Plan du 29/11/2026 — le genre Napkin, sur un catalogue trié
 
 Demande : les schémas sont « beaucoup trop simplistes et vraiment pas

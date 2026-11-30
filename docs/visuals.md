@@ -26,11 +26,13 @@ would be a call for nothing.
 
 ## The families
 
-Twenty-one families, grouped by what the text does:
+Twenty-five families, grouped by what the text does:
 
 | Family | For |
 |---|---|
 | Flowchart | Paths, choices, loops |
+| Decision tree | Questions answered yes or no that lead to outcomes, the answers as chips on the branches |
+| Cycle | A process that loops back to its start, on a worn track around its title |
 | Mountain | A climb towards a goal, stage by stage, the last at the summit |
 | Spiral | A progression that comes back to the same ground, higher |
 | Chevrons | Dated or ordered stages on a strip of arrows, their words above and below in turn |
@@ -42,6 +44,8 @@ Twenty-one families, grouped by what the text does:
 | Target | A goal at the centre and the circles around it, with an arrow in its heart |
 | Onion | Layers around a core |
 | Pyramid | A hierarchy, top first |
+| Hub | One central idea and the parts around it, as a constellation |
+| Converging | Several causes or contributions that flow together into one result |
 | Equation | A few ingredients adding up to a result |
 | Puzzle | The pieces that only together make a whole |
 | Venn | Two or three sets and what they share |
@@ -62,12 +66,13 @@ bulleted list would not. Each family is drawn by Mocky's own layout; none of
 those tools' code is used.
 :::
 
-The forty-nine others — steps, cycle, timeline, key figures, bars, donut,
-SWOT, Gantt and the rest — are **no longer offered**: the generation, an
+The forty-five others — steps, timeline, key figures, bars, donut, SWOT, Gantt
+and the rest — are **no longer offered**: the generation, an
 assistant (MCP) and **Visual…** no longer propose them. A screen made with one
 before keeps drawing exactly as it did, and keeps its compositions; switching it
 to one of the offered families is still one click. A structure no family fits is laid
-out by the page itself.
+out by the page itself. Four of the sorted-out families (hub, cycle, decision tree
+and converging) came back on 2026-11-30, redrawn as atlas plates.
 
 ## Illustrating a long text
 
@@ -309,7 +314,8 @@ direction, and can be switched in **Visual…** → **Rendering** at no cost:
 
 | Rendering | What it draws |
 |---|---|
-| Illustrated | Pastel panes with a fine outline of their colour, every icon in a lit round badge beside its words, titles in their item's colour, soft light and shadow; mountains, icebergs and rings drawn in gradients — the default for a new visual |
+| Atlas | A printed atlas plate: a warm paper, your colours muted, labels in a serif, one deep colour for what the diagram turns on, and the families that are a place drawn as one — a road through hills and trees, a berg in its sea, a peak with its snow, a track, orbits — the default for a new visual |
+| Illustrated | Pastel panes with a fine outline of their colour, every icon in a lit round badge beside its words, titles in their item's colour, soft light and shadow; mountains, icebergs and rings drawn in gradients |
 | Flat | Plain boxes — sober, no light: the look of a visual made before 2026-11-30 that names none |
 | Raised | Boxes lifted on a solid edge, like keys |
 | 3D | Fake 3D in CSS: boxes with a top and a side face, columns as cylinders, dots as spheres, a roadmap as a road with pins |
@@ -333,9 +339,19 @@ A rendering moves nothing: the boxes keep their places and their text, which
 stays flat, readable and editable in PowerPoint. The faces of the 3D and the
 glass come out as pictures there.
 
-**Illustrated** is written on every new visual that names no rendering (and
-Créatif's bolder look wins over it). It only takes room for its badges: the
-type of a box is fitted beside its badge, so a rendering still moves no box.
+**Atlas** is written on every new visual that names no rendering (and
+Créatif's bolder look wins over it). It is the one rendering that lays some
+families out again, because a plate is a composition: the captions of an
+iceberg, an onion or a target leave the boxes for the margin, each with a
+leader from a dot at its own depth; a road's words stand on paper cards held by
+a stake; a hub's parts become pills in the corners. Its landscapes, seas and
+peaks are decoration under the diagram, drawn in the tints of an illustrated
+map rather than your palette, and they never carry a word: the words on the sea
+are measured on the sea. In PowerPoint the plate is one picture under the
+boxes.
+
+**Illustrated** only takes room for its badges: the type of a box is fitted
+beside its badge, so it moves no box.
 
 A visual also follows your direction's **corners** and **display typeface**:
 square boxes and bars under a direction that says `rounded-none`, its title,

@@ -184,13 +184,28 @@ describe('<Visual> looks', () => {
   })
 
   it('moves no box: a look only repaints the rectangles the layout gave', () => {
+    // Atlas is the one look that composes a plate, on the families that are a place.
+    const PLATES = new Set(['hub', 'cycle', 'converging', 'iceberg', 'onion', 'target', 'mountain', 'decision-tree', 'puzzle', 'winding-road', 'switchback'])
     for (const family of ['steps', 'staircase', 'comparison-table', 'hub', 'columns'] as VisualFamily[]) {
       const flat = lib.layout(family, docFor(family, 4), 1180, 620)
-      for (const look of LOOKS) {
+      for (const look of LOOKS.filter((l) => l !== 'atlas' || !PLATES.has(family))) {
         const other = (lib.layout as unknown as (f: string, d: unknown, w: number, h: number, o: unknown) => Layout)(family, docFor(family, 4), 1180, 620, { look })
         expect(other.nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h]), `${family}/${look}`).toEqual(flat.nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h]))
       }
     }
+  })
+
+  it('draws the atlas plates: a land under a road, a sea under a berg, a peak, leaders ending on dots', () => {
+    const at = (family: VisualFamily) => html({ family, look: 'atlas', doc: docFor(family, 4), colors: ['#2647a7', '#f04624', '#28945b'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620 })
+    expect(at('winding-road')).toContain('data-mocky-visual-plate="land"')
+    expect(at('iceberg')).toContain('data-mocky-visual-plate="iceberg"')
+    expect(at('mountain')).toContain('data-mocky-visual-plate="peak"')
+    expect(at('hub')).toContain('data-mocky-visual-plate="orbit"')
+    // The caption leaders of an onion are laid over its rings and end on a dot.
+    expect(at('onion')).toMatch(/<circle cx="[\d.]+" cy="[\d.]+" r="[\d.]+" fill="#[0-9a-f]{6}" stroke="#[0-9a-f]{6}" stroke-width="1.4"/)
+    // A family that is not a place keeps the rectangles and gets the paper and the serif.
+    expect(at('pyramid')).not.toContain('data-mocky-visual-plate')
+    expect(at('pyramid')).toContain('Georgia')
   })
 
   it('draws the seven looks that change the line, not only the fill', () => {

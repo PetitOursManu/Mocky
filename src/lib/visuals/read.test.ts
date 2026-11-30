@@ -149,19 +149,23 @@ describe('Créatif, on the visuals', () => {
   })
 })
 
-describe('the illustrated finish, on a new visual', () => {
+describe('the default finish, on a new visual', () => {
   it('is written on a visual that names no look, and on no other', async () => {
-    expect(await setVisualDirection(SCREEN, { illustrated: true })).toContain('<Visual look="illustrated"')
+    expect(await setVisualDirection(SCREEN, { finish: 'atlas' })).toContain('<Visual look="atlas"')
     const neon = SCREEN.replace('<Visual', '<Visual look="neon"')
-    expect(await setVisualDirection(neon, { illustrated: true })).toBeNull()
+    expect(await setVisualDirection(neon, { finish: 'atlas' })).toBeNull()
     const flat = SCREEN.replace('<Visual', '<Visual look="flat"')
-    expect(await setVisualDirection(flat, { illustrated: true })).toBeNull()
+    expect(await setVisualDirection(flat, { finish: 'atlas' })).toBeNull()
+  })
+
+  it('writes only a look Mocky draws', async () => {
+    expect(await setVisualDirection(SCREEN, { finish: 'watercolour' })).toBeNull()
   })
 
   it('gives way to Créatif, which asks for a bolder look', async () => {
-    const next = await setVisualDirection(SCREEN, { creative: true, illustrated: true })
+    const next = await setVisualDirection(SCREEN, { creative: true, finish: 'atlas' })
     expect(next).toContain('look="block"')
-    expect(next).not.toContain('illustrated')
+    expect(next).not.toContain('atlas')
   })
 })
 

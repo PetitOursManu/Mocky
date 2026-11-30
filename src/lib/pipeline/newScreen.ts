@@ -1595,8 +1595,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           // Créatif: a diagram left flat is given a bolder look.
           creative,
           icons: true,
-          // Every new visual gets the illustrated finish unless it names a look.
-          illustrated: true,
+          // Every new visual gets the atlas finish unless it names a look.
+          finish: 'atlas',
         })
         if (next) {
           result.code = next

@@ -62,6 +62,21 @@ var MOCKY_VISUAL_LAYOUTS = ${JSON.stringify(VISUAL_LAYOUTS)};
 var MOCKY_VISUAL_IMPOSED = { blueprint: { ground: '#173e6b', ink: '#f2f7ff', grid: '#ffffff' }, chalk: { ground: '#2b3833', ink: '#f4f0e6', grid: null } };
 /** The looks drawn by hand: outlines that wobble, fills that are hatched. */
 var MOCKY_VISUAL_HAND = { sketch: 1, chalk: 1 };
+/*
+ * The atlas look: a printed atlas or a field guide — a warm paper, inks a third
+ * greyer than the page's, labels in a serif, details in the page's sans, one
+ * deep colour for what the diagram turns on and one warm accent for the marks.
+ * The paper is the page's own ground warmed (a light page only: a dark page
+ * keeps its ground), the inks are the page's own palette muted, never another.
+ */
+var MOCKY_VISUAL_ATLAS = { paper: '#f6efe2', ink: '#17344a', grey: '#7d7262', serif: 'Georgia, "Times New Roman", serif' };
+/** A colour a third of the way to its own grey, warmed a little: the atlas's inks. */
+function mockyVisualMute(c) {
+  var v = mockyVisualRgb(c);
+  if (!v) return c;
+  var g = (v[0] + v[1] + v[2]) / 3;
+  return mockyVisualMix(mockyVisualHex([v[0] * 0.72 + g * 0.28, v[1] * 0.72 + g * 0.28, v[2] * 0.72 + g * 0.28]), MOCKY_VISUAL_ATLAS.grey, 0.06);
+}
 
 /** A seeded generator, so a box drawn by hand wobbles the same way on every render. */
 function mockyVisualRand(seed) {
@@ -401,6 +416,9 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   var comp = opts && comps.indexOf(opts.layout) >= 0 ? opts.layout : comps[0] || '';
   var u = Math.max(6, Math.min(W, H) / 40);
   var nodes = [], links = [];
+  // The atlas look draws some families as plates: a landscape, a sea, a
+  // track. The layout says where (scene), the renderer paints it under all.
+  var atl = lookOpt === 'atlas', scene = null;
   // A word cloud's five sizes, decided by its own layout (one role per size).
   var cloudSizes = null;
   var all = doc.items;
@@ -410,7 +428,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   // which then is not set a second time above the drawing.
   var items = all.slice(0, bounds.max);
   if (centerIdx >= items.length) centerIdx = -1;
-  var titleIsCentre = ((fam === 'hub' || fam === 'mindmap' || fam === 'tree' || fam === 'fishbone') && centerIdx < 0) || (fam === 'wheel' && !!doc.title);
+  var titleIsCentre = ((fam === 'hub' || fam === 'mindmap' || fam === 'tree' || fam === 'fishbone') && centerIdx < 0) || (fam === 'wheel' && !!doc.title) || (lookOpt === 'atlas' && fam === 'cycle' && !!doc.title);
   var n = items.length;
 
   // ---- header and footer ----
@@ -456,7 +474,147 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     return node('dot', x, y, d, d, 'dot', { num: it.icon ? '' : String(i + 1), icon: it.icon }, i, { shape: 'circle', pad: 0, padY: 0 });
   }
 
-  if (fam === 'steps' && comp === 'circles') {
+  if (atl && fam === 'iceberg') {
+    // An atlas plate of a berg: faceted ice cut by the waterline, the sea in
+    // bands, and every item a caption in the margin, its leader starting from
+    // a dot at its own depth in the ice.
+    var aiW = bw * (wide ? 0.4 : 0.46), aiWater = by + bh * 0.3, aiTip = Math.max(u * 2, aiWater - by - u * 0.4), aiDeep = by + bh - aiWater;
+    scene = { kind: 'iceberg', x: bx, w: aiW, water: aiWater, top: aiWater - aiTip, bottom: by + bh, bx: bx, bw: bw };
+    var aiTx = bx + aiW + u * 3.6, aiTw = bx + bw - aiTx;
+    var aiAh = aiWater - by - u * 0.9;
+    node('card', aiTx, by, aiTw, aiAh, 'card', runs(items[0], {}), 0, { align: 'left', valign: 'end', plain: true });
+    var aiPt0 = [bx + aiW * 0.6, aiWater - aiTip * 0.42], aiTy0 = by + aiAh - u * 1.4;
+    links.push({ points: [aiPt0, [bx + aiW + u * 1.2, aiPt0[1]], [aiTx - u * 1.5, aiTy0], [aiTx - u * 0.4, aiTy0]], arrow: false, over: true, dotStart: true });
+    var aiHn = n - 1, aiHg = u * 0.6, aiHt = aiWater + u * 1.1, aiHh = (by + bh - aiHt - aiHg * Math.max(0, aiHn - 1)) / Math.max(1, aiHn);
+    // The right edge of the submerged mass at a depth t (0 the waterline, 1 its foot).
+    var aiEdge = function (t) { return t < 0.41 ? 1 - 0.11 * t / 0.41 : t < 0.82 ? 0.89 - 0.242 * (t - 0.41) / 0.41 : 0.648 - 0.177 * (t - 0.82) / 0.18; };
+    for (var ah = 1; ah < n; ah++) {
+      var aiY = aiHt + (ah - 1) * (aiHh + aiHg), aiCy = aiY + aiHh / 2;
+      node('card', aiTx, aiY, aiTw, aiHh, 'card', runs(items[ah], {}), ah, { align: 'left', plain: true, under: 'water' });
+      var aiT = Math.max(0.1, Math.min(0.85, (aiCy - aiWater) / aiDeep));
+      var aiP = [bx + aiW * (aiEdge(aiT) - 0.16), aiWater + aiT * aiDeep];
+      links.push({ points: [aiP, [bx + aiW + u * 1.2, aiP[1]], [aiTx - u * 1.5, aiCy], [aiTx - u * 0.4, aiCy]], arrow: false, over: true, dotStart: true });
+    }
+  } else if (atl && (fam === 'onion' || fam === 'target')) {
+    // Rings of one ink deepening to the core, and the captions beside them,
+    // the core first: each leader leaves a dot on its own ring at the
+    // caption's height when the ring reaches it, so they never cross.
+    var aoD = Math.min(bh, bw * 0.46), aocx = bx + aoD / 2, aocy = by + bh / 2;
+    for (var aor = n - 1; aor >= 0; aor--) {
+      var aorr = aoD / 2 * (aor + 1) / n;
+      node('disc', aocx - aorr, aocy - aorr, aorr * 2, aorr * 2, 'none', {}, aor, { shape: 'circle', ramp: true, rampTone: fam === 'target' ? 1 : 0 });
+    }
+    var aox = bx + aoD + u * 4.4, aow = bx + bw - aox, aog = u * 0.6;
+    var aorow = Math.min(u * 5.6, (bh - aog * (n - 1)) / n), aotop = by + (bh - (aorow * n + aog * (n - 1))) / 2;
+    for (var ao = 0; ao < n; ao++) {
+      var aty = aotop + ao * (aorow + aog), acy = aty + aorow / 2;
+      node('card', aox, aty, aow, aorow, 'card', runs(items[ao], {}), ao, { align: 'left', plain: true });
+      var aoMid = aoD / 2 * (ao + (ao === 0 ? 0.55 : 0.5)) / n;
+      var aody = Math.max(-aoMid * 0.9, Math.min(aoMid * 0.9, acy - aocy));
+      var aoP = [aocx + Math.sqrt(Math.max(0, aoMid * aoMid - aody * aody)), aocy + aody];
+      links.push({ points: [aoP, [aocx + aoD / 2 + u * 1.2, aoP[1]], [aox - u * 1.6, acy], [aox - u * 0.4, acy]], arrow: false, over: true, dotStart: true });
+    }
+  } else if (atl && fam === 'hub') {
+    // A constellation: the centre a deep disc in a halo, two dotted orbits,
+    // the parts as pills in the corners, each joined by a curve that ends on
+    // a dot at its pill.
+    var ahC = centerIdx >= 0 ? items[centerIdx] : null;
+    var ahA = ahC ? items.filter(function (it, i) { return i !== centerIdx; }) : items;
+    var ahN = ahA.length, ahD = Math.min(bw, bh) * 0.34, ahcx = bx + bw / 2, ahcy = by + bh / 2;
+    var ahRect = { x: ahcx - ahD / 2, y: ahcy - ahD / 2, w: ahD, h: ahD };
+    scene = { kind: 'orbit', cx: ahcx, cy: ahcy, r: ahD / 2 };
+    node('centre', ahRect.x, ahRect.y, ahD, ahD, 'centre', ahC ? runs(ahC, { icon: true, noDetail: true }) : { label: doc.title }, centerIdx >= 0 ? centerIdx : 0, { shape: 'circle', solid: true });
+    var ahCw = Math.min(bw * 0.3, bw / (ahN <= 4 ? 2.5 : 3.3)), ahCh = Math.min(bh * 0.22, bh / (ahN <= 4 ? 3.6 : 4.4));
+    // Four parts take the four corners, as a constellation is drawn; any other
+    // count goes round, an even one with a flat top.
+    var ahRing = ahN === 4 ? { rects: [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (q) { return { x: bx + q[0] * (bw - ahCw), y: by + bh * 0.08 + q[1] * (bh * 0.84 - ahCh), w: ahCw, h: ahCh }; }) } : mockyVisualRing(ahN, box, ahCw, ahCh, u, ahRect, -Math.PI / 2 - (ahN % 2 === 0 ? Math.PI / ahN : 0));
+    for (var ahk = 0; ahk < ahN; ahk++) {
+      var ahr = ahRing.rects[ahk], ahx = ahr.x + ahr.w / 2, ahy = ahr.y + ahr.h / 2;
+      node('card', ahr.x, ahr.y, ahr.w, ahr.h, 'card', runs(ahA[ahk], { icon: true }), ahk + (ahC ? 1 : 0), { shape: 'pill' });
+      var ahAng = Math.atan2(ahy - ahcy, ahx - ahcx), ahP0 = [ahcx + Math.cos(ahAng) * ahD / 2, ahcy + Math.sin(ahAng) * ahD / 2];
+      var ahSide = Math.abs(ahx - ahcx) > ahr.w * 0.35;
+      var ahP3 = ahSide ? [ahx < ahcx ? ahr.x + ahr.w : ahr.x, ahy] : [ahx, ahy < ahcy ? ahr.y + ahr.h : ahr.y];
+      var ahDx = ahP3[0] - ahP0[0], ahDy = ahP3[1] - ahP0[1];
+      var ahC1 = ahSide ? [ahP0[0] + ahDx * 0.27, ahP0[1] + ahDy * 0.5] : [ahP0[0] + ahDx * 0.5, ahP0[1] + ahDy * 0.27];
+      var ahC2 = ahSide ? [ahP0[0] + ahDx * 0.48, ahP3[1]] : [ahP3[0], ahP0[1] + ahDy * 0.48];
+      var ahCurve = [];
+      for (var ahq = 0; ahq <= 24; ahq++) {
+        var aht = ahq / 24, ahm = 1 - aht;
+        ahCurve.push([ahm * ahm * ahm * ahP0[0] + 3 * ahm * ahm * aht * ahC1[0] + 3 * ahm * aht * aht * ahC2[0] + aht * aht * aht * ahP3[0], ahm * ahm * ahm * ahP0[1] + 3 * ahm * ahm * aht * ahC1[1] + 3 * ahm * aht * aht * ahC2[1] + aht * aht * aht * ahP3[1]]);
+      }
+      links.push({ points: ahCurve, arrow: false, thick: true, tone: 0, dotEnd: true });
+    }
+  } else if (atl && fam === 'cycle') {
+    // A loop on a worn track: the stations on an ellipse, accent arcs with
+    // their heads between them, the title in a pale disc at the middle.
+    var acD = Math.min(bw, bh) * 0.32, acRect = { x: bx + bw / 2 - acD / 2, y: by + bh / 2 - acD / 2, w: acD, h: acD };
+    var acCw = Math.min(bw * 0.3, bw / (n <= 4 ? 2.6 : 3.3)), acCh = Math.min(bh * 0.24, bh / (n <= 4 ? 3.2 : 4));
+    var acRing = mockyVisualRing(n, box, acCw, acCh, u, acRect, -Math.PI / 2);
+    scene = { kind: 'track', cx: acRing.cx, cy: acRing.cy, rx: acRing.rx, ry: acRing.ry };
+    if (doc.title) node('centre', acRect.x, acRect.y, acD, acD, 'centre', { label: doc.title }, 0, { shape: 'circle', pale: true });
+    for (var ack = 0; ack < n; ack++) {
+      var acr = acRing.rects[ack];
+      node('card', acr.x, acr.y, acr.w, acr.h, 'card', runs(items[ack], { icon: true }), ack);
+    }
+    for (var ace = 0; ace < n; ace++) {
+      var aca0 = acRing.rects[ace].a, aca1 = acRing.rects[(ace + 1) % n].a + (ace + 1 === n ? 2 * Math.PI : 0), acArc = [];
+      for (var acs = 0; acs <= 48; acs++) { var acAa = aca0 + (aca1 - aca0) * acs / 48; acArc.push([acRing.cx + acRing.rx * Math.cos(acAa), acRing.cy + acRing.ry * Math.sin(acAa)]); }
+      var acT = mockyVisualTrim(acArc, acRing.rects, u * 0.7);
+      if (acT.length > 1) links.push({ points: acT, arrow: true, accent: true, thick: true });
+    }
+  } else if (atl && fam === 'converging') {
+    // Sources that flow together: one curve per source in its own ink, all
+    // meeting at a ringed junction, and one accent arrow on to the result.
+    var acvK = centerIdx >= 0 ? centerIdx : n - 1;
+    var acvO = items.filter(function (it, i) { return i !== acvK; }), acvN = acvO.length;
+    var acvColW = bw * 0.34, acvKeyW = bw * 0.3, acvKeyH = Math.min(bh * 0.5, u * 10);
+    var acvG = u * 0.9, acvRh = Math.min(u * 6.2, (bh - acvG * (acvN - 1)) / Math.max(1, acvN)), acvTop = by + (bh - (acvN * acvRh + (acvN - 1) * acvG)) / 2;
+    var acvKx = bx + bw - acvKeyW, acvKy = by + bh / 2 - acvKeyH / 2, acvJd = Math.max(u * 1.3, Math.min(u * 1.8, bw * 0.03));
+    var acvJ = [acvKx - u * 3.8, by + bh / 2];
+    scene = { kind: 'contours', x: bx, y: by, w: bw, h: bh };
+    node('centre', acvKx, acvKy, acvKeyW, acvKeyH, 'centre', runs(items[acvK], { icon: true }), acvK, { solid: true });
+    for (var acv = 0; acv < acvN; acv++) {
+      var acvY = acvTop + acv * (acvRh + acvG), acvI = items.indexOf(acvO[acv]);
+      node('card', bx, acvY, acvColW, acvRh, 'card', runs(acvO[acv], { icon: true }), acvI);
+      var cp0 = [bx + acvColW, acvY + acvRh / 2], cp3 = [acvJ[0] - acvJd / 2, acvJ[1]], cdx = cp3[0] - cp0[0], ccurve = [];
+      for (var cq = 0; cq <= 24; cq++) {
+        var ct = cq / 24, cm = 1 - ct, c1 = [cp0[0] + cdx * 0.55, cp0[1]], c2 = [cp0[0] + cdx * 0.36, cp3[1]];
+        ccurve.push([cm * cm * cm * cp0[0] + 3 * cm * cm * ct * c1[0] + 3 * cm * ct * ct * c2[0] + ct * ct * ct * cp3[0], cm * cm * cm * cp0[1] + 3 * cm * cm * ct * c1[1] + 3 * cm * ct * ct * c2[1] + ct * ct * ct * cp3[1]]);
+      }
+      links.push({ points: ccurve, arrow: false, thick: true, tone: acvI });
+    }
+    node('dot', acvJ[0] - acvJd / 2, acvJ[1] - acvJd / 2, acvJd, acvJd, 'dot', { num: '' }, acvK, { shape: 'circle', pad: 0, padY: 0 });
+    links.push({ points: [[acvJ[0] + acvJd / 2 + u * 0.2, acvJ[1]], [acvKx - u * 0.35, acvJ[1]]], arrow: true, accent: true, thick: true });
+  } else if (atl && fam === 'mountain' && comp !== 'range') {
+    // The climb as a plate: a peak lit from the left with its snow and its
+    // rock, a paler range behind, foothills with their trees, and a trail of
+    // numbered markers up to the summit; the captions in both margins, each
+    // with a leader to its marker.
+    var amW = bw * (wide ? 0.46 : 0.52), amX = bx + (bw - amW) / 2, amPx = amX + amW * 0.55, amPy = by + u * 1.2, amB = by + bh;
+    var amPts = [[amX, amB], [amX + amW * 0.18, amB - bh * 0.36], [amX + amW * 0.3, amB - bh * 0.3], [amPx, amPy], [amX + amW * 0.7, amB - bh * 0.56], [amX + amW * 0.82, amB - bh * 0.46], [amX + amW, amB]];
+    scene = { kind: 'peak', pts: amPts, x: amX, w: amW, peak: [amPx, amPy], base: amB, bx: bx, bw: bw, by: by, bh: bh };
+    var amD = Math.min(u * 2.4, bh / (n * 2.2));
+    var amSt = items.map(function (it, k) {
+      var t = n > 1 ? k / (n - 1) : 1;
+      return [amPx + (k === n - 1 ? 0 : (k % 2 ? 1 : -1) * (1 - t) * amW * 0.24), amB - u * 1.6 - t * (amB - u * 1.6 - amPy - amD * 0.6)];
+    });
+    links.push({ points: amSt, arrow: false, trail: true });
+    var amColW = (bw - amW) / 2 - u * 1.6, amCh = Math.min(u * 6, bh / Math.ceil(n / 2) - u * 0.8);
+    var amSides = [[], []];
+    amSt.forEach(function (p, k) { amSides[p[0] < amPx || (k === n - 1 && k % 2 === 0) ? 0 : 1].push(k); });
+    amSides.forEach(function (list, side) {
+      var ys = list.map(function (k) { return amSt[k][1] - amCh / 2; });
+      for (var a = 1; a < ys.length; a++) if (ys[a] > ys[a - 1] - amCh - u * 0.6) ys[a] = ys[a - 1] - amCh - u * 0.6;
+      for (var b = ys.length - 1; b >= 0; b--) { if (ys[b] < by) ys[b] = by; if (b < ys.length - 1 && ys[b] < ys[b + 1] + amCh + u * 0.6) ys[b] = ys[b + 1] + amCh + u * 0.6; }
+      list.forEach(function (k, j) {
+        var cy = Math.min(by + bh - amCh, ys[j]), cx = side === 0 ? bx : amX + amW + u * 1.6, ty = cy + amCh / 2;
+        node('card', cx, cy, amColW, amCh, 'card', runs(items[k], { icon: true }), k, { align: side === 0 ? 'right' : 'left', plain: true });
+        var ex = side === 0 ? cx + amColW + u * 0.3 : cx - u * 0.3, sx = amSt[k][0] + (side === 0 ? -amD / 2 : amD / 2);
+        links.push({ points: [[ex, ty], [ex + (side === 0 ? u * 1.2 : -u * 1.2), ty], [sx, amSt[k][1]]], arrow: false, faint: true });
+      });
+    });
+    amSt.forEach(function (p, k) { node('dot', p[0] - amD / 2, p[1] - amD / 2, amD, amD, 'dot', { num: String(k + 1) }, k, { shape: 'circle', pad: 0, padY: 0 }); });
+  } else if (fam === 'steps' && comp === 'circles') {
     // Each step a disc with its label in it, its sentence under it: on a wide
     // frame one row, elsewhere rows of two or three.
     var colsO = wide ? n : n <= 3 ? n : 2, rowsO = Math.ceil(n / colsO), gO = u * 1.6;
@@ -574,9 +732,15 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       var slot = scRowW / cnt, cx = top ? bx + slot * (k + 0.5) : scXr - slot * (k + 0.5), cy = top ? scY1 : scY2;
       node('dot', cx - scD / 2, cy - scD / 2, scD, scD, 'dot', { num: String(i + 1) }, i, { shape: 'circle', pad: 0, padY: 0, pin: true, alwaysPin: true });
       var tw = slot - u * 0.6, tx = cx - tw / 2;
-      if (top) node('card', tx, by, tw, scY1 - scPin - u * 0.6 - by, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, valign: 'end' });
+      if (atl) {
+        var scEnd = top ? cy - scD / 2 - u * 1.6 : cy + scD / 2 + u * 1.6;
+        if (top) node('card', tx, by, tw, scEnd - by, 'card', runs(it, { icon: true }), i, { plate: true, valign: 'end' });
+        else node('card', tx, scEnd, tw, by + bh - scEnd, 'card', runs(it, { icon: true }), i, { plate: true, valign: 'start' });
+        links.push({ points: [[cx, top ? cy - scD / 2 : cy + scD / 2], [cx, scEnd]], arrow: false, stem: true });
+      } else if (top) node('card', tx, by, tw, scY1 - scPin - u * 0.6 - by, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, valign: 'end' });
       else { var by2 = scY2 + scRw / 2 + u * 0.8; node('card', tx, by2, tw, by + bh - by2, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, valign: 'start' }); }
     });
+    if (atl) scene = { kind: 'land', x: bx, y: by, w: bw, h: bh, sky: scY1 - u };
   } else if (fam === 'switchback' && comp === 'vertical') {
     // A mountain road seen from above, down the page: a stretch per stop, each
     // turning back on the next in a hairpin; the stop at its hairpin, its
@@ -603,8 +767,9 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       var right = i % 2 === 0, px = right ? vsXr : vsXl, py = vsY(i);
       node('dot', px - vsD / 2, py - vsD / 2, vsD, vsD, 'dot', { num: String(i + 1) }, i, { shape: 'circle', pad: 0, padY: 0, pin: true, alwaysPin: true });
       var cx = right ? vsXr + vsR + vsRw / 2 + vsGap : bx;
-      node('card', cx, py - vsRow / 2 + u * 0.2, vsSide, vsRow - u * 0.4, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, align: right ? 'left' : 'right' });
+      node('card', cx, py - vsRow / 2 + u * 0.2, vsSide, vsRow - u * 0.4, 'card', runs(it, { kicker: !atl, icon: true }), i, atl ? { plate: true, align: right ? 'left' : 'right' } : { plain: true, align: right ? 'left' : 'right' });
     });
+    if (atl) scene = { kind: 'land', x: bx, y: by, w: bw, h: bh };
   } else if (fam === 'ring') {
     // Stages around a whole: a thick ring cut in coloured segments (arrows
     // that chase each other in the "arrows" composition), an icon on each, the
@@ -662,7 +827,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     var tlW = (bw - tlG * (tlCols - 1)) / tlCols, tlH = (bh - tlG * (tlRows - 1)) / tlRows;
     for (var tl2 = 0; tl2 < n; tl2++) {
       var tlRow = Math.floor(tl2 / tlCols), tlIn = Math.min(tlCols, n - tlRow * tlCols), tlOff = (bw - (tlIn * tlW + (tlIn - 1) * tlG)) / 2;
-      node('card', bx + tlOff + (tl2 % tlCols) * (tlW + tlG), by + tlRow * (tlH + tlG), tlW, tlH, 'card', runs(items[tl2], { icon: true }), tl2, { solid: true, align: 'left', valign: 'start', pad: u * 1.2, padY: u * 1.1 });
+      node('card', bx + tlOff + (tl2 % tlCols) * (tlW + tlG), by + tlRow * (tlH + tlG), tlW, tlH, 'card', runs(items[tl2], { icon: true }), tl2, { solid: true, tile: true, align: 'left', valign: 'start', pad: u * 1.2, padY: u * 1.1 });
     }
   } else if (fam === 'chevrons') {
     // Stages read left to right as a strip of arrows, numbered, their words
@@ -1404,14 +1569,16 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   } else if (fam === 'puzzle') {
     // Pieces that make a whole: a tight grid, and on every shared edge a
     // knob of one piece biting into the next — the words kept clear of it.
-    var pzCols = n === 3 ? 3 : n === 4 ? 2 : wide ? 3 : 2, pzRows = Math.ceil(n / pzCols), pzG = Math.max(2, u * 0.18);
-    var pzW = (bw - pzG * (pzCols - 1)) / pzCols, pzH = Math.min((bh - pzG * (pzRows - 1)) / pzRows, pzW * 0.9);
+    var pzCols = n === 3 ? 3 : n === 4 ? 2 : wide ? 3 : 2, pzRows = Math.ceil(n / pzCols), pzG = Math.max(atl ? 3 : 2, u * (atl ? 0.3 : 0.18));
+    var pzBw = atl ? Math.min(bw, Math.max(bw * 0.62, bw - u * 12)) : bw;
+    var pzW = (pzBw - pzG * (pzCols - 1)) / pzCols, pzH = Math.min((bh - pzG * (pzRows - 1)) / pzRows, pzW * 0.9);
     var pzTop = by + (bh - (pzRows * pzH + pzG * (pzRows - 1))) / 2, pzR = Math.min(pzW, pzH) * 0.11, pzPad = pzR * 1.3 + u * 0.4;
     var pzNodes = [];
     for (var pz = 0; pz < n; pz++) {
       var pzRow = Math.floor(pz / pzCols), pzIn = Math.min(pzCols, n - pzRow * pzCols), pzOff = (bw - (pzIn * pzW + (pzIn - 1) * pzG)) / 2;
-      pzNodes.push(node('card', bx + pzOff + (pz % pzCols) * (pzW + pzG), pzTop + pzRow * (pzH + pzG), pzW, pzH, 'card', runs(items[pz], { icon: true }), pz, { align: 'left', valign: 'start', pad: pzPad, padY: pzPad }));
+      pzNodes.push(node('card', bx + pzOff + (pz % pzCols) * (pzW + pzG), pzTop + pzRow * (pzH + pzG), pzW, pzH, 'card', runs(items[pz], { icon: true }), pz, atl ? { pad: pzPad, padY: pzPad, borderless: true } : { align: 'left', valign: 'start', pad: pzPad, padY: pzPad }));
     }
+    if (atl) scene = { kind: 'marks', x: bx + (bw - (Math.min(pzCols, n) * pzW + (Math.min(pzCols, n) - 1) * pzG)) / 2, y: pzTop, w: Math.min(pzCols, n) * pzW + (Math.min(pzCols, n) - 1) * pzG, h: pzRows * pzH + pzG * (pzRows - 1) };
     pzNodes.forEach(function (p, k) {
       var right = pzNodes[k + 1] && Math.abs(pzNodes[k + 1].y - p.y) < 1 ? pzNodes[k + 1] : null;
       var below = pzNodes.filter(function (q) { return q.y > p.y + 1 && Math.abs(q.x - p.x) < 1; })[0];
@@ -1586,7 +1753,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     var lost = [];
     lvl.forEach(function (v, i) { if (v < 0) lost.push(i); });
     if (lost.length) order.push(lost);
-    var LD = order.length, gD = u * 2.6, lhD = Math.min(u * 6.5, (bh - gD * (LD - 1)) / LD);
+    var LD = order.length, gD = u * (atl ? 4.4 : 2.6), lhD = Math.min(u * 6.5, (bh - gD * (LD - 1)) / LD);
     var topD = by + (bh - (LD * lhD + (LD - 1) * gD)) / 2, placedD = [];
     order.forEach(function (row, li) {
       var k = row.length, nw = Math.min((bw - u * (k - 1)) / k, bw * 0.42);
@@ -1594,15 +1761,16 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       row.forEach(function (idx, j) {
         var leaf = !relD.some(function (r) { return r.from === idx; });
         placedD[idx] = { x: left + j * (nw + u), y: topD + li * (lhD + gD), w: nw, h: lhD };
-        node('card', placedD[idx].x, placedD[idx].y, nw, lhD, 'card', runs(items[idx], { icon: true }), idx, { shape: leaf ? 'pill' : 'rect', solid: idx === rootD });
+        node('card', placedD[idx].x, placedD[idx].y, nw, lhD, 'card', runs(items[idx], { icon: true }), idx, atl ? { shape: leaf ? 'rect' : 'pill', solid: !leaf } : { shape: leaf ? 'pill' : 'rect', solid: idx === rootD });
       });
     });
     relD.forEach(function (r) {
       var A = placedD[r.from], B = placedD[r.to];
       if (!A || !B || B.y <= A.y) return;
       var x0 = A.x + A.w / 2, y0 = A.y + A.h, x1 = B.x + B.w / 2, y1 = B.y, ym = (y0 + y1) / 2;
-      links.push({ points: Math.abs(x0 - x1) < 0.5 ? [[x0, y0], [x1, y1]] : [[x0, y0], [x0, ym], [x1, ym], [x1, y1]], arrow: true, label: r.label });
+      links.push({ points: Math.abs(x0 - x1) < 0.5 ? [[x0, y0], [x1, y1]] : [[x0, y0], [x0, ym], [x1, ym], [x1, y1]], arrow: !atl, label: r.label, labelAt: atl ? [x1, (ym + y1) / 2] : null });
     });
+    if (atl) scene = { kind: 'meadow', x: bx, y: by, w: bw, h: bh };
   } else if (fam === 'user-journey') {
     var gJ = u * 1.2, cwJ = (bw - gJ * (n - 1)) / n, chJ = Math.min(bh * 0.48, u * 9);
     var zoneTop = by + chJ + u * 2.5, zoneH = by + bh - zoneTop - u * 0.5;
@@ -1950,12 +2118,20 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     items.forEach(function (it, i) {
       node('dot', wx[i] - dW / 2, wy[i] - dW / 2, dW, dW, 'dot', { num: String(i + 1) }, i, { shape: 'circle', pad: 0, padY: 0, pin: true, alwaysPin: true });
       var txW = Math.max(bx, Math.min(bx + bw - twW, wx[i] - twW / 2));
-      if (i % 2 === 0) node('card', txW, by, twW, peakY - pinH - u * 0.6 - by, 'card', runs(it, { kicker: true }), i, { plain: true, valign: 'end' });
+      if (atl) {
+        // On a plate the words stand on a card of paper over the landscape,
+        // held to their marker by a stake.
+        var wTop = i % 2 === 0, wEnd = wTop ? wy[i] - dW / 2 - u * 1.8 : wy[i] + dW / 2 + u * 1.8;
+        if (wTop) node('card', txW, by, twW, wEnd - by, 'card', runs(it, {}), i, { plate: true, valign: 'end' });
+        else node('card', txW, wEnd, twW, by + bh - wEnd, 'card', runs(it, {}), i, { plate: true, valign: 'start' });
+        links.push({ points: [[wx[i], wTop ? wy[i] - dW / 2 : wy[i] + dW / 2], [wx[i], wEnd]], arrow: false, stem: true });
+      } else if (i % 2 === 0) node('card', txW, by, twW, peakY - pinH - u * 0.6 - by, 'card', runs(it, { kicker: true }), i, { plain: true, valign: 'end' });
       else {
         var belowY = troughY + roadW / 2 + u * 0.8;
         node('card', txW, belowY, twW, by + bh - belowY, 'card', runs(it, { kicker: true }), i, { plain: true, valign: 'start' });
       }
     });
+    if (atl) scene = { kind: 'land', x: bx, y: by, w: bw, h: bh, sky: peakY - u };
   } else if (fam === 'switchback') {
     // A mountain road: every stretch at the very top or the very bottom of the
     // frame, joined by climbs and drops whose bends have a large radius. The
@@ -1986,12 +2162,13 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       var right = i === n - 1 ? bx + bw : (sxs[i] + sxs[i + 1]) / 2 - rwS / 2 - gapS;
       if (i % 2 === 0) {
         var topP = crestY + rwS / 2 + RS + gapS;
-        node('card', left, topP, right - left, by + bh - topP, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, valign: 'start' });
+        node('card', left, topP, right - left, by + bh - topP, 'card', runs(it, { kicker: !atl, icon: true }), i, atl ? { plate: true, valign: 'start' } : { plain: true, valign: 'start' });
       } else {
         var bottomP = valleyY - Math.max(RS + rwS / 2, pinHS) - gapS;
-        node('card', left, by, right - left, bottomP - by, 'card', runs(it, { kicker: true, icon: true }), i, { plain: true, valign: 'end' });
+        node('card', left, by, right - left, bottomP - by, 'card', runs(it, { kicker: !atl, icon: true }), i, atl ? { plate: true, valign: 'end' } : { plain: true, valign: 'end' });
       }
     });
+    if (atl) scene = { kind: 'land', x: bx, y: by, w: bw, h: bh };
   }
 
   /*
@@ -2194,7 +2371,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   }
 
   return {
-    family: fam, W: W, H: H, u: u, doc: doc, nodes: nodes, links: links, type: type,
+    family: fam, W: W, H: H, u: u, doc: doc, nodes: nodes, links: links, type: type, scene: scene,
     star: star, focus: star >= 0 && !!STAR_FOCUS[fam],
     header: { title: title, T: T, subtitle: doc.subtitle, S: S, h: headerH },
     footer: doc.source ? { text: doc.source, F: F, y: H - footH + u * 0.6 } : null,
@@ -2429,7 +2606,9 @@ function Visual(props) {
   // left to the model, which drew rounded boxes on a square-cornered poster.
   var rpx = mockyVisualRadiusPx(p.radius);
   var corner = function (r) { return rpx == null ? r : Math.min(rpx, r); };
-  var headFace = mockyVisualFace(p.headingFont);
+  var headFace = mockyVisualFace(p.headingFont) || (look === 'atlas' ? MOCKY_VISUAL_ATLAS.serif : undefined);
+  // A serif set at its book weight reads as print; a sans heading keeps a touch more.
+  var atlasWeight = mockyVisualFace(p.headingFont) ? 500 : 400;
   var u = lay.u;
   var variant = p.variant === 'solid' || p.variant === 'outline' ? p.variant : 'soft';
   var ground = mockyVisualRgb(p.ground) ? p.ground : '#ffffff';
@@ -2443,6 +2622,26 @@ function Visual(props) {
     // The palette lifted towards the chalk, the white line: still the page's
     // hues, at 3:1 on the imposed ground.
     colors = colors.map(function (c) { return mockyVisualMark(mockyVisualMix(c, '#ffffff', 0.35), ground, ink, 3); });
+  }
+  /*
+   * Atlas: the page's ground warmed into paper (light pages only), its ink pulled
+   * towards a printer's navy, its palette muted; then one DEEP colour (the
+   * first, darkened) for the part the diagram turns on, one warm ACCENT (the
+   * warmest of the palette) for numbers, kickers and the dots of the leaders,
+   * and a lighter paper for markers and chips.
+   */
+  var atlas = look === 'atlas', deep = null, accent = null, paperHi = null;
+  if (atlas) {
+    var lightPage = mockyVisualLum(ground) > 0.45;
+    if (lightPage) {
+      ground = mockyVisualMix(ground, MOCKY_VISUAL_ATLAS.paper, 0.85);
+      ink = mockyVisualInkOn(ground, [mockyVisualMix(ink, MOCKY_VISUAL_ATLAS.ink, 0.8), ink], 7);
+    }
+    colors = colors.map(mockyVisualMute);
+    deep = lightPage ? mockyVisualMix(colors[0], '#0c1a24', 0.5) : mockyVisualMix(colors[0], '#ffffff', 0.12);
+    var warmest = colors.slice().sort(function (a, b) { var x = mockyVisualRgb(a), y = mockyVisualRgb(b); return (y[0] - (y[1] + y[2]) / 2) - (x[0] - (x[1] + x[2]) / 2); })[0];
+    accent = mockyVisualMark(mockyVisualMix(warmest, '#5a1a0c', 0.15), ground, ink, 4.5);
+    paperHi = lightPage ? mockyVisualMix(ground, '#ffffff', 0.6) : mockyVisualMix(ground, '#ffffff', 0.08);
   }
   var hand = !!MOCKY_VISUAL_HAND[look];
   var tone = function (i) { return colors[((i % colors.length) + colors.length) % colors.length]; };
@@ -2524,6 +2723,28 @@ function Visual(props) {
       fill = mockyVisualMix(ground, c, 0.06);
       text = mockyVisualInkOn(fill, [ink, '#ffffff']);
       mark = mockyVisualMark(light(c, 0.2), fill, ink, 3);
+    } else if (look === 'atlas' && !nd.plain) {
+      // A pane of the muted colour with a hairline of the same; what the
+      // diagram turns on (the star, a centre, a result) in the deep colour,
+      // the paper's light words on it. Words laid ON a painted shape (a slice,
+      // a chevron) are measured on that shape's own fill.
+      if (nd.onFill) { fill = mockyVisualMix(ground, c, 0.42); text = mockyVisualInkOn(fill, [ink]); mark = mockyVisualMark(mockyVisualMix(c, '#000000', 0.3), fill, ink, 3); }
+      else if (nd.tile && !nd.star) { fill = mockyVisualMix(ground, c, 0.34); text = mockyVisualInkOn(fill, [ink]); mark = mockyVisualMark(mockyVisualMix(c, '#000000', 0.35), fill, ink, 3); }
+      else if (nd.plate) { fill = paperHi; border = '1px solid ' + mockyVisualMix(ground, '#7a5a3c', 0.42); text = mockyVisualInkOn(fill, [ink]); mark = mockyVisualMark(accent, fill, ink, 3); }
+      else if (nd.pale) {
+        fill = mockyVisualMix(ground, c, 0.14);
+        border = '1px solid ' + mockyVisualMix(ground, c, 0.45);
+        text = mockyVisualInkOn(fill, [ink]); mark = mockyVisualMark(mockyVisualMix(c, '#000000', 0.2), fill, ink, 3);
+      } else if (nd.star || nd.solid || variant === 'solid') {
+        fill = deep;
+        text = mockyVisualInkOn(fill, [paperHi, '#ffffff', ink]);
+        mark = mockyVisualInkOn(fill, [mockyVisualMix(c, '#ffffff', 0.62), text], 3);
+      } else {
+        fill = mockyVisualMix(ground, c, nd.soft ? 0.1 : 0.2);
+        border = nd.borderless ? 'none' : '1px solid ' + mockyVisualMix(ground, c, 0.55);
+        text = mockyVisualInkOn(fill, [ink]);
+        mark = mockyVisualMark(mockyVisualMix(c, '#000000', 0.2), fill, ink, 3);
+      }
     } else if (look === 'illustrated' && !nd.plain && !(solid && (variant === 'solid' || nd.solid))) {
       // A pastel pane with a fine outline of its own colour; the star a deeper
       // pane with a firmer outline. A solid variant (and a solid part) stays the colour itself.
@@ -2583,9 +2804,217 @@ function Visual(props) {
   var children = [];
   if (lay.header.h) {
     children.push(e('div', { key: 'h', style: { position: 'absolute', left: 0, top: 0, width: W, textAlign: 'left' } },
-      lay.header.title ? e('div', { style: { fontSize: lay.header.T, lineHeight: 1.12, fontWeight: 800, fontFamily: headFace, color: ink, letterSpacing: '-0.01em', textShadow: look === 'neon' ? '0 0 ' + u * 0.8 + 'px ' + tone(0) : undefined } }, lay.header.title) : null,
+      lay.header.title ? e('div', { style: { fontSize: lay.header.T, lineHeight: 1.12, fontWeight: atlas ? atlasWeight : 800, fontFamily: headFace, color: ink, letterSpacing: '-0.01em', textShadow: look === 'neon' ? '0 0 ' + u * 0.8 + 'px ' + tone(0) : undefined } }, lay.header.title) : null,
       lay.header.subtitle ? e('div', { style: { fontSize: lay.header.S, lineHeight: 1.35, color: muted, marginTop: lay.header.title ? u * 0.5 : 0, maxWidth: W * 0.9 } }, lay.header.subtitle) : null));
     if (tl) children[children.length - 1] = withStyle(children[children.length - 1], anim('mocky-vz-in', MOCKY_VZ_NODE_MS, tl.header, rise));
+  }
+
+  /*
+   * The atlas's PLATES: a landscape under a road, a sea under a berg, a peak,
+   * a track, orbits. Decoration in the sense of G5 — painted under every
+   * connector and every box, never carrying a word — and drawn in the natural
+   * tints of an illustrated map rather than the palette: the palette marks
+   * the items, the plate is the place they stand in. Trees are placed where
+   * no box, marker or road is, by a seeded hand, so a capture and the preview
+   * plant the same forest.
+   */
+  var nat = function (c) { return mockyVisualLum(ground) > 0.45 ? c : mockyVisualMix(c, ground, 0.6); };
+  var sceneWater = atlas && lay.scene && lay.scene.kind === 'iceberg' ? nat('#adcdd2') : null;
+  var ATLAS_TREES = [
+    { bx: 205, by: 312, h: 58, parts: [['e', 205, 312, 24, 4, '#769480', 0.35], ['p', 'M204 312l1-29h3l1 29m-2-11-8-10m8 6 9-12', '#6f5a43', '#6f5a43', 1.5], ['p', 'M190 291c-9-2-12-10-7-16-2-7 3-13 10-14-1-8 7-14 14-12 8 0 13 5 13 11 7 1 11 7 8 13 6 8 0 17-8 17-5 5-12 6-18 2-5 3-9 1-12-1z', '#426b60'], ['p', 'M197 267c-3-6 1-12 8-13 6-2 11 3 11 8 5 0 9 5 8 9-4-3-8-3-12-1-7-5-12-3-15-3zM185 277c4-5 10-5 14-2-6 1-8 4-10 8z', '#7da188'], ['s', 'M206 306v-26m0 15-8-8m8 4 8-7', '#a6b399', 1.25]] },
+    { bx: 252, by: 325, h: 46, parts: [['e', 252, 325, 17, 3, '#769480', 0.35], ['p', 'M250 325l1-25h3l1 25z', '#6f5a43'], ['p', 'M253 280c-2 7-6 12-11 17l5-1c-2 5-7 10-11 13l6-1-6 6c8 3 19 4 31 0l-6-6 5 1c-5-4-9-10-11-14l4 1c-3-4-5-9-6-16z', '#577d65'], ['p', 'M252 287l-2 11-7 5 6-1-7 8 8-3 2 5z', '#8ba88c']] },
+    { bx: 515, by: 282, h: 75, parts: [['e', 515, 282, 25, 4, '#769480', 0.4], ['p', 'M513 282l1-36h4l1 36z', '#6f5a43'], ['p', 'M516 208c-3 11-9 19-15 25l6-1c-3 7-9 13-16 18l8-1c-3 6-8 11-13 15 15 5 37 5 56-1-6-3-12-9-15-14l8 2c-7-5-13-12-16-20l5 2c-4-7-6-15-8-25z', '#345e57'], ['p', 'M515 218c-2 9-6 15-11 20l7-2c-2 8-7 13-13 17l10-3-8 9 10-2 5 5z', '#719482'], ['s', 'M516 272v-32m0 15 6-7', '#9cb199', 1.3]] },
+    { bx: 570, by: 243, h: 58, parts: [['e', 570, 243, 22, 4, '#769480', 0.4], ['p', 'M568 243l1-32h3l2 32z', '#6f5a43'], ['p', 'M555 226c-5-2-9-7-6-13-3-6 0-13 6-15 0-7 7-12 13-11 7-4 16 1 17 8 7 1 10 8 7 13 6 6 3 14-3 17-3 5-11 6-16 4-6 3-12 1-18-3z', '#4d765d'], ['p', 'M555 206c-2-6 4-11 10-10 2-5 8-6 12-2 3 2 4 5 3 8-5-2-9-1-12 2-6-3-9-1-13 2z', '#91a883'], ['s', 'M571 235v-22m0 10-7-6m7 3 6-7', '#b3bd98', 1.3]] },
+  ];
+  function atlasTree(kind, x, gy, h, key) {
+    var t = ATLAS_TREES[kind % ATLAS_TREES.length], k = h / t.h;
+    return e('g', { key: key, transform: 'translate(' + (x - t.bx * k).toFixed(1) + ' ' + (gy - t.by * k).toFixed(1) + ') scale(' + k.toFixed(3) + ')' },
+      t.parts.map(function (q, j) {
+        if (q[0] === 'e') return e('ellipse', { key: j, cx: q[1], cy: q[2], rx: q[3], ry: q[4], fill: nat(q[5]), opacity: q[6] });
+        if (q[0] === 's') return e('path', { key: j, d: q[1], fill: 'none', stroke: nat(q[2]), strokeWidth: q[3], strokeLinecap: 'round' });
+        return e('path', { key: j, d: q[1], fill: nat(q[2]), stroke: q[3] ? nat(q[3]) : 'none', strokeWidth: q[4] || 0, strokeLinecap: 'round' });
+      }));
+  }
+  /* Where nothing must be covered: every box, marker and word, and the road. */
+  var sceneBlocks = lay.nodes.filter(function (nd) { return nd.kind !== 'disc' && nd.kind !== 'knob'; }).map(function (nd) { return { x: nd.x - u * 0.5, y: nd.y - u * 0.5, w: nd.w + u, h: nd.h + u }; });
+  var sceneRoad = [];
+  lay.links.forEach(function (l) { if ((l.asphalt || l.road || l.trail) && l.points) sceneRoad = sceneRoad.concat(l.points); });
+  function sceneClear(r, roadW) {
+    for (var q = 0; q < sceneBlocks.length; q++) if (mockyVisualOverlap(r, sceneBlocks[q], 0)) return false;
+    for (var p2 = 0; p2 < sceneRoad.length; p2++) {
+      var pt = sceneRoad[p2];
+      if (pt[0] > r.x - roadW && pt[0] < r.x + r.w + roadW && pt[1] > r.y - roadW && pt[1] < r.y + r.h + roadW) return false;
+    }
+    return true;
+  }
+  /* Trees along a line of ground y(x), from x0 to x1, at most "count". */
+  function plant(out, yAt, x0, x1, h, count, seed, roadW) {
+    var rnd = mockyVisualRand(seed), placed = 0, step = (x1 - x0) / Math.max(1, count * 2.2);
+    for (var tx = x0 + step * 0.5; tx < x1 && placed < count; tx += step * (0.7 + rnd() * 0.9)) {
+      var th = h * (0.75 + rnd() * 0.45), tw = th * 0.9, gy = yAt(tx) + th * 0.08;
+      var r = { x: tx - tw / 2, y: gy - th, w: tw, h: th };
+      if (r.x < lay.scene.x0 || r.x + r.w > lay.scene.x1) continue;
+      if (!sceneClear(r, roadW)) continue;
+      out.push(atlasTree(Math.floor(rnd() * 4), tx, gy, th, 't' + seed + '-' + placed));
+      placed++;
+    }
+  }
+  function smooth(pts) {
+    var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (var q = 1; q < pts.length - 1; q++) d += ' Q' + pts[q][0].toFixed(1) + ' ' + pts[q][1].toFixed(1) + ' ' + ((pts[q][0] + pts[q + 1][0]) / 2).toFixed(1) + ' ' + ((pts[q][1] + pts[q + 1][1]) / 2).toFixed(1);
+    var l2 = pts[pts.length - 1];
+    return d + ' L' + l2[0].toFixed(1) + ' ' + l2[1].toFixed(1);
+  }
+  /* A line of ground: a few slow waves, the same on every render. */
+  function groundLine(x0, x1, y0, amp, seed) {
+    var rnd = mockyVisualRand(seed), ph = rnd() * 6, ph2 = rnd() * 6, f1 = 1.6 + rnd(), f2 = 3.4 + rnd() * 2;
+    return function (x) { var t = (x - x0) / Math.max(1, x1 - x0); return y0 + amp * (Math.sin(t * f1 * Math.PI + ph) * 0.7 + Math.sin(t * f2 * Math.PI + ph2) * 0.3); };
+  }
+  function band(yAt, x0, x1, bottom, fill, key) {
+    var pts = [];
+    for (var x = x0; x <= x1 + 0.1; x += Math.max(6, (x1 - x0) / 60)) pts.push([x, yAt(x)]);
+    return e('path', { key: key, d: smooth(pts) + ' L' + x1.toFixed(1) + ' ' + bottom.toFixed(1) + ' L' + x0.toFixed(1) + ' ' + bottom.toFixed(1) + ' Z', fill: fill });
+  }
+  function contour(yAt, x0, x1, dy, key) {
+    var pts = [];
+    for (var x = x0; x <= x1 + 0.1; x += Math.max(6, (x1 - x0) / 60)) pts.push([x, yAt(x) + dy]);
+    return e('path', { key: key, d: smooth(pts), fill: 'none', stroke: nat('#7f9b83'), strokeOpacity: 0.5, strokeWidth: 1 });
+  }
+  /* A free spot for the sun, among a few a painter would choose. */
+  function sunAt(cands, r) {
+    for (var q = 0; q < cands.length; q++) { var c0 = cands[q]; if (sceneClear({ x: c0[0] - r, y: c0[1] - r, w: 2 * r, h: 2 * r }, 0)) return c0; }
+    return null;
+  }
+  function atlasScene() {
+    var sc = lay.scene, out = [];
+    if (!sc) return out;
+    if (sc.kind === 'land') {
+      sc.x0 = sc.x; sc.x1 = sc.x + sc.w;
+      var X0 = sc.x, X1 = sc.x + sc.w, B = sc.y + sc.h, rw = u * 2.4;
+      var sun = sunAt([[X0 + sc.w * 0.72, sc.y + sc.h * 0.16], [X0 + sc.w * 0.88, sc.y + sc.h * 0.12], [X0 + sc.w * 0.1, sc.y + sc.h * 0.14], [X0 + sc.w * 0.5, sc.y + sc.h * 0.1]], Math.min(u * 2.4, sc.h * 0.08));
+      if (sun) out.push(e('circle', { key: 'sun', cx: sun[0], cy: sun[1], r: Math.min(u * 2.4, sc.h * 0.08), fill: nat('#efd1a2') }));
+      // A far range, its facets in shade and two caps of snow.
+      var rng = mockyVisualRand(7), peaks = [], nP = 7;
+      for (var pk = 0; pk <= nP; pk++) peaks.push([X0 + sc.w * pk / nP + (pk && pk < nP ? (rng() - 0.5) * sc.w * 0.06 : 0), sc.y + sc.h * (pk % 2 ? 0.5 : 0.3 + rng() * 0.1)]);
+      var rangeD = 'M' + X0 + ' ' + (sc.y + sc.h * 0.52) + peaks.map(function (p) { return ' L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + ' L' + X1 + ' ' + B + ' L' + X0 + ' ' + B + ' Z';
+      out.push(e('path', { key: 'rng', d: rangeD, fill: nat('#e1e6d9') }));
+      for (var pf = 0; pf < nP; pf += 2) {
+        var P = peaks[pf], Q = peaks[pf + 1];
+        if (!Q) break;
+        out.push(e('path', { key: 'rf' + pf, d: 'M' + P[0].toFixed(1) + ' ' + P[1].toFixed(1) + ' L' + Q[0].toFixed(1) + ' ' + Q[1].toFixed(1) + ' L' + (P[0] + (Q[0] - P[0]) * 0.2).toFixed(1) + ' ' + Q[1].toFixed(1) + ' Z', fill: nat('#c3d1c8') }));
+        if (pf % 4 === 0) {
+          var sw = (Q[0] - P[0]) * 0.26, sh = (Q[1] - P[1]) * 0.26;
+          out.push(e('path', { key: 'rs' + pf, d: 'M' + P[0].toFixed(1) + ' ' + P[1].toFixed(1) + ' l' + sw.toFixed(1) + ' ' + sh.toFixed(1) + ' l' + (-sw * 0.6).toFixed(1) + ' ' + (-sh * 0.3).toFixed(1) + ' l' + (-sw * 0.5).toFixed(1) + ' ' + (sh * 0.4).toFixed(1) + ' l' + (-sw * 0.5).toFixed(1) + ' ' + (-sh * 0.5).toFixed(1) + ' Z', fill: nat('#f5f5e8') }));
+        }
+      }
+      var h1 = groundLine(X0, X1, sc.y + sc.h * 0.6, sc.h * 0.05, 11), h2 = groundLine(X0, X1, sc.y + sc.h * 0.8, sc.h * 0.04, 23);
+      out.push(band(h1, X0, X1, B, nat('#cdddc9'), 'h1'));
+      out.push(band(h2, X0, X1, B, nat('#b9ceb8'), 'h2'));
+      for (var cl = 1; cl <= 3; cl++) out.push(contour(h2, X0, X1, sc.h * 0.035 * cl, 'c' + cl));
+      plant(out, h1, X0, X1, u * 3.4, Math.round(sc.w / (u * 16)), 31, rw);
+      plant(out, h2, X0, X1, u * 4.6, Math.round(sc.w / (u * 14)), 47, rw);
+    } else if (sc.kind === 'peak') {
+      sc.x0 = sc.x - sc.w * 0.02; sc.x1 = sc.x + sc.w * 1.02;
+      var pts = sc.pts, Pk = sc.peak, Bs = sc.base, Fm = [Pk[0] + sc.w * 0.06, Bs];
+      var sunR = Math.min(u * 2.2, sc.bh * 0.07), sun2 = sunAt([[sc.x + sc.w * 0.86, sc.by + sc.bh * 0.16], [sc.x + sc.w * 0.14, sc.by + sc.bh * 0.2], [sc.x + sc.w * 0.95, sc.by + sc.bh * 0.34]], sunR * 1.3);
+      if (sun2) out.push(e('circle', { key: 'sun', cx: sun2[0], cy: sun2[1], r: sunR, fill: nat('#efd1a2') }));
+      // A paler range behind, inside the peak's own width.
+      out.push(e('path', { key: 'back', d: 'M' + sc.x.toFixed(1) + ' ' + Bs + ' L' + (sc.x + sc.w * 0.2).toFixed(1) + ' ' + (Bs - sc.bh * 0.6).toFixed(1) + ' L' + (sc.x + sc.w * 0.36).toFixed(1) + ' ' + (Bs - sc.bh * 0.44).toFixed(1) + ' L' + (sc.x + sc.w * 0.8).toFixed(1) + ' ' + (Bs - sc.bh * 0.7).toFixed(1) + ' L' + (sc.x + sc.w).toFixed(1) + ' ' + (Bs - sc.bh * 0.38).toFixed(1) + ' L' + (sc.x + sc.w).toFixed(1) + ' ' + Bs + ' Z', fill: nat('#e1e6d9') }));
+      out.push(e('path', { key: 'backs', d: 'M' + (sc.x + sc.w * 0.8).toFixed(1) + ' ' + (Bs - sc.bh * 0.7).toFixed(1) + ' L' + (sc.x + sc.w).toFixed(1) + ' ' + (Bs - sc.bh * 0.38).toFixed(1) + ' L' + (sc.x + sc.w).toFixed(1) + ' ' + Bs + ' L' + (sc.x + sc.w * 0.86).toFixed(1) + ' ' + Bs + ' Z', fill: nat('#d3dccf') }));
+      // The peak: a face in the light, a face in shade, the ridge between.
+      var face = [pts[0], pts[1], pts[2], Pk, Fm], shade = [Pk, pts[4], pts[5], pts[6], Fm];
+      out.push(e('path', { key: 'lit', d: mockyVisualPath(face) + ' Z', fill: nat('#dbe1d8') }));
+      out.push(e('path', { key: 'knoll', d: mockyVisualPath([pts[1], pts[2], [pts[2][0] + sc.w * 0.08, Bs - sc.bh * 0.08], [pts[1][0] + sc.w * 0.02, Bs]]) + ' Z', fill: nat('#c7d1c9') }));
+      out.push(e('path', { key: 'shd', d: mockyVisualPath(shade) + ' Z', fill: nat('#a1b4ae') }));
+      out.push(e('path', { key: 'shd2', d: mockyVisualPath([pts[4], pts[5], pts[6], [pts[5][0] - sc.w * 0.04, Bs]]) + ' Z', fill: nat('#8fa59f') }));
+      // Gullies down both faces, as an engraver hatches rock.
+      var gl = [];
+      [[0.34, 0.08], [0.55, -0.05], [0.72, 0.1]].forEach(function (g, j) {
+        var a = [Pk[0] + (pts[2][0] - Pk[0]) * g[0], Pk[1] + (pts[2][1] - Pk[1]) * g[0]];
+        gl.push('M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' l' + (sc.w * (0.03 + g[1] * 0.2)).toFixed(1) + ' ' + (sc.bh * 0.14).toFixed(1));
+        var b2 = [Pk[0] + (pts[4][0] - Pk[0]) * g[0], Pk[1] + (pts[4][1] - Pk[1]) * g[0]];
+        gl.push('M' + b2[0].toFixed(1) + ' ' + b2[1].toFixed(1) + ' l' + (-sc.w * (0.04 + j * 0.01)).toFixed(1) + ' ' + (sc.bh * 0.16).toFixed(1));
+      });
+      out.push(e('path', { key: 'gl', d: gl.join(' '), fill: 'none', stroke: nat('#8fa39d'), strokeWidth: 1.2, strokeLinecap: 'round', strokeOpacity: 0.7 }));
+      out.push(e('path', { key: 'ridge', d: mockyVisualPath([Pk, [Pk[0] + sc.w * 0.02, Pk[1] + sc.bh * 0.3], [Fm[0] - sc.w * 0.01, Bs - sc.bh * 0.25]]), fill: 'none', stroke: nat('#8fa39d'), strokeWidth: 1.2, strokeOpacity: 0.6 }));
+      // Snow on the summit, its lower edge torn, in shade on the right.
+      var sL = [Pk[0] + (pts[2][0] - Pk[0]) * 0.38, Pk[1] + (pts[2][1] - Pk[1]) * 0.38], sR = [Pk[0] + (pts[4][0] - Pk[0]) * 0.48, Pk[1] + (pts[4][1] - Pk[1]) * 0.48];
+      var sM = function (t, dy) { return [sL[0] + (sR[0] - sL[0]) * t, sL[1] + (sR[1] - sL[1]) * t + dy]; };
+      var jag = [sR, sM(0.8, -u * 0.6), sM(0.62, u * 0.9), sM(0.42, -u * 0.4), sM(0.22, u * 0.8), sL];
+      out.push(e('path', { key: 'snow', d: mockyVisualPath([Pk].concat(jag)) + ' Z', fill: nat('#fbfdf6'), stroke: nat('#c9d6d6'), strokeWidth: 1 }));
+      out.push(e('path', { key: 'snows', d: mockyVisualPath([Pk, sR, sM(0.8, -u * 0.6), sM(0.62, u * 0.9), [Pk[0] + u * 0.4, Pk[1] + (sR[1] - Pk[1]) * 0.55]]) + ' Z', fill: nat('#dfe8e6') }));
+      // Foothills along the foot, and their trees.
+      var f1 = groundLine(sc.x, sc.x + sc.w, Bs - sc.bh * 0.12, sc.bh * 0.03, 5), f2 = groundLine(sc.x, sc.x + sc.w, Bs - sc.bh * 0.04, sc.bh * 0.02, 9);
+      out.push(band(f1, sc.x, sc.x + sc.w, Bs, nat('#cdddc9'), 'f1'));
+      out.push(band(f2, sc.x, sc.x + sc.w, Bs, nat('#b9ceb8'), 'f2'));
+      plant(out, f1, sc.x, sc.x + sc.w, u * 3, Math.max(3, Math.round(sc.w / (u * 8))), 61, u * 0.6);
+      plant(out, f2, sc.x, sc.x + sc.w, u * 3.8, Math.max(2, Math.round(sc.w / (u * 10))), 67, u * 0.6);
+      // Two birds over the left slope.
+      var bd = [sc.x + sc.w * 0.18, sc.by + sc.bh * 0.22], bs2 = u * 0.55;
+      if (sceneClear({ x: bd[0] - bs2 * 2, y: bd[1] - bs2 * 2, w: bs2 * 6, h: bs2 * 4 }, 0)) out.push(e('path', { key: 'birds', d: 'M' + bd[0] + ' ' + bd[1] + ' q' + bs2 + ' ' + -bs2 + ' ' + 2 * bs2 + ' 0 q' + bs2 + ' ' + -bs2 + ' ' + 2 * bs2 + ' 0 M' + (bd[0] + bs2 * 2.6) + ' ' + (bd[1] - bs2 * 1.6) + ' q' + bs2 * 0.7 + ' ' + -bs2 * 0.7 + ' ' + bs2 * 1.4 + ' 0 q' + bs2 * 0.7 + ' ' + -bs2 * 0.7 + ' ' + bs2 * 1.4 + ' 0', fill: 'none', stroke: mockyVisualMix(ink, ground, 0.45), strokeWidth: 1.3, strokeLinecap: 'round' }));
+    } else if (sc.kind === 'iceberg') {
+      // The sea in three depths, a few strokes of swell, then the berg cut
+      // in facets — light on the left, deep on the right — and the waterline.
+      var Xs = sc.bx, Xe = sc.bx + sc.bw, Wt = sc.water, Bt = sc.bottom, Dp = Bt - Wt;
+      var wv = function (y0, a, seed) { return groundLine(Xs, Xe, y0, a, seed); };
+      out.push(band(function () { return Wt; }, Xs, Xe, Bt, nat('#c7dfe0'), 'w1'));
+      out.push(band(wv(Wt + Dp * 0.6, Dp * 0.03, 3), Xs, Xe, Bt, nat('#b7d4d8'), 'w2'));
+      out.push(band(wv(Wt + Dp * 0.86, Dp * 0.02, 8), Xs, Xe, Bt, nat('#adcdd2'), 'w3'));
+      var sw2 = [];
+      [[0.02, 0.18, 0.15], [0.01, 0.26, 0.13], [0.78, 0.93, 0.2], [0.8, 0.9, 0.95]].forEach(function (q) { var y = Wt + Dp * q[2] * (q[2] < 0.5 ? 1 : 1), x0 = Xs + sc.bw * q[0], x1 = Xs + sc.bw * q[1]; sw2.push('M' + x0.toFixed(1) + ' ' + y.toFixed(1) + ' q' + ((x1 - x0) / 2).toFixed(1) + ' ' + (-u * 0.5).toFixed(1) + ' ' + (x1 - x0).toFixed(1) + ' 0'); });
+      out.push(e('path', { key: 'swell', d: sw2.join(' '), fill: 'none', stroke: nat('#648f9d'), strokeOpacity: 0.45, strokeWidth: 1 }));
+      var top = sc.top, X = function (fx) { return sc.x + (fx - 82) / 210 * sc.w; }, Y = function (fy) { return fy <= 114 ? Wt - (114 - fy) / 93 * (Wt - top) : Wt + (fy - 114) / 220 * Dp * 0.94; };
+      var poly = function (arr, fill, stroke, key) { return e('path', { key: key, d: 'M' + arr.map(function (p) { return X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' L') + ' Z', fill: nat(fill), stroke: stroke ? nat(stroke) : 'none', strokeWidth: stroke ? 1 : 0, strokeLinejoin: 'round' }); };
+      out.push(poly([[82, 114], [124, 88], [188, 21], [225, 46], [264, 107], [292, 114]], '#e1edeb', '#789ba7', 'tip'));
+      out.push(poly([[124, 88], [188, 21], [173, 114], [92, 114]], '#fbfdf6', null, 'tipl'));
+      out.push(poly([[188, 21], [205, 77], [225, 46], [264, 107], [227, 114], [173, 114]], '#b7d1d9', null, 'tips'));
+      out.push(poly([[82, 114], [292, 114], [269, 204], [218, 294], [181, 334], [124, 277], [102, 216]], '#427c94', '#31556d', 'mass'));
+      out.push(poly([[82, 114], [173, 114], [203, 202], [181, 334], [124, 277], [102, 216]], '#75a7b7', null, 'm1'));
+      out.push(poly([[173, 114], [228, 114], [244, 195], [203, 202]], '#6496ac', null, 'm2'));
+      out.push(poly([[244, 195], [292, 114], [269, 204], [218, 294], [181, 334]], '#366981', null, 'm3'));
+      out.push(poly([[102, 216], [151, 232], [181, 334], [124, 277]], '#8ab6c0', null, 'm4'));
+      var wl = wv(Wt, u * 0.18, 2);
+      var wpts = [];
+      for (var wx2 = Xs; wx2 <= Xe + 0.1; wx2 += sc.bw / 40) wpts.push([wx2, wl(wx2)]);
+      out.push(e('path', { key: 'wl', d: smooth(wpts), fill: 'none', stroke: nat('#386d83'), strokeWidth: 2 }));
+      out.push(e('path', { key: 'wl2', d: smooth(wpts.map(function (p) { return [p[0], p[1] + u * 0.4]; })), fill: 'none', stroke: paperHi, strokeOpacity: 0.7, strokeWidth: 1.5 }));
+    } else if (sc.kind === 'orbit') {
+      out.push(e('ellipse', { key: 'halo', cx: sc.cx, cy: sc.cy, rx: sc.r * 2.08, ry: sc.r * 1.86, fill: nat('#e9eee3'), opacity: 0.8 }));
+      out.push(e('circle', { key: 'o1', cx: sc.cx, cy: sc.cy, r: sc.r * 1.52, fill: 'none', stroke: nat('#899f9f'), strokeDasharray: '2 5' }));
+      out.push(e('circle', { key: 'o2', cx: sc.cx, cy: sc.cy, r: sc.r * 1.78, fill: 'none', stroke: nat('#9caaa0'), strokeDasharray: '1 6' }));
+      var cr = [], cs = u * 0.6;
+      [[0, -2.15], [0, 2.15], [-3.2, -0.1], [3.2, 0.1]].forEach(function (q) {
+        var x = sc.cx + q[0] * sc.r, y = sc.cy + q[1] * sc.r;
+        if (sceneClear({ x: x - cs, y: y - cs, w: cs * 2, h: cs * 2 }, 0) && x > 0 && x < W && y > lay.header.h && y < H) cr.push('M' + (x - cs).toFixed(1) + ' ' + y.toFixed(1) + 'h' + (2 * cs).toFixed(1) + 'M' + x.toFixed(1) + ' ' + (y - cs).toFixed(1) + 'v' + (2 * cs).toFixed(1));
+      });
+      if (cr.length) out.push(e('path', { key: 'cross', d: cr.join(''), fill: 'none', stroke: accent, strokeOpacity: 0.6 }));
+    } else if (sc.kind === 'track') {
+      out.push(e('ellipse', { key: 'tr', cx: sc.cx, cy: sc.cy, rx: sc.rx, ry: sc.ry, fill: 'none', stroke: nat('#dae5d8'), strokeWidth: Math.max(8, u * 1.3) }));
+      out.push(e('ellipse', { key: 'td', cx: sc.cx, cy: sc.cy, rx: sc.rx, ry: sc.ry, fill: 'none', stroke: nat('#a5b3a2'), strokeDasharray: '3 6' }));
+    } else if (sc.kind === 'contours') {
+      // The lines of a relief map, in the two free corners.
+      out.push(e('path', { key: 'ct', transform: 'translate(' + sc.x + ' ' + sc.y + ') scale(' + (sc.w / 640).toFixed(4) + ' ' + (sc.h / 350).toFixed(4) + ')', d: 'M187 0c74 34 24 84 102 109s165-30 215 1 69 30 136 22M220 0c68 27 27 78 87 93s151-24 195 6 84 26 138 18M192 350c39-33 88-48 156-42s104 17 166 0 75-65 126-69M226 350c48-29 86-36 142-31s89 14 154-1 83-58 118-63', fill: 'none', stroke: nat('#a9b69e'), strokeOpacity: 0.56, vectorEffect: 'non-scaling-stroke' }));
+    } else if (sc.kind === 'meadow') {
+      out.push(e('path', { key: 'md', transform: 'translate(' + sc.x + ' ' + sc.y + ') scale(' + (sc.w / 640).toFixed(4) + ' ' + (sc.h / 350).toFixed(4) + ')', d: 'M0 320C82 285 147 342 216 316S336 325 414 309 563 317 640 280V350H0Z', fill: nat('#e8e9d8') }));
+    } else if (sc.kind === 'marks') {
+      // A printer's registration marks around the sheet.
+      var m = u * 1.2, L = u * 1.4, mk = [];
+      [[sc.x - m, sc.y - m, 1, 1], [sc.x + sc.w + m, sc.y - m, -1, 1], [sc.x - m, sc.y + sc.h + m, 1, -1], [sc.x + sc.w + m, sc.y + sc.h + m, -1, -1]].forEach(function (q) {
+        mk.push('M' + (q[0] + q[2] * L).toFixed(1) + ' ' + q[1].toFixed(1) + 'H' + q[0].toFixed(1) + 'V' + (q[1] + q[3] * L).toFixed(1));
+      });
+      var rr = u * 0.75;
+      [[sc.x - u * 3.4, sc.y + sc.h * 0.14], [sc.x + sc.w + u * 3.4, sc.y + sc.h * 0.86]].forEach(function (q) {
+        if (q[0] - rr * 1.6 < 0 || q[0] + rr * 1.6 > W) return;
+        mk.push('M' + (q[0] - rr * 1.6).toFixed(1) + ' ' + q[1].toFixed(1) + 'h' + (rr * 3.2).toFixed(1) + 'M' + q[0].toFixed(1) + ' ' + (q[1] - rr * 1.6).toFixed(1) + 'v' + (rr * 3.2).toFixed(1));
+        out.push(e('circle', { key: 'rc' + q[0], cx: q[0], cy: q[1], r: rr, fill: 'none', stroke: nat('#cfccbc') }));
+      });
+      out.push(e('path', { key: 'mk', d: mk.join(''), fill: 'none', stroke: nat('#cfccbc') }));
+    }
+    return out;
+  }
+  if (atlas && lay.scene) {
+    var plate = atlasScene();
+    if (plate.length) children.push(e('svg', { key: 'plate', width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', 'data-mocky-visual-plate': lay.scene.kind, style: { position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' } }, plate));
   }
 
   // Connectors first, so every box is painted over them.
@@ -2596,7 +3025,7 @@ function Visual(props) {
    * export turns a box into a shape and an <svg> into a picture, so drawn here
    * a line stays a line in PowerPoint. Curves, and the tip of an arrow, stay SVG.
    */
-  var drawn = lay.links.filter(function (l) { return l.points && l.points.length > 1; });
+  var drawn = lay.links.filter(function (l) { return l.points && l.points.length > 1 && !l.over; });
   var straightOf = function (l) {
     var a0 = l.points[0], a1 = l.points[l.points.length - 1];
     var flatY = l.points.every(function (p) { return Math.abs(p[1] - a0[1]) < 0.5; });
@@ -2605,11 +3034,17 @@ function Visual(props) {
   };
   var linkCol = function (l) {
     if (l.soft) return mockyVisualMix(ground, tone(l.tone != null ? l.tone : 0), 0.18);
+    if (atlas) {
+      if (l.accent) return accent;
+      if (l.stem || l.trail) return mockyVisualMix(ground, '#6e4434', 0.8);
+      if (l.tone != null) return mockyVisualMark(tone(l.tone), ground, ink, 3);
+      return mockyVisualMix(ink, ground, l.faint ? 0.62 : 0.42);
+    }
     if (look === 'neon') return light(tone(l.tone != null ? l.tone : 0), l.faint ? 0.1 : 0.3);
     if (look === 'brutal' && !l.faint && l.tone == null) return mockyVisualInkOn(ground, ['#0a0a0a', '#ffffff']);
     return l.tone != null ? mockyVisualMark(tone(l.tone), ground, ink, 3) : l.faint ? mockyVisualMix(line, ground, 0.55) : line;
   };
-  var linkW = function (l) { if (l.w) return l.w; return (l.road ? stroke * 2.6 : l.thick ? stroke * 1.6 : l.faint ? Math.max(1, stroke * 0.7) : stroke) * (look === 'brutal' && !l.faint ? 1.6 : 1); };
+  var linkW = function (l) { if (l.w) return l.w; if (atlas) return Math.max(1.25, stroke * (l.road ? 2.6 : l.thick ? 1.1 : l.faint ? 0.6 : 0.78)); return (l.road ? stroke * 2.6 : l.thick ? stroke * 1.6 : l.faint ? Math.max(1, stroke * 0.7) : stroke) * (look === 'brutal' && !l.faint ? 1.6 : 1); };
   drawn.forEach(function (l, i) {
     var st = straightOf(l);
     // A dashed line (a chart's reference) stays SVG: a dash is not a shape. So
@@ -2636,10 +3071,20 @@ function Visual(props) {
     children.push(e('div', { key: 'sl' + i, 'aria-hidden': 'true', style: lineStyle }));
   });
   children.push(e('svg', { key: 'links', width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', style: { position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none', filter: look === 'neon' ? 'drop-shadow(0 0 ' + u * 0.4 + 'px ' + tone(0) + ')' : undefined } },
-    e('defs', null, e('marker', { id: marker, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, e('path', { d: 'M0 0 L10 5 L0 10 z', fill: line }))),
+    e('defs', null, e('marker', { id: marker, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, e('path', { d: 'M0 0 L10 5 L0 10 z', fill: atlas ? accent : line }))),
     drawn.map(function (l, i) {
       var drew = (function () {
       var col = linkCol(l), sw = linkW(l);
+      if (atlas && l.trail) return e('path', { key: i, d: mockyVisualPath(l.points), fill: 'none', stroke: col, strokeWidth: Math.max(1.5, stroke * 0.9), strokeDasharray: (u * 0.55).toFixed(1) + ' ' + (u * 0.45).toFixed(1), strokeLinecap: 'round', strokeLinejoin: 'round' });
+      if (atlas && (l.asphalt || l.road)) {
+        // A country road: an earth verge, a pale surface, a dashed line down
+        // its middle, as a map draws one.
+        var arw = l.width || stroke * 6, apd = mockyVisualPath(l.points);
+        return e('g', { key: i },
+          e('path', { d: apd, fill: 'none', stroke: mockyVisualMix(ground, '#7a5a3c', 0.62), strokeWidth: arw, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+          e('path', { d: apd, fill: 'none', stroke: mockyVisualLum(ground) > 0.45 ? mockyVisualMix(ground, '#fffaf0', 0.7) : mockyVisualMix(ground, '#ffffff', 0.18), strokeWidth: arw * 0.84, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+          e('path', { d: apd, fill: 'none', stroke: mockyVisualMix(ground, '#8a4f35', 0.72), strokeWidth: Math.max(1.2, arw * 0.06), strokeDasharray: (arw * 0.2).toFixed(1) + ' ' + (arw * 0.24).toFixed(1), strokeLinecap: 'round' }));
+      }
       if (l.asphalt || (l.road && (look === 'raised' || look === 'block'))) {
         // Asphalt with a dashed centre line: the roadmap as a road. Under neon
         // the road glows in the first colour instead.
@@ -2659,6 +3104,13 @@ function Visual(props) {
         // A band of colour along the points (a trend arrow), with its own edge
         // in shadow under it and, illustrated, a highlight along its top.
         var rbc = tone(l.tone != null ? l.tone : 0), rbw = l.ribbon, rbd = mockyVisualPath(l.points);
+        if (atlas) {
+          var rba = mockyVisualMix(ground, rbc, 0.62);
+          return e('g', { key: i },
+            e('path', { d: rbd, fill: 'none', stroke: mockyVisualMix(rbc, '#000000', 0.25), strokeWidth: rbw, strokeLinejoin: 'round', transform: 'translate(0 ' + (rbw * 0.2).toFixed(1) + ')' }),
+            e('path', { d: rbd, fill: 'none', stroke: rba, strokeWidth: rbw, strokeLinejoin: 'round' }),
+            e('path', { d: rbd, fill: 'none', stroke: paperHi, strokeOpacity: 0.7, strokeWidth: Math.max(1, rbw * 0.06), strokeDasharray: (rbw * 0.5).toFixed(1) + ' ' + (rbw * 0.4).toFixed(1), strokeLinejoin: 'round' }));
+        }
         return e('g', { key: i },
           e('path', { d: rbd, fill: 'none', stroke: dark(rbc, 0.3), strokeWidth: rbw, strokeLinejoin: 'round', transform: 'translate(0 ' + (rbw * 0.32).toFixed(1) + ')' }),
           e('path', { d: rbd, fill: 'none', stroke: rbc, strokeWidth: rbw, strokeLinejoin: 'round' }),
@@ -2671,10 +3123,20 @@ function Visual(props) {
         var sc = l.paint === 'ground' ? (mockyVisualLum(ground) > 0.4 ? '#ffffff' : light(ground, 0.06)) : tone(l.tone != null ? l.tone : 0), sid = id + '-strong' + i;
         var sFill = sc;
         if (look === 'illustrated') sFill = 'url(#' + sid + ')';
+        if (atlas) {
+          // A printed shape: the muted colour, cut from its neighbours by a
+          // line of paper, no light and no relief.
+          return e('path', { key: i, d: mockyVisualPath(l.points) + ' Z', fill: l.paint === 'ground' ? paperHi : l.deepFill ? deep : mockyVisualMix(ground, sc, 0.42), stroke: paperHi, strokeWidth: Math.max(2, u * 0.22), strokeLinejoin: 'round' });
+        }
         return e('g', { key: i },
           l.lift ? e('path', { d: mockyVisualPath(l.points) + ' Z', fill: dark(sc, 0.3), transform: 'translate(0 ' + l.lift.toFixed(1) + ')' }) : null,
           look === 'illustrated' ? e('defs', null, e('linearGradient', { id: sid, x1: 0, y1: 0, x2: 0, y2: 1 }, e('stop', { offset: '0%', stopColor: l.paint ? sc : light(sc, 0.22) }), e('stop', { offset: '100%', stopColor: l.paint ? mockyVisualMix(sc, ink, 0.04) : sc }))) : null,
           e('path', { d: mockyVisualPath(l.points) + ' Z', fill: sFill, stroke: l.paint ? mockyVisualMix(ground, ink, 0.12) : 'none', strokeWidth: 1.25, strokeLinejoin: 'round', style: l.paint && look === 'illustrated' ? { filter: 'drop-shadow(0 ' + (u * 0.25).toFixed(1) + 'px ' + (u * 0.6).toFixed(1) + 'px rgba(15,23,42,0.18))' } : undefined }));
+      }
+      if (l.fill && atlas) {
+        var afc = l.tone != null ? tone(l.tone) : ink;
+        var afill = l.snow ? paperHi : l.ice ? mockyVisualMix(ground, afc, 0.3) : l.deep ? mockyVisualMix(ground, afc, 0.26) : l.back ? mockyVisualMix(ground, afc, 0.12) : l.shade ? mockyVisualMix(ground, afc, 0.42) : mockyVisualMix(ground, afc, l.alpha != null ? l.alpha : 0.24);
+        return e('path', { key: i, d: mockyVisualPath(l.points) + ' Z', fill: afill, stroke: l.nostroke ? 'none' : mockyVisualMix(ground, afc, 0.55), strokeWidth: 1, strokeLinejoin: 'round' });
       }
       if (l.fill && look === 'illustrated') {
         // A shape lit from above: a gradient of its colour, deeper at the foot,
@@ -2706,13 +3168,20 @@ function Visual(props) {
       if (drew.type === 'path' && !l.fill && !l.dash && !straightOf(l)) return React.cloneElement(drew, { pathLength: 1, strokeDasharray: '1 1', style: anim('mocky-vz-draw', MOCKY_VZ_LINK_MS, at) });
       return straightOf(l) ? withStyle(drew, anim('mocky-vz-fade', 240, at + MOCKY_VZ_LINK_MS * 0.8)) : withStyle(drew, anim('mocky-vz-fade', MOCKY_VZ_LINK_MS, at));
     })));
+  var lateLabels = [];
   lay.links.forEach(function (l, i) {
     if (!l.label || !l.points || l.points.length < 2) return;
-    var mid = l.points[Math.floor(l.points.length / 2)];
+    var mid = l.labelAt || l.points[Math.floor(l.points.length / 2)];
     var fs = Math.max(11, u * 1.05);
     var lst = { position: 'absolute', left: mid[0], top: mid[1], transform: 'translate(-50%, -50%)', fontSize: fs, lineHeight: 1.2, padding: '1px ' + (fs * 0.4) + 'px', background: ground, color: muted, whiteSpace: 'nowrap', borderRadius: fs };
+    if (atlas) {
+      // A chip on the line: a refusal in the accent, the rest in the ink.
+      var neg = /^(non|no|nope|nein|jamais|never)\\b/i.test(l.label.trim());
+      Object.assign(lst, { background: paperHi, padding: (fs * 0.15).toFixed(1) + 'px ' + (fs * 0.75).toFixed(1) + 'px', border: '1px solid ' + mockyVisualMix(ground, neg ? accent : ink, 0.55), color: neg ? accent : mockyVisualMark(mockyVisualMix(tone(2), '#000000', 0.35), paperHi, ink, 4.5), fontWeight: 700 });
+    }
     if (tl) Object.assign(lst, anim('mocky-vz-fade', MOCKY_VZ_NODE_MS, tl.links[i] + MOCKY_VZ_LINK_MS * 0.5));
-    children.push(e('div', { key: 'll' + i, style: lst }, l.label));
+    // On a plate a chip is laid over the boxes it touches, after them.
+    (atlas ? lateLabels : children).push(e('div', { key: 'll' + i, style: lst }, l.label));
   });
 
   var nodesAt = children.length;
@@ -2744,7 +3213,7 @@ function Visual(props) {
       else if (hand) dl = { bg: look === 'sketch' ? mockyVisualMix(ground, c, 0.35) : 'transparent', color: look === 'sketch' ? mockyVisualInkOn(mockyVisualMix(ground, c, 0.35), [ink, ground]) : ink, hand: true };
       if (dl) dc = dl.color;
       var content = nd.t.icon ? iconOf(nd.t.icon, nd.w * 0.5, dc) : null;
-      if (nd.pin && (nd.alwaysPin || look === 'raised' || look === 'block')) {
+      if (nd.pin && look !== 'atlas' && (nd.alwaysPin || look === 'raised' || look === 'block')) {
         // A map pin standing on the road, its tip on the milestone.
         var pinS = nd.w * 1.25, pcx = nd.x + nd.w / 2, pcy = nd.y + nd.h / 2;
         children.push(e('div', { key: key, 'aria-hidden': 'true', style: { position: 'absolute', left: pcx - pinS / 2, top: pcy - pinS * 1.45, width: pinS, height: pinS, borderRadius: '50% 50% 50% 0', transform: 'rotate(-45deg)', background: look === 'block' ? sphere(c) : c, boxShadow: '0 ' + u * 0.3 + 'px ' + u * 0.6 + 'px rgba(0,0,0,0.25)' } }));
@@ -2767,7 +3236,15 @@ function Visual(props) {
         if (nd.t.icon) content = iconOf(nd.t.icon, nd.w * 0.5, dc);
       }
       if (dl) { dotBg = dl.bg; dotBorder = dl.border; dotShadow = dl.shadow; }
-      if (nd.inverse) {
+      if (atlas) {
+        // A surveyor's marker: a paper disc, the number in the accent ringed in
+        // it; an icon in the item's deepened colour, ringed in its own.
+        dotBg = paperHi;
+        dotShadow = undefined;
+        if (nd.t.icon) { dotBorder = Math.max(1.25, nd.w * 0.05).toFixed(1) + 'px solid ' + mockyVisualMix(ground, c, 0.6); dc = mockyVisualMark(mockyVisualMix(c, '#000000', 0.25), paperHi, ink, 3); content = iconOf(nd.t.icon, nd.w * 0.52, dc); }
+        else { dotBorder = Math.max(1.75, nd.w * 0.09).toFixed(1) + 'px solid ' + accent; dc = accent; }
+      }
+      if (nd.inverse && !atlas) {
         // A token set ON a shape of its colour: the ground's colour, the icon in the item's.
         dotBg = mockyVisualLum(ground) > 0.4 ? '#ffffff' : ground;
         dc = mockyVisualMark(c, dotBg, ink, 3);
@@ -2776,7 +3253,7 @@ function Visual(props) {
         dotShadow = '0 ' + (nd.w * 0.06).toFixed(1) + 'px ' + (nd.w * 0.2).toFixed(1) + 'px rgba(15,23,42,0.22)';
       }
       if (dl && dl.hand) children.push(mockyHand(nd.x, nd.y, nd.w, nd.h, true, look === 'chalk' ? c : mockyVisualMark(dark(c, 0.25), ground, ink, 3), key + 'hd', i));
-      children.push(e('div', { key: key, style: Object.assign(base, { borderRadius: '50%', background: dotBg, color: dc, border: dotBorder, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: nd.w * 0.42, lineHeight: 1, boxShadow: dotShadow, textShadow: look === 'neon' ? '0 0 ' + u * 0.5 + 'px ' + c : undefined }) }, content || nd.t.num || null));
+      children.push(e('div', { key: key, style: Object.assign(base, { borderRadius: '50%', background: dotBg, color: dc, border: dotBorder, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: atlas ? 700 : 800, fontSize: nd.w * (atlas ? 0.48 : 0.42), lineHeight: 1, boxShadow: dotShadow, textShadow: look === 'neon' ? '0 0 ' + u * 0.5 + 'px ' + c : undefined }) }, content || nd.t.num || null));
       return;
     }
     if (nd.kind === 'disc') {
@@ -2794,7 +3271,30 @@ function Visual(props) {
         discStyle.opacity = nd.alpha ? (variant === 'solid' ? 0.45 : 0.3) : 1;
         if (!nd.alpha) discStyle.boxShadow = '0 ' + (u * 0.3).toFixed(1) + 'px ' + (u * 1.1).toFixed(1) + 'px ' + rgba(c, 0.14);
       }
+      if (atlas) {
+        if (nd.alpha && !nd.ramp) {
+          // Sets that overlap, printed in two inks: each a wash with a firm rim.
+          discStyle.background = mockyVisualMix(ground, c, 0.5);
+          discStyle.opacity = 0.55;
+          discStyle.border = '1.5px solid ' + mockyVisualMix(ground, c, 0.75);
+          if (mockyVisualLum(ground) > 0.45) discStyle.mixBlendMode = 'multiply';
+        } else {
+          // Rings of ONE ink deepening towards the core, the core the deep
+          // colour, each ring traced inside with a dotted line of paper.
+          var rn = Math.max(1, lay.doc.items.length), rk = Math.max(0, Math.min(rn - 1, nd.tone));
+          var rt = rn > 1 ? 1 - rk / (rn - 1) : 1;
+          var rh = tone(nd.rampTone || 0), rcore = nd.rampTone ? mockyVisualMix(rh, '#0c1a24', 0.45) : deep;
+          discStyle.background = rk === 0 ? rcore : mockyVisualMix(ground, rh, 0.1 + 0.46 * rt * rt);
+          discStyle.opacity = 1;
+          discStyle.border = '1px solid ' + (rk === 0 ? mockyVisualMix(rcore, '#000000', 0.2) : mockyVisualMix(ground, rh, 0.24 + 0.46 * rt));
+          discStyle.boxShadow = undefined;
+        }
+      }
       children.push(e('div', { key: key, style: Object.assign(base, discStyle) }));
+      if (atlas && !(nd.alpha && !nd.ramp) && nd.w > u * 5) {
+        var gi = Math.min(u * 0.75, nd.w * 0.06);
+        children.push(e('div', { key: key + 'g', 'aria-hidden': 'true', style: { position: 'absolute', left: nd.x + gi, top: nd.y + gi, width: nd.w - 2 * gi, height: nd.h - 2 * gi, boxSizing: 'border-box', borderRadius: '50%', border: '1px dashed ' + (nd.tone === 0 ? rgba(paperHi, 0.55) : rgba(paperHi, 0.9)), pointerEvents: 'none' } }));
+      }
       return;
     }
     if (nd.kind === 'gauge') {
@@ -2821,6 +3321,7 @@ function Visual(props) {
         kStyle.background = kt >= 0.7 || mockyVisualLum(kp.text) >= 0.4 ? kp.fill : mockyVisualMix(kp.fill, '#ffffff', 0.6 * (1 - kt / 0.7));
         kStyle.border = 'none';
       }
+      if (atlas) { kStyle.border = 'none'; kStyle.background = kp.fill === 'transparent' ? ground : kp.fill; }
       children.push(e('div', { key: key, 'aria-hidden': 'true', style: Object.assign(base, kStyle) }));
       return;
     }
@@ -2883,6 +3384,10 @@ function Visual(props) {
     var showDetail = fit ? fit.detail : false;
     var pnt = nd.kind === 'text' ? { fill: 'transparent', border: 'none', text: mockyVisualInkOn(ground, [ink]), mark: mockyVisualMark(c, ground, ink, 3), sub: muted } : paint(nd);
     if (nd.kind === 'text' && mockyVisualContrast(pnt.sub, ground) < 4.5) pnt.sub = pnt.text;
+    if (atlas && nd.under === 'water' && sceneWater) {
+      var wt = mockyVisualInkOn(sceneWater, [ink]), ws = mockyVisualMix(wt, sceneWater, 0.2);
+      pnt = { fill: 'transparent', border: 'none', text: wt, mark: mockyVisualMark(c, sceneWater, ink, 3), sub: mockyVisualContrast(ws, sceneWater) >= 4.5 ? ws : wt };
+    }
     var runsOut = [];
     var align = nd.align === 'left' ? 'flex-start' : nd.align === 'right' ? 'flex-end' : 'center';
     /* The illustrated look's badge: the icon in a lit disc of the item's colour,
@@ -2899,8 +3404,8 @@ function Visual(props) {
       if (bIc) badge = e('div', { key: 'b', 'aria-hidden': 'true', 'data-mocky-visual-badge': '', style: { flex: 'none', boxSizing: 'border-box', width: bS, height: bS, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: onOwn ? (mockyVisualLum(ground) > 0.4 ? '#ffffff' : ground) : 'linear-gradient(150deg, ' + light(c, 0.28) + ', ' + c + ' 72%)', border: Math.max(1.5, bS * 0.06).toFixed(1) + 'px solid ' + (mockyVisualLum(ground) > 0.4 ? '#ffffff' : light(ground, 0.15)), boxShadow: '0 ' + (bS * 0.1).toFixed(1) + 'px ' + (bS * 0.28).toFixed(1) + 'px ' + rgba(c, 0.35), marginBottom: nd.iconBadge ? s.L * 0.35 : 0 } }, bIc);
       if (badge && nd.iconBadge) runsOut.push(badge);
     }
-    if (nd.t.icon && !badge) { var ic = iconOf(nd.t.icon, s.L * 1.15, pnt.mark); if (ic) runsOut.push(e('div', { key: 'i', style: { marginBottom: s.L * 0.3 } }, ic)); }
-    if (nd.t.value && !nd.inline) runsOut.push(e('div', { key: 'v', style: { fontSize: s.V, lineHeight: 1.08, fontWeight: 800, fontFamily: headFace, color: pnt.mark, letterSpacing: '-0.02em' } }, nd.t.value));
+    if (nd.t.icon && !badge) { var ic = iconOf(nd.t.icon, s.L * (atlas ? 1.35 : 1.15), pnt.mark); if (ic) runsOut.push(e('div', { key: 'i', style: { marginBottom: s.L * 0.3 } }, ic)); }
+    if (nd.t.value && !nd.inline) runsOut.push(e('div', { key: 'v', style: { fontSize: s.V, lineHeight: 1.08, fontWeight: atlas ? atlasWeight : 800, fontFamily: headFace, color: pnt.mark, letterSpacing: '-0.02em' } }, nd.t.value));
     if (nd.t.label) {
       // The star's own words are text, so measured at 4.5:1 rather than as a mark.
       var starInk = nd.starText ? mockyVisualMark(c, pnt.fill === 'transparent' ? ground : pnt.fill, ink, 4.5) : null;
@@ -2908,6 +3413,7 @@ function Visual(props) {
       if (nd.colorWord) starInk = mockyVisualMark(c, ground, ink, 4.5);
       // Illustrated: a title in its item's colour, deepened until it reads at 4.5:1.
       if (!starInk && look === 'illustrated' && pnt.fill !== c && (nd.g === 'card' || nd.g === 'band' || nd.g === 'centre' || nd.g === 'vlabel' || nd.g === 'head')) starInk = mockyVisualMark(mockyVisualMix(c, '#000000', 0.15), pnt.fill === 'transparent' ? ground : pnt.fill, ink, 4.5);
+      if (atlas && nd.t.kicker && !starInk) starInk = mockyVisualMark(accent, pnt.fill === 'transparent' ? ground : pnt.fill, ink, 4.5);
       var labelColor = starInk || (nd.t.kicker ? pnt.mark : pnt.text);
       if (nd.inline) {
         runsOut.push(e('div', { key: 'l', style: { fontSize: s.L, lineHeight: 1.25, color: starInk || pnt.text } },
@@ -2917,7 +3423,7 @@ function Visual(props) {
         // An annotation: lighter than any label, in italics, measured like a detail.
         runsOut.push(e('div', { key: 'l', 'data-mocky-visual-note': '', style: { fontSize: s.L, lineHeight: 1.3, fontWeight: 500, fontStyle: 'italic', color: pnt.sub } }, nd.t.label));
       } else {
-        runsOut.push(e('div', { key: 'l', style: { fontSize: s.L, lineHeight: 1.2, fontWeight: starInk ? 800 : nd.g === 'axis' || nd.g === 'barlabel' || nd.g === 'row' ? 600 : 700, fontFamily: nd.g === 'axis' || nd.g === 'barlabel' || nd.g === 'row' ? undefined : headFace, color: nd.g === 'axis' ? muted : labelColor, marginTop: runsOut.length ? s.L * 0.35 : 0 } },
+        runsOut.push(e('div', { key: 'l', style: { fontSize: s.L, lineHeight: 1.2, fontWeight: atlas && !nd.colorWord ? (nd.g === 'axis' || nd.g === 'barlabel' || nd.g === 'row' ? 600 : atlasWeight) : starInk ? 800 : nd.g === 'axis' || nd.g === 'barlabel' || nd.g === 'row' ? 600 : 700, fontFamily: nd.g === 'axis' || nd.g === 'barlabel' || nd.g === 'row' ? undefined : headFace, color: nd.g === 'axis' ? muted : labelColor, marginTop: runsOut.length ? s.L * 0.35 : 0 } },
           nd.t.mark ? e('span', { style: { fontWeight: 800, color: pnt.mark, marginRight: s.L * 0.45 } }, nd.t.mark) : null, nd.t.label));
       }
     }
@@ -2985,6 +3491,15 @@ function Visual(props) {
         style.borderRadius = Math.min(u * 0.2, radius(nd));
       }
     }
+    if (atlas && face && nd.kind !== 'text') {
+      // Print has no shadow. A deep pane carries a second hairline inside its
+      // edge, as an atlas frames its key.
+      style.boxShadow = nd.ring ? style.boxShadow : undefined;
+      if (face === deep && Math.min(nd.w, nd.h) > u * 3) {
+        style.outline = '1px solid ' + rgba(paperHi, 0.42);
+        style.outlineOffset = (-Math.min(u * 0.55, Math.min(nd.w, nd.h) * 0.09)).toFixed(1) + 'px';
+      }
+    }
     // The looks that redraw a box's edge rather than its face.
     var handBox = false;
     if (nd.kind !== 'text' && !nd.plain && !nd.vertical && !nd.onFill) {
@@ -3028,6 +3543,12 @@ function Visual(props) {
         e('div', { style: { transform: 'rotate(-90deg)', whiteSpace: 'nowrap', fontSize: s.L, fontWeight: 600, color: muted } }, nd.t.label)));
       return;
     }
+    if (atlas && nd.plate) {
+      // The card shrinks to its words inside the band the layout gave it.
+      var plateSt = { background: style.background, border: style.border, borderRadius: Math.min(u * 0.7, 10), padding: (s.L * 0.45).toFixed(1) + 'px ' + (s.L * 0.9).toFixed(1) + 'px', display: 'flex', flexDirection: 'column', alignItems: align, maxWidth: '100%', boxSizing: 'border-box' };
+      style.background = 'transparent'; style.border = 'none'; style.padding = 0; style.outline = undefined;
+      runsOut = [e('div', { key: 'pl', style: plateSt }, runsOut)];
+    }
     if (badge && nd.iconSide) {
       // The badge beside the words, on the side the box is read from.
       runsOut = [e('div', { key: 'row', style: { display: 'flex', flexDirection: nd.align === 'right' ? 'row-reverse' : 'row', alignItems: 'center', gap: s.L * 0.7, width: '100%', justifyContent: nd.align === 'left' || nd.align === 'right' ? 'flex-start' : 'center' } },
@@ -3036,6 +3557,24 @@ function Visual(props) {
     children.push(e('div', { key: key, style: style }, runsOut));
     if (handBox) children.push(mockyHand(nd.x, nd.y, nd.w, nd.h, false, look === 'chalk' ? c : mockyVisualMark(dark(c, 0.25), ground, ink, 3), key + 'hd', i));
     if (nd.neonStreaks) children.push.apply(children, nd.neonStreaks);
+  }
+
+  if (atlas) {
+    children.push.apply(children, lateLabels);
+    // Leaders laid OVER the rings they start in, and the dots that end them.
+    var ov = [];
+    lay.links.forEach(function (l, k) {
+      if (!l.points || l.points.length < 2) return;
+      if (l.over) ov.push(e('path', { key: 'op' + k, d: mockyVisualPath(l.points), fill: 'none', stroke: mockyVisualMix(ink, ground, 0.35), strokeWidth: 1.3, strokeLinejoin: 'round', strokeLinecap: 'round' }));
+      var dr = Math.max(3, u * 0.34);
+      [l.dotStart ? l.points[0] : null, l.dotEnd ? l.points[l.points.length - 1] : null].forEach(function (pt, j) {
+        if (pt) ov.push(e('circle', { key: 'od' + k + '-' + j, cx: pt[0], cy: pt[1], r: dr, fill: accent, stroke: paperHi, strokeWidth: 1.4 }));
+      });
+    });
+    if (ov.length) {
+      var ovEl = e('svg', { key: 'over', width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', style: { position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' } }, ov);
+      children.push(tl ? withStyle(ovEl, anim('mocky-vz-fade', MOCKY_VZ_NODE_MS, timing.total * 0.8)) : ovEl);
+    }
   }
 
   if (lay.footer) {
@@ -3116,6 +3655,8 @@ function Visual(props) {
     // (a spread shadow moves nothing), with a blueprint's grid on it.
     style: Object.assign({ position: 'relative', width: p.width ? p.width : '100%', height: p.height ? p.height : '100%', minHeight: size[2] ? H : undefined, color: ink, overflow: 'visible' },
       imposed ? { backgroundColor: ground, backgroundImage: imposed.grid ? mockyVisualPattern('grid', imposed.grid, 0.14, Math.max(12, u * 1.6)) : undefined, boxShadow: '0 0 0 ' + (u * 1.4).toFixed(1) + 'px ' + ground, borderRadius: (u * 0.3).toFixed(1) + 'px' } : null,
+      // The atlas's paper, a little past the drawing.
+      atlas && mockyVisualLum(ground) > 0.45 ? { backgroundColor: ground, boxShadow: '0 0 0 ' + (u * 1.4).toFixed(1) + 'px ' + ground, borderRadius: (u * 0.5).toFixed(1) + 'px' } : null,
       p.style || {}),
     'data-mocky-visual-look': look !== 'flat' ? look : undefined,
   }, children);

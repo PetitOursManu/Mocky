@@ -1,5 +1,5 @@
 var PALETTE = ['#2647A7', '#F04624', '#28945B', '#E0A800'];
-var state = { look: 'illustrated', variant: 'soft', motion: 'none', iconStyle: 'duotone', star: 'on', comp: '0', decor: 'on' };
+var state = { look: 'atlas', variant: 'soft', motion: 'none', iconStyle: 'duotone', star: 'on', comp: '0', decor: 'on' };
 /* The star, its notes, a reference line and a title that concludes (STARS,
    scripts/visual-gallery/stars.json), laid over the samples when "Vedette" is on. */
 function sampleFor(fam) {
