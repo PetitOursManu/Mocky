@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { isOfferedFamily, visualLayoutsFor, VISUAL_FAMILIES, VISUAL_OFFERED, VISUAL_LOOKS, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
+import { isOfferedFamily, visualLayoutsFor, VISUAL_FAMILIES, VISUAL_OFFERED, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
 import { themeDocumentFormats } from '../lib/screenThemes'
 import type { PageFormatId } from '../lib/pageFormats'
 import { changeScreenVisual, dropVisualDecor, findScreenVisuals, setVisualEmphasis, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
@@ -283,17 +283,6 @@ export default function ScreenVisualDialog({
               </div>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-body-sm text-ink-muted">{t('visuals.look')}</span>
-              {VISUAL_LOOKS.map((look: VisualLook) => {
-                const on = (v.look ?? 'flat') === look
-                return (
-                  <Button key={look} variant="ghost" active={on} size="sm" aria-pressed={on} onClick={() => !on && void apply(v.index, { look })}>
-                    {t(`visuals.look.${look}`)}
-                  </Button>
-                )
-              })}
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className="text-body-sm text-ink-muted">{t('visuals.variant')}</span>
               {VISUAL_VARIANTS.map((variant: VisualVariant) => {
                 const on = (v.variant ?? 'soft') === variant

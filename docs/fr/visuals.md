@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 9ef941904d19
+source_hash: f415cacd6cfe
 ---
 
 # Visuels
@@ -320,59 +320,47 @@ les pointes de flèche et l’anneau sortent en images.
 
 :::why
 Un schéma pour une marque ludique, une diapositive sombre et un rapport sobre ne
-doivent pas se ressembler. La famille dit la structure ; les couleurs et le rendu
-disent le ton, et ils en sont séparés, donc aucun des deux ne coûte rien au
-contenu.
+doivent pas se ressembler. La famille dit la structure ; les couleurs disent le
+ton, et elles en sont séparées, donc aucune ne coûte rien au contenu. Le rendu
+est un seul, dessiné en détail, plutôt que quinze dessinés à peine.
 :::
 
 Les couleurs sont celles du projet, ou celles que nomme votre demande (« en bleu
 et orange », « sur fond sombre ») : la génération les passe au visuel, et chaque
 texte est ensuite mesuré contre sa surface et reste lisible.
 
-Le **rendu** se choisit de la même façon, d’après la demande et la direction du
-projet, et se change dans **Visuel…** → **Rendu** sans frais :
+Chaque visuel est dessiné en **planche d’atlas** : un papier chaud, vos couleurs
+adoucies, les libellés en serif, une couleur profonde pour ce autour de quoi
+tourne le schéma, un accent chaud pour les numéros et les repères. Quatorze
+autres rendus (plat, relief, 3D, verre, dégradé, néon, éditorial, croquis,
+brutal, riso, blueprint, papier découpé, tableau noir, illustré) ont été retirés
+le 30/11/2026 : un visuel qui en nomme encore un est dessiné en planche d’atlas,
+sa famille, ses mots et ses couleurs inchangés.
 
-| Rendu | Ce qu’il dessine |
+Chaque famille a une planche sous elle, et rien n’y porte un mot :
+
+| Famille | Sa planche |
 |---|---|
-| Atlas | Une planche d’atlas imprimée : un papier chaud, vos couleurs adoucies, les libellés en serif, une couleur profonde pour ce autour de quoi tourne le schéma, et les familles qui sont un lieu dessinées comme tel — une route entre collines et arbres, un iceberg dans sa mer, un sommet et sa neige, une piste, des orbites — par défaut pour un nouveau visuel |
-| Illustré | Des panneaux pastel au contour fin de leur couleur, chaque icône dans une pastille éclairée à côté de ses mots, les titres dans la couleur de leur élément, une lumière et une ombre douces ; montagnes, icebergs et anneaux en dégradés |
-| Plat | Des cases simples — sobre, sans lumière : l’allure d’un visuel fait avant le 30/11/2026 qui n’en nomme aucun |
-| Relief | Des cases posées sur une tranche, comme des touches |
-| 3D | De la fausse 3D en CSS : des cases avec une face du dessus et une face de côté, des colonnes en cylindres, des pastilles en sphères, une feuille de route en vraie route avec des épingles |
-| Verre | Du glassmorphism : des panneaux translucides éclairés par leurs bords, le fond flouté au travers, un halo doux de la couleur |
-| Dégradé | Des dégradés doux, toujours dans le sens qui épargne la couleur du texte |
-| Néon | Une enseigne lumineuse : contours et mots qui brillent en couleurs saturées, liaisons en tubes de lumière — sur fond sombre |
-| Éditorial | Pas de cases : un filet au-dessus de chaque élément, seul l’élément en vedette est rempli — une page de magazine, un rapport annuel |
-| Croquis | Dessiné à la main : contours au crayon qui tremblent, remplissages hachurés, liaisons tracées à la main — le même dessin à chaque affichage |
-| Brutal | Contours noirs épais, ombres pleines décalées, aplats francs |
-| Riso | Une impression risographie : encres en aplat sur une trame de points, la deuxième encre légèrement décalée |
-| Blueprint | Traits blancs sur une grille bleue, détails en chasse fixe — il apporte son propre fond bleu |
-| Papier découpé | Des feuilles empilées un peu de travers, avec des ombres douces |
-| Tableau noir | De la craie sur une ardoise : contours tracés à la main en craie pastel — il apporte son propre fond sombre |
+| Route sinueuse, lacets, chevrons, losanges, flèche de tendance | Un paysage : une chaîne au loin et sa neige, des collines, des arbres, le soleil ; les mots tiennent sur des cartons de papier |
+| Montagne | Un sommet éclairé d’un côté, sa neige, une chaîne derrière, des contreforts et des arbres, des oiseaux |
+| Iceberg | Un iceberg à facettes dans une mer en trois profondeurs |
+| Pyramide | Des dunes à son pied, les lignes du vent, le soleil |
+| Moyeu, anneau, roue, cible, spirale, radar | Des orbites et un halo pâle autour de ce qui est rond |
+| Cycle | Une piste usée autour de son titre |
+| Logigramme, équation, Venn, tuiles, positionnement, nuage de mots et les familles rondes | Le mobilier d’une carte : un cadre au bord gradué, une rose des vents, une échelle, des courbes de niveau dans les coins libres |
 
-**Blueprint** et **Tableau noir** peignent leur propre fond un peu au-delà du
-cadre du visuel, et règlent chaque mot pour lui, quelle que soit la page autour.
-Chaque mot de chaque rendu est mesuré contre ce sur quoi il est peint — les
-hachures d’un croquis, la trame d’un riso — et gardé à 4,5:1.
+La planche est un décor au sens de la règle sur le décor : dessinée dans les
+teintes d’une carte illustrée plutôt que dans votre palette, sous chaque case,
+et les traits qui pourraient passer derrière un mot sont coupés autour de lui.
+Les mots posés sur la mer sont mesurés sur la mer. Dans PowerPoint, la planche
+est une image sous les cases, qui restent modifiables.
 
-Un rendu ne déplace rien : les cases gardent leur place et leur texte, qui reste
-à plat, lisible et modifiable dans PowerPoint. Les faces de la 3D et le verre y
-sortent en images.
-
-**Atlas** est écrit sur chaque nouveau visuel qui ne nomme aucun rendu (le
-rendu plus franc du Créatif l’emporte sur lui). C’est le seul rendu qui remet en
-page certaines familles, parce qu’une planche est une composition : les légendes
-d’un iceberg, d’un oignon ou d’une cible quittent les cases pour la marge,
-chacune avec un trait de rappel parti d’un point à sa propre profondeur ; les
-mots d’une route tiennent sur des cartons de papier plantés sur un piquet ; les
-parties d’un moyeu deviennent des pastilles dans les coins. Ses paysages, ses
-mers et ses sommets sont un décor sous le schéma, dessinés dans les teintes d’une
-carte illustrée plutôt que dans votre palette, et ne portent jamais un mot : les
-mots posés sur la mer sont mesurés sur la mer. Dans PowerPoint, la planche est
-une image sous les cases.
-
-**Illustré** ne prend de place que pour ses pastilles : le texte d’une case est
-ajusté à côté de sa pastille, si bien qu’il ne déplace aucune case.
+Certaines familles sont remises en page pour la planche, parce qu’une planche
+est une composition : les légendes d’un iceberg, d’un oignon ou d’une cible
+quittent les cases pour la marge, chacune avec un trait de rappel parti d’un
+point à sa propre profondeur ; les mots d’une route tiennent sur des cartons
+plantés sur un piquet ; les parties d’un moyeu deviennent des pastilles dans les
+coins.
 
 Un visuel suit aussi les **angles** et la **police de titre** de votre
 direction : des cases et des barres à angles droits sous une direction qui dit
@@ -385,11 +373,8 @@ Dans un projet en **Créatif**, un schéma ne doit pas ressembler à un graphiqu
 de bureautique : la famille la plus expressive que le contenu permet (une route
 pour un plan, une montagne pour une ascension, un iceberg, une cible ou une
 pyramide pour des niveaux, un puzzle ou un Venn pour des parties) plutôt
-qu’une rangée de cases, un rendu qui n’est pas plat, des aplats de couleur francs
-et une vraie part de la page. Un schéma que la génération laisse quand même plat
-reçoit la **3D** de Mocky — ou le **Verre** sur fond sombre. La palette, les
-polices et les chiffres ne changent pas, et un rendu choisi ensuite dans
-**Visuel…** reste le vôtre.
+qu’une rangée de cases, des aplats de couleur francs et une vraie part de la
+page. La palette, les polices et les chiffres ne changent pas.
 
 ## Animation
 
@@ -410,7 +395,7 @@ coût :
 | Apparition | Quand le visuel arrive à l’écran, les cases entrent dans l’ordre du contenu et chaque liaison se trace depuis la case qu’elle quitte ; les barres poussent depuis leur base |
 | Flux | La même entrée, puis une courte impulsion court le long des liaisons, pour montrer le sens d’un processus, d’un cycle ou d’un logigramme |
 
-La génération la choisit comme le rendu, et seulement sur une page web : un
+La génération la choisit d’après la demande, et seulement sur une page web : un
 document, une publication ou une diapositive est imprimé ou exporté, il reste
 donc immobile. Une entrée dure environ une seconde et demie, quel que soit le
 nombre de cases.

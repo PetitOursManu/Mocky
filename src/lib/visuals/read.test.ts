@@ -127,47 +127,6 @@ describe('the direction, written on the visuals', () => {
   })
 })
 
-describe('Créatif, on the visuals', () => {
-  it('gives a bolder look to a visual with none, by the ground it sits on', async () => {
-    const light = await setVisualDirection(SCREEN, { creative: true })
-    expect(light).toContain('<Visual look="block"')
-    const dark = SCREEN.replace('<Visual', '<Visual ground="#0b0d12"')
-    expect(await setVisualDirection(dark, { creative: true })).toContain('look="glass"')
-  })
-
-  it('replaces the flat look, and leaves any other look alone', async () => {
-    const flat = SCREEN.replace('<Visual', '<Visual look="flat"')
-    const next = await setVisualDirection(flat, { creative: true })
-    expect(next).toContain('look="block"')
-    expect(next).not.toContain('look="flat"')
-    const neon = SCREEN.replace('<Visual', '<Visual look="neon"')
-    expect(await setVisualDirection(neon, { creative: true })).toBeNull()
-  })
-
-  it('changes nothing about the look in Normal mode', async () => {
-    expect(await setVisualDirection(SCREEN, { creative: false })).toBeNull()
-  })
-})
-
-describe('the default finish, on a new visual', () => {
-  it('is written on a visual that names no look, and on no other', async () => {
-    expect(await setVisualDirection(SCREEN, { finish: 'atlas' })).toContain('<Visual look="atlas"')
-    const neon = SCREEN.replace('<Visual', '<Visual look="neon"')
-    expect(await setVisualDirection(neon, { finish: 'atlas' })).toBeNull()
-    const flat = SCREEN.replace('<Visual', '<Visual look="flat"')
-    expect(await setVisualDirection(flat, { finish: 'atlas' })).toBeNull()
-  })
-
-  it('writes only a look Mocky draws', async () => {
-    expect(await setVisualDirection(SCREEN, { finish: 'watercolour' })).toBeNull()
-  })
-
-  it('gives way to Créatif, which asks for a bolder look', async () => {
-    const next = await setVisualDirection(SCREEN, { creative: true, finish: 'atlas' })
-    expect(next).toContain('look="block"')
-    expect(next).not.toContain('atlas')
-  })
-})
 
 describe('icons, written without a model', () => {
   const WITH_ICONS = SCREEN.replace('{ label: "Bénévoles", value: 38 }', '{ label: "Bénévoles", value: 38, icon: "Users" }')

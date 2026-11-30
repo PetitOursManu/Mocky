@@ -1592,11 +1592,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         const next = await setVisualDirection(result.code, {
           radius: dir.markdown ? readRadius(dir.markdown) : null,
           headingFont: dir.markdown ? parseDesignSpec(dir.markdown).typography.display : null,
-          // Créatif: a diagram left flat is given a bolder look.
-          creative,
           icons: true,
-          // Every new visual gets the atlas finish unless it names a look.
-          finish: 'atlas',
         })
         if (next) {
           result.code = next

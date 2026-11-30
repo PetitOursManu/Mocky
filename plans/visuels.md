@@ -30,9 +30,23 @@ d'appliquer le même niveau aux autres. Fait :
   (moyeu), jonction cerclée (convergence), pastilles oui/non (arbre) ;
 - moyeu, cycle, arbre de décision et convergence reviennent au catalogue (25).
 
-Reste : les autres familles ont le papier, la palette et la typographie mais pas
-encore de planche (spirale, chevrons, losanges, flèche de tendance, pyramide,
-équation, anneau, roue, Venn, tuiles, positionnement, radar, nuage, logigramme).
+Suite, le même jour : l'utilisateur garde **Atlas seul** et retire les quatorze
+autres rendus (plat, relief, 3D, verre, dégradé, néon, éditorial, croquis,
+brutal, riso, blueprint, papier découpé, tableau noir, illustré), code compris ;
+un `look` ancien est dessiné en atlas. La fenêtre « Visuel… » n'a plus de choix
+de rendu, `creativeLookFor` et le `finish` de `setVisualDirection` disparaissent.
+Les seize familles sans planche en reçoivent une, posée par le moteur de rendu :
+- paysage (chevrons, losanges, flèche de tendance), les mots sur des cartons ;
+- dunes et pyramides lointaines (pyramide) ;
+- orbites et halo (anneau, roue, cible, spirale, radar) ;
+- mobilier de carte (logigramme, équation, Venn, tuiles, positionnement, nuage
+  et les rondes) : cadre au bord gradué autour de la feuille, rose des vents sans
+  lettre, échelle, courbes de niveau masquées autour des mots ;
+- chaîne de montagnes : flancs à l'ombre, neige, chaîne lointaine, soleil, oiseaux.
+Les huit schémas de Codex gardent leur planche telle quelle.
+
+Reste : une vraie génération dans l'application, l'export PowerPoint des
+planches, et le bleu de la palette qui tourne au gris mauve une fois adouci.
 
 ## Plan du 29/11/2026 — le genre Napkin, sur un catalogue trié
 

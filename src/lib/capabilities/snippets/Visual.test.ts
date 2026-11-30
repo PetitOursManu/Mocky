@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { VisualSource } from './Visual'
-import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LAYOUTS, VISUAL_LOOKS, type VisualDoc, type VisualFamily } from '../../visuals/families'
+import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LAYOUTS, type VisualDoc, type VisualFamily } from '../../visuals/families'
 
 /**
  * `<Visual>` and its layout, run from the very string the preview prepends.
@@ -16,7 +16,7 @@ type Layout = { nodes: Node[]; links: { points: number[][] }[]; type: Record<str
 
 const lib = new Function(
   'React',
-  `${VisualSource}\nreturn { Visual: Visual, layout: mockyVisualLayout, timeline: mockyVisualTimeline, contrast: mockyVisualContrast, mark: mockyVisualMark, inkOn: mockyVisualInkOn, lines: mockyVisualLines, bounds: MOCKY_VISUAL_BOUNDS, families: MOCKY_VISUAL_FAMILIES };`,
+  `${VisualSource}\nreturn { Visual: Visual, layout: mockyVisualLayout, timeline: mockyVisualTimeline, contrast: mockyVisualContrast, mute: mockyVisualMute, mark: mockyVisualMark, inkOn: mockyVisualInkOn, lines: mockyVisualLines, bounds: MOCKY_VISUAL_BOUNDS, families: MOCKY_VISUAL_FAMILIES };`,
 )(React) as {
   Visual: React.FC<Record<string, unknown>>
   layout: (family: string, doc: unknown, W: number, H: number, opts?: Record<string, unknown>) => Layout
@@ -24,6 +24,7 @@ const lib = new Function(
   contrast: (a: string, b: string) => number
   mark: (c: string, bg: string, ink: string, floor: number) => string
   inkOn: (bg: string, prefs: string[], floor?: number) => string
+  mute: (c: string) => string
   lines: (text: string, size: number, width: number) => number
   bounds: unknown
   families: unknown
@@ -169,119 +170,56 @@ describe('<Visual> colour', () => {
   })
 })
 
-describe('<Visual> looks', () => {
+describe('<Visual> as an atlas plate', () => {
   const html = (props: Record<string, unknown>) => renderToStaticMarkup(React.createElement(lib.Visual, props))
-  const LOOKS = [...VISUAL_LOOKS]
 
-  it('renders every family in every look, with nothing undefined', () => {
+  it('renders every family on a light and a dark ground, with nothing undefined', () => {
     for (const family of VISUAL_FAMILIES) {
       const b = VISUAL_BOUNDS[family]
-      for (const look of LOOKS) {
-        const out = html({ family, look, doc: docFor(family, b.exact ? b.min : Math.min(b.max, 4)), colors: ['#0f766e', '#f59e0b'], ink: '#f8fafc', ground: '#0f172a', width: 1180, height: 620 })
-        expect(out, `${family}/${look}`).not.toMatch(/NaN|undefined|Infinity/)
+      for (const [ink, ground] of [['#111827', '#ffffff'], ['#f8fafc', '#0f172a']]) {
+        const out = html({ family, doc: docFor(family, b.exact ? b.min : Math.min(b.max, 4)), colors: ['#0f766e', '#f59e0b'], ink, ground, width: 1180, height: 620 })
+        expect(out, `${family} on ${ground}`).not.toMatch(/NaN|undefined|Infinity/)
       }
     }
   })
 
-  it('moves no box: a look only repaints the rectangles the layout gave', () => {
-    // Atlas is the one look that composes a plate, on the families that are a place.
-    const PLATES = new Set(['hub', 'cycle', 'converging', 'iceberg', 'onion', 'target', 'mountain', 'decision-tree', 'puzzle', 'winding-road', 'switchback'])
-    for (const family of ['steps', 'staircase', 'comparison-table', 'hub', 'columns'] as VisualFamily[]) {
-      const flat = lib.layout(family, docFor(family, 4), 1180, 620)
-      for (const look of LOOKS.filter((l) => l !== 'atlas' || !PLATES.has(family))) {
-        const other = (lib.layout as unknown as (f: string, d: unknown, w: number, h: number, o: unknown) => Layout)(family, docFor(family, 4), 1180, 620, { look })
-        expect(other.nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h]), `${family}/${look}`).toEqual(flat.nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h]))
-      }
-    }
+  it('draws the look an older screen names (flat, neon, sketch…) as the atlas', () => {
+    const at = (look?: string) => html({ family: 'steps', look, doc: docFor('steps', 3), colors: ['#0f766e', '#f59e0b'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620 }).replace(/mocky-visual-\d+/g, 'mocky-visual-N')
+    for (const look of ['flat', 'neon', 'sketch', 'illustrated', 'block']) expect(at(look), look).toBe(at())
   })
 
   it('draws the atlas plates: a land under a road, a sea under a berg, a peak, leaders ending on dots', () => {
-    const at = (family: VisualFamily) => html({ family, look: 'atlas', doc: docFor(family, 4), colors: ['#2647a7', '#f04624', '#28945b'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620 })
+    const at = (family: VisualFamily) => html({ family, doc: docFor(family, 4), colors: ['#2647a7', '#f04624', '#28945b'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620 })
     expect(at('winding-road')).toContain('data-mocky-visual-plate="land"')
     expect(at('iceberg')).toContain('data-mocky-visual-plate="iceberg"')
     expect(at('mountain')).toContain('data-mocky-visual-plate="peak"')
     expect(at('hub')).toContain('data-mocky-visual-plate="orbit"')
     // The caption leaders of an onion are laid over its rings and end on a dot.
     expect(at('onion')).toMatch(/<circle cx="[\d.]+" cy="[\d.]+" r="[\d.]+" fill="#[0-9a-f]{6}" stroke="#[0-9a-f]{6}" stroke-width="1.4"/)
-    // A family that is not a place keeps the rectangles and gets the paper and the serif.
-    expect(at('pyramid')).not.toContain('data-mocky-visual-plate')
+    // The families that are not a place get one too: dunes at a pyramid's foot,
+    // hills behind a row of arrows, orbits around a ring, a map's furniture.
+    expect(at('pyramid')).toContain('data-mocky-visual-plate="dunes"')
+    expect(at('chevrons')).toContain('data-mocky-visual-plate="land"')
+    expect(at('wheel')).toContain('data-mocky-visual-plate="orbit"')
+    expect(at('flow')).toContain('data-mocky-visual-plate="map"')
     expect(at('pyramid')).toContain('Georgia')
+    // Words on a landscape stand on paper cards.
+    expect(at('chevrons')).toMatch(/border:1px solid #[0-9a-f]{6};border-radius:[\d.]+px;padding/)
   })
 
-  it('draws the seven looks that change the line, not only the fill', () => {
-    const at = (look: string, family: VisualFamily = 'steps') => html({ family, look, doc: docFor(family, 3), colors: ['#0f766e', '#f59e0b'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620 })
-    // Drawn by hand: wobbling outlines and connectors, hatched fills — the same on every render.
-    expect(at('sketch')).toContain('data-mocky-visual-hand')
-    expect(at('sketch')).toContain('data:image/svg+xml')
-    const same = (s: string) => s.replace(/mocky-visual-\d+/g, 'mocky-visual-N')
-    expect(same(at('sketch'))).toBe(same(at('sketch')))
-    expect(at('chalk', 'cycle')).toContain('data-mocky-visual-hand')
-    // No box: a rule above the words.
-    expect(at('editorial')).toMatch(/border-top:[\d.]+px solid/)
-    // Thick edges and a hard shadow.
-    expect(at('brutal')).toMatch(/box-shadow:[\d.]+px [\d.]+px 0 #0a0a0a/)
-    // A halftone screen and a second ink off register.
-    expect(at('riso')).toMatch(/mix-blend-mode:multiply/)
-    // A sheet behind, askew.
-    expect(at('paper')).toContain('rotate(')
-  })
-
-  it('brings its own ground for a blueprint and a chalkboard, and sets the words for it', () => {
-    for (const [look, ground, ink] of [['blueprint', '#173e6b', '#f2f7ff'], ['chalk', '#2b3833', '#f4f0e6']]) {
-      const out = html({ family: 'steps', look, doc: docFor('steps', 3), colors: ['#0f766e'], ink: '#111827', ground: '#ffffff', width: 1180, height: 620 })
-      expect(out, look).toContain(`background-color:${ground}`)
-      expect(out, look).toContain(`color:${ink}`)
-      expect(out, look).not.toContain('color:#111827')
-    }
-  })
-
-  it('keeps every word of every new look above 4.5:1 on the box it is painted in', () => {
+  it('keeps every word above 4.5:1 on the box it is painted in', () => {
     // Read back from the markup: a box's flat background and the colour of the words in it.
     let seen = 0
-    for (const look of ['editorial', 'sketch', 'brutal', 'riso', 'blueprint', 'paper', 'chalk']) {
+    for (const family of ['card-grid', 'steps', 'tiles', 'pyramid'] as VisualFamily[]) {
       for (const [ink, ground] of [['#111827', '#ffffff'], ['#f8fafc', '#0f172a']]) {
-        const out = html({ family: 'card-grid', look, doc: docFor('card-grid', 3), colors: ['#0f766e', '#f59e0b', '#e11d48'], ink, ground, width: 1180, height: 620 })
+        const out = html({ family, doc: docFor(family, 3), colors: ['#0f766e', '#f59e0b', '#e11d48'], ink, ground, width: 1180, height: 620 })
         for (const m of out.matchAll(/background:(#[0-9a-f]{6});[^>]*color:(#[0-9a-f]{6})/g)) {
           seen++
-          expect(lib.contrast(m[2], m[1]), `${look} on ${ground}: ${m[2]} on ${m[1]}`).toBeGreaterThanOrEqual(4.5)
+          expect(lib.contrast(m[2], m[1]), `${family} on ${ground}: ${m[2]} on ${m[1]}`).toBeGreaterThanOrEqual(4.5)
         }
       }
     }
-    expect(seen).toBeGreaterThan(20)
-  })
-
-  it('draws the illustrated finish: badges beside the words, lit panes, filled shapes in gradients', async () => {
-    const { VISUAL_OFFERED } = await import('../../visuals/families')
-    ;(globalThis as any).window = { MockyPhosphor: { line: { ticket: '<path d="M10 10h20v20z"/>' } } }
-    const withIcons = (family: VisualFamily) => { const d = docFor(family, VISUAL_BOUNDS[family].exact ? VISUAL_BOUNDS[family].min : 4); return { ...d, items: d.items.map((it) => ({ ...it, icon: 'ticket' })) } }
-    const at = (family: VisualFamily, ground = '#ffffff', ink = '#111827') => html({ family, look: 'illustrated', iconStyle: 'line', doc: withIcons(family), colors: ['#2647a7', '#f04624', '#28945b'], ink, ground, width: 1180, height: 620 })
-    for (const family of ['onion', 'iceberg', 'target', 'pyramid', 'puzzle', 'spiral'] as VisualFamily[]) expect(at(family), family).toContain('data-mocky-visual-badge')
-    expect(at('mountain')).toMatch(/<linearGradient/)
-    expect(at('iceberg')).toMatch(/<linearGradient/)
-    expect(at('onion')).toMatch(/radial-gradient/)
-    // Every offered family, on a light and a dark ground, with nothing undefined.
-    for (const family of VISUAL_OFFERED) for (const [g, i] of [['#ffffff', '#111827'], ['#0f172a', '#f8fafc']]) expect(at(family, g, i), `${family} on ${g}`).not.toMatch(/NaN|undefined|Infinity/)
-    delete (globalThis as any).window
-  })
-
-  it('fits the words of an illustrated box beside its badge, at every frame', async () => {
-    const { VISUAL_OFFERED } = await import('../../visuals/families')
-    let seen = 0
-    for (const family of VISUAL_OFFERED) {
-      for (const [W, H] of FRAMES) {
-        const base = docFor(family, VISUAL_BOUNDS[family].exact ? VISUAL_BOUNDS[family].min : 4)
-        const doc = { ...base, items: base.items.map((it) => ({ ...it, icon: 'ticket' })) }
-        const lay = lib.layout(family, doc, W, H, { look: 'illustrated' })
-        const sided = lay.nodes.filter((n) => (n as Node & { iconSide?: boolean }).iconSide)
-        for (const n of sided) {
-          const fit = lay.type[n.g]
-          // The badge is never wider than a third of its box, or the words have no room.
-          expect(fit.s.L * 2.4, `${family} ${W}×${H} ${n.g}`).toBeLessThan(n.w / 3)
-          seen++
-        }
-      }
-    }
-    expect(seen).toBeGreaterThan(40)
+    expect(seen).toBeGreaterThan(10)
   })
 
   it('places every word of a cloud, the heavier never smaller, none over another', () => {
@@ -294,16 +232,6 @@ describe('<Visual> looks', () => {
       const size = (label: string) => lay.type[placed.find((nd) => nd.t.label === label)!.g].s.L
       expect(size('Ambiance')).toBeGreaterThanOrEqual(size('Retour'))
     }
-  })
-
-  it('draws 3D as faces, cylinders, spheres and a road with pins', () => {
-    expect(html({ family: 'steps', look: 'block', doc: docFor('steps', 3), width: 1180, height: 620 })).toMatch(/skewX\(-45deg\)/)
-    expect(html({ family: 'columns', look: 'block', doc: docFor('columns', 3), width: 1180, height: 620 })).toMatch(/border-radius:50%/)
-    expect(html({ family: 'steps', look: 'raised', doc: docFor('steps', 3), width: 1180, height: 620 })).toMatch(/radial-gradient/)
-    const road = html({ family: 'roadmap', look: 'block', doc: docFor('roadmap', 4), width: 1180, height: 620 })
-    expect(road).toMatch(/stroke-dasharray/)
-    expect(road).toMatch(/50% 50% 50% 0/)
-    expect(html({ family: 'card-grid', look: 'glass', doc: docFor('card-grid', 3), width: 1180, height: 620 })).toMatch(/backdrop-filter/)
   })
 })
 
@@ -389,14 +317,12 @@ describe('<Visual> motion', () => {
     for (const family of VISUAL_FAMILIES) {
       const b = VISUAL_BOUNDS[family]
       const doc = docFor(family, b.exact ? b.min : 4)
-      for (const look of ['flat', 'block', 'neon']) {
-        const still = html({ family, doc, look, ...base })
-        live()
-        const moving = html({ family, doc, look, motion: 'flow', ...base })
-        delete (globalThis as any).window
-        expect(moving, family).toContain('mocky-vz-')
-        expect(settled(moving), `${family} / ${look}`).toBe(settled(still))
-      }
+      const still = html({ family, doc, ...base })
+      live()
+      const moving = html({ family, doc, motion: 'flow', ...base })
+      delete (globalThis as any).window
+      expect(moving, family).toContain('mocky-vz-')
+      expect(settled(moving), family).toBe(settled(still))
     }
   })
 
@@ -547,12 +473,13 @@ describe('<Visual> star, notes and reference', () => {
     const doc = { title: 'Le public a presque quadruplé', items: [{ label: '2024', value: 1200 }, { label: '2025', value: 2800 }, { label: '2026', value: 4500, emphasis: true }] }
     const out = html({ family: 'columns', doc, colors: ['#e11d48', '#2563eb', '#16a34a'], ink: '#111827', ground: '#ffffff' })
     const fills = [...out.matchAll(/background:(#[0-9a-f]{6})/g)].map((m) => m[1])
-    expect(fills).toContain('#e11d48')
-    expect(fills).not.toContain('#2563eb')
-    expect(fills).not.toContain('#16a34a')
+    // The palette is muted on the plate; the star keeps its own ink, the rest one grey.
+    expect(fills).toContain(lib.mute('#e11d48'))
+    expect(fills).not.toContain(lib.mute('#2563eb'))
+    expect(fills).not.toContain(lib.mute('#16a34a'))
     // Without a star, the chart is the one it always was.
     const plain = html({ family: 'columns', doc: { ...doc, items: doc.items.map(({ emphasis, ...it }) => it) }, colors: ['#e11d48', '#2563eb', '#16a34a'], ink: '#111827', ground: '#ffffff' })
-    expect(plain).toContain('#2563eb')
+    expect(plain).toContain(lib.mute('#2563eb'))
   })
 
   it('lays a note beside its item with a hairline, or in its box when there is no room', () => {
@@ -645,8 +572,8 @@ describe('<Visual> decor', () => {
     // Its ids renamed for this visual, its colours the visual's own.
     expect(out).toContain('id="mocky-visual-N-glow"')
     expect(out).toContain('url(#mocky-visual-N-glow)')
-    expect(out).toContain('stop-color="#e11d48"')
-    expect(out).toContain('stroke="#2563eb"')
+    expect(out).toContain(`stop-color="${lib.mute('#e11d48')}"`)
+    expect(out).toContain(`stroke="${lib.mute('#2563eb')}"`)
   })
 
   it('draws nothing it refuses, and no decor draws the visual it always drew', () => {

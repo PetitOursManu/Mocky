@@ -1249,19 +1249,19 @@ remembers its block by DIGEST (`Screen.illustrates`), never by position.
 — no model, because the layout measures its box. Straight connectors are thin
 HTML boxes (shapes in the .pptx); only curves and arrow tips are SVG. MCP:
 `create_visual` (writer) and `list_visual_families` (in `READ_TOOLS`), the
-families mirrored in `server/mcp/visual-families.js`. `look` (`VISUAL_LOOKS`:
-flat, raised, block, glass, gradient, neon, and since lot 4 editorial, sketch,
-brutal, riso, blueprint, paper, chalk — the last two paint their OWN ground and
-measure every word against it) is a RENDERING: it repaints the rectangles the layout
-gave and never moves one (a test holds that), except the room a roadmap's pins
-need; a box in relief gives its `depth` to its edge and the text is fitted in
-the face that is left. The ONE exception is `atlas`, the default since
-2026-11-30 (`setVisualDirection`'s `finish`): a printed plate, so it lays the
-families that are a place out again (`atl` in the layout, `scene` → the plate
-drawn under everything, `over` leaders and dots drawn after the boxes) and
-mutes the palette; the test lists those families. The plate's tints are a
-map's, not the palette's, and carry no word — words on the sea are measured on
-the sea (`under: 'water'`).
+families mirrored in `server/mcp/visual-families.js`. There is ONE rendering
+since 2026-11-30, the atlas plate (`VISUAL_LOOKS = ['atlas']`): the fourteen
+others were removed at the user's request (one finish drawn in detail rather
+than many drawn thinly), and a `look` an older screen names is drawn as the
+atlas — the attribute is read by nothing. A plate is a composition, so the
+layout lays the families that are a place out again (`atl`, always true; `scene`
+→ the plate drawn under everything; `over` leaders and dots drawn after the
+boxes) and mutes the palette. Every OTHER family gets a plate in the renderer
+(`PLATE_LAND`, `PLATE_ROUND`, `PLATE_MAP`: a landscape, dunes, orbits, a map's
+neat line, compass rose, scale bar and relief), clipped to the sheet and masked
+around every word; words set straight on a landscape become paper cards
+(`plate`). The plate's tints are a map's, not the palette's, and carry no word —
+words on the sea are measured on the sea (`under: 'water'`).
 
 A visual follows its PAGE and its DIRECTION without the model's help: inside a
 `<Doc>` it reads the format from `MockyDocContext` and never sets type under
@@ -1271,8 +1271,7 @@ and `runNewScreen` writes the direction's `radius` and `headingFont` on every
 diagram of rounded boxes under `rounded-none`, details at 9 px on paper, and the
 flyer's own slogans drawn again — `VISUAL_ASKED_SECTION` now says the facts ARE
 the diagram's content and a diagram never repeats the page. In Créatif the model also
-gets `VISUAL_CREATIVE_SECTION`, and a `<Visual>` it left flat is given
-`creativeLookFor` (block, glass on a dark ground) by the same write.
+gets `VISUAL_CREATIVE_SECTION` (an expressive family, a decor, room).
 
 `motion` (`reveal`, `flow`) is the one movement a visual has, for a web page:
 an entrance in the order of the content (`mockyVisualTimeline`, pure), then for

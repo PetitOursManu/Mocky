@@ -13,7 +13,7 @@
  * visual says: the dialog still switches the family, the number check stays
  * silent. Never a guess.
  */
-import { creativeLookFor, isVisualFamily, isVisualLayout, isVisualLook, isVisualMotion, isVisualVariant, type VisualDoc, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from './families'
+import { isVisualFamily, isVisualLayout, isVisualLook, isVisualMotion, isVisualVariant, type VisualDoc, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from './families'
 import { iconKey, iconStyleFor, isVisualIconStyle, type VisualIconStyle } from './icons'
 
 export const VISUAL_COMPONENT = 'Visual'
@@ -468,24 +468,11 @@ export interface VisualDirection {
   /** A face name, as the direction's typography line names it. */
   headingFont?: string | null
   /**
-   * The project is in Créatif: a visual with no look, or the flat one, gets a
-   * bolder one (`creativeLookFor`, by the ground it sits on).
-   */
-  creative?: boolean
-  /**
    * Write an `iconStyle` on a visual that draws icons and does not say one —
    * Phosphor's style for this direction (`iconStyleFor`). Without it a visual
    * keeps the icons it drew before Phosphor.
    */
   icons?: boolean
-  /**
-   * The look written on a visual that says none — the finish a new visual is
-   * drawn with: "atlas" since 2026-11-30 (a printed plate: warm paper, muted
-   * inks, a serif, landscapes and seas under the families that are a place),
-   * "illustrated" for a few hours before it. Créatif wins where both apply: it
-   * asks for a bolder look.
-   */
-  finish?: string
 }
 
 /** Whether a visual draws icons: an item names one, or it is a pictogram (which draws people by default). */
@@ -508,8 +495,7 @@ function drawsIcons(el: Visited): boolean {
 export async function setVisualDirection(source: string, dir: VisualDirection): Promise<string | null> {
   const radius = typeof dir.radius === 'string' && /^\d+(?:\.\d+)?(?:px|rem)$/.test(dir.radius.trim()) ? dir.radius.trim() : null
   const face = typeof dir.headingFont === 'string' && /^[\p{L}\p{N} -]{1,48}$/u.test(dir.headingFont.trim()) ? dir.headingFont.trim() : null
-  const finish = isVisualLook(dir.finish) ? dir.finish : null
-  if (!radius && !face && !dir.creative && !dir.icons && !finish) return null
+  if (!radius && !face && !dir.icons) return null
   const found = await visit(source)
   if (!found?.length) return null
   const edits: Edit[] = []
@@ -520,18 +506,6 @@ export async function setVisualDirection(source: string, dir: VisualDirection): 
     if (face && !attrOf(el.opening, 'headingFont')) edits.push({ start: at, end: at, text: ` headingFont="${face}"` })
     if (dir.icons && !attrOf(el.opening, 'iconStyle') && drawsIcons(el)) {
       edits.push({ start: at, end: at, text: ` iconStyle="${iconStyleFor({ radius, headingFont: face })}"` })
-    }
-    if (dir.creative) {
-      const lookAttr = attrOf(el.opening, 'look')
-      const current = literal(lookAttr)
-      // A look computed by the code is not ours to read, nor to replace.
-      if (!lookAttr || current === 'flat') {
-        const text = `look="${creativeLookFor(literal(attrOf(el.opening, 'ground')))}"`
-        if (lookAttr && typeof lookAttr.start === 'number') edits.push({ start: lookAttr.start, end: lookAttr.end, text })
-        else edits.push({ start: at, end: at, text: ` ${text}` })
-      }
-    } else if (finish && !attrOf(el.opening, 'look')) {
-      edits.push({ start: at, end: at, text: ` look="${finish}"` })
     }
   }
   if (!edits.length) return null

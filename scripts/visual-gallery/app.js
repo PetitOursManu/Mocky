@@ -1,5 +1,5 @@
 var PALETTE = ['#2647A7', '#F04624', '#28945B', '#E0A800'];
-var state = { look: 'atlas', variant: 'soft', motion: 'none', iconStyle: 'duotone', star: 'on', comp: '0', decor: 'on' };
+var state = { variant: 'soft', motion: 'none', iconStyle: 'duotone', star: 'on', comp: '0', decor: 'on' };
 /* The star, its notes, a reference line and a title that concludes (STARS,
    scripts/visual-gallery/stars.json), laid over the samples when "Vedette" is on. */
 function sampleFor(fam) {
@@ -20,7 +20,7 @@ function renderAll() {
     // A new key on a motion change: the entrance plays again, on screen.
     roots[i].render(React.createElement(Visual, {
       key: fam + '-' + state.motion, family: fam, doc: sampleFor(fam), colors: PALETTE, ink: ink, ground: ground,
-      look: state.look, variant: state.variant, motion: state.motion, iconStyle: state.iconStyle || undefined,
+      variant: state.variant, motion: state.motion, iconStyle: state.iconStyle || undefined,
       // The family's n-th composition; a family with fewer keeps its last one.
       decor: state.decor === 'on' ? DECORS[fam] : undefined,
       layout: (function (l) { return l.length ? l[Math.min(l.length - 1, Number(state.comp))] : undefined; })(MOCKY_VISUAL_LAYOUTS[fam] || []),

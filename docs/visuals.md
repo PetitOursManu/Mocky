@@ -301,57 +301,44 @@ pictures.
 
 :::why
 A diagram for a playful brand, a dark slide and a sober report should not look
-alike. The family says the structure; the colours and the rendering say the
-tone, and both are separate from it, so neither costs the content anything.
+alike. The family says the structure; the colours say the tone, and they are
+separate from it, so neither costs the content anything. The rendering is one,
+drawn in detail, rather than fifteen drawn thinly.
 :::
 
 The colours are your project's, or the ones your request names ("in blue and
 orange", "on a dark background"): the generation passes them to the visual, and
 every text is then measured against its surface and kept readable.
 
-The **rendering** is chosen the same way, from the request and the project's
-direction, and can be switched in **Visual…** → **Rendering** at no cost:
+Every visual is drawn as an **atlas plate**: a warm paper, your colours muted,
+labels in a serif, one deep colour for what the diagram turns on, a warm accent
+for the numbers and the markers. Fourteen other renderings (flat, raised, 3D,
+glass, gradient, neon, editorial, sketch, brutal, riso, blueprint, paper cut,
+chalkboard, illustrated) were removed on 2026-11-30: a visual that still names
+one is drawn as an atlas plate, its family, words and colours unchanged.
 
-| Rendering | What it draws |
+Every family gets a plate under it, and none of it carries a word:
+
+| Family | Its plate |
 |---|---|
-| Atlas | A printed atlas plate: a warm paper, your colours muted, labels in a serif, one deep colour for what the diagram turns on, and the families that are a place drawn as one — a road through hills and trees, a berg in its sea, a peak with its snow, a track, orbits — the default for a new visual |
-| Illustrated | Pastel panes with a fine outline of their colour, every icon in a lit round badge beside its words, titles in their item's colour, soft light and shadow; mountains, icebergs and rings drawn in gradients |
-| Flat | Plain boxes — sober, no light: the look of a visual made before 2026-11-30 that names none |
-| Raised | Boxes lifted on a solid edge, like keys |
-| 3D | Fake 3D in CSS: boxes with a top and a side face, columns as cylinders, dots as spheres, a roadmap as a road with pins |
-| Glass | Glassmorphism: translucent panes lit from their edges, the background blurred through them, a soft glow of the colour |
-| Gradient | Soft gradients, always running away from the text's colour |
-| Neon | A neon sign: outlines and words glowing in saturated colours, connectors as tubes of light — on a dark background |
-| Editorial | No boxes: a rule above each item, the highlighted one alone filled — a magazine page, an annual report |
-| Sketch | Drawn by hand: pencil outlines that wobble, hatched fills, hand-drawn connectors — the same drawing on every render |
-| Brutal | Thick black outlines, hard offset shadows, flat bold colour |
-| Riso | A risograph print: flat inks on a halftone screen, the second ink a hair off register |
-| Blueprint | White lines on a blue grid, details in a monospace face — it brings its own blue background |
-| Paper cut | Paper sheets stacked a little askew, with soft shadows |
-| Chalkboard | Chalk on a slate: hand-drawn outlines in pastel chalk — it brings its own dark background |
+| Winding road, switchback, chevrons, diamonds, trend arrow | A landscape: a far range with its snow, hills, trees, the sun; the words stand on paper cards |
+| Mountain | A peak lit on one side, its snow, a range behind, foothills and trees, birds |
+| Iceberg | A faceted berg in a sea of three depths |
+| Pyramid | Dunes at its foot, the wind's lines on them, the sun |
+| Hub, ring, wheel, target, spiral, radar | Orbits and a pale halo around what is round |
+| Cycle | A worn track around its title |
+| Flow, equation, Venn, tiles, quadrant chart, word cloud and the round ones | A map's furniture: a neat line with a graduated border, a compass rose, a scale bar, relief lines in the free corners |
 
-**Blueprint** and **Chalkboard** paint their own background a little past the
-visual's box, and set every word for it, whatever the page around. Every word
-of every rendering is measured against what it is painted on — the hatching of
-a sketch, the halftone of a riso — and kept at 4.5:1.
+The plate is decoration in the sense of the rule on decor: drawn in the tints of
+an illustrated map rather than your palette, under every box, and the lines that
+could pass behind a word are cut away around it. The words on the sea are
+measured on the sea. In PowerPoint the plate is one picture under the boxes,
+which stay editable.
 
-A rendering moves nothing: the boxes keep their places and their text, which
-stays flat, readable and editable in PowerPoint. The faces of the 3D and the
-glass come out as pictures there.
-
-**Atlas** is written on every new visual that names no rendering (and
-Créatif's bolder look wins over it). It is the one rendering that lays some
-families out again, because a plate is a composition: the captions of an
-iceberg, an onion or a target leave the boxes for the margin, each with a
-leader from a dot at its own depth; a road's words stand on paper cards held by
-a stake; a hub's parts become pills in the corners. Its landscapes, seas and
-peaks are decoration under the diagram, drawn in the tints of an illustrated
-map rather than your palette, and they never carry a word: the words on the sea
-are measured on the sea. In PowerPoint the plate is one picture under the
-boxes.
-
-**Illustrated** only takes room for its badges: the type of a box is fitted
-beside its badge, so it moves no box.
+Some families are laid out again for the plate, because a plate is a
+composition: the captions of an iceberg, an onion or a target leave the boxes
+for the margin, each with a leader from a dot at its own depth; a road's words
+stand on paper cards held by a stake; a hub's parts become pills in the corners.
 
 A visual also follows your direction's **corners** and **display typeface**:
 square boxes and bars under a direction that says `rounded-none`, its title,
@@ -362,11 +349,9 @@ model to, and leaves alone a value already written there.
 In a project set to **Creative**, a diagram is asked not to look like an
 office-software chart: the most expressive family the content allows (a road for
 a plan, a mountain for a climb, an iceberg, a target or a pyramid for levels, a
-puzzle or a Venn for parts) rather than a row of boxes, a rendering that is not
-flat, strong colour fields and a real share of the page. A diagram the
-generation still leaves flat is given **3D** by Mocky — or **Glass** on a dark
-background. The palette, the typefaces and the figures do not change, and a
-rendering switched in **Visual…** afterwards stays yours.
+puzzle or a Venn for parts) rather than a row of boxes, strong colour fields and
+a real share of the page. The palette, the typefaces and the figures do not
+change.
 
 ## Animation
 
@@ -386,7 +371,7 @@ switched in **Visual…** → **Animation** at no cost:
 | Reveal | When the visual scrolls into view, the boxes arrive in the order of the content and each connector draws itself out of the box it leaves; bars grow out of their baseline |
 | Flow | The same entrance, then a short pulse keeps running along the connectors, to show which way a process, a cycle or a flowchart goes |
 
-The generation chooses it the same way as the rendering, and only on a web page:
+The generation chooses it from the request, and only on a web page:
 a document, a post or a slide is printed or exported, so it stays still. An
 entrance takes about a second and a half whatever the number of boxes.
 

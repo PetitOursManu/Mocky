@@ -192,12 +192,14 @@ export const VISUAL_FAMILIES = [
 export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
 
 /**
- * How a visual is RENDERED, independently of its family and its variant: flat,
- * lifted, in oblique 3D (top and side faces, cylinders, spheres, a road with
- * pins), frosted glass, gradients. The model picks it from the request and the
- * project's direction; the person switches it in "Visual…" for free.
+ * How a visual is RENDERED. One rendering since 2026-11-30, the atlas plate
+ * (warm paper, muted inks, a serif, landscapes and seas under the families
+ * that are a place): the fourteen others (flat, raised, 3D, glass, neon,
+ * sketch…) were removed at the user's request, who preferred one finish drawn
+ * in detail to many drawn thinly. A \`look\` an older screen names is drawn as
+ * the atlas; the type stays so such a screen still reads.
  */
-export const VISUAL_LOOKS = ['flat', 'raised', 'block', 'glass', 'gradient', 'neon', 'editorial', 'sketch', 'brutal', 'riso', 'blueprint', 'paper', 'chalk', 'illustrated', 'atlas'] as const
+export const VISUAL_LOOKS = ['atlas'] as const
 export type VisualLook = (typeof VISUAL_LOOKS)[number]
 export function isVisualLook(v: unknown): v is VisualLook {
   return typeof v === 'string' && (VISUAL_LOOKS as readonly string[]).includes(v)
@@ -216,33 +218,17 @@ export function isVisualMotion(v: unknown): v is VisualMotion {
 }
 
 /**
- * Créatif (lib/creative.ts) asked for bolder design, and a diagram drawn flat in
- * a row of boxes is the office-software chart the person was avoiding. Two
- * things, in this order: the model is asked for an expressive family and a look
- * that is not flat (`VISUAL_CREATIVE_SECTION`), and whatever it left flat is
- * given a look by Mocky (`creativeLookFor`) — the same rule as the direction's
- * corners: what matters is written on the element, not hoped for.
+ * Créatif (lib/creative.ts) asked for bolder design, and a diagram drawn in a
+ * row of boxes is the office-software chart the person was avoiding: the model
+ * is asked for an expressive family, a decor and room.
  */
 export const VISUAL_CREATIVE_SECTION = `CREATIVE DIAGRAMS — this project is in Creative mode, so a diagram must not look like an office-software chart:
 - Among the families the content allows, pick the most expressive one: a winding road or a switchback for a plan, a mountain for a climb, a spiral for what grows in turns, an iceberg, a target, an onion or a pyramid for levels, a puzzle or a Venn for parts that combine.
-- Never the flat look: set \`look\` to "block" (boxes with faces, a road with pins), "raised", "gradient", "glass" (on a dark ground), "neon" (on a dark ground), "editorial", "sketch", "brutal", "riso", "paper", "blueprint" or "chalk" (these two bring their own ground), whichever suits the direction and the subject — a magazine page is editorial, a workshop sketched, a concert riso, a tech brand brutal — and \`variant\` "solid" for strong colour fields.
+- \`variant\` "solid" for strong colour fields.
 - Give it a \`decor\` that belongs to the page (see the card): a burst behind the highlighted item, hand-drawn marks, a texture, in the palette — sparingly, never under the words.
 - Give it room and scale: it is a centrepiece of the page, not an illustration in a corner.
 - The palette, the typefaces and the figures stay exactly as given: bold in form, never in facts.`
 
-/** The look Mocky writes on a diagram the model left flat, in Créatif: by the ground it sits on. */
-export function creativeLookFor(ground: string | null | undefined): VisualLook {
-  const m = /^#?([0-9a-f]{6})$/i.exec(String(ground ?? '').trim())
-  if (!m) return 'block'
-  const n = parseInt(m[1], 16)
-  const lin = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
-    const c = v / 255
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  })
-  const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-  // Glass needs a dark ground to read as glass; faces and cylinders read on any.
-  return lum < 0.2 ? 'glass' : 'block'
-}
 
 /**
  * A family's COMPOSITIONS: other arrangements of the same content, picked by
