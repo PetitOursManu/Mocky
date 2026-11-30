@@ -1354,6 +1354,7 @@ export function buildMcpServer(deps) {
       title: 'Change a screen in Mocky',
       description:
         'Changes an existing screen as the person asks — "make the header dark", "add a pricing section", "translate it into English" — keeping everything else. ' +
+        'A request for a completely different look ("a new art direction, colours included") is understood as such: Mocky writes a new art direction, restyles the screen under it and keeps it as the project\'s direction. ' +
         'Returns a picture of the result and a link. The previous version is kept: "Revert to the previous version" in Mocky undoes it. ' +
         'Only for a screen the person pointed at (by name or link); for a new screen use create_design or add_screen.',
       inputSchema: {

@@ -13,7 +13,7 @@
  * The three passes stay three (CLAUDE.md, "four independent correction
  * passes"): each function calls one prompt, never a mix of them.
  */
-import { auditFixComponent, editComponent, polishComponent, type GeneratedComponent } from '../generate'
+import { auditFixComponent, editComponent, polishComponent, writeNewDirection, type GeneratedComponent } from '../generate'
 import { capabilitiesFor, resolveCapabilities, selectCapabilities } from '../capabilities/select'
 import { documentPipeline, hintForScreen } from '../documentMode'
 import { VISUALS_CAP, requestAsksForVisual } from '../visuals/families'
@@ -26,6 +26,7 @@ import type { ScreenQuality, Screen } from '../project'
 import type { Settings } from '../settings'
 import { joinSystem } from './newScreen'
 import { interactLoss, type InteractLoss } from '../briefCheck'
+import { restyleIntent } from '../redirection'
 
 /**
  * The capabilities a pass on this screen may use: the ones it already has, or —
@@ -69,12 +70,17 @@ export async function editScreen(req: {
   images?: string[]
   signal?: AbortSignal
   onPartial?: (partial: string) => void
+  /**
+   * The request changes the look (lib/redirection.ts): `designMd` is then the
+   * direction to restyle the screen UNDER, and the edit runs RESTYLE_RULES.
+   */
+  restyle?: boolean
 }): Promise<EditedScreen> {
   const { screen, designMd } = req
   // `hintForScreen`: a document keeps its page hint on every edit.
   const extraSystem = joinSystem([designMd ? buildDesignPreamble(designMd) : undefined, hintForScreen(screen)])
   const { capIds, caps } = screenCapabilities(screen, req.instruction, designMd)
-  const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps)
+  const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps, 'edit', !!req.restyle)
   return {
     code: res.code,
     componentName: res.componentName,
@@ -170,4 +176,41 @@ export async function fixScreenAudit(req: {
     },
     { signal, initialReport: { findings: req.findings }, scope: req.findings.map((f) => f.rule) },
   )
+}
+
+/**
+ * What an edit request does to the art direction, resolved once for every
+ * screen it targets (lib/redirection.ts): the direction to edit under, whether
+ * the edit restyles, and the new document to write as the project's.
+ *
+ * Once, and before the screens: three selected screens restyled under three
+ * directions written one per screen would be three projects. `direction` is the
+ * raw document in force (no brand, no rules — those are `wrap`'s), because the
+ * new one REPLACES it and is what gets stored. A direction the model failed to
+ * write throws: a restyle with no direction is the old edit, which is the bug.
+ */
+export async function resolveEditDirection(req: {
+  settings: Settings
+  instruction: string
+  /** The project's direction in force, without brand or rules. */
+  direction: string | undefined
+  /** The code of the first targeted screen: the look to leave when no document records it. */
+  code: string
+  /** Adds the brand and the rules to a direction, as every edit gets them. */
+  wrap: (md: string | undefined) => string | undefined
+  signal?: AbortSignal
+}): Promise<{ designMd: string | undefined; restyle: boolean; newDirection: string | null; left: boolean }> {
+  const intent = restyleIntent(req.instruction)
+  if (intent === 'new') {
+    const { markdown, left } = await writeNewDirection(req.settings, {
+      request: req.instruction,
+      current: req.direction,
+      code: req.code,
+      signal: req.signal,
+    })
+    return { designMd: req.wrap(markdown), restyle: true, newDirection: markdown, left }
+  }
+  // "Aligne cet écran sur la DA du projet" with no DA in force is an ordinary edit.
+  const restyle = intent === 'follow' && !!req.direction?.trim()
+  return { designMd: req.wrap(req.direction), restyle, newDirection: null, left: true }
 }

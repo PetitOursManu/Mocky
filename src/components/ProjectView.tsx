@@ -71,7 +71,8 @@ import { withAnimations } from '../lib/animations'
 import UltraControl from './UltraControl'
 import { isEnvironmentError, MAX_FIX_ATTEMPTS } from '../lib/previewErrors'
 import { type QualityFinding } from '../lib/quality'
-import { editScreen, fixScreenAudit, polishScreenCode, screenCapabilities } from '../lib/pipeline/screenPasses'
+import { editScreen, fixScreenAudit, polishScreenCode, resolveEditDirection, screenCapabilities } from '../lib/pipeline/screenPasses'
+import { restyleIntent } from '../lib/redirection'
 import { ultraLoss } from '../lib/ultra/check'
 import { briefImageCount, interactLossNotice } from '../lib/briefCheck'
 import { extractBriefMedia } from '../lib/briefMedia'
@@ -2340,6 +2341,21 @@ export default function ProjectView({
         // Use existing caps from the screen (or re-select from prompt).
         const ids = new Set(targets.map((sc) => sc.id))
         setGeneratingIds(ids)
+        // "Un thème complètement différent, couleurs comprises": the direction
+        // in force would win over the request (lib/redirection.ts), so a new
+        // one is written FIRST, once for every selected screen, and each is
+        // restyled under it. Before any screen is touched, so a failure here
+        // leaves them all as they were.
+        const rawDirection = designForProject(project, globalMd)
+        if (restyleIntent(text) === 'new') setNotice(t('project.redirectWriting'))
+        const plan = await resolveEditDirection({
+          settings,
+          instruction: text,
+          direction: rawDirection,
+          code: targets[0].code,
+          wrap: withBrand,
+          signal: ac.signal,
+        })
         for (const sc of targets) {
           // Snapshot the old code before overwriting.
           const oldCode = sc.code
@@ -2362,14 +2378,24 @@ export default function ProjectView({
               settings,
               instruction: text,
               screen: sc,
-              designMd,
+              designMd: plan.designMd,
+              restyle: plan.restyle,
               images,
               signal: ac.signal,
               onPartial: (partial) => onUpdateScreen(sc.id, { code: partial }),
             })
             noteChange(sc.id, text)
-            onUpdateScreen(sc.id, { code: res.code, componentName: res.componentName, previousCode: oldCode, caps: res.caps })
-            followDesign(sc.id, oldCode, res.code)
+            onUpdateScreen(sc.id, {
+              code: res.code,
+              componentName: res.componentName,
+              previousCode: oldCode,
+              caps: res.caps,
+              // The screen's own record is the direction it was restyled under.
+              ...(plan.newDirection ? { design: plan.newDirection } : {}),
+            })
+            // A restyle IS the direction's change: following its colours one by
+            // one into the old document would write the old one back half-moved.
+            if (!plan.restyle) followDesign(sc.id, oldCode, res.code)
             // A Motion Ultra screen can lose its pictures or its kit to an edit
             // about one line. Said, not undone: Revert is one click away.
             const loss = res.loss
@@ -2396,10 +2422,19 @@ export default function ProjectView({
           }
         }
         setGeneratingIds(new Set())
+        if (plan.newDirection) {
+          // The project's direction from now on: the next screens follow it,
+          // and the token offer (lastDirectionRef) proposes the screens still
+          // in the old one. The Design System panel can put the old one back.
+          setDesignUndo({ screenId: targets[0].id, markdown: project.design ?? null })
+          onSetDesign(plan.newDirection)
+          setNotice(t(plan.left ? 'project.redirectDone' : 'project.redirectClose', { count: targets.length }))
+        }
         setPrompt('')
         setAnnotations([])
         setSiteShots([])
-        offerRule(text)
+        // A request for a new look is not a rule to keep for every next screen.
+        if (!plan.restyle) offerRule(text)
       } else {
         /*
          * The options this run uses. Manual's, unless the composer is on Auto:

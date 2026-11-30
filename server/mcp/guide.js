@@ -252,7 +252,9 @@ meant, ask which one in one short question). Then:
   \`design\` (the whole new DESIGN.md — read the current one first with
   \`get_project\` and \`direction: true\`, and change only what was asked) or
   \`rules\` (the whole list, one per line). Screens already made keep their look:
-  to bring one in line with the new direction, \`edit_design\` it afterwards.
+  to bring one in line with the new direction, \`edit_design\` it afterwards
+  with an instruction that says so ("apply the project's art direction to this
+  screen"): Mocky then restyles it whole, colours included.
 - **"Rename this screen"** → \`rename_screen\`. **"Make a copy to try something"**
   → \`duplicate_screen\`, then work on the copy.
 - **"Delete this screen"** → \`delete_screen\`, ONLY when the person asked for it:
@@ -297,6 +299,13 @@ made it, or \`get_project\`), and pick the ONE tool that matches what they ask:
 - **"Change this…"** → \`edit_design\` with the change in \`instruction\`, in their
   words: "make the header dark green", "add a testimonials section", "put it in
   English". Only the change — the rest of the screen is kept.
+- **"A completely different look", "a new art direction", colours included** →
+  \`edit_design\` with their words as they are ("a completely different visual
+  theme, colours included"). Mocky writes a new art direction from them,
+  restyles the screen under it and makes it the project's direction for what
+  comes next. Do not soften the request into "change the colours of…": an
+  ordinary edit keeps the direction in force, and the screen comes back in the
+  same palette.
 - **"Make it better", "clean it up", "is it any good?"** → \`polish_design\`:
   Mocky's quality pass, which corrects generic, machine-made patterns and scores
   the screen out of 20. It may restyle details; that is its job.
