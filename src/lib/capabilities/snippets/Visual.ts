@@ -674,8 +674,8 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     var rpC = centerIdx >= 0 ? items[centerIdx] : null;
     var rpIdx = items.map(function (it, i) { return i; }).filter(function (i) { return i !== centerIdx; });
     var rpCx = bx + bw / 2, rpRx = Math.min(bw * 0.3, bh * 0.95), rpRy = rpRx * 0.2, rpCy = by + bh - rpRy - u * 0.4;
-    var rpDrop = Math.min(u * 2.2, bh * 0.07), rpDy = rpCy - Math.min(bh * 0.34, rpRy * 4.2);
-    var rpCw = bw * 0.26, rpCh = Math.max(u * 3, rpDy - rpDrop * 1.6 - by);
+    var rpDrop = Math.min(u * 1.9, bh * 0.06), rpDy = rpCy - Math.min(bh * 0.42, rpRy * 5.2);
+    var rpCw = bw * 0.26, rpCh = Math.max(u * 3, rpDy - rpDrop * 2.9 - by);
     if (rpC || doc.title) node('centre', rpCx - rpCw / 2, by, rpCw, rpCh, 'centre', rpC ? runs(rpC, { noDetail: true }) : { label: doc.title }, rpC ? centerIdx : 0, { plain: true, valign: 'end' });
     var rpL = Math.ceil(rpIdx.length / 2), rpColW = bw * 0.25, rpBot = rpCy - rpRy * 0.4;
     rpIdx.forEach(function (ii, k) {
@@ -2910,12 +2910,27 @@ function Visual(props) {
         var f = 1 - pr * 0.15, fillP = pr === 0 ? mockyVisualMix(pc0, '#0c1a24', lightP ? 0.62 : 0.2) : mockyVisualMix(pc0, lightP ? '#ffffff' : ground, 0.12 + pr * 0.1);
         out.push(e('ellipse', { key: 'pr' + pr, cx: sc.cx, cy: sc.cy, rx: sc.rx * f, ry: sc.ry * f, fill: fillP, stroke: pr ? paperHi : 'none', strokeWidth: pr ? 1.4 : 0, strokeOpacity: 0.85 }));
       }
-      var spW = sc.rx * 0.13, spH = sc.ry * 2.1;
-      out.push(e('path', { key: 'splash', d: 'M' + (sc.cx - spW).toFixed(1) + ' ' + sc.cy.toFixed(1) + 'C' + (sc.cx - spW * 0.3).toFixed(1) + ' ' + sc.cy.toFixed(1) + ' ' + (sc.cx - spW * 0.22).toFixed(1) + ' ' + (sc.cy - spH).toFixed(1) + ' ' + sc.cx.toFixed(1) + ' ' + (sc.cy - spH).toFixed(1) + 'C' + (sc.cx + spW * 0.22).toFixed(1) + ' ' + (sc.cy - spH).toFixed(1) + ' ' + (sc.cx + spW * 0.3).toFixed(1) + ' ' + sc.cy.toFixed(1) + ' ' + (sc.cx + spW).toFixed(1) + ' ' + sc.cy.toFixed(1) + 'Z', fill: mockyVisualMix(pc0, lightP ? '#ffffff' : ground, 0.15) }));
-      var midY = (sc.dy + sc.cy - spH) / 2;
-      out.push(e('circle', { key: 'drop2', cx: sc.cx, cy: midY, r: sc.dr * 0.5, fill: pc0 }));
-      out.push(e('path', { key: 'drop', d: 'M' + sc.dx.toFixed(1) + ' ' + (sc.dy - sc.dr * 1.7).toFixed(1) + 'C' + (sc.dx + sc.dr * 0.4).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.9).toFixed(1) + ' ' + (sc.dx + sc.dr).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.4).toFixed(1) + ' ' + (sc.dx + sc.dr).toFixed(1) + ' ' + sc.dy.toFixed(1) + 'A' + sc.dr + ' ' + sc.dr + ' 0 0 1 ' + (sc.dx - sc.dr).toFixed(1) + ' ' + sc.dy.toFixed(1) + 'C' + (sc.dx - sc.dr).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.4).toFixed(1) + ' ' + (sc.dx - sc.dr * 0.4).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.9).toFixed(1) + ' ' + sc.dx.toFixed(1) + ' ' + (sc.dy - sc.dr * 1.7).toFixed(1) + 'Z', fill: pc0 }));
-      out.push(e('path', { key: 'droph', d: 'M' + (sc.dx - sc.dr * 0.5).toFixed(1) + ' ' + (sc.dy - sc.dr * 0.1).toFixed(1) + 'a' + (sc.dr * 0.55).toFixed(1) + ' ' + (sc.dr * 0.55).toFixed(1) + ' 0 0 1 ' + (sc.dr * 0.3).toFixed(1) + ' ' + (-sc.dr * 0.6).toFixed(1), fill: 'none', stroke: paperHi, strokeWidth: Math.max(1.2, sc.dr * 0.12), strokeLinecap: 'round' }));
+      // The splash: a column with a bead on top and a crown of droplets.
+      var spW = sc.rx * 0.11, spH = sc.ry * 1.9, spC = mockyVisualMix(pc0, lightP ? '#ffffff' : ground, 0.18), spT = sc.cy - spH;
+      out.push(e('path', { key: 'splash', d: 'M' + (sc.cx - spW).toFixed(1) + ' ' + sc.cy.toFixed(1) + 'C' + (sc.cx - spW * 0.25).toFixed(1) + ' ' + (sc.cy - spH * 0.1).toFixed(1) + ' ' + (sc.cx - spW * 0.2).toFixed(1) + ' ' + (spT + spW * 0.4).toFixed(1) + ' ' + sc.cx.toFixed(1) + ' ' + (spT + spW * 0.2).toFixed(1) + 'C' + (sc.cx + spW * 0.2).toFixed(1) + ' ' + (spT + spW * 0.4).toFixed(1) + ' ' + (sc.cx + spW * 0.25).toFixed(1) + ' ' + (sc.cy - spH * 0.1).toFixed(1) + ' ' + (sc.cx + spW).toFixed(1) + ' ' + sc.cy.toFixed(1) + 'Z', fill: spC }));
+      out.push(e('path', { key: 'splashl', d: 'M' + (sc.cx - spW * 0.08).toFixed(1) + ' ' + (sc.cy - spH * 0.15).toFixed(1) + 'Q' + (sc.cx - spW * 0.12).toFixed(1) + ' ' + (sc.cy - spH * 0.55).toFixed(1) + ' ' + (sc.cx - spW * 0.05).toFixed(1) + ' ' + (spT + spW * 0.6).toFixed(1), fill: 'none', stroke: paperHi, strokeOpacity: 0.8, strokeWidth: Math.max(1, spW * 0.08), strokeLinecap: 'round' }));
+      [[-1.9, 0.32, 0.17], [1.9, 0.32, 0.17], [-1.25, 0.58, 0.13], [1.25, 0.58, 0.13], [-2.6, 0.12, 0.11], [2.6, 0.12, 0.11]].forEach(function (q, j) {
+        out.push(e('circle', { key: 'cr' + j, cx: sc.cx + q[0] * spW, cy: sc.cy - q[1] * spH, r: q[2] * spW * 1.6, fill: spC }));
+      });
+      // The drop: a tear, its far side in shade, a window of light on the near one.
+      var dx = sc.dx, dy = sc.dy, dr = sc.dr, dFill = mockyVisualMix(pc0, '#ffffff', 0.1), dShade = mockyVisualMix(pc0, '#0c1a24', 0.3);
+      var f1 = function (v) { return v.toFixed(1); };
+      var tearD = function (x, y, r, tip) { return 'M' + f1(x) + ' ' + f1(y - r * tip) + 'C' + f1(x + r * 0.3) + ' ' + f1(y - r * (tip - 0.7)) + ' ' + f1(x + r) + ' ' + f1(y - r * 0.8) + ' ' + f1(x + r) + ' ' + f1(y) + 'A' + f1(r) + ' ' + f1(r) + ' 0 0 1 ' + f1(x - r) + ' ' + f1(y) + 'C' + f1(x - r) + ' ' + f1(y - r * 0.8) + ' ' + f1(x - r * 0.3) + ' ' + f1(y - r * (tip - 0.7)) + ' ' + f1(x) + ' ' + f1(y - r * tip) + 'Z'; };
+      out.push(e('path', { key: 'drop', d: tearD(dx, dy, dr, 2.2), fill: dFill }));
+      out.push(e('path', { key: 'drops', d: 'M' + f1(dx) + ' ' + f1(dy - dr * 2.2) + 'C' + f1(dx + dr * 0.3) + ' ' + f1(dy - dr * 1.5) + ' ' + f1(dx + dr) + ' ' + f1(dy - dr * 0.8) + ' ' + f1(dx + dr) + ' ' + f1(dy) + 'A' + f1(dr) + ' ' + f1(dr) + ' 0 0 1 ' + f1(dx - dr * 0.1) + ' ' + f1(dy + dr * 0.99) + 'C' + f1(dx + dr * 0.5) + ' ' + f1(dy + dr * 0.4) + ' ' + f1(dx + dr * 0.55) + ' ' + f1(dy - dr * 0.7) + ' ' + f1(dx) + ' ' + f1(dy - dr * 2.2) + 'Z', fill: dShade }));
+      out.push(e('ellipse', { key: 'droph', cx: dx - dr * 0.42, cy: dy - dr * 0.3, rx: dr * 0.16, ry: dr * 0.42, fill: paperHi, fillOpacity: 0.9, transform: 'rotate(18 ' + f1(dx - dr * 0.42) + ' ' + f1(dy - dr * 0.3) + ')' }));
+      out.push(e('circle', { key: 'droph2', cx: dx - dr * 0.3, cy: dy + dr * 0.42, r: dr * 0.08, fill: paperHi, fillOpacity: 0.9 }));
+      // A smaller drop falling after it, between it and the splash.
+      var d2r = dr * 0.4, gap2 = spT - (dy + dr), d2y = dy + dr + gap2 * 0.55 + d2r * 0.6;
+      if (gap2 > d2r * 4.5) {
+        out.push(e('path', { key: 'drop2', d: tearD(dx, d2y, d2r, 2.1), fill: dFill }));
+        out.push(e('circle', { key: 'drop2h', cx: dx - d2r * 0.35, cy: d2y - d2r * 0.2, r: d2r * 0.18, fill: paperHi, fillOpacity: 0.9 }));
+      }
     } else if (sc.kind === 'branch') {
       // A branch, thicker at the start, its bark lit along the top, a few
       // leaves and a twig at its end.
@@ -3341,11 +3356,34 @@ function Visual(props) {
       for (var v = 0; v < veins; v++) { var vy = yTop + hh * (0.2 + 0.6 * v / Math.max(1, veins - 1)); L('M' + (x - ww * 0.42) + ' ' + vy + 'Q' + x + ' ' + (vy + hh * 0.08) + ' ' + (x + ww * 0.42) + ' ' + (vy - hh * 0.04), pl, 1); }
       L('M' + x + ' ' + (yTop + 3) + 'C' + (x + ww * 0.1) + ' ' + (yTop + hh * 0.4) + ' ' + (x - ww * 0.1) + ' ' + (yTop + hh * 0.7) + ' ' + x + ' ' + (yTop + hh - 2), pl, 1);
     };
-    var wing = function (x, y, sx, sy, flip) {
-      var f = flip ? -1 : 1;
-      V('M' + x + ' ' + y + 'C' + (x + f * 10 * sx) + ' ' + (y - 34 * sy) + ' ' + (x + f * 40 * sx) + ' ' + (y - 40 * sy) + ' ' + (x + f * 42 * sx) + ' ' + (y - 20 * sy) + 'C' + (x + f * 44 * sx) + ' ' + (y - 4 * sy) + ' ' + (x + f * 22 * sx) + ' ' + (y + 2 * sy) + ' ' + x + ' ' + y + 'Z', wingC, { stroke: pl, strokeWidth: 1.2 });
-      V('M' + x + ' ' + (y + 2 * sy) + 'C' + (x + f * 26 * sx) + ' ' + (y + 2 * sy) + ' ' + (x + f * 32 * sx) + ' ' + (y + 18 * sy) + ' ' + (x + f * 22 * sx) + ' ' + (y + 26 * sy) + 'C' + (x + f * 12 * sx) + ' ' + (y + 30 * sy) + ' ' + (x + f * 4 * sx) + ' ' + (y + 16 * sy) + ' ' + x + ' ' + (y + 2 * sy) + 'Z', wingL, { stroke: pl, strokeWidth: 1.2 });
-      L('M' + x + ' ' + y + 'L' + (x + f * 30 * sx) + ' ' + (y - 30 * sy) + 'M' + x + ' ' + y + 'L' + (x + f * 38 * sx) + ' ' + (y - 14 * sy) + 'M' + x + ' ' + (y + 2 * sy) + 'L' + (x + f * 20 * sx) + ' ' + (y + 20 * sy), pl, 0.9);
+    /*
+     * A pair of wings on one side, drawn for a body at (50, 34): the forewing
+     * swept up to a rounded apex, the hindwing a lobe under it, each a dark
+     * margin around a lighter field, veins of paper fanning from the body,
+     * a row of paper spots along the edge and an eye on the hindwing. The
+     * other side is the same group mirrored; a wing on its own (a butterfly
+     * still half in its chrysalis) is the same group, smaller.
+     */
+    var wingSet = function (tx, ty, s2, flip, rot) {
+      var g = [], k2 = 0, add = function (tag, a) { g.push(e(tag, Object.assign({ key: 'w' + (k2++) }, a))); };
+      var vein = mockyVisualMix(pl, wingC, 0.15), eye = mockyVisualMix(accent, wingC, 0.15);
+      add('path', { d: 'M52 37C60 41 74 43 80 52C84 59 80 70 69 71C62 71 59 65 57 60C55 54 53 46 52 40Z', fill: wingC });
+      add('path', { d: 'M54 41C62 43 71 46 75 52C78 58 75 65 68 65C63 65 61 60 59 56C57 51 55 46 54 42Z', fill: wingL });
+      add('path', { d: 'M51 31C57 17 70 4 85 3C94 3 96 12 93 20C90 29 82 36 72 38C64 40 57 39 52 37Z', fill: wingC });
+      add('path', { d: 'M53 32C59 21 70 10 82 9C88 9 90 14 88 19C85 26 78 31 70 33C63 34 57 34 54 34Z', fill: wingL });
+      add('path', { d: 'M53 33L81 9M53 34L88 17M53 35L84 28M53 36L71 35M54 40L74 50M54 42L70 63M54 41L78 59', fill: 'none', stroke: vein, strokeWidth: 0.9, strokeLinecap: 'round' });
+      [[86, 7], [91, 13], [90, 20], [85, 28], [78, 34], [80, 56], [77, 64], [70, 68]].forEach(function (q) { add('circle', { cx: q[0], cy: q[1], r: 1.3, fill: pl }); });
+      add('circle', { cx: 69, cy: 56, r: 3.6, fill: eye });
+      add('circle', { cx: 69, cy: 56, r: 1.5, fill: pl });
+      kids.push(e('g', { key: 'ws' + kids.length, transform: 'translate(' + tx + ' ' + ty + ') rotate(' + (rot || 0) + ') scale(' + (flip ? -s2 : s2) + ' ' + s2 + ') translate(-50 -34)' }, g));
+    };
+    var body = function () {
+      kids.push(e('ellipse', { key: 'bd1', cx: 50, cy: 48, rx: 2.3, ry: 10, fill: ink }));
+      L('M48.2 44h3.6M48 48h4M48.2 52h3.6', mockyVisualMix(ink, pl, 0.35), 0.7);
+      kids.push(e('ellipse', { key: 'bd2', cx: 50, cy: 34, rx: 2.8, ry: 6.5, fill: ink }));
+      C(50, 26, 2.6, ink);
+      L('M49 24Q45 15 40 11M51 24Q55 15 60 11', ink, 1);
+      C(40, 11, 1.3, ink); C(60, 11, 1.3, ink);
     };
     var creature = true;
     if (m === 'larva') {
@@ -3364,15 +3402,16 @@ function Visual(props) {
       V('M50 62l-6 6h12Z', sh);
     } else if (m === 'emerging') {
       thread(62); cocoon(46, 62, 32, 50, 4);
-      wing(52, 92, 0.5, 0.6, false);
+      // A wing, still crumpled, coming out of the split.
+      wingSet(50, 88, 0.42, false, 30);
     } else if (m === 'hatching') {
       thread(62); cocoon(40, 62, 30, 46, 3);
-      wing(48, 84, 0.9, 0.9, false);
-      L('M47 84l-1 -10', ink, 1.6);
+      // The butterfly half out: its wings open on one side, its body still in the case.
+      wingSet(47, 82, 0.72, false, 12);
+      kids.push(e('ellipse', { key: 'hb', cx: 46, cy: 82, rx: 2.2, ry: 8, fill: ink, transform: 'rotate(12 46 82)' }));
     } else if (m === 'butterfly') {
-      wing(50, 34, 0.95, 0.95, false); wing(50, 34, 0.95, 0.95, true);
-      V('M48.5 18C47 26 47 42 50 50C53 42 53 26 51.5 18Z', ink);
-      L('M49.5 18q-4 -9 -9 -11M50.5 18q4 -9 9 -11', ink, 1.1);
+      wingSet(50, 34, 1, false); wingSet(50, 34, 1, true);
+      body();
     } else creature = false;
     if (creature) {
       // What hangs from the branch is drawn larger, from the point it hangs by.
