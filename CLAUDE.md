@@ -1273,7 +1273,9 @@ A visual follows its PAGE and its DIRECTION without the model's help: inside a
 `<Doc>` it reads the format from `MockyDocContext` and never sets type under
 `typeFloorFor` (pageFormats.ts — the same numbers the document prompt states),
 and `runNewScreen` writes the direction's `radius` and `headingFont` on every
-`<Visual>` that lacks them (`setVisualDirection`). A festival flyer is why: a
+`<Visual>` that lacks them (`setVisualDirection`) — and the direction's strong
+colours over a `colors` of which none can be seen (`isStrongVisualColor`: a
+poster's diagram came back grey, drawn in the page's ivory and sand). A festival flyer is why: a
 diagram of rounded boxes under `rounded-none`, details at 9 px on paper, and the
 flyer's own slogans drawn again — `VISUAL_ASKED_SECTION` now says the facts ARE
 the diagram's content and a diagram never repeats the page. In Créatif the model also

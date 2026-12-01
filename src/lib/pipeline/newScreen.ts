@@ -108,8 +108,8 @@ import { briefFixInstruction, briefImageCount, interactUnused, missingBriefImage
 import type { TranslationKey } from '../../i18n'
 import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals } from '../visuals/families'
 import { checkVisualDecor, checkVisualFigures } from '../visuals/check'
-import { setVisualDirection } from '../visuals/read'
-import { readRadius } from '../designTokens'
+import { setVisualDirection, visualPaletteOf } from '../visuals/read'
+import { parseColors, readRadius } from '../designTokens'
 import { parseDesignSpec } from '../designSpec'
 
 /** What the run is busy with, for the composer's progress line. */
@@ -1582,7 +1582,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         // Q1: a check that cannot run is not a finding.
       }
     }
-    // A diagram follows the direction's corners, display face and icon style,
+    // A diagram follows the direction's corners, display face, icon style and colours,
     // written on the element by Mocky rather than asked of the model
     // (lib/visuals/read.ts): on any screen that drew one, the assistant's code
     // included. The icon style is written with or without a direction — a new
@@ -1599,6 +1599,9 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           radius: dir.markdown ? readRadius(dir.markdown) : null,
           headingFont: dir.markdown ? parseDesignSpec(dir.markdown).typography.display : null,
           icons: true,
+          // Its colours too, when the model's are all too pale to be seen —
+          // a poster's diagram came back grey, drawn in the page's ivory and sand.
+          palette: dir.markdown ? visualPaletteOf(parseColors(dir.markdown)) : null,
         })
         if (next) {
           result.code = next

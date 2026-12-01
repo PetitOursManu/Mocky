@@ -215,6 +215,18 @@ export const VISUAL_FAMILIES = [
 export type VisualFamily = (typeof VISUAL_FAMILIES)[number]
 
 /**
+ * The families drawn for a SUBJECT (health, money, school, transport…): an
+ * object per item rather than a shape. Named apart because the card used to say
+ * "the structure, not the prettiest", and a model obeying it put a health
+ * poster's four contacts in an abstract `hub` with `first-aid` as a mere
+ * alternative — the plate drawn for exactly that subject, unseen.
+ */
+export const VISUAL_THEMED_FAMILIES = [
+  'first-aid', 'books', 'coins', 'recycling', 'jars', 'ladder', 'tickets', 'bus-line', 'rocket',
+  'house', 'folders', 'podium', 'toy-blocks', 'beehive', 'gears', 'road-signs', 'film-strip', 'chain',
+] as const satisfies readonly VisualFamily[]
+
+/**
  * How a visual is RENDERED. One rendering since 2026-11-30, the atlas plate
  * (warm paper, muted inks, a serif, landscapes and seas under the families
  * that are a place): the fourteen others (flat, raised, 3D, glass, neon,

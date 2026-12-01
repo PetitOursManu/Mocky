@@ -405,6 +405,20 @@ labels and figures in the direction's heading face. Mocky writes both on the
 visual after the generation (`radius`, `headingFont`) rather than asking the
 model to, and leaves alone a value already written there.
 
+Its **colours** too, when the model's cannot be seen. The plate mutes every
+colour and warms the ground into paper, so a palette of pastels and whites comes
+out grey: a poster's diagram once came back drawn in the page's ivory, sand and
+clay pink, without the direction's brick red. When none of a visual's colours is
+saturated and dark enough, Mocky writes the direction's strong colours instead
+(accents first, with a mid-tone grey beside a lone one); a palette with one
+colour that shows is left as it is.
+
+The family follows the **subject** as well as the structure: when a family is
+drawn for what the text is about (a first-aid kit for health, coins for money, a
+bus line for transport…) and the content has its number of items, the model is
+asked to take it before an abstract shape such as a hub or tiles, which goes
+among the alternatives.
+
 In a project set to **Creative**, a diagram is asked not to look like an
 office-software chart: the most expressive family the content allows (a road for
 a plan, a mountain for a climb, an iceberg, a target or a pyramid for levels, a

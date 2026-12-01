@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 0d08ec15e687
+source_hash: 10de2140afd6
 ---
 
 # Visuels
@@ -428,6 +428,21 @@ direction : des cases et des barres à angles droits sous une direction qui dit
 de la direction. Mocky les écrit sur le visuel après la génération (`radius`,
 `headingFont`) au lieu de le demander au modèle, et ne touche pas à une valeur
 déjà écrite.
+
+Ses **couleurs** aussi, quand celles du modèle ne se voient pas. La planche
+atténue chaque couleur et réchauffe le fond en papier : une palette de pastels et
+de blancs sort grise. Le schéma d’une affiche est ainsi revenu dessiné dans
+l’ivoire, le sable et le rose argile de la page, sans le rouge brique de la
+direction. Quand aucune couleur d’un visuel n’est assez saturée et assez foncée,
+Mocky écrit à la place les couleurs franches de la direction (les accents
+d’abord, avec un gris moyen à côté d’un accent seul). Une palette dont une
+couleur se voit reste telle quelle.
+
+La famille suit le **sujet** autant que la structure. Quand une famille est
+dessinée pour ce dont parle le texte (une trousse de secours pour la santé, des
+pièces pour l’argent, une ligne de bus pour les transports…) et que le contenu
+a son nombre d’éléments, le modèle doit la prendre avant une forme abstraite
+comme un moyeu ou des tuiles, qui passe dans les alternatives.
 
 Dans un projet en **Créatif**, un schéma ne doit pas ressembler à un graphique
 de bureautique : la famille la plus expressive que le contenu permet (une route

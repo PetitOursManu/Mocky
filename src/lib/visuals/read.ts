@@ -478,6 +478,80 @@ export interface VisualDirection {
    * keeps the icons it drew before Phosphor.
    */
   icons?: boolean
+  /**
+   * The direction's colours, accents first (`visualPaletteOf`). Written as
+   * `colors` on a visual that names none, or whose colours are ALL weak.
+   */
+  palette?: string[] | null
+}
+
+const HEX_RE = /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/
+
+function rgbOf(hex: string): [number, number, number] {
+  const h = hex.slice(1)
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number]
+}
+
+function lumOf(hex: string): number {
+  const [r, g, b] = rgbOf(hex).map((v) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/**
+ * A colour a diagram can be drawn in: saturated, and dark enough to show on
+ * paper. The renderer mutes every colour it is given and warms the ground into
+ * paper, so a pastel or a near-white comes out as one more grey — which is
+ * what a real poster got: the model passed the page's ivory, sand, white and
+ * clay pink as `colors`, never its brick red, and the diagram came back grey.
+ */
+export function isStrongVisualColor(hex: string): boolean {
+  if (!HEX_RE.test(hex)) return false
+  const [r, g, b] = rgbOf(hex)
+  return (Math.max(r, g, b) - Math.min(r, g, b)) / 255 >= 0.2 && lumOf(hex) <= 0.6
+}
+
+/** A grey with body: neither the page's paper nor its ink. */
+function isMidNeutral(hex: string): boolean {
+  if (!HEX_RE.test(hex)) return false
+  const l = lumOf(hex)
+  return l >= 0.04 && l <= 0.4
+}
+
+/**
+ * The colours of a direction a diagram may use, read off its tokens: the
+ * strong ones, accents first, then — when fewer than two — the mid-tone greys
+ * that give a single accent something to alternate with. The paper, the ink
+ * and the pastels stay out. Empty when the direction has no strong colour:
+ * then nothing is written and the model's choice stands.
+ */
+export function visualPaletteOf(tokens: Array<{ hex: string; role: string }>): string[] {
+  const ranked = tokens.filter((t) => HEX_RE.test(t.hex)).sort((a, b) => Number(b.role === 'accent') - Number(a.role === 'accent'))
+  const strong = ranked.filter((t) => isStrongVisualColor(t.hex)).map((t) => t.hex.toLowerCase())
+  if (!strong.length) return []
+  const out = [...new Set(strong)].slice(0, 4)
+  if (out.length < 2) for (const t of ranked) if (out.length < 3 && isMidNeutral(t.hex) && !out.includes(t.hex.toLowerCase())) out.push(t.hex.toLowerCase())
+  return out
+}
+
+/**
+ * The colours a visual's `colors` attribute names, when it is a literal array
+ * of strings — `undefined` when the attribute is absent, `null` when it is
+ * something the code computes (not ours to judge).
+ */
+function literalColors(attr: any): string[] | null | undefined {
+  if (!attr) return undefined
+  const e = attr.value?.type === 'JSXExpressionContainer' ? attr.value.expression : null
+  if (e?.type !== 'ArrayExpression') return null
+  const out: string[] = []
+  for (const el of e.elements ?? []) {
+    if (el?.type !== 'StringLiteral') return null
+    out.push(el.value)
+  }
+  return out
 }
 
 /** Whether a visual draws icons: an item names one, or it is a pictogram (which draws people by default). */
@@ -494,19 +568,33 @@ function drawsIcons(el: Visited): boolean {
  * to pass: a festival flyer whose direction said `rounded-none` came back with
  * a diagram of rounded boxes. Written IN the code, like a lock, so the preview,
  * the exports, a version and a later edit all carry it with no bookkeeping. An
- * attribute already there is the model's or the person's and is left alone.
+ * attribute already there is the model's or the person's and is left alone —
+ * except `colors` when not one of them can be seen (`isStrongVisualColor`).
  * Null when there is nothing to write.
  */
 export async function setVisualDirection(source: string, dir: VisualDirection): Promise<string | null> {
   const radius = typeof dir.radius === 'string' && /^\d+(?:\.\d+)?(?:px|rem)$/.test(dir.radius.trim()) ? dir.radius.trim() : null
   const face = typeof dir.headingFont === 'string' && /^[\p{L}\p{N} -]{1,48}$/u.test(dir.headingFont.trim()) ? dir.headingFont.trim() : null
-  if (!radius && !face && !dir.icons) return null
+  const palette = (dir.palette ?? []).filter((c) => HEX_RE.test(c)).slice(0, 4)
+  if (!radius && !face && !dir.icons && !palette.length) return null
   const found = await visit(source)
   if (!found?.length) return null
   const edits: Edit[] = []
   for (const el of found) {
     const at = el.opening?.name?.end
     if (typeof at !== 'number') continue
+    if (palette.length) {
+      // The colours stay the model's when ONE of them can be seen; replaced
+      // whole when none can, written when the visual names none (it would
+      // otherwise fall back on a palette no direction chose). A single strong
+      // `color` counts as a choice.
+      const attr = attrOf(el.opening, 'colors')
+      const named = literalColors(attr)
+      const single = literal(attrOf(el.opening, 'color'))
+      const text = `{${JSON.stringify(palette)}}`
+      if (named === undefined && !(single && isStrongVisualColor(single))) edits.push({ start: at, end: at, text: ` colors=${text}` })
+      else if (named && !named.some(isStrongVisualColor) && typeof attr.value?.start === 'number') edits.push({ start: attr.value.start, end: attr.value.end, text })
+    }
     if (radius && !attrOf(el.opening, 'radius')) edits.push({ start: at, end: at, text: ` radius="${radius}"` })
     if (face && !attrOf(el.opening, 'headingFont')) edits.push({ start: at, end: at, text: ` headingFont="${face}"` })
     if (dir.icons && !attrOf(el.opening, 'iconStyle') && drawsIcons(el)) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeScreenVisual, dropVisualReference, dropVisualValues, findScreenVisuals, setDocFormat, setVisualDirection, setVisualEmphasis, setVisualItemIcon } from './read'
+import { changeScreenVisual, dropVisualReference, dropVisualValues, findScreenVisuals, setDocFormat, setVisualDirection, setVisualEmphasis, setVisualItemIcon, visualPaletteOf } from './read'
 import { checkVisualFigures } from './check'
 
 const SCREEN = `export default function App() {
@@ -127,6 +127,37 @@ describe('the direction, written on the visuals', () => {
   })
 })
 
+
+describe('the direction’s colours, written on a visual that cannot be seen', () => {
+  // A real poster: the model passed the page's ivory, sand, white and clay pink,
+  // never its brick red, and the diagram came back grey.
+  const TOKENS = [
+    { hex: '#FAF7F2', role: 'bg' }, { hex: '#1A1A19', role: 'text' }, { hex: '#A52D24', role: 'other' },
+    { hex: '#52524F', role: 'muted' }, { hex: '#FFFFFF', role: 'surface' }, { hex: '#E5DCCF', role: 'other' }, { hex: '#F1DAD3', role: 'other' },
+  ]
+  const PALE = SCREEN.replace('colors={["#0f766e"]}', 'colors={["#f1dad3", "#e5dccf", "#ffffff", "#faf7f2"]}')
+
+  it('reads the strong colours, accents first, and a grey with body beside a lone one', () => {
+    expect(visualPaletteOf(TOKENS)).toEqual(['#a52d24', '#52524f'])
+    expect(visualPaletteOf([{ hex: '#e11d48', role: 'other' }, { hex: '#2563eb', role: 'accent' }])).toEqual(['#2563eb', '#e11d48'])
+    expect(visualPaletteOf([{ hex: '#faf7f2', role: 'bg' }, { hex: '#52524f', role: 'muted' }])).toEqual([])
+  })
+
+  it('replaces colours of which none can be seen, and only those', async () => {
+    const next = await setVisualDirection(PALE, { palette: visualPaletteOf(TOKENS) })
+    expect(next).toBe(SCREEN.replace('colors={["#0f766e"]}', 'colors={["#a52d24","#52524f"]}'))
+    expect(await setVisualDirection(next!, { palette: ['#2563eb'] })).toBeNull()
+    expect(await setVisualDirection(SCREEN, { palette: ['#a52d24'] })).toBeNull()
+  })
+
+  it('writes them on a visual that names none, and leaves computed colours alone', async () => {
+    const none = SCREEN.replace(/\s*colors=\{\["#0f766e"\]\}/, '')
+    expect(await setVisualDirection(none, { palette: ['#a52d24'] })).toContain('<Visual colors={["#a52d24"]}')
+    const computed = SCREEN.replace('colors={["#0f766e"]}', 'colors={PALETTE}')
+    expect(await setVisualDirection(computed, { palette: ['#a52d24'] })).toBeNull()
+    expect(await setVisualDirection(PALE, { palette: ['#a52d24" onClick="x'] })).toBeNull()
+  })
+})
 
 describe('icons, written without a model', () => {
   const WITH_ICONS = SCREEN.replace('{ label: "Bénévoles", value: 38 }', '{ label: "Bénévoles", value: 38, icon: "Users" }')
