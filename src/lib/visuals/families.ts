@@ -357,6 +357,19 @@ export const VISUAL_CREATIVE_SECTION = `CREATIVE DIAGRAMS — this project is in
 - Give it room and scale: it is a centrepiece of the page, not an illustration in a corner.
 - The palette, the typefaces and the figures stay exactly as given: bold in form, never in facts.`
 
+/**
+ * The rules of the diagrams already on a screen, for a pass that rewrites it
+ * (screenPasses.ts `editScreen`). A new screen got VISUAL_ASKED_SECTION and the
+ * kit's card; an edit got the card alone, and "change the whole look" read
+ * against a card that only says how to DRAW a diagram came back with the
+ * diagrams redrawn by hand, rewritten or left in the old colours. Only on a
+ * screen that has one, so every other edit's prompt is what it was.
+ */
+export const VISUAL_EDIT_SECTION = `DIAGRAMS ALREADY ON THIS SCREEN: every <Visual> is a diagram the person kept. It stays a <Visual> — never redrawn as boxes, arrows, SVG or a chart of your own, never turned into text, never removed, and no other one added unless the request asks for it. Its \`family\`, its \`layout\`, its drawings (\`motifs\`, \`scene\`) and its \`doc\` (every item, label, detail and value) change only when the request is explicitly about that diagram. Its look changes only through its own props: \`colors\`, \`ink\`, \`ground\`, \`variant\`, \`radius\`, \`headingFont\`.`
+
+/** The same, when the edit restyles the screen under a new direction (lib/redirection.ts). */
+export const VISUAL_RESTYLE_SECTION = `In this restyle, give every <Visual> the new direction through those props: \`colors\` one to four hexes of the NEW palette, \`ink\` and \`ground\` the text and background colours of the section it now sits on, \`variant\` if the new direction calls for it. Its \`family\` and \`doc\` stay exactly as they are.`
+
 
 /**
  * A family's COMPOSITIONS: other arrangements of the same content, picked by

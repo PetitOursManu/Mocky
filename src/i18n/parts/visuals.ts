@@ -38,6 +38,8 @@ export const visuals = {
     'visuals.illustrate.fileError.format': 'Formats acceptés : .txt, .md et .docx. Pour un PDF, copiez-en le texte.',
     'visuals.illustrate.fileError.read': 'Ce fichier n’a pas pu être lu.',
     'visuals.title': 'Visuel — {name}',
+    'visuals.lostOnRestyle': 'Le restylage a supprimé {count} schéma(s) de l’écran : rien n’a été remplacé. Relancez la demande, ou changez d’abord le style des schémas depuis « Visuel… ».',
+    'visuals.restoredOnRestyle': '{name} : le contenu de {count} schéma(s) avait été modifié par le restylage et a été remis tel quel ; seul leur style suit la nouvelle direction.',
     'visuals.intro':
       'Même contenu, autre forme : choisissez une famille ou un style de cases. C’est le code de l’écran qui change, sans appel au modèle : « Annuler » revient en arrière.',
     'visuals.loading': 'Lecture de l’écran…',
@@ -506,6 +508,8 @@ export const visuals = {
     'visuals.illustrate.fileError.format': 'Accepted formats: .txt, .md and .docx. For a PDF, copy its text.',
     'visuals.illustrate.fileError.read': 'This file could not be read.',
     'visuals.title': 'Visual — {name}',
+    'visuals.lostOnRestyle': 'The restyle removed {count} diagram(s) from the screen: nothing was replaced. Run the request again, or change the diagrams’ style first from “Visual…”.',
+    'visuals.restoredOnRestyle': '{name}: the content of {count} diagram(s) had been changed by the restyle and was put back as it was; only their style follows the new direction.',
     'visuals.intro':
       'Same content, another shape: pick a family or a box style. The screen’s code changes, with no model call: “Undo” takes it back.',
     'visuals.loading': 'Reading the screen…',
