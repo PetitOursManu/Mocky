@@ -864,6 +864,285 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       });
       scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: cuBase };
     }
+  } else if (fam === 'pill-box') {
+    // A pill organiser on a table: a compartment per item, its lid open on
+    // its hinge, the pills inside, the item's icon on the lid.
+    objectRow({ base: 0.62, aspect: 0.82, wFrac: 0.96, hOf: function () { return 0.9; }, extra: function () { return { motif: 'pillcell' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.25, Math.min(mm.w, mm.h) * 0.16]; } });
+    scene = { kind: 'table', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.62 };
+  } else if (fam === 'heartbeat') {
+    // A patient monitor: the trace of a heartbeat across its screen, a beat
+    // per item marked by a dot of its colour, the words under each beat.
+    var hbH = bh * 0.56, hbSlot = bw / n;
+    node('motif', bx, by, bw, hbH, 'none', {}, -1, { motif: 'monitor', item: -1, beats: n });
+    items.forEach(function (it, i) {
+      node('card', bx + hbSlot * i + u * 0.2, by + hbH + u * 1.4, hbSlot - u * 0.4, bh - hbH - u * 1.4, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'abacus') {
+    // An abacus: a rod per item, its beads counted (the item's figure when
+    // every item has one, else its rank), the words beside each rod.
+    var abW = Math.min(bw * 0.42, bh * 1.3), abX = bx, abTop = by + bh * 0.03, abBot = by + bh * 0.98;
+    var abVals = items.map(function (it) { return typeof it.value === 'number' && it.value > 0 ? it.value : null; });
+    var abUse = abVals.every(function (v) { return v != null; }), abMax = Math.max.apply(null, abVals.map(function (v) { return v || 0; }).concat([1]));
+    node('motif', abX, abTop, abW, abBot - abTop, 'none', {}, -1, { motif: 'abacus', item: -1, counts: items.map(function (it, i) { return abUse ? Math.max(1, Math.round(9 * abVals[i] / abMax)) : Math.min(9, i + 2); }) });
+    var abRow = (abBot - abTop) * 0.84 / n, abTx = abX + abW + u * 3;
+    items.forEach(function (it, i) {
+      var ry = abTop + (abBot - abTop) * 0.08 + abRow * (i + 0.5);
+      node('card', abTx, ry - abRow * 0.46, bx + bw - abTx, abRow * 0.92, 'card', runs(it, { icon: !abUse, value: abUse }), i, { plain: true, align: 'left' });
+      links.push({ points: [[abX + abW + u * 0.4, ry], [abTx - u * 0.6, ry]], arrow: false, dotted: true, tone: i });
+    });
+  } else if (fam === 'diplomas') {
+    // Diplomas in a row, unrolled between their two rods, a seal and its
+    // ribbons on each, a little taller each time; the words under them.
+    objectRow({ base: 0.64, aspect: 0.78, wFrac: 0.84, hOf: function (i) { return 0.74 + 0.26 * (n > 1 ? i / (n - 1) : 1); }, extra: function () { return { motif: 'diploma' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.3, Math.min(mm.w, mm.h) * 0.18]; } });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.64 };
+  } else if (fam === 'banknotes') {
+    // Bundles of banknotes in their paper bands, a pile per item, as high as
+    // its figure when every item has one; the words under each pile.
+    var bnVals = items.map(function (it) { return typeof it.value === 'number' && it.value > 0 ? it.value : null; });
+    var bnUse = bnVals.every(function (v) { return v != null; }), bnMax = Math.max.apply(null, bnVals.map(function (v) { return v || 0; }).concat([1]));
+    objectRow({ base: 0.64, aspect: 10, wFrac: 0.84, hOf: function (i) { return bnUse ? 0.26 + 0.74 * bnVals[i] / bnMax : 0.3 + 0.7 * (n > 1 ? i / (n - 1) : 1); }, extra: function () { return { motif: 'notes' }; } });
+    scene = { kind: 'table', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.64 };
+  } else if (fam === 'piggy-bank') {
+    // A piggy bank and what goes into it: each item a coin on the left, its
+    // words beside it, its way dotted from the words into the slot.
+    var pgW = Math.min(bw * 0.42, bh * 1.2), pgH = pgW * 0.8, pgX = bx + bw - pgW, pgY = by + bh - pgH;
+    node('motif', pgX, pgY, pgW, pgH, 'none', {}, -1, { motif: 'piggy', item: -1 });
+    var pgSlot = [pgX + pgW * 0.48, pgY + pgH * 0.27];
+    var pgG = u * 0.7, pgRh = Math.min(u * 7, (bh - pgG * (n - 1)) / n), pgTop = by + (bh - (pgRh * n + pgG * (n - 1))) / 2, pgD = Math.min(pgRh * 0.8, u * 4.5);
+    var pgTx = bx + pgD + u * 1.2, pgTw = Math.max(u * 6, pgX - pgTx - bw * 0.1);
+    items.forEach(function (it, i) {
+      var ry = pgTop + i * (pgRh + pgG), cy = ry + pgRh / 2, x0 = pgTx + pgTw + u * 0.6;
+      node('motif', bx, cy - pgD / 2, pgD, pgD, 'none', {}, i, { motif: 'coin', item: i });
+      node('card', pgTx, ry, pgTw, pgRh, 'card', runs(it, { icon: true }), i, { plain: true, align: 'left' });
+      var mid = [Math.max(x0 + u, pgSlot[0] - u * 4), Math.min(cy, pgSlot[1] - u * 4)];
+      links.push({ points: [[x0, cy], mid, [pgSlot[0], pgSlot[1] - u * 1.2]], arrow: true, dotted: true, tone: i });
+    });
+  } else if (fam === 'fruit-tree' || fam === 'planet') {
+    // A plate around ONE drawing — a tree whose fruits are the items, or the
+    // Earth with a pin per item — half the captions on each side, each
+    // leader leaving the fruit or the pin it names.
+    var trD = Math.min(bh, bw * 0.42), trX = bx + (bw - trD) / 2, trY = by + (bh - trD) / 2;
+    var trL = Math.ceil(n / 2), trCw = trX - bx - u * 2.4, trG = u * 0.8, trPts = [], trTree = fam === 'fruit-tree';
+    [[0, trL], [trL, n]].forEach(function (side, sd) {
+      var cnt = side[1] - side[0], rh = Math.min(u * 9, (bh - trG * (cnt - 1)) / Math.max(1, cnt)), top = by + (bh - (rh * cnt + trG * (cnt - 1))) / 2;
+      for (var k = side[0]; k < side[1]; k++) {
+        var ty = top + (k - side[0]) * (rh + trG), cy = ty + rh / 2, tx = sd === 0 ? bx : trX + trD + u * 2.4;
+        node('card', tx, ty, trCw, rh, 'card', runs(items[k], { icon: true }), k, { plain: true, align: sd === 0 ? 'right' : 'left' });
+        var jit = ((k * 7) % 3) * 0.04, fx = sd === 0 ? (trTree ? 0.28 : 0.3) + jit : (trTree ? 0.72 : 0.7) - jit;
+        var fy = trTree ? 0.12 + 0.42 * (k - side[0] + 0.5) / cnt : 0.22 + 0.56 * (k - side[0] + 0.5) / cnt;
+        trPts.push([fx, fy]);
+        var fp = [trX + trD * fx, trY + trD * fy], edge = sd === 0 ? tx + trCw + u * 0.4 : tx - u * 0.4;
+        links.push({ points: [fp, [edge + (sd === 0 ? u * 1.2 : -u * 1.2), cy], [edge, cy]], arrow: false, over: true, tone: k });
+      }
+    });
+    node('motif', trX, trY, trD, trD, 'none', {}, -1, { motif: trTree ? 'fruit-tree' : 'planet', item: -1, pts: trPts });
+
+  } else if (fam === 'cooking-pot') {
+    // A recipe: each item an ingredient in its bowl along the top, its words
+    // under it, an arrow from each down into the pot that cooks them.
+    var cpSlot = bw / n, cpBowl = Math.min(cpSlot * 0.6, bh * 0.18), cpPotW = Math.min(bw * 0.4, bh * 0.6), cpPotH = cpPotW * 0.72;
+    var cpPx = bx + (bw - cpPotW) / 2, cpPy = by + bh - cpPotH, cpCardY = by + cpBowl + u * 0.8, cpCardH = Math.max(u * 3, cpPy - cpCardY - u * 3.6);
+    node('motif', cpPx, cpPy, cpPotW, cpPotH, 'none', {}, -1, { motif: 'pot', item: -1 });
+    items.forEach(function (it, i) {
+      var cx = bx + cpSlot * (i + 0.5);
+      node('motif', cx - cpBowl * 0.75, by, cpBowl * 1.5, cpBowl, 'none', {}, i, { motif: 'bowl', item: i });
+      node('card', bx + cpSlot * i + u * 0.2, cpCardY, cpSlot - u * 0.4, cpCardH, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+      var tx2 = cpPx + cpPotW * (0.25 + 0.5 * (n > 1 ? i / (n - 1) : 0.5));
+      links.push({ points: [[cx, cpCardY + cpCardH + u * 0.5], [tx2, cpPy + cpPotH * 0.12]], arrow: true, dotted: true, tone: i });
+    });
+  } else if (fam === 'plates') {
+    // The courses of a meal: a plate per item on the table, the dish in it,
+    // cutlery either side, the words under each.
+    objectRow({ base: 0.6, aspect: 1.35, wFrac: 0.92, keepAspect: true, hOf: function () { return 0.78; }, extra: function () { return { motif: 'plate' }; } });
+    scene = { kind: 'table', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.6 };
+  } else if (fam === 'badges') {
+    // A team: a name badge on its lanyard per item, the item's icon where the
+    // photo goes, the words under it.
+    objectRow({ base: 0.66, aspect: 0.62, wFrac: 0.72, hOf: function () { return 1; }, extra: function () { return { motif: 'badge' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.62, Math.min(mm.w, mm.h) * 0.2]; } });
+  } else if (fam === 'signpost') {
+    // A signpost: a board per item pointing left or right in turn, the words
+    // on a plaque nailed to it, the post planted in the grass.
+    var spPw = Math.max(u * 1.6, bw * 0.03), spCx = bx + bw / 2, spTop = by + u * 0.2;
+    node('motif', spCx - spPw * 1.5, spTop, spPw * 3, by + bh - spTop, 'none', {}, -1, { motif: 'post', item: -1 });
+    var spG = u * 0.9, spRh = Math.min(u * 8, (bh * 0.84 - spG * (n - 1)) / n), spW = Math.min(bw * 0.46, bw / 2 + spPw * 0.5);
+    items.forEach(function (it, i) {
+      var y = spTop + u * 1.6 + i * (spRh + spG), left = i % 2 === 0, x = left ? spCx + spPw * 0.5 - spW : spCx - spPw * 0.5;
+      node('motif', x, y, spW, spRh, 'none', {}, i, { motif: 'board', item: i, left: left });
+      node('card', x + (left ? spW * 0.16 : spW * 0.06), y + spRh * 0.1, spW * 0.78, spRh * 0.8, 'card', runs(it, { icon: true }), i, { plain: true, align: left ? 'right' : 'left' });
+    });
+  } else if (fam === 'stage') {
+    // A stage under its lighting rig: a spotlight per item throwing its beam
+    // on the boards, the words under the stage.
+    var stH = bh * 0.6, stSlot = bw / n;
+    node('motif', bx, by, bw, stH, 'none', {}, -1, { motif: 'stage', item: -1, lamps: n });
+    items.forEach(function (it, i) {
+      node('card', bx + stSlot * i + u * 0.2, by + stH + u * 1.2, stSlot - u * 0.4, bh - stH - u * 1.2, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'calendar') {
+    // A calendar page per item: its rings, a band in its colour with its
+    // icon, the month's grid with one day circled; the words under each.
+    objectRow({ base: 0.64, aspect: 0.86, wFrac: 0.86, keepAspect: true, hOf: function () { return 1; }, extra: function (i) { return { motif: 'calendar-page', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.19, Math.min(mm.w, mm.h) * 0.15]; } });
+  } else if (fam === 'map-pins') {
+    // A folded map: a pin per item, the dotted route that joins them, the
+    // words under each pin's column.
+    var mpH = bh * 0.58, mpSlot = bw / n, mpPts = items.map(function (it, i) { return [(i + 0.5) / n, 0.28 + 0.42 * (((i * 5) % 3) / 2)]; });
+    node('motif', bx, by, bw, mpH, 'none', {}, -1, { motif: 'map-sheet', item: -1, pts: mpPts });
+    items.forEach(function (it, i) {
+      node('card', bx + mpSlot * i + u * 0.2, by + mpH + u * 1.2, mpSlot - u * 0.4, bh - mpH - u * 1.2, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'suitcases') {
+    // Suitcases standing on their wheels, each its own size and stickers,
+    // the item's icon on a label; the words under each.
+    objectRow({ base: 0.64, aspect: 0.68, wFrac: 0.8, keepAspect: true, hOf: function (i) { return [0.82, 1, 0.7, 0.92, 0.76, 0.88][i % 6]; }, extra: function (i) { return { motif: 'suitcase', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.55, Math.min(mm.w, mm.h) * 0.2]; } });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.64 };
+  } else if (fam === 'laptop') {
+    // A laptop in the middle, a window on its screen per item, half the
+    // captions on each side, each leader leaving its window.
+    var lpD = Math.min(bh, bw * 0.44), lpX = bx + (bw - lpD) / 2, lpY = by + (bh - lpD) / 2;
+    var lpL = Math.ceil(n / 2), lpCw = lpX - bx - u * 2.4, lpG = u * 0.8, lpPts = [];
+    [[0, lpL], [lpL, n]].forEach(function (side, sd) {
+      var cnt = side[1] - side[0], rh = Math.min(u * 9, (bh - lpG * (cnt - 1)) / Math.max(1, cnt)), top = by + (bh - (rh * cnt + lpG * (cnt - 1))) / 2;
+      for (var k = side[0]; k < side[1]; k++) {
+        var ty = top + (k - side[0]) * (rh + lpG), cy = ty + rh / 2, tx = sd === 0 ? bx : lpX + lpD + u * 2.4;
+        node('card', tx, ty, lpCw, rh, 'card', runs(items[k], { icon: true }), k, { plain: true, align: sd === 0 ? 'right' : 'left' });
+        var fx = sd === 0 ? 0.33 : 0.67, fy = 0.24 + 0.32 * (k - side[0] + 0.5) / cnt;
+        lpPts.push([fx, fy]);
+        var fp = [lpX + lpD * (sd === 0 ? fx - 0.1 : fx + 0.1), lpY + lpD * fy], edge = sd === 0 ? tx + lpCw + u * 0.4 : tx - u * 0.4;
+        links.push({ points: [fp, [edge + (sd === 0 ? u * 1.2 : -u * 1.2), cy], [edge, cy]], arrow: false, over: true, dotStart: true, tone: k });
+      }
+    });
+    node('motif', lpX, lpY, lpD, lpD, 'none', {}, -1, { motif: 'laptop', item: -1, pts: lpPts, rows: Math.max(lpL, n - lpL) });
+  } else if (fam === 'phones') {
+    // A smartphone per item, its screen in the item's colour with its icon
+    // and its interface, the words under each.
+    objectRow({ base: 0.66, aspect: 0.5, wFrac: 0.6, keepAspect: true, hOf: function () { return 1; }, extra: function () { return { motif: 'phone-ui' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.36, Math.min(mm.w, mm.h) * 0.36]; } });
+  } else if (fam === 'building') {
+    // An apartment building: a storey per item from the ground floor up, the
+    // words beside each, led to it by a line.
+    objectStack({ col: 0.34, top: 0.08, extra: function (i) { return { motif: 'storey', k: i, last: i === n - 1 }; } });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.97 };
+  } else if (fam === 'keys') {
+    // A bunch of keys hanging from one ring: a key per item, its icon on the
+    // key's head, the words under it.
+    objectRow({ base: 0.66, aspect: 0.42, wFrac: 0.6, keepAspect: true, hOf: function (i) { return [1, 0.86, 0.94, 0.8, 0.9, 0.84][i % 6]; }, extra: function (i) { return { motif: 'key', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.w * 0.58, mm.w * 0.42]; } });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.66 };
+  } else if (fam === 'clipboard') {
+    // A clipboard: a box ticked per item down its sheet, the words beside
+    // each box, led to it by a line.
+    var cbW = Math.min(bw * 0.34, bh * 0.8), cbX = bx + bw * 0.02, cbTop = by + bh * 0.01, cbBot = by + bh * 0.99, cbH = cbBot - cbTop;
+    node('motif', cbX, cbTop, cbW, cbH, 'none', {}, -1, { motif: 'clipboard', item: -1, rows: n });
+    var cbRow = cbH * 0.76 / n, cbTx = cbX + cbW + u * 3;
+    items.forEach(function (it, i) {
+      var ry = cbTop + cbH * 0.18 + cbRow * (i + 0.5);
+      node('card', cbTx, ry - cbRow * 0.46, bx + bw - cbTx, cbRow * 0.92, 'card', runs(it, { icon: true }), i, { plain: true, align: 'left' });
+      links.push({ points: [[cbX + cbW * 0.86, ry], [cbTx - u * 0.6, ry]], arrow: false, dotted: true, tone: i });
+    });
+  } else if (fam === 'envelopes') {
+    // An envelope per item on the table, its stamp in the item's colour, its
+    // icon on the seal, the words under each.
+    objectRow({ base: 0.62, aspect: 1.42, wFrac: 0.9, keepAspect: true, hOf: function () { return 0.74; }, extra: function () { return { motif: 'envelope' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.6, Math.min(mm.w, mm.h) * 0.18]; } });
+    scene = { kind: 'table', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.62 };
+  } else if (fam === 'medals') {
+    // A medal on its ribbon per item, gold, silver and bronze first, the
+    // item's icon on its face, the words under each.
+    objectRow({ base: 0.66, aspect: 0.5, wFrac: 0.62, keepAspect: true, hOf: function () { return 1; }, extra: function (i) { return { motif: 'medal-hang', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h - mm.w * 0.5, mm.w * 0.4]; } });
+  } else if (fam === 'running-track') {
+    // A running track: a lane per item, its words at the start, its runner
+    // placed by its figure when every item has one, else by its rank.
+    var rtVals = items.map(function (it) { return typeof it.value === 'number' && it.value > 0 ? it.value : null; });
+    var rtUse = rtVals.every(function (v) { return v != null; }), rtMax = Math.max.apply(null, rtVals.map(function (v) { return v || 0; }).concat([1]));
+    var rtCw = Math.min(bw * 0.3, u * 18), rtX = bx + rtCw + u * 1.2, rtLane = bh / n;
+    node('motif', rtX, by, bx + bw - rtX, bh, 'none', {}, -1, { motif: 'track', item: -1, at: items.map(function (it, i) { return rtUse ? rtVals[i] / rtMax : 1 - 0.7 * i / Math.max(1, n - 1); }) });
+    items.forEach(function (it, i) {
+      node('card', bx, by + rtLane * i + rtLane * 0.06, rtCw, rtLane * 0.88, 'card', runs(it, { icon: !rtUse, value: rtUse }), i, { plain: true, align: 'right' });
+    });
+  } else if (fam === 'balloons') {
+    // A balloon per item on its string, each at its own height, the item's
+    // icon on the balloon, the words under it.
+    objectRow({ base: 0.66, aspect: 0.5, wFrac: 0.7, keepAspect: true, hOf: function (i) { return [1, 0.82, 0.92, 0.76, 0.96, 0.86][i % 6]; }, extra: function () { return { motif: 'balloon' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.w * 0.58, mm.w * 0.36]; } });
+  } else if (fam === 'crayons') {
+    // Wax crayons standing on their ends, each as tall as its figure or its
+    // rank, the item's icon on the wrapper, the words under each.
+    var cyVals = items.map(function (it) { return typeof it.value === 'number' && it.value > 0 ? it.value : null; });
+    var cyUse = cyVals.every(function (v) { return v != null; }), cyMax = Math.max.apply(null, cyVals.map(function (v) { return v || 0; }).concat([1]));
+    objectRow({ base: 0.66, aspect: 0.3, wFrac: 0.42, hOf: function (i) { return cyUse ? 0.3 + 0.7 * cyVals[i] / cyMax : 0.45 + 0.55 * (n > 1 ? i / (n - 1) : 1); }, extra: function () { return { motif: 'crayon' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h - mm.w * 1.1, mm.w * 0.62]; } });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.66 };
+  } else if (fam === 'crates') {
+    // A wooden crate of produce per item, its paper label in front with the
+    // item's icon, the words under each.
+    objectRow({ base: 0.64, aspect: 1.2, wFrac: 0.88, keepAspect: true, hOf: function () { return 0.78; }, extra: function () { return { motif: 'crate' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.66, Math.min(mm.w, mm.h) * 0.2]; } });
+    scene = { kind: 'table', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.64 };
+  } else if (fam === 'field-rows') {
+    // A field under the sun: a row of crops per item, the first at the top,
+    // the words beside each row, led to it by a line.
+    var frW = Math.min(bw * 0.44, bh * 1.2), frX = bx, frTop = by + bh * 0.01, frBot = by + bh * 0.99, frH = frBot - frTop;
+    node('motif', frX, frTop, frW, frH, 'none', {}, -1, { motif: 'field', item: -1, rows: n });
+    var frRow = frH * 0.78 / n, frTx = frX + frW + u * 3;
+    items.forEach(function (it, i) {
+      var ry = frTop + frH * 0.2 + frRow * (i + 0.5);
+      node('card', frTx, ry - frRow * 0.46, bx + bw - frTx, frRow * 0.92, 'card', runs(it, { icon: true }), i, { plain: true, align: 'left' });
+      links.push({ points: [[frX + frW + u * 0.4, ry], [frTx - u * 0.6, ry]], arrow: false, dotted: true, tone: i });
+    });
+  } else if (fam === 'conveyor') {
+    // A conveyor belt carrying a box per item towards the machine at its end,
+    // the words under each box.
+    var cvH = bh * 0.54, cvMw = Math.min(bw * 0.14, cvH * 0.6), cvSlot = (bw - cvMw) / n;
+    node('motif', bx, by, bw, cvH, 'none', {}, -1, { motif: 'conveyor', item: -1, boxes: n, mw: cvMw / bw });
+    items.forEach(function (it, i) {
+      node('card', bx + cvSlot * i + u * 0.2, by + cvH + u * 1.2, cvSlot - u * 0.4, bh - cvH - u * 1.2, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'factory') {
+    // A factory hall per item, its sawtooth roof and its chimney smoking, the
+    // item's icon on its wall, the words under each.
+    objectRow({ base: 0.64, aspect: 1.05, wFrac: 0.9, keepAspect: true, hOf: function () { return 0.94; }, extra: function (i) { return { motif: 'factory-hall', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.32, mm.y + mm.h * 0.66, Math.min(mm.w, mm.h) * 0.16]; } });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.64 };
+  } else if (fam === 'traffic-light') {
+    // A traffic light: exactly three items, a lamp each — stop, take care, go
+    // — the words beside each lamp, led to it by a line.
+    var tlW = Math.min(bw * 0.22, bh * 0.4), tlX = bx + bw * 0.06, tlTop = by + bh * 0.02, tlH = bh * 0.96;
+    node('motif', tlX, tlTop, tlW, tlH, 'none', {}, -1, { motif: 'traffic-light', item: -1 });
+    var tlTx = tlX + tlW + u * 3.4;
+    items.forEach(function (it, i) {
+      var ry = tlTop + tlH * (0.13 + 0.25 * i);
+      node('card', tlTx, ry - tlH * 0.11, bx + bw - tlTx, tlH * 0.22, 'card', runs(it, { icon: true }), i, { plain: true, align: 'left' });
+      links.push({ points: [[tlX + tlW * 0.82, ry], [tlTx - u * 0.6, ry]], arrow: false, dotted: true, tone: i });
+    });
+  } else if (fam === 'cones') {
+    // A traffic cone per item on the road, its reflective bands, the item's
+    // icon on a white band, the words under each.
+    objectRow({ base: 0.64, aspect: 0.82, wFrac: 0.8, keepAspect: true, hOf: function () { return 0.92; }, extra: function () { return { motif: 'cone' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.6, Math.min(mm.w, mm.h) * 0.16]; } });
+    scene = { kind: 'street', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.64 };
+  } else if (fam === 'theatre') {
+    // A theatre stage between its red curtains: the pelmet above, the
+    // footlights below, an act per item standing on the stage.
+    var thCurt = bw * 0.12, thTop = by + bh * 0.14, thFloor = by + bh * 0.9;
+    node('motif', bx, by, bw, bh, 'none', {}, -1, { motif: 'theatre', item: -1, curt: thCurt / bw });
+    var thSlot = (bw - thCurt * 2) / n;
+    items.forEach(function (it, i) {
+      var cx = bx + thCurt + thSlot * (i + 0.5);
+      node('card', cx - thSlot * 0.44, thTop + u * 1.6, thSlot * 0.88, thFloor - thTop - u * 2.6, 'card', runs(it, { icon: true }), i, { plate: true });
+    });
+  } else if (fam === 'frames') {
+    // A picture frame per item hung on the wall by its wire, each its own
+    // size and painting, the words on a plaque under it.
+    objectRow({ base: 0.64, aspect: 0.86, wFrac: 0.86, keepAspect: true, hOf: function (i) { return [0.92, 0.76, 1, 0.82, 0.88, 0.72][i % 6]; }, extra: function (i) { return { motif: 'frame-art', k: i }; } });
+  } else if (fam === 'umbrella') {
+    // A large umbrella in the rain: its canopy above, a panel per item, and
+    // the items sheltered underneath, the words dry.
+    var umH = bh * 0.42;
+    node('motif', bx, by, bw, umH, 'none', {}, -1, { motif: 'umbrella', item: -1, panels: n });
+    var umSlot = bw * 0.84 / n, umX = bx + bw * 0.08;
+    items.forEach(function (it, i) {
+      node('card', umX + umSlot * i + u * 0.2, by + umH + u * 1.4, umSlot - u * 0.4, bh - umH - u * 1.4, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'bridge') {
+    // A bridge over the water: a pillar per item holding its deck, the words
+    // under each pillar, on the bank.
+    var brgH = bh * 0.56, brgSlot = bw / n;
+    node('motif', bx, by, bw, brgH, 'none', {}, -1, { motif: 'bridge', item: -1, pillars: n });
+    items.forEach(function (it, i) {
+      node('card', bx + brgSlot * i + u * 0.2, by + brgH + u * 1.2, brgSlot - u * 0.4, bh - brgH - u * 1.2, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
   } else if (fam === 'first-aid') {
     // A first-aid case, open: the lid up behind, one thing per item in its
     // compartments, the front of the case over their feet.
@@ -3926,6 +4205,618 @@ function Visual(props) {
       var shadow = function () { el(0.5, 0.995, 0.44, 0.025, shadowC); };
       var o1 = { stroke: edge, strokeWidth: 1 };
       var k = nd.k;
+      if (m === 'pillcell') {
+        shadow();
+        rr(0.04, 0.44, 0.96, 0.99, c, { rx: h * 0.05 });
+        rr(0.04, 0.44, 0.96, 0.53, lt, { rx: h * 0.03 });
+        rr(0.8, 0.5, 0.96, 0.99, sh, { rx: h * 0.04 });
+        rr(0.12, 0.54, 0.84, 0.92, mockyVisualMix(c, '#ffffff', 0.6), { rx: h * 0.04 });
+        rr(0.12, 0.54, 0.84, 0.6, mockyVisualMix(c, '#ffffff', 0.4));
+        grp(function () { rr(0.18, 0.7, 0.5, 0.79, pl, { rx: h * 0.045 }); rr(0.34, 0.7, 0.5, 0.79, accent, { rx: h * 0.045 }); rr(0.34, 0.7, 0.4, 0.79, accent); }, 'rotate(-18 ' + F(w * 0.34) + ' ' + F(h * 0.745) + ')');
+        C(w * 0.64, h * 0.8, Math.min(w, h) * 0.085, pl, o1);
+        ln([[0.58, 0.8], [0.7, 0.8]], edge, 1);
+        C(w * 0.5, h * 0.65, Math.min(w, h) * 0.05, mockyVisualMix(accent, '#ffffff', 0.4));
+        pg([[0.04, 0.44], [0.96, 0.44], [0.88, 0.06], [0.12, 0.06]], lt);
+        pg([[0.1, 0.4], [0.9, 0.4], [0.84, 0.11], [0.16, 0.11]], mockyVisualMix(lt, '#ffffff', 0.35));
+        ln([[0.04, 0.44], [0.96, 0.44]], sh, Math.max(1.5, h * 0.015));
+        C(w * 0.5, h * 0.25, Math.min(w, h) * 0.12, pl);
+        return true;
+      }
+      if (m === 'monitor') {
+        var scr = mockyVisualMix(ink, '#0b1a1f', 0.6), trace = nat('#8fd6a0'), beats = nd.beats || 3;
+        el(0.5, 0.99, 0.3, 0.012, shadowC);
+        rr(0.46, 0.84, 0.54, 0.95, metal); rr(0.38, 0.94, 0.62, 0.985, metal, { rx: h * 0.01 });
+        rr(0, 0, 1, 0.86, mockyVisualMix(ink, ground, 0.35), { rx: h * 0.04 });
+        rr(0.012, 0.03, 0.988, 0.83, scr, { rx: h * 0.025 });
+        var gl = '';
+        for (var gx = 1; gx < 24; gx++) gl += 'M' + F(w * (0.012 + 0.976 * gx / 24)) + ' ' + F(h * 0.03) + 'V' + F(h * 0.83);
+        for (var gy = 1; gy < 8; gy++) gl += 'M' + F(w * 0.012) + ' ' + F(h * (0.03 + 0.8 * gy / 8)) + 'H' + F(w * 0.988);
+        L(gl, mockyVisualMix(scr, trace, 0.14), 0.7);
+        var hb0 = 0.56, trc = 'M' + F(w * 0.02) + ' ' + F(h * hb0);
+        for (var bt = 0; bt < beats; bt++) {
+          var x0 = (bt + 0.5) / beats, sp = Math.min(0.09, 0.4 / beats);
+          [[-1, 0], [-0.75, -0.05], [-0.55, 0], [-0.25, 0], [-0.12, 0.08], [0, -0.44], [0.14, 0.16], [0.28, 0], [0.55, 0], [0.78, -0.07], [1, 0]].forEach(function (q) { trc += 'L' + F(w * Math.max(0.02, Math.min(0.98, x0 + q[0] * sp))) + ' ' + F(h * (hb0 + q[1])); });
+        }
+        trc += 'L' + F(w * 0.98) + ' ' + F(h * hb0);
+        L(trc, mockyVisualMix(trace, scr, 0.55), Math.max(4, h * 0.03));
+        L(trc, trace, Math.max(1.6, h * 0.01));
+        for (var bt2 = 0; bt2 < beats; bt2++) C(w * (bt2 + 0.5) / beats, h * (hb0 - 0.44), Math.max(2.5, h * 0.02), tone(bt2));
+        var hx = w * 0.03, hy = h * 0.07, hs = h * 0.045;
+        P('M' + F(hx + hs) + ' ' + F(hy + hs * 1.7) + 'L' + F(hx) + ' ' + F(hy + hs * 0.6) + 'A' + F(hs * 0.5) + ' ' + F(hs * 0.5) + ' 0 0 1 ' + F(hx + hs) + ' ' + F(hy + hs * 0.25) + 'A' + F(hs * 0.5) + ' ' + F(hs * 0.5) + ' 0 0 1 ' + F(hx + hs * 2) + ' ' + F(hy + hs * 0.6) + 'Z', accent);
+        rr(0.86, 0.07, 0.96, 0.1, trace); rr(0.88, 0.13, 0.96, 0.155, mockyVisualMix(trace, scr, 0.4)); rr(0.9, 0.18, 0.96, 0.205, mockyVisualMix(trace, scr, 0.4));
+        C(w * 0.04, h * 0.93, h * 0.022, accent); C(w * 0.08, h * 0.93, h * 0.022, mockyVisualMix(ground, ink, 0.5));
+        return true;
+      }
+      if (m === 'abacus') {
+        var cnts = nd.counts || [], nr = cnts.length || 1, bead = Math.min(h * 0.84 / nr * 0.34, w * 0.034), pale = mockyVisualMix(ground, ink, 0.12);
+        el(0.5, 0.995, 0.46, 0.012, shadowC);
+        rr(0, 0.01, 0.07, 0.99, wood, { rx: w * 0.02 }); rr(0.93, 0.01, 1, 0.99, wood, { rx: w * 0.02 });
+        rr(0.05, 0.01, 0.07, 0.99, woodSh); rr(0.98, 0.01, 1, 0.99, woodSh);
+        rr(0.02, 0.02, 0.98, 0.07, woodSh, { rx: h * 0.01 }); rr(0.02, 0.92, 0.98, 0.97, woodSh, { rx: h * 0.01 });
+        rr(0.02, 0.02, 0.98, 0.04, woodLt); rr(0.02, 0.92, 0.98, 0.935, woodLt);
+        for (var ar2 = 0; ar2 < nr; ar2++) {
+          var ry2 = h * (0.08 + 0.84 * (ar2 + 0.5) / nr), col = tone(ar2), colSh = mockyVisualMix(col, '#000000', 0.25), colLt = mockyVisualMix(col, '#ffffff', 0.4), cnt2 = cnts[ar2];
+          L('M' + F(w * 0.07) + ' ' + F(ry2) + 'H' + F(w * 0.93), metal, Math.max(1.5, bead * 0.2));
+          for (var bd = 0; bd < 10; bd++) {
+            var onb = bd >= 10 - cnt2, bxp = onb ? w * 0.93 - bead * 1.9 * (10 - bd) + bead * 0.95 : w * 0.07 + bead * 1.9 * bd + bead * 0.95;
+            kids.push(e('ellipse', { key: 'bd' + ar2 + '-' + bd, cx: bxp, cy: ry2, rx: bead * 0.92, ry: bead, fill: onb ? col : pale }));
+            if (onb) {
+              kids.push(e('ellipse', { key: 'bs' + ar2 + '-' + bd, cx: bxp, cy: ry2 + bead * 0.42, rx: bead * 0.78, ry: bead * 0.45, fill: colSh }));
+              kids.push(e('ellipse', { key: 'bl' + ar2 + '-' + bd, cx: bxp - bead * 0.25, cy: ry2 - bead * 0.42, rx: bead * 0.35, ry: bead * 0.2, fill: colLt }));
+            }
+          }
+        }
+        return true;
+      }
+      if (m === 'diploma') {
+        shadow();
+        var paper = mockyVisualMix(pl, nat('#efd1a2'), 0.35), paperSh = mockyVisualMix(paper, ink, 0.12), lineC = mockyVisualMix(paper, ink, 0.28);
+        rr(0.12, 0.08, 0.88, 0.9, paper);
+        rr(0.8, 0.08, 0.88, 0.9, paperSh);
+        rr(0.04, 0.03, 0.96, 0.1, c, { rx: h * 0.035 }); rr(0.04, 0.03, 0.96, 0.055, lt, { rx: h * 0.02 });
+        C(w * 0.04, h * 0.065, h * 0.035, sh); C(w * 0.96, h * 0.065, h * 0.035, sh);
+        rr(0.04, 0.88, 0.96, 0.95, c, { rx: h * 0.035 }); C(w * 0.04, h * 0.915, h * 0.035, sh); C(w * 0.96, h * 0.915, h * 0.035, sh);
+        rr(0.26, 0.17, 0.74, 0.43, mockyVisualMix(paper, c, 0.14), { rx: h * 0.02 });
+        ln([[0.22, 0.5], [0.78, 0.5]], c, Math.max(2, h * 0.018));
+        [0.57, 0.62, 0.67].forEach(function (y, j) { ln([[0.22, y], [j === 2 ? 0.5 : 0.76, y]], lineC, 1); });
+        ln([[0.2, 0.8], [0.46, 0.8]], lineC, 1);
+        var sx = 0.68, sy = 0.76, sr = Math.min(w, h) * 0.1;
+        pg([[sx - 0.04, sy], [sx - 0.1, sy + 0.12], [sx - 0.06, sy + 0.1], [sx - 0.04, sy + 0.13], [sx, sy]], sh);
+        pg([[sx + 0.04, sy], [sx + 0.1, sy + 0.12], [sx + 0.06, sy + 0.1], [sx + 0.04, sy + 0.13], [sx, sy]], c);
+        C(w * sx, h * sy, sr, accent); C(w * sx, h * sy, sr * 0.68, mockyVisualMix(accent, '#ffffff', 0.3));
+        C(w * sx, h * sy, sr * 0.68, 'none', { stroke: accent, strokeWidth: 1, strokeDasharray: '2 2' });
+        return true;
+      }
+      if (m === 'notes') {
+        var nc = mockyVisualMix(c, nat('#b9ceb8'), 0.45), ncSh = mockyVisualMix(nc, '#000000', 0.22), ncLt = mockyVisualMix(nc, '#ffffff', 0.45), bandC = mockyVisualMix(pl, nat('#efd1a2'), 0.5);
+        var nb = Math.max(2, Math.round(h * 0.78 / Math.max(6, w * 0.16))), bh0 = h * 0.78 / nb;
+        el(0.5, 0.995, 0.48, 0.02, shadowC);
+        for (var bi = 0; bi < nb; bi++) {
+          var y0 = h - bh0 * (bi + 1), jx2 = (((bi * 37) % 5) - 2) * w * 0.012;
+          R(w * 0.04 + jx2, y0 + bh0 * 0.06, w * 0.92, bh0 * 0.92, ncSh, { rx: 2 });
+          R(w * 0.04 + jx2, y0 + bh0 * 0.06, w * 0.92, bh0 * 0.7, nc, { rx: 2 });
+          var lns = '';
+          for (var li = 1; li < 5; li++) lns += 'M' + F(w * 0.05 + jx2) + ' ' + F(y0 + bh0 * (0.06 + 0.86 * li / 5)) + 'h' + F(w * 0.9);
+          L(lns, ncLt, 0.7);
+          R(w * 0.42 + jx2, y0 + bh0 * 0.04, w * 0.16, bh0 * 0.96, bandC);
+          R(w * 0.42 + jx2, y0 + bh0 * 0.04, w * 0.16, bh0 * 0.22, mockyVisualMix(bandC, '#ffffff', 0.4));
+        }
+        var ty = h - bh0 * nb;
+        grp(function () {
+          R(w * 0.08, ty - bh0 * 0.55, w * 0.84, bh0 * 0.62, nc, { rx: 2, stroke: ncSh, strokeWidth: 1 });
+          kids.push(e('ellipse', { key: 'pt', cx: w * 0.3, cy: ty - bh0 * 0.24, rx: w * 0.08, ry: bh0 * 0.2, fill: ncLt }));
+          C(w * 0.8, ty - bh0 * 0.35, Math.min(w * 0.05, bh0 * 0.12), ncSh);
+          L('M' + F(w * 0.48) + ' ' + F(ty - bh0 * 0.34) + 'h' + F(w * 0.2) + 'M' + F(w * 0.48) + ' ' + F(ty - bh0 * 0.18) + 'h' + F(w * 0.32), ncSh, 1);
+        }, 'rotate(-5 ' + F(w * 0.5) + ' ' + F(ty) + ')');
+        return true;
+      }
+      if (m === 'piggy') {
+        var pk = mockyVisualMix(nat('#e3a3a3'), c, 0.25), pkSh = mockyVisualMix(pk, '#000000', 0.2), pkLt = mockyVisualMix(pk, '#ffffff', 0.35), mm2 = Math.min(w, h);
+        el(0.5, 0.975, 0.38, 0.025, shadowC);
+        rr(0.24, 0.7, 0.33, 0.96, pkSh, { rx: w * 0.02 }); rr(0.62, 0.7, 0.71, 0.96, pkSh, { rx: w * 0.02 });
+        L('M' + F(w * 0.12) + ' ' + F(h * 0.5) + 'c' + F(-w * 0.06) + ' ' + F(-h * 0.02) + ' ' + F(-w * 0.07) + ' ' + F(-h * 0.12) + ' ' + F(-w * 0.02) + ' ' + F(-h * 0.13) + 'c' + F(w * 0.04) + ' ' + F(0) + ' ' + F(w * 0.03) + ' ' + F(h * 0.07) + ' ' + F(-w * 0.01) + ' ' + F(h * 0.06), pkSh, Math.max(1.5, w * 0.012));
+        C(w * 0.48, h * 0.22, mm2 * 0.07, mockyVisualMix(c, gold, 0.6)); C(w * 0.48, h * 0.22, mm2 * 0.05, goldLt);
+        el(0.48, 0.55, 0.38, 0.3, pk);
+        el(0.5, 0.7, 0.32, 0.13, mockyVisualMix(pk, pkSh, 0.45));
+        el(0.4, 0.4, 0.16, 0.07, pkLt);
+        rr(0.3, 0.72, 0.39, 0.97, pk, { rx: w * 0.02 }); rr(0.55, 0.72, 0.64, 0.97, pk, { rx: w * 0.02 });
+        el(0.86, 0.56, 0.075, 0.11, pkLt); C(w * 0.845, h * 0.54, mm2 * 0.016, pkSh); C(w * 0.875, h * 0.58, mm2 * 0.016, pkSh);
+        pg([[0.64, 0.34], [0.7, 0.15], [0.77, 0.34]], pkSh);
+        C(w * 0.72, h * 0.46, mm2 * 0.022, ink);
+        rr(0.39, 0.26, 0.57, 0.3, mockyVisualMix(pkSh, '#000000', 0.35), { rx: h * 0.01 });
+        return true;
+      }
+      if (m === 'coin') {
+        var cg2 = mockyVisualMix(c, gold, 0.6), r3 = Math.min(w, h) / 2;
+        C(w / 2, h / 2 + r3 * 0.07, r3 * 0.96, mockyVisualMix(cg2, '#000000', 0.25));
+        C(w / 2, h / 2, r3 * 0.94, cg2);
+        C(w / 2, h / 2, r3 * 0.72, mockyVisualMix(cg2, '#ffffff', 0.25));
+        C(w / 2, h / 2, r3 * 0.72, 'none', { stroke: mockyVisualMix(cg2, '#000000', 0.25), strokeWidth: 1, strokeDasharray: '2 2' });
+        kids.push(e('ellipse', { key: 'hl', cx: w * 0.38, cy: h * 0.34, rx: r3 * 0.22, ry: r3 * 0.12, fill: '#ffffff', fillOpacity: 0.5 }));
+        return true;
+      }
+      if (m === 'fruit-tree') {
+        var leaf = mockyVisualMix(nat('#7fae8a'), c, 0.12), leafSh = mockyVisualMix(leaf, '#000000', 0.22), leafLt = mockyVisualMix(leaf, '#ffffff', 0.28), mt = Math.min(w, h);
+        el(0.5, 0.975, 0.42, 0.025, nat('#b9ceb8'));
+        pg([[0.42, 0.98], [0.46, 0.62], [0.54, 0.62], [0.58, 0.98]], wood);
+        pg([[0.52, 0.98], [0.54, 0.62], [0.56, 0.62], [0.58, 0.98]], woodSh);
+        ln([[0.48, 0.7], [0.34, 0.52]], wood, Math.max(2, mt * 0.025)); ln([[0.53, 0.68], [0.68, 0.5]], wood, Math.max(2, mt * 0.025));
+        [[0.5, 0.36, 0.3, leafSh], [0.28, 0.42, 0.2, leafSh], [0.72, 0.42, 0.2, leafSh], [0.5, 0.33, 0.28, leaf], [0.3, 0.38, 0.18, leaf], [0.7, 0.38, 0.18, leaf], [0.38, 0.2, 0.17, leaf], [0.62, 0.2, 0.17, leaf], [0.42, 0.22, 0.09, leafLt], [0.6, 0.26, 0.07, leafLt], [0.28, 0.34, 0.07, leafLt]].forEach(function (q) { C(w * q[0], h * q[1], mt * q[2], q[3]); });
+        (nd.pts || []).forEach(function (q, i) {
+          var fr = mt * 0.045, col = tone(i);
+          L('M' + F(w * q[0]) + ' ' + F(h * q[1] - fr) + 'l' + F(fr * 0.3) + ' ' + F(-fr * 0.7), woodSh, 1.4);
+          C(w * q[0], h * q[1], fr, col); C(w * q[0] - fr * 0.35, h * q[1] - fr * 0.35, fr * 0.3, mockyVisualMix(col, '#ffffff', 0.45));
+        });
+        return true;
+      }
+      if (m === 'planet') {
+        var sea = nat('#adcdd2'), seaSh = mockyVisualMix(sea, '#000000', 0.15), land = nat('#7fae8a'), landSh = mockyVisualMix(land, '#000000', 0.2), mp = Math.min(w, h), R0 = mp * 0.4;
+        kids.push(e('ellipse', { key: 'or', cx: w / 2, cy: h / 2, rx: mp * 0.49, ry: mp * 0.16, fill: 'none', stroke: mockyVisualMix(ground, ink, 0.25), strokeWidth: 1.2, strokeDasharray: '3 4', transform: 'rotate(-18 ' + F(w / 2) + ' ' + F(h / 2) + ')' }));
+        C(w / 2, h / 2, R0 * 1.06, mockyVisualMix(sea, ground, 0.6));
+        C(w / 2, h / 2, R0, sea);
+        P('M' + F(w * 0.5 + R0 * 0.2) + ' ' + F(h * 0.5 - R0) + 'A' + F(R0) + ' ' + F(R0) + ' 0 0 1 ' + F(w * 0.5 + R0 * 0.2) + ' ' + F(h * 0.5 + R0) + 'A' + F(R0 * 0.8) + ' ' + F(R0) + ' 0 0 0 ' + F(w * 0.5 + R0 * 0.2) + ' ' + F(h * 0.5 - R0) + 'Z', seaSh);
+        [[-0.45, -0.45, 0.32, 0.22], [-0.2, 0.1, 0.22, 0.36], [0.35, -0.2, 0.28, 0.24], [0.4, 0.45, 0.18, 0.12], [-0.55, 0.35, 0.14, 0.1]].forEach(function (q, j) {
+          kids.push(e('ellipse', { key: 'ld' + j, cx: w / 2 + q[0] * R0, cy: h / 2 + q[1] * R0, rx: q[2] * R0, ry: q[3] * R0, fill: j % 2 ? landSh : land, transform: 'rotate(' + (j * 37) + ' ' + F(w / 2 + q[0] * R0) + ' ' + F(h / 2 + q[1] * R0) + ')' }));
+        });
+        C(w / 2 - R0 * 0.4, h / 2 - R0 * 0.45, R0 * 0.16, '#ffffff', { fillOpacity: 0.35 });
+        (nd.pts || []).forEach(function (q, i) {
+          var px = w * q[0], py = h * q[1], pr = mp * 0.03, col = tone(i);
+          P('M' + F(px) + ' ' + F(py) + 'l' + F(-pr) + ' ' + F(-pr * 1.6) + 'a' + F(pr) + ' ' + F(pr) + ' 0 1 1 ' + F(pr * 2) + ' 0Z', col);
+          C(px, py - pr * 1.9, pr * 0.4, pl);
+        });
+        return true;
+      }
+
+      if (m === 'bowl') {
+        el(0.5, 0.97, 0.42, 0.03, shadowC);
+        el(0.5, 0.46, 0.38, 0.12, sh);
+        for (var hp = 0; hp < 7; hp++) C(w * (0.22 + hp * 0.093), h * (0.44 - Math.sin(hp / 6 * Math.PI) * 0.16), Math.min(w * 0.075, h * 0.17), hp % 2 ? c : lt);
+        P('M' + F(w * 0.06) + ' ' + F(h * 0.46) + 'H' + F(w * 0.94) + 'Q' + F(w * 0.9) + ' ' + F(h * 0.95) + ' ' + F(w * 0.5) + ' ' + F(h * 0.95) + 'Q' + F(w * 0.1) + ' ' + F(h * 0.95) + ' ' + F(w * 0.06) + ' ' + F(h * 0.46) + 'Z', pl, o1);
+        rr(0.06, 0.44, 0.94, 0.51, mockyVisualMix(pl, ink, 0.08), { rx: h * 0.03 });
+        L('M' + F(w * 0.15) + ' ' + F(h * 0.64) + 'Q' + F(w * 0.5) + ' ' + F(h * 0.74) + ' ' + F(w * 0.85) + ' ' + F(h * 0.64), c, Math.max(1.5, h * 0.05));
+        kids.push(e('ellipse', { key: 'bh', cx: w * 0.26, cy: h * 0.62, rx: w * 0.04, ry: h * 0.1, fill: '#ffffff', fillOpacity: 0.45 }));
+        return true;
+      }
+      if (m === 'pot') {
+        var potC = mockyVisualMix(ink, ground, 0.3), potSh = mockyVisualMix(potC, '#000000', 0.3), potLt = mockyVisualMix(potC, '#ffffff', 0.25), soup = mockyVisualMix(accent, ground, 0.15);
+        el(0.5, 0.98, 0.46, 0.02, shadowC);
+        rr(0, 0.38, 0.1, 0.46, potSh, { rx: h * 0.02 }); rr(0.9, 0.38, 1, 0.46, potSh, { rx: h * 0.02 });
+        P('M' + F(w * 0.08) + ' ' + F(h * 0.3) + 'H' + F(w * 0.92) + 'V' + F(h * 0.86) + 'Q' + F(w * 0.92) + ' ' + F(h * 0.97) + ' ' + F(w * 0.8) + ' ' + F(h * 0.97) + 'H' + F(w * 0.2) + 'Q' + F(w * 0.08) + ' ' + F(h * 0.97) + ' ' + F(w * 0.08) + ' ' + F(h * 0.86) + 'Z', potC);
+        rr(0.74, 0.32, 0.88, 0.9, potSh, { rx: w * 0.03 });
+        rr(0.13, 0.36, 0.19, 0.86, potLt, { rx: w * 0.02 });
+        rr(0.04, 0.26, 0.96, 0.34, potSh, { rx: h * 0.03 });
+        el(0.5, 0.29, 0.41, 0.035, soup);
+        C(w * 0.38, h * 0.29, h * 0.015, mockyVisualMix(soup, '#ffffff', 0.4)); C(w * 0.6, h * 0.285, h * 0.012, mockyVisualMix(soup, '#ffffff', 0.4));
+        [0.36, 0.5, 0.64].forEach(function (x) { L('M' + F(w * x) + ' ' + F(h * 0.22) + 'q' + F(w * 0.035) + ' ' + F(-h * 0.05) + ' 0 ' + F(-h * 0.1) + 'q' + F(-w * 0.035) + ' ' + F(-h * 0.05) + ' 0 ' + F(-h * 0.1), mockyVisualMix(ground, ink, 0.22), Math.max(1.5, w * 0.012)); });
+        return true;
+      }
+      if (m === 'plate') {
+        var food = c, foodSh = sh, foodLt = lt, porc = mockyVisualMix(pl, '#ffffff', 0.4), porcSh = mockyVisualMix(pl, ink, 0.12);
+        el(0.5, 0.93, 0.44, 0.06, shadowC);
+        rr(0.02, 0.5, 0.045, 0.95, metal, { rx: w * 0.01 }); rr(0.012, 0.32, 0.055, 0.52, metal, { rx: w * 0.008 });
+        L('M' + F(w * 0.02) + ' ' + F(h * 0.32) + 'v' + F(-h * 0.1) + 'M' + F(w * 0.033) + ' ' + F(h * 0.32) + 'v' + F(-h * 0.1) + 'M' + F(w * 0.046) + ' ' + F(h * 0.32) + 'v' + F(-h * 0.1), metal, Math.max(1, w * 0.006));
+        rr(0.955, 0.56, 0.98, 0.95, metal, { rx: w * 0.01 });
+        P('M' + F(w * 0.955) + ' ' + F(h * 0.56) + 'V' + F(h * 0.24) + 'Q' + F(w * 0.995) + ' ' + F(h * 0.3) + ' ' + F(w * 0.98) + ' ' + F(h * 0.56) + 'Z', mockyVisualMix(metal, '#ffffff', 0.3));
+        el(0.5, 0.82, 0.42, 0.13, porcSh);
+        el(0.5, 0.8, 0.42, 0.12, porc, o1);
+        el(0.5, 0.8, 0.3, 0.08, mockyVisualMix(porc, ink, 0.05));
+        el(0.5, 0.7, 0.24, 0.16, foodSh);
+        el(0.48, 0.66, 0.22, 0.14, food);
+        el(0.42, 0.6, 0.08, 0.05, foodLt);
+        el(0.62, 0.6, 0.05, 0.03, nat('#7fae8a')); el(0.58, 0.57, 0.035, 0.025, nat('#769480'));
+        C(w * 0.34, h * 0.76, h * 0.02, foodSh); C(w * 0.66, h * 0.78, h * 0.018, foodSh);
+        [0.42, 0.56].forEach(function (x) { L('M' + F(w * x) + ' ' + F(h * 0.42) + 'q' + F(w * 0.025) + ' ' + F(-h * 0.08) + ' 0 ' + F(-h * 0.16) + 'q' + F(-w * 0.025) + ' ' + F(-h * 0.08) + ' 0 ' + F(-h * 0.16), mockyVisualMix(ground, ink, 0.2), Math.max(1.2, w * 0.008)); });
+        return true;
+      }
+      if (m === 'badge') {
+        pg([[0.34, 0], [0.44, 0], [0.5, 0.36], [0.45, 0.36]], c); pg([[0.66, 0], [0.56, 0], [0.5, 0.36], [0.55, 0.36]], sh);
+        rr(0.43, 0.32, 0.57, 0.4, metal, { rx: h * 0.01 });
+        rr(0.06, 0.38, 0.94, 0.985, pl, { rx: w * 0.06, stroke: edge, strokeWidth: 1 });
+        rr(0.06, 0.38, 0.94, 0.5, c, { rx: w * 0.06 }); rr(0.06, 0.45, 0.94, 0.5, c);
+        rr(0.38, 0.41, 0.62, 0.44, mockyVisualMix(c, '#000000', 0.35), { rx: h * 0.01 });
+        C(w * 0.5, h * 0.62, Math.min(w, h) * 0.15, mockyVisualMix(pl, c, 0.2));
+        ln([[0.22, 0.81], [0.78, 0.81]], mockyVisualMix(pl, ink, 0.5), Math.max(2, h * 0.018));
+        ln([[0.3, 0.87], [0.7, 0.87]], mockyVisualMix(pl, ink, 0.25), 1.2);
+        var bc = ''; for (var bq = 0; bq < 12; bq++) bc += 'M' + F(w * (0.3 + bq * 0.035)) + ' ' + F(h * 0.91) + 'v' + F(h * (bq % 3 ? 0.03 : 0.04));
+        L(bc, mockyVisualMix(pl, ink, 0.4), Math.max(0.8, w * 0.01));
+        return true;
+      }
+      if (m === 'post') {
+        el(0.5, 0.985, 0.5, 0.012, nat('#b9ceb8'));
+        rr(0.33, 0.02, 0.67, 0.99, wood); rr(0.55, 0.02, 0.67, 0.99, woodSh); rr(0.36, 0.02, 0.42, 0.99, woodLt);
+        pg([[0.28, 0.025], [0.5, 0], [0.72, 0.025]], woodSh);
+        [0.1, 0.9].forEach(function (x) { L('M' + F(w * x) + ' ' + F(h) + 'l' + F(w * 0.05) + ' ' + F(-h * 0.02) + 'M' + F(w * x) + ' ' + F(h) + 'l' + F(-w * 0.05) + ' ' + F(-h * 0.018), nat('#769480'), 1.4); });
+        return true;
+      }
+      if (m === 'board') {
+        // A light board, so its words read as they do on the page; the item's
+        // colour on the tip and along the edges.
+        var bd2 = mockyVisualMix(pl, wood, 0.3), bdSh = mockyVisualMix(wood, '#000000', 0.15);
+        var bpts = nd.left ? [[0, 0.5], [0.1, 0.04], [1, 0.04], [1, 0.96], [0.1, 0.96]] : [[1, 0.5], [0.9, 0.04], [0, 0.04], [0, 0.96], [0.9, 0.96]];
+        pg(bpts.map(function (q) { return [q[0], q[1] + 0.04]; }), bdSh);
+        pg(bpts, bd2);
+        pg(nd.left ? [[0, 0.5], [0.1, 0.04], [0.13, 0.04], [0.13, 0.96], [0.1, 0.96]] : [[1, 0.5], [0.9, 0.04], [0.87, 0.04], [0.87, 0.96], [0.9, 0.96]], c);
+        ln([[nd.left ? 0.13 : 0, 0.07], [nd.left ? 1 : 0.87, 0.07]], c, Math.max(1.5, h * 0.05));
+        ln([[nd.left ? 0.13 : 0, 0.93], [nd.left ? 1 : 0.87, 0.93]], mockyVisualMix(c, '#000000', 0.2), Math.max(1.5, h * 0.04));
+        C(w * (nd.left ? 0.95 : 0.05), h * 0.5, Math.max(1.5, h * 0.035), metal);
+        return true;
+      }
+      if (m === 'stage') {
+        var back = mockyVisualMix(ink, '#1d1630', 0.55), backLt = mockyVisualMix(back, '#ffffff', 0.08), lamps = nd.lamps || 3;
+        rr(0, 0.06, 1, 0.86, back);
+        for (var fo = 0; fo < 14; fo++) rr(fo / 14, 0.06, fo / 14 + 0.035, 0.86, backLt);
+        for (var lp = 0; lp < lamps; lp++) {
+          var lx = (lp + 0.5) / lamps, lc = tone(lp), sw2 = Math.min(0.3, 0.9 / lamps) / 2;
+          pg([[lx - 0.012, 0.13], [lx + 0.012, 0.13], [lx + sw2, 0.86], [lx - sw2, 0.86]], lc, { fillOpacity: 0.28 });
+          el(lx, 0.86, sw2 * 0.9, 0.035, mockyVisualMix(lc, '#ffffff', 0.45), { fillOpacity: 0.7 });
+          rr(lx - 0.022, 0.07, lx + 0.022, 0.135, mockyVisualMix(ink, ground, 0.2), { rx: h * 0.01 });
+          el(lx, 0.135, 0.018, 0.012, mockyVisualMix(lc, '#ffffff', 0.6));
+        }
+        rr(0, 0.02, 1, 0.065, metal);
+        var tz = ''; for (var tq = 0; tq < 40; tq++) tz += (tq ? 'L' : 'M') + F(w * tq / 39) + ' ' + F(h * (tq % 2 ? 0.025 : 0.06));
+        L(tz, mockyVisualMix(metal, '#000000', 0.25), 1);
+        rr(0, 0.86, 1, 1, wood); rr(0, 0.86, 1, 0.885, woodLt);
+        var pl2 = ''; for (var pq = 1; pq < 12; pq++) pl2 += 'M' + F(w * pq / 12) + ' ' + F(h * 0.885) + 'V' + F(h);
+        L(pl2, woodSh, 1);
+        return true;
+      }
+      if (m === 'calendar-page') {
+        shadow();
+        rr(0.06, 0.1, 0.94, 0.98, mockyVisualMix(pl, ink, 0.1), { rx: h * 0.03 });
+        rr(0.04, 0.08, 0.92, 0.95, pl, { rx: h * 0.03, stroke: edge, strokeWidth: 1 });
+        rr(0.04, 0.08, 0.92, 0.3, c, { rx: h * 0.03 }); rr(0.04, 0.2, 0.92, 0.3, c);
+        rr(0.04, 0.27, 0.92, 0.3, sh);
+        [0.26, 0.7].forEach(function (x) { rr(x - 0.02, 0.02, x + 0.02, 0.13, metal, { rx: w * 0.02 }); C(w * x, h * 0.12, Math.min(w, h) * 0.018, sh); });
+        C(w * 0.5, h * 0.19, Math.min(w, h) * 0.11, pl);
+        var gc = mockyVisualMix(pl, ink, 0.22), dayK = 3 + ((k || 0) * 5) % 16;
+        for (var dr = 0; dr < 4; dr++) for (var dc = 0; dc < 6; dc++) {
+          var dx = 0.12 + dc * 0.13, dy = 0.4 + dr * 0.13, idx = dr * 6 + dc;
+          if (idx === dayK) { C(w * (dx + 0.04), h * (dy + 0.04), Math.min(w, h) * 0.065, 'none', { stroke: accent, strokeWidth: Math.max(1.6, h * 0.014) }); rr(dx, dy, dx + 0.08, dy + 0.08, accent, { rx: 1 }); }
+          else rr(dx + 0.01, dy + 0.01, dx + 0.07, dy + 0.07, gc, { rx: 1 });
+        }
+        pg([[0.8, 0.95], [0.92, 0.83], [0.92, 0.95]], mockyVisualMix(pl, ink, 0.18));
+        return true;
+      }
+      if (m === 'map-sheet') {
+        var mpPaper = mockyVisualMix(pl, nat('#e8d6b0'), 0.4), mpFold = mockyVisualMix(mpPaper, ink, 0.08), parks = nat('#b9ceb8'), water = nat('#adcdd2'), road = mockyVisualMix(mpPaper, ink, 0.18);
+        el(0.5, 0.985, 0.48, 0.015, shadowC);
+        for (var fp = 0; fp < 4; fp++) pg([[fp / 4, fp % 2 ? 0.02 : 0.06], [(fp + 1) / 4, fp % 2 ? 0.06 : 0.02], [(fp + 1) / 4, fp % 2 ? 0.98 : 0.94], [fp / 4, fp % 2 ? 0.94 : 0.98]], fp % 2 ? mpFold : mpPaper);
+        P('M' + F(0) + ' ' + F(h * 0.72) + 'C' + F(w * 0.3) + ' ' + F(h * 0.6) + ' ' + F(w * 0.5) + ' ' + F(h * 0.95) + ' ' + F(w) + ' ' + F(h * 0.8) + 'V' + F(h * 0.9) + 'C' + F(w * 0.5) + ' ' + F(h * 1.05) + ' ' + F(w * 0.3) + ' ' + F(h * 0.7) + ' ' + F(0) + ' ' + F(h * 0.82) + 'Z', water, { fillOpacity: 0.8 });
+        [[0.15, 0.25, 0.08, 0.1], [0.62, 0.18, 0.1, 0.08], [0.84, 0.5, 0.07, 0.12], [0.38, 0.55, 0.06, 0.07]].forEach(function (q, j) { el(q[0], q[1], q[2], q[3], parks, { transform: 'rotate(' + (j * 29) + ' ' + F(w * q[0]) + ' ' + F(h * q[1]) + ')' }); });
+        L('M0 ' + F(h * 0.4) + 'H' + F(w) + 'M' + F(w * 0.33) + ' 0V' + F(h) + 'M' + F(w * 0.7) + ' 0L' + F(w * 0.58) + ' ' + F(h), road, Math.max(1.5, h * 0.012));
+        var pts = nd.pts || [], rt = '';
+        pts.forEach(function (q, i) { rt += (i ? 'Q' + F(w * (pts[i - 1][0] + q[0]) / 2) + ' ' + F(h * Math.min(pts[i - 1][1], q[1]) - h * 0.12) + ' ' : 'M') + F(w * q[0]) + ' ' + F(h * q[1]); });
+        L(rt, accent, Math.max(2, h * 0.014)); kids[kids.length - 1] = e('path', { key: 'rt', d: rt, fill: 'none', stroke: accent, strokeWidth: Math.max(2, h * 0.014), strokeDasharray: '6 5', strokeLinecap: 'round' });
+        pts.forEach(function (q, i) {
+          var px = w * q[0], py = h * q[1], pr = Math.min(w / Math.max(1, pts.length), h) * 0.06, col = tone(i);
+          kids.push(e('ellipse', { key: 'ps' + i, cx: px, cy: py, rx: pr * 0.7, ry: pr * 0.25, fill: shadowC }));
+          P('M' + F(px) + ' ' + F(py) + 'L' + F(px - pr * 0.9) + ' ' + F(py - pr * 1.5) + 'A' + F(pr) + ' ' + F(pr) + ' 0 1 1 ' + F(px + pr * 0.9) + ' ' + F(py - pr * 1.5) + 'Z', col);
+          C(px, py - pr * 1.85, pr * 0.42, pl);
+        });
+        return true;
+      }
+      if (m === 'suitcase') {
+        shadow();
+        var sk = k || 0;
+        if (sk % 2 === 0) { rr(0.36, 0.02, 0.4, 0.22, metal); rr(0.6, 0.02, 0.64, 0.22, metal); rr(0.34, 0.0, 0.66, 0.04, mockyVisualMix(metal, '#000000', 0.2), { rx: h * 0.01 }); }
+        else { P('M' + F(w * 0.36) + ' ' + F(h * 0.2) + 'V' + F(h * 0.1) + 'Q' + F(w * 0.36) + ' ' + F(h * 0.06) + ' ' + F(w * 0.42) + ' ' + F(h * 0.06) + 'H' + F(w * 0.58) + 'Q' + F(w * 0.64) + ' ' + F(h * 0.06) + ' ' + F(w * 0.64) + ' ' + F(h * 0.1) + 'V' + F(h * 0.2), 'none', { stroke: sh, strokeWidth: Math.max(2, w * 0.04) }); }
+        rr(0.08, 0.18, 0.92, 0.92, c, { rx: w * 0.1 });
+        rr(0.72, 0.2, 0.92, 0.9, sh, { rx: w * 0.08 });
+        rr(0.08, 0.18, 0.92, 0.26, lt, { rx: w * 0.08 });
+        [0.3, 0.5, 0.7].forEach(function (x) { ln([[x, 0.3], [x, 0.86]], mockyVisualMix(c, '#000000', 0.15), 1.2); });
+        rr(0.3, 0.44, 0.7, 0.66, pl, { rx: w * 0.04 });
+        C(w * 0.22, h * 0.34, Math.min(w, h) * 0.07, accent); C(w * 0.22, h * 0.34, Math.min(w, h) * 0.04, mockyVisualMix(accent, '#ffffff', 0.45));
+        rr(0.6, 0.74, 0.84, 0.82, mockyVisualMix(nat('#e8c25a'), c, 0.2), { rx: h * 0.01, transform: 'rotate(-8 ' + F(w * 0.72) + ' ' + F(h * 0.78) + ')' });
+        C(w * 0.22, h * 0.95, Math.min(w, h) * 0.04, ink); C(w * 0.78, h * 0.95, Math.min(w, h) * 0.04, ink);
+        return true;
+      }
+      if (m === 'laptop') {
+        var frame = mockyVisualMix(ink, ground, 0.25), disp = mockyVisualMix(nat('#c7dfe0'), ground, 0.4), rows = nd.rows || 2;
+        el(0.5, 0.86, 0.48, 0.02, shadowC);
+        rr(0.1, 0.12, 0.9, 0.66, frame, { rx: h * 0.025 });
+        rr(0.125, 0.145, 0.875, 0.635, disp);
+        rr(0.125, 0.145, 0.875, 0.18, mockyVisualMix(disp, ink, 0.12));
+        [0.15, 0.18, 0.21].forEach(function (x) { C(w * x, h * 0.1625, h * 0.007, mockyVisualMix(disp, ink, 0.35)); });
+        var wh = Math.min(0.3 / rows, 0.14);
+        (nd.pts || []).forEach(function (q, i) {
+          var col = tone(i), x0 = q[0] - 0.16, y0 = q[1] - wh / 2;
+          rr(x0 + 0.006, y0 + 0.008, x0 + 0.326, y0 + wh + 0.008, mockyVisualMix(disp, ink, 0.12), { rx: 2 });
+          rr(x0, y0, x0 + 0.32, y0 + wh, pl, { rx: 2 });
+          rr(x0, y0, x0 + 0.32, y0 + wh * 0.26, col, { rx: 2 });
+          ln([[x0 + 0.03, y0 + wh * 0.55], [x0 + 0.22, y0 + wh * 0.55]], mockyVisualMix(pl, ink, 0.3), 1);
+          ln([[x0 + 0.03, y0 + wh * 0.78], [x0 + 0.16, y0 + wh * 0.78]], mockyVisualMix(pl, ink, 0.2), 1);
+        });
+        pg([[0.1, 0.66], [0.9, 0.66], [0.99, 0.82], [0.01, 0.82]], mockyVisualMix(frame, '#ffffff', 0.2));
+        pg([[0.01, 0.82], [0.99, 0.82], [0.98, 0.85], [0.02, 0.85]], frame);
+        var ky = ''; for (var kr = 0; kr < 3; kr++) for (var kc = 0; kc < 12; kc++) { var kx = 0.17 + kc * 0.056 - kr * 0.012, kyy = 0.685 + kr * 0.03; ky += 'M' + F(w * kx) + ' ' + F(h * kyy) + 'h' + F(w * 0.04); }
+        L(ky, mockyVisualMix(frame, '#000000', 0.15), Math.max(1.5, h * 0.016));
+        rr(0.42, 0.78, 0.58, 0.81, mockyVisualMix(frame, '#000000', 0.12), { rx: 2 });
+        return true;
+      }
+      if (m === 'phone-ui') {
+        shadow();
+        var body = mockyVisualMix(ink, ground, 0.15), scr2 = mockyVisualMix(c, ground, 0.2);
+        rr(0.04, 0.01, 0.96, 0.97, body, { rx: w * 0.14 });
+        rr(0.09, 0.05, 0.91, 0.93, scr2, { rx: w * 0.09 });
+        rr(0.36, 0.06, 0.64, 0.085, body, { rx: h * 0.01 });
+        C(w * 0.5, h * 0.36, Math.min(w, h) * 0.22, mockyVisualMix(scr2, '#ffffff', 0.75));
+        rr(0.18, 0.6, 0.82, 0.66, mockyVisualMix(scr2, '#ffffff', 0.55), { rx: h * 0.01 });
+        rr(0.18, 0.69, 0.66, 0.73, mockyVisualMix(scr2, '#ffffff', 0.35), { rx: h * 0.01 });
+        rr(0.18, 0.8, 0.82, 0.87, accent, { rx: h * 0.03 });
+        rr(0.38, 0.89, 0.62, 0.9, mockyVisualMix(scr2, '#ffffff', 0.5), { rx: 1 });
+        kids.push(e('path', { key: 'gl', d: 'M' + F(w * 0.62) + ' ' + F(h * 0.05) + 'L' + F(w * 0.91) + ' ' + F(h * 0.05) + 'L' + F(w * 0.91) + ' ' + F(h * 0.3) + 'Z', fill: '#ffffff', fillOpacity: 0.12 }));
+        return true;
+      }
+      if (m === 'storey') {
+        var wall = mockyVisualMix(c, ground, 0.5), wallSh = mockyVisualMix(wall, '#000000', 0.14), glass = nat('#adcdd2'), frm = mockyVisualMix(wall, ink, 0.35);
+        rr(0, 0, 1, 1, wall); rr(0.86, 0, 1, 1, wallSh);
+        ln([[0, 0.02], [1, 0.02]], wallSh, Math.max(1.5, h * 0.04));
+        var nw = 4, ww2 = 0.12, gap2 = (0.84 - nw * ww2) / (nw + 1);
+        for (var wi = 0; wi < nw; wi++) {
+          var wx = 0.03 + gap2 * (wi + 1) + ww2 * wi;
+          if (k === 0 && wi === 1) { rr(wx - 0.02, 0.3, wx + ww2 + 0.02, 1, c); rr(wx, 0.36, wx + ww2, 1, mockyVisualMix(c, '#000000', 0.3)); continue; }
+          rr(wx, 0.24, wx + ww2, 0.74, glass, { stroke: frm, strokeWidth: 1 });
+          ln([[wx + ww2 / 2, 0.24], [wx + ww2 / 2, 0.74]], frm, 1);
+          rr(wx - 0.01, 0.74, wx + ww2 + 0.01, 0.8, pl);
+          if (k > 0 && wi % 2 === 0) C(w * (wx + ww2 * 0.3), h * 0.7, Math.min(w, h) * 0.04, nat('#7fae8a'));
+        }
+        if (k === 0) { pg([[0.24, 0.3], [0.5, 0.3], [0.46, 0.16], [0.28, 0.16]], c); }
+        if (nd.last) { rr(-0.02, 0, 1.02, 0.08, mockyVisualMix(wall, ink, 0.4)); ln([[0.8, 0], [0.8, -0.2]], metal, 1.4); }
+        return true;
+      }
+      if (m === 'key') {
+        var kc = mockyVisualMix(c, gold, 0.35), kSh = mockyVisualMix(kc, '#000000', 0.25), kLt = mockyVisualMix(kc, '#ffffff', 0.35), r4 = w * 0.42, hy = w * 0.58;
+        C(w * 0.5, w * 0.1, w * 0.08, 'none', { stroke: metal, strokeWidth: Math.max(1.5, w * 0.05) });
+        C(w * 0.5, hy + r4 * 0.06, r4, kSh);
+        C(w * 0.5, hy, r4, kc);
+        C(w * 0.5, hy, r4 * 0.62, mockyVisualMix(kc, '#ffffff', 0.55));
+        var sy0 = hy + r4 * 0.9, sx0 = w * 0.42;
+        R(sx0, sy0, w * 0.16, h - sy0 - h * 0.02, kc); R(sx0 + w * 0.11, sy0, w * 0.05, h - sy0 - h * 0.02, kSh);
+        var tth = (h - sy0) * 0.12;
+        [0.7, 0.82, 0.93].forEach(function (f, j) { R(sx0 + w * 0.16, sy0 + (h - sy0) * f - tth, w * (0.1 + (j % 2) * 0.06), tth, kc); });
+        L('M' + F(sx0 + w * 0.04) + ' ' + F(sy0 + h * 0.02) + 'V' + F(h * 0.95), kLt, Math.max(1, w * 0.025));
+        return true;
+      }
+      if (m === 'clipboard') {
+        var board = mockyVisualMix(wood, c, 0.2), sheet = pl, rows2 = nd.rows || 3, lc2 = mockyVisualMix(sheet, ink, 0.2);
+        el(0.5, 0.995, 0.46, 0.01, shadowC);
+        rr(0.02, 0.03, 0.98, 0.99, board, { rx: w * 0.06 }); rr(0.9, 0.05, 0.98, 0.97, mockyVisualMix(board, '#000000', 0.18), { rx: w * 0.04 });
+        rr(0.09, 0.08, 0.91, 0.96, mockyVisualMix(sheet, ink, 0.08));
+        rr(0.08, 0.07, 0.9, 0.95, sheet);
+        rr(0.3, 0.005, 0.7, 0.08, metal, { rx: w * 0.03 }); rr(0.36, 0.04, 0.64, 0.11, mockyVisualMix(metal, '#000000', 0.2), { rx: w * 0.02 }); C(w * 0.5, h * 0.035, Math.min(w, h) * 0.02, pl);
+        for (var cr = 0; cr < rows2; cr++) {
+          var cy2 = 0.18 + 0.76 * (cr + 0.5) / rows2, bs = Math.min(0.09 * h, 0.12 * w), col = tone(cr);
+          R(w * 0.16, h * cy2 - bs / 2, bs, bs, 'none', { stroke: lc2, strokeWidth: 1.3, rx: 2 });
+          L('M' + F(w * 0.16 + bs * 0.2) + ' ' + F(h * cy2) + 'l' + F(bs * 0.28) + ' ' + F(bs * 0.3) + 'l' + F(bs * 0.6) + ' ' + F(-bs * 0.75), col, Math.max(2, bs * 0.16));
+          ln([[0.36, cy2 - 0.012], [0.82, cy2 - 0.012]], lc2, 1.2); ln([[0.36, cy2 + 0.02], [0.66, cy2 + 0.02]], mockyVisualMix(sheet, ink, 0.12), 1);
+        }
+        return true;
+      }
+      if (m === 'envelope') {
+        shadow();
+        var env = mockyVisualMix(pl, nat('#e8d6b0'), 0.3), envSh = mockyVisualMix(env, ink, 0.12), envDk = mockyVisualMix(env, ink, 0.2);
+        rr(0.03, 0.1, 0.97, 0.96, env, { stroke: envSh, strokeWidth: 1 });
+        pg([[0.03, 0.96], [0.5, 0.58], [0.97, 0.96]], envSh);
+        pg([[0.03, 0.1], [0.5, 0.62], [0.97, 0.1]], envDk);
+        pg([[0.03, 0.1], [0.5, 0.56], [0.97, 0.1]], mockyVisualMix(env, ink, 0.06));
+        rr(0.74, 0.16, 0.92, 0.42, pl, { stroke: c, strokeWidth: 1, strokeDasharray: '2 1.5' });
+        rr(0.765, 0.19, 0.895, 0.39, c); C(w * 0.83, h * 0.27, Math.min(w, h) * 0.05, lt);
+        L('M' + F(w * 0.6) + ' ' + F(h * 0.2) + 'q' + F(w * 0.04) + ' ' + F(-h * 0.04) + ' ' + F(w * 0.08) + ' 0t' + F(w * 0.08) + ' 0', mockyVisualMix(env, ink, 0.35), 1);
+        C(w * 0.5, h * 0.6, Math.min(w, h) * 0.15, accent); C(w * 0.5, h * 0.6, Math.min(w, h) * 0.11, mockyVisualMix(accent, '#ffffff', 0.25));
+        return true;
+      }
+      if (m === 'medal-hang') {
+        var mtl = [nat('#e0b44c'), nat('#c9ccd0'), nat('#c9875a')][k] || mockyVisualMix(c, gold, 0.4), mtlSh = mockyVisualMix(mtl, '#000000', 0.25), mtlLt = mockyVisualMix(mtl, '#ffffff', 0.4), r5 = w * 0.46, my = h - r5 - h * 0.01;
+        pg([[0.08, 0], [0.42, 0], [0.62, (my - r5 * 0.7) / h], [0.36, (my - r5 * 0.7) / h]], c);
+        pg([[0.92, 0], [0.58, 0], [0.38, (my - r5 * 0.7) / h], [0.64, (my - r5 * 0.7) / h]], sh);
+        ln([[0.2, 0], [0.47, (my - r5 * 0.8) / h]], lt, Math.max(1.5, w * 0.04));
+        rr(0.38, (my - r5 * 1.08) / h, 0.62, (my - r5 * 0.86) / h, mtlSh, { rx: w * 0.04 });
+        C(w * 0.5, my + r5 * 0.05, r5, mtlSh);
+        C(w * 0.5, my, r5, mtl);
+        C(w * 0.5, my, r5 * 0.76, mtlLt);
+        C(w * 0.5, my, r5 * 0.76, 'none', { stroke: mtlSh, strokeWidth: 1, strokeDasharray: '2 2' });
+        return true;
+      }
+      if (m === 'track') {
+        var trk = mockyVisualMix(nat('#c9875a'), ground, 0.15), trkLt = mockyVisualMix(trk, '#ffffff', 0.85), at = nd.at || [], nl2 = at.length || 1, lh = h / nl2;
+        rr(0, 0, 1, 1, trk);
+        for (var la = 1; la < nl2; la++) L('M0 ' + F(lh * la) + 'H' + F(w), trkLt, Math.max(1.2, h * 0.006));
+        L('M' + F(w * 0.03) + ' 0V' + F(h), trkLt, Math.max(1.5, w * 0.006));
+        var cs = Math.max(3, Math.min(lh / 4, w * 0.02));
+        for (var cy3 = 0; cy3 * cs < h; cy3++) for (var cx3 = 0; cx3 < 2; cx3++) R(w * 0.97 - cs * (2 - cx3), cy3 * cs, cs, cs, (cy3 + cx3) % 2 ? ink : pl);
+        at.forEach(function (f, i) {
+          var ry3 = lh * (i + 0.5), rx3 = w * (0.08 + 0.78 * Math.max(0, Math.min(1, f))), rr3 = Math.min(lh * 0.3, w * 0.04), col = tone(i);
+          L('M' + F(rx3 - rr3 * 4) + ' ' + F(ry3 - rr3 * 0.4) + 'h' + F(rr3 * 2.4) + 'M' + F(rx3 - rr3 * 3.4) + ' ' + F(ry3 + rr3 * 0.4) + 'h' + F(rr3 * 2), mockyVisualMix(trk, '#ffffff', 0.6), Math.max(1.2, rr3 * 0.2));
+          kids.push(e('ellipse', { key: 'rs' + i, cx: rx3, cy: ry3 + rr3 * 0.8, rx: rr3 * 0.9, ry: rr3 * 0.25, fill: mockyVisualMix(trk, '#000000', 0.25) }));
+          C(rx3, ry3, rr3, col); C(rx3, ry3, rr3 * 0.55, pl);
+        });
+        return true;
+      }
+      if (m === 'balloon') {
+        var bR = w * 0.46, bCy = w * 0.6;
+        L('M' + F(w * 0.5) + ' ' + F(bCy + bR * 1.2) + 'q' + F(w * 0.12) + ' ' + F((h - bCy - bR * 1.2) * 0.3) + ' 0 ' + F((h - bCy - bR * 1.2) * 0.55) + 'q' + F(-w * 0.12) + ' ' + F((h - bCy - bR * 1.2) * 0.25) + ' 0 ' + F((h - bCy - bR * 1.2) * 0.45), mockyVisualMix(ground, ink, 0.45), 1.1);
+        kids.push(e('ellipse', { key: 'bb', cx: w * 0.5, cy: bCy, rx: bR, ry: bR * 1.18, fill: c }));
+        kids.push(e('ellipse', { key: 'bs', cx: w * 0.58, cy: bCy + bR * 0.2, rx: bR * 0.78, ry: bR * 0.95, fill: sh, fillOpacity: 0.35 }));
+        kids.push(e('ellipse', { key: 'bl', cx: w * 0.36, cy: bCy - bR * 0.5, rx: bR * 0.16, ry: bR * 0.28, fill: '#ffffff', fillOpacity: 0.55, transform: 'rotate(-25 ' + F(w * 0.36) + ' ' + F(bCy - bR * 0.5) + ')' }));
+        C(w * 0.5, bCy, bR * 0.5, mockyVisualMix(c, '#ffffff', 0.7));
+        P('M' + F(w * 0.44) + ' ' + F(bCy + bR * 1.24) + 'L' + F(w * 0.56) + ' ' + F(bCy + bR * 1.24) + 'L' + F(w * 0.5) + ' ' + F(bCy + bR * 1.12) + 'Z', sh);
+        return true;
+      }
+      if (m === 'crayon') {
+        shadow();
+        var tipH = Math.min(h * 0.18, w * 1.2), wrapT = tipH + h * 0.05;
+        P('M' + F(w * 0.14) + ' ' + F(tipH) + 'L' + F(w * 0.5) + ' 0L' + F(w * 0.86) + ' ' + F(tipH) + 'Z', c);
+        P('M' + F(w * 0.5) + ' 0L' + F(w * 0.86) + ' ' + F(tipH) + 'H' + F(w * 0.62) + 'Z', sh);
+        R(w * 0.08, tipH, w * 0.84, h - tipH, c, { rx: w * 0.06 });
+        R(w * 0.66, tipH, w * 0.26, h - tipH, sh);
+        R(w * 0.06, wrapT, w * 0.88, h - wrapT - h * 0.03, mockyVisualMix(c, '#ffffff', 0.55));
+        R(w * 0.66, wrapT, w * 0.28, h - wrapT - h * 0.03, mockyVisualMix(c, '#ffffff', 0.35));
+        var zz = 'M' + F(w * 0.06) + ' ' + F(wrapT + h * 0.03);
+        for (var zq = 1; zq <= 6; zq++) zz += 'L' + F(w * (0.06 + 0.88 * zq / 6)) + ' ' + F(wrapT + (zq % 2 ? 0.01 : 0.03) * h);
+        L(zz, c, Math.max(1.2, w * 0.06));
+        R(w * 0.06, h * 0.9, w * 0.88, h * 0.05, c);
+        return true;
+      }
+      if (m === 'crate') {
+        shadow();
+        for (var fq = 0; fq < 9; fq++) { var fx2 = 0.14 + (fq % 5) * 0.18 + (fq > 4 ? 0.09 : 0), fy2 = fq > 4 ? 0.24 : 0.34; C(w * fx2, h * fy2, Math.min(w * 0.1, h * 0.14), fq % 3 ? c : sh); C(w * fx2 - w * 0.03, h * fy2 - h * 0.04, Math.min(w * 0.03, h * 0.04), lt); }
+        rr(0.03, 0.36, 0.97, 0.98, wood);
+        [0.36, 0.56, 0.76].forEach(function (y) { rr(0.03, y, 0.97, y + 0.16, wood); ln([[0.03, y + 0.17], [0.97, y + 0.17]], woodSh, 1.2); });
+        rr(0.03, 0.36, 0.09, 0.98, woodSh); rr(0.91, 0.36, 0.97, 0.98, woodSh);
+        rr(0.03, 0.36, 0.97, 0.4, woodLt);
+        rr(0.32, 0.52, 0.68, 0.82, pl, { rx: h * 0.02, stroke: edge, strokeWidth: 1 });
+        rr(0.32, 0.52, 0.68, 0.56, c, { rx: h * 0.02 });
+        return true;
+      }
+      if (m === 'field') {
+        var soil = mockyVisualMix(wood, ground, 0.25), soilSh = mockyVisualMix(soil, '#000000', 0.18), sky = mockyVisualMix(nat('#c7dfe0'), ground, 0.4), nr3 = nd.rows || 3;
+        rr(0, 0, 1, 0.2, sky, { rx: h * 0.02 });
+        C(w * 0.82, h * 0.08, Math.min(w, h) * 0.06, nat('#e8c25a'));
+        P('M0 ' + F(h * 0.2) + 'Q' + F(w * 0.3) + ' ' + F(h * 0.12) + ' ' + F(w * 0.55) + ' ' + F(h * 0.18) + 'T' + F(w) + ' ' + F(h * 0.16) + 'V' + F(h * 0.2) + 'Z', nat('#b9ceb8'));
+        rr(0, 0.2, 1, 1, soil);
+        for (var fr2 = 0; fr2 < nr3; fr2++) {
+          var fy3 = 0.2 + 0.78 * (fr2 + 0.5) / nr3, rowH = 0.78 / nr3, col = tone(fr2), crop = mockyVisualMix(nat('#7fae8a'), col, 0.4), cropLt = mockyVisualMix(crop, '#ffffff', 0.3);
+          rr(0.02, fy3 + rowH * 0.18, 0.98, fy3 + rowH * 0.34, soilSh, { rx: h * 0.01 });
+          var per = 7;
+          for (var pq2 = 0; pq2 < per; pq2++) {
+            var px4 = w * (0.08 + 0.84 * pq2 / (per - 1)), py4 = h * fy3, pr4 = Math.min(w * 0.05, h * rowH * 0.32);
+            C(px4, py4, pr4, crop); C(px4 - pr4 * 0.3, py4 - pr4 * 0.3, pr4 * 0.4, cropLt);
+            C(px4 + pr4 * 0.4, py4 + pr4 * 0.1, pr4 * 0.28, col);
+          }
+        }
+        return true;
+      }
+      if (m === 'conveyor') {
+        var nbx = nd.boxes || 3, mwf = nd.mw || 0.14, beltY = 0.7, beltC = mockyVisualMix(ink, ground, 0.3), slotF = (1 - mwf) / nbx, mm3 = mockyVisualMix(ink, ground, 0.4);
+        el(0.5, 0.985, 0.5, 0.015, shadowC);
+        [0.1, 0.5, 0.86].forEach(function (x) { rr(x * (1 - mwf), beltY + 0.08, x * (1 - mwf) + 0.02, 0.98, metal); });
+        rr(0, beltY, 1 - mwf, beltY + 0.09, beltC, { rx: h * 0.045 });
+        for (var rq = 0; rq < 18; rq++) C(w * (1 - mwf) * (rq + 0.5) / 18, h * (beltY + 0.045), Math.min(h * 0.03, w * 0.01), metal);
+        for (var bq2 = 0; bq2 < nbx; bq2++) {
+          var col = tone(bq2), bxc = slotF * (bq2 + 0.5), bs2 = Math.min(slotF * 0.5, 0.42 * h / w), bt3 = beltY - bs2 * w / h;
+          rr(bxc - bs2 / 2, bt3, bxc + bs2 / 2, beltY, mockyVisualMix(wood, col, 0.35));
+          rr(bxc + bs2 * 0.2, bt3, bxc + bs2 / 2, beltY, mockyVisualMix(mockyVisualMix(wood, col, 0.35), '#000000', 0.18));
+          rr(bxc - bs2 * 0.08, bt3, bxc + bs2 * 0.08, beltY, mockyVisualMix(pl, wood, 0.3));
+          rr(bxc - bs2 * 0.34, bt3 + (beltY - bt3) * 0.5, bxc - bs2 * 0.12, bt3 + (beltY - bt3) * 0.75, col);
+        }
+        rr(1 - mwf, 0.2, 1, 0.98, mm3, { rx: h * 0.02 });
+        rr(1 - mwf, 0.2, 1, 0.28, mockyVisualMix(mm3, '#000000', 0.25));
+        rr(1 - mwf + 0.01, 0.5, 1 - 0.01, 0.8, mockyVisualMix(mm3, '#000000', 0.35));
+        C(w * (1 - mwf / 2), h * 0.38, Math.min(w * mwf * 0.2, h * 0.05), accent);
+        L('M' + F(w * (1 - mwf / 2)) + ' ' + F(h * 0.2) + 'V' + F(h * 0.04) + 'H' + F(w * (1 - mwf * 1.2)) + 'V' + F(h * 0.14), metal, Math.max(2, h * 0.025));
+        return true;
+      }
+      if (m === 'factory-hall') {
+        shadow();
+        var wallF = mockyVisualMix(c, ground, 0.45), wallFs = mockyVisualMix(wallF, '#000000', 0.15), roofF = mockyVisualMix(c, '#000000', 0.1), smoke = mockyVisualMix(ground, ink, 0.15);
+        [[0.82, 0.14, 0.07], [0.86, 0.07, 0.09], [0.93, 0.02, 0.06]].forEach(function (q) { C(w * q[0], h * q[1], Math.min(w, h) * q[2], smoke); });
+        rr(0.76, 0.12, 0.86, 0.5, mockyVisualMix(ink, ground, 0.35));
+        rr(0.75, 0.12, 0.87, 0.16, mockyVisualMix(ink, ground, 0.2));
+        rr(0.04, 0.48, 0.96, 0.98, wallF); rr(0.82, 0.48, 0.96, 0.98, wallFs);
+        var saw = [[0.02, 0.5]];
+        for (var sq3 = 0; sq3 < 4; sq3++) { saw.push([0.02 + sq3 * 0.24, 0.3]); saw.push([0.02 + (sq3 + 1) * 0.24, 0.5]); }
+        pg(saw.concat([[0.98, 0.52], [0.02, 0.52]]), roofF);
+        for (var gq = 0; gq < 4; gq++) pg([[0.03 + gq * 0.24, 0.47], [0.03 + gq * 0.24, 0.33], [0.2 + gq * 0.24, 0.45]], nat('#adcdd2'));
+        C(w * 0.32, h * 0.66, Math.min(w, h) * 0.12, pl);
+        rr(0.56, 0.62, 0.86, 0.98, mockyVisualMix(wallF, ink, 0.3));
+        var dl = ''; for (var dq = 1; dq < 6; dq++) dl += 'M' + F(w * 0.56) + ' ' + F(h * (0.62 + dq * 0.06)) + 'H' + F(w * 0.86);
+        L(dl, mockyVisualMix(wallF, ink, 0.45), 1);
+        return true;
+      }
+      if (m === 'traffic-light') {
+        var body2 = mockyVisualMix(ink, ground, 0.2), bodyLt = mockyVisualMix(body2, '#ffffff', 0.15), lampsC = [nat('#d9534f'), nat('#e8b84a'), nat('#4caf74')];
+        rr(0.44, 0.76, 0.56, 1, metal); el(0.5, 0.995, 0.3, 0.008, shadowC);
+        rr(0.1, 0.0, 0.9, 0.76, body2, { rx: w * 0.16 });
+        rr(0.1, 0.0, 0.3, 0.76, bodyLt, { rx: w * 0.12 });
+        for (var lq = 0; lq < 3; lq++) {
+          var ly2 = 0.13 + 0.25 * lq, lr = Math.min(w * 0.3, h * 0.1), lc3 = lampsC[lq];
+          P('M' + F(w * 0.16) + ' ' + F(h * ly2 - lr * 1.1) + 'H' + F(w * 0.84) + 'L' + F(w * 0.94) + ' ' + F(h * ly2 - lr * 1.5) + 'H' + F(w * 0.06) + 'Z', mockyVisualMix(body2, '#000000', 0.3));
+          C(w * 0.5, h * ly2, lr * 1.08, mockyVisualMix(body2, '#000000', 0.35));
+          C(w * 0.5, h * ly2, lr, lc3);
+          C(w * 0.5 - lr * 0.3, h * ly2 - lr * 0.3, lr * 0.32, mockyVisualMix(lc3, '#ffffff', 0.55));
+        }
+        return true;
+      }
+      if (m === 'cone') {
+        shadow();
+        var cn = mockyVisualMix(nat('#e8763a'), c, 0.3), cnSh = mockyVisualMix(cn, '#000000', 0.2), band = pl;
+        rr(0.04, 0.88, 0.96, 0.98, mockyVisualMix(ink, ground, 0.3), { rx: h * 0.02 });
+        pg([[0.42, 0.04], [0.58, 0.04], [0.84, 0.88], [0.16, 0.88]], cn);
+        pg([[0.5, 0.04], [0.58, 0.04], [0.84, 0.88], [0.6, 0.88]], cnSh);
+        pg([[0.33, 0.32], [0.67, 0.32], [0.72, 0.48], [0.28, 0.48]], band);
+        pg([[0.24, 0.6], [0.76, 0.6], [0.8, 0.74], [0.2, 0.74]], band);
+        rr(0.42, 0.02, 0.58, 0.06, cnSh, { rx: h * 0.01 });
+        return true;
+      }
+      if (m === 'theatre') {
+        var cf = nd.curt || 0.12, curtain = mockyVisualMix(nat('#b03a3a'), c, 0.15), curtSh = mockyVisualMix(curtain, '#000000', 0.25), curtLt = mockyVisualMix(curtain, '#ffffff', 0.18), backC = mockyVisualMix(ink, '#241a2e', 0.5);
+        rr(0, 0, 1, 1, backC, { rx: h * 0.02 });
+        C(w * 0.5, h * 0.55, Math.min(w, h) * 0.4, mockyVisualMix(backC, nat('#e8c25a'), 0.12));
+        rr(0, 0.9, 1, 1, wood); rr(0, 0.9, 1, 0.915, woodLt);
+        for (var fl = 0; fl < 9; fl++) C(w * (0.15 + 0.7 * fl / 8), h * 0.905, Math.min(w, h) * 0.008, nat('#e8c25a'));
+        [0, 1].forEach(function (sd) {
+          var x0 = sd ? 1 - cf : 0, x1 = sd ? 1 : cf;
+          rr(x0, 0, x1, 0.92, curtain);
+          for (var pq3 = 0; pq3 < 4; pq3++) { var fx3 = x0 + (x1 - x0) * (pq3 + 0.5) / 4; ln([[fx3, 0.08], [fx3 + (sd ? 0.01 : -0.01), 0.9]], pq3 % 2 ? curtSh : curtLt, Math.max(1.5, w * cf * 0.06)); }
+          C(w * (sd ? 1 - cf * 0.9 : cf * 0.9), h * 0.55, Math.min(w, h) * 0.015, nat('#e8c25a'));
+        });
+        rr(0, 0, 1, 0.12, curtSh);
+        var swag = 'M0 ' + F(h * 0.12);
+        for (var sw3 = 0; sw3 < 6; sw3++) swag += 'Q' + F(w * (sw3 + 0.5) / 6) + ' ' + F(h * 0.2) + ' ' + F(w * (sw3 + 1) / 6) + ' ' + F(h * 0.12);
+        P(swag + 'V0H0Z', curtain);
+        L('M0 ' + F(h * 0.03) + 'H' + F(w), nat('#e8c25a'), Math.max(1.5, h * 0.008));
+        return true;
+      }
+      if (m === 'frame-art') {
+        var gilt = mockyVisualMix(wood, gold, 0.5), giltSh = mockyVisualMix(gilt, '#000000', 0.25), canvas = mockyVisualMix(pl, c, 0.12), kk = (k || 0) % 3;
+        L('M' + F(w * 0.3) + ' ' + F(h * 0.12) + 'L' + F(w * 0.5) + ' 0L' + F(w * 0.7) + ' ' + F(h * 0.12), mockyVisualMix(ground, ink, 0.4), 1);
+        C(w * 0.5, h * 0.005, Math.max(1.5, w * 0.012), metal);
+        rr(0.04, 0.14, 0.98, 0.99, mockyVisualMix(ground, ink, 0.12));
+        rr(0.02, 0.12, 0.96, 0.97, gilt);
+        rr(0.02, 0.12, 0.96, 0.15, mockyVisualMix(gilt, '#ffffff', 0.3)); rr(0.93, 0.12, 0.96, 0.97, giltSh);
+        rr(0.1, 0.2, 0.88, 0.89, canvas);
+        if (kk === 0) { pg([[0.1, 0.89], [0.1, 0.62], [0.32, 0.42], [0.52, 0.64], [0.66, 0.5], [0.88, 0.7], [0.88, 0.89]], c); pg([[0.32, 0.42], [0.4, 0.5], [0.24, 0.5]], pl); C(w * 0.72, h * 0.32, Math.min(w, h) * 0.06, accent); }
+        else if (kk === 1) { C(w * 0.49, h * 0.5, Math.min(w, h) * 0.16, c); rr(0.3, 0.68, 0.68, 0.89, sh, { rx: w * 0.1 }); C(w * 0.49, h * 0.5, Math.min(w, h) * 0.16, 'none', { stroke: lt, strokeWidth: 1.2 }); }
+        else { rr(0.18, 0.3, 0.5, 0.6, c); C(w * 0.64, h * 0.42, Math.min(w, h) * 0.12, accent); pg([[0.3, 0.82], [0.6, 0.62], [0.8, 0.82]], sh); }
+        return true;
+      }
+      if (m === 'umbrella') {
+        var np2 = nd.panels || 3, rain = mockyVisualMix(nat('#adcdd2'), ink, 0.15), arcY = 0.86, ar = 0.44;
+        var rl = '';
+        for (var rq2 = 0; rq2 < 26; rq2++) { var rx4 = ((rq2 * 37) % 100) / 100, ry4 = ((rq2 * 53) % 60) / 100; rl += 'M' + F(w * rx4) + ' ' + F(h * ry4) + 'l' + F(-w * 0.006) + ' ' + F(h * 0.07); }
+        L(rl, rain, Math.max(1, w * 0.002));
+        // Ribs from the tip to the scalloped rim, the outer ones bowed out so
+        // the canopy is a dome; a panel between each pair, in turn the item's
+        // colour and its lighter face.
+        var apx = 0.5, apy = 0.08, rimY = 0.64, cwF = Math.min(1, 2.3 * h / w), ribX = function (q) { return 0.5 + (0.05 + 0.9 * q / np2 - 0.5) * cwF; };
+        var order4 = []; for (var oq = 0; oq < np2; oq++) order4.push(oq); order4.sort(function (x, y) { return Math.abs(y + 0.5 - np2 / 2) - Math.abs(x + 0.5 - np2 / 2); });
+        order4.forEach(function (pq4) {
+          var x0r = ribX(pq4), x1r = ribX(pq4 + 1), col = tone(pq4);
+          P('M' + F(w * apx) + ' ' + F(h * apy) + 'Q' + F(w * (x0r + (x0r - 0.5) * 0.3)) + ' ' + F(h * 0.14) + ' ' + F(w * x0r) + ' ' + F(h * rimY) + 'Q' + F(w * (x0r + x1r) / 2) + ' ' + F(h * (rimY - 0.12)) + ' ' + F(w * x1r) + ' ' + F(h * rimY) + 'Q' + F(w * (x1r + (x1r - 0.5) * 0.3)) + ' ' + F(h * 0.14) + ' ' + F(w * apx) + ' ' + F(h * apy) + 'Z', pq4 % 2 ? mockyVisualMix(col, '#ffffff', 0.22) : col);
+        });
+        for (var rb2 = 1; rb2 < np2; rb2++) { var xr = ribX(rb2); L('M' + F(w * apx) + ' ' + F(h * apy) + 'Q' + F(w * (xr + (xr - 0.5) * 0.3)) + ' ' + F(h * 0.14) + ' ' + F(w * xr) + ' ' + F(h * rimY), mockyVisualMix(ink, ground, 0.35), 1); }
+        L('M' + F(w * apx) + ' ' + F(h * apy) + 'V' + F(h * 0.01), metal, Math.max(2, w * 0.004));
+        L('M' + F(w * apx) + ' ' + F(h * apy) + 'V' + F(h * 0.92) + 'q0 ' + F(h * 0.07) + ' ' + F(-w * 0.025) + ' ' + F(h * 0.07) + 'q' + F(-w * 0.02) + ' 0 ' + F(-w * 0.02) + ' ' + F(-h * 0.04), mockyVisualMix(ink, ground, 0.3), Math.max(2, w * 0.005));
+        return true;
+      }
+      if (m === 'bridge') {
+        var npl = nd.pillars || 3, stone = mockyVisualMix(nat('#e8d6b0'), ink, 0.12), stoneSh = mockyVisualMix(stone, '#000000', 0.2), water2 = nat('#adcdd2'), deckY = 0.24;
+        rr(0, 0.72, 1, 1, water2);
+        var wv = ''; for (var wq = 0; wq < 3; wq++) { wv += 'M0 ' + F(h * (0.8 + wq * 0.06)); for (var wx2 = 0; wx2 < 12; wx2++) wv += 'q' + F(w / 24) + ' ' + F(-h * 0.015) + ' ' + F(w / 12) + ' 0'; }
+        L(wv, mockyVisualMix(water2, '#ffffff', 0.5), 1);
+        for (var pi2 = 0; pi2 < npl; pi2++) {
+          var pc = (pi2 + 0.5) / npl, pw = Math.min(0.06, 0.3 / npl), col = tone(pi2);
+          if (pi2 < npl - 1) { var nx = (pi2 + 1.5) / npl; P('M' + F(w * (pc + pw / 2)) + ' ' + F(h * 0.62) + 'Q' + F(w * (pc + nx) / 2) + ' ' + F(h * 0.32) + ' ' + F(w * (nx - pw / 2)) + ' ' + F(h * 0.62) + 'V' + F(h * deckY) + 'H' + F(w * (pc + pw / 2)) + 'Z', stone); }
+          rr(pc - pw / 2, deckY, pc + pw / 2, 0.92, stone); rr(pc + pw * 0.15, deckY, pc + pw / 2, 0.92, stoneSh);
+          rr(pc - pw * 0.7, 0.62, pc + pw * 0.7, 0.68, col);
+          C(w * pc, h * 0.45, Math.min(w * pw * 0.35, h * 0.05), col);
+        }
+        rr(0, deckY - 0.08, 1, deckY, mockyVisualMix(stone, ink, 0.2));
+        rr(0, deckY - 0.1, 1, deckY - 0.08, accent);
+        var rails = ''; for (var rq3 = 0; rq3 < 30; rq3++) rails += 'M' + F(w * (rq3 + 0.5) / 30) + ' ' + F(h * (deckY - 0.1)) + 'v' + F(-h * 0.08);
+        L(rails + 'M0 ' + F(h * (deckY - 0.18)) + 'H' + F(w), mockyVisualMix(ink, ground, 0.35), Math.max(1, h * 0.008));
+        return true;
+      }
       if (m === 'kit') {
         shadow();
         if (k === 'roll') {

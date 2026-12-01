@@ -2554,5 +2554,896 @@
       }
     ],
     "motifs": "<g id='m0'><circle cx='50' cy='50' r='46' fill='#f5f5e8'/><path d='M58 10 Q30 10 26 36 Q24 44 18 52 Q16 56 22 57 L24 58 Q22 62 25 64 Q23 67 26 69 Q26 78 34 79 L44 78 L46 92 L74 92 Q72 74 78 64 Q86 50 84 34 Q80 12 58 10 Z' fill='#2647A7'/><path d='M58 10 Q80 12 84 34 Q86 50 78 64 Q72 74 74 92 L54 92 L54 10 Z' fill='#28945B'/><path d='M54 8 V94' stroke='#ffffff' stroke-width='2.2' stroke-dasharray='3 3'/><circle cx='34' cy='40' r='2.2' fill='#ffffff'/><path d='M36 30 q-6 -3 -10 1' stroke='#ffffff' stroke-width='1.6' fill='none' stroke-linecap='round'/><path d='M64 38 a6 6 0 1 1 0.1 0' stroke='#ffffff' stroke-width='1.6' fill='none'/><path d='M40 50 Q40 62 46 64 Q52 62 52 52' stroke='#E0A800' stroke-width='2.4' fill='none'/><circle cx='46' cy='66' r='3' fill='#E0A800'/><path d='M62 54 H70 V46 H76 V54 H84' fill='none'/><path d='M64 48 H68 V44 H72 V48 H76 V52 H72 V56 H68 V52 H64 Z' fill='#ffffff'/><rect x='60' y='68' width='12' height='6' rx='3' fill='#F04624'/><rect x='66' y='68' width='6' height='6' rx='3' fill='#ffffff'/><path d='M30 74 Q38 76 44 72' stroke='#1B3478' stroke-width='1.4' fill='none'/><circle cx='22' cy='86' r='3' fill='#E0A800' opacity='0.6'/></g>"
+  },
+  "pill-box": {
+    "title": "Le traitement de la semaine",
+    "items": [
+      {
+        "label": "Lundi",
+        "detail": "Deux comprimés le matin",
+        "icon": "sun"
+      },
+      {
+        "label": "Mardi",
+        "detail": "Un comprimé midi et soir",
+        "icon": "sun-horizon"
+      },
+      {
+        "label": "Mercredi",
+        "detail": "Repos",
+        "icon": "moon"
+      },
+      {
+        "label": "Jeudi",
+        "detail": "Deux comprimés le matin",
+        "icon": "sun"
+      },
+      {
+        "label": "Vendredi",
+        "detail": "Un comprimé le soir",
+        "icon": "moon-stars"
+      }
+    ]
+  },
+  "heartbeat": {
+    "title": "Après l’opération",
+    "items": [
+      {
+        "label": "Le réveil",
+        "detail": "En salle de surveillance",
+        "icon": "bed"
+      },
+      {
+        "label": "Les premiers pas",
+        "detail": "Dès le lendemain",
+        "icon": "footprints"
+      },
+      {
+        "label": "Le retour",
+        "detail": "Au bout de trois jours",
+        "icon": "house"
+      },
+      {
+        "label": "Le contrôle",
+        "detail": "Un mois plus tard",
+        "icon": "stethoscope"
+      }
+    ]
+  },
+  "abacus": {
+    "title": "Les notes du trimestre",
+    "items": [
+      {
+        "label": "Français",
+        "detail": "En progrès",
+        "icon": "book-open",
+        "value": 14
+      },
+      {
+        "label": "Mathématiques",
+        "detail": "Très bien",
+        "icon": "calculator",
+        "value": 17
+      },
+      {
+        "label": "Histoire",
+        "detail": "Des efforts",
+        "icon": "globe-hemisphere-west",
+        "value": 11
+      },
+      {
+        "label": "Anglais",
+        "detail": "Bien",
+        "icon": "translate",
+        "value": 15
+      }
+    ]
+  },
+  "diplomas": {
+    "title": "Le parcours de formation",
+    "items": [
+      {
+        "label": "CAP",
+        "detail": "Deux ans en alternance",
+        "icon": "wrench"
+      },
+      {
+        "label": "Bac pro",
+        "detail": "Le métier en entreprise",
+        "icon": "briefcase"
+      },
+      {
+        "label": "BTS",
+        "detail": "L’encadrement d’équipe",
+        "icon": "users-three"
+      },
+      {
+        "label": "Licence pro",
+        "detail": "La gestion d’un service",
+        "icon": "graduation-cap"
+      }
+    ]
+  },
+  "banknotes": {
+    "title": "Le budget du festival",
+    "items": [
+      {
+        "label": "Artistes",
+        "detail": "Six concerts",
+        "icon": "microphone-stage",
+        "value": 42,
+        "unit": "k€"
+      },
+      {
+        "label": "Technique",
+        "detail": "Son et lumière",
+        "icon": "speaker-high",
+        "value": 25,
+        "unit": "k€"
+      },
+      {
+        "label": "Sécurité",
+        "detail": "Trente agents",
+        "icon": "shield-check",
+        "value": 18,
+        "unit": "k€"
+      },
+      {
+        "label": "Communication",
+        "detail": "Affiches et réseaux",
+        "icon": "megaphone",
+        "value": 9,
+        "unit": "k€"
+      }
+    ]
+  },
+  "piggy-bank": {
+    "title": "D’où vient l’argent ?",
+    "items": [
+      {
+        "label": "La billetterie",
+        "detail": "Les pass et les billets",
+        "icon": "ticket"
+      },
+      {
+        "label": "Les bars",
+        "detail": "Boissons et restauration",
+        "icon": "beer-stein"
+      },
+      {
+        "label": "Les mécènes",
+        "detail": "Trois entreprises locales",
+        "icon": "handshake"
+      },
+      {
+        "label": "La mairie",
+        "detail": "Une subvention",
+        "icon": "bank"
+      }
+    ]
+  },
+  "fruit-tree": {
+    "title": "Ce que la haie nous donne",
+    "items": [
+      {
+        "label": "De l’ombre",
+        "detail": "Deux degrés de moins l’été",
+        "icon": "sun"
+      },
+      {
+        "label": "Des oiseaux",
+        "detail": "Une vingtaine d’espèces",
+        "icon": "bird"
+      },
+      {
+        "label": "Moins d’eau perdue",
+        "detail": "Les racines tiennent le sol",
+        "icon": "drop"
+      },
+      {
+        "label": "Des fruits",
+        "detail": "Mûres et noisettes",
+        "icon": "tree"
+      },
+      {
+        "label": "Un abri",
+        "detail": "Pour les insectes utiles",
+        "icon": "bug-beetle"
+      }
+    ]
+  },
+  "planet": {
+    "title": "Nos actions pour le climat",
+    "items": [
+      {
+        "label": "Les transports",
+        "detail": "Navettes et covoiturage",
+        "icon": "bus"
+      },
+      {
+        "label": "L’énergie",
+        "detail": "Des panneaux solaires",
+        "icon": "solar-panel"
+      },
+      {
+        "label": "Les déchets",
+        "detail": "Tri sur tout le site",
+        "icon": "recycle"
+      },
+      {
+        "label": "L’eau",
+        "detail": "Des fontaines plutôt que des bouteilles",
+        "icon": "drop"
+      }
+    ]
+  },
+  "cooking-pot": {
+    "title": "La soupe de saison",
+    "items": [
+      {
+        "label": "Potiron",
+        "detail": "Coupé en dés",
+        "icon": "orange-slice"
+      },
+      {
+        "label": "Carottes",
+        "detail": "Deux, épluchées",
+        "icon": "carrot"
+      },
+      {
+        "label": "Oignon",
+        "detail": "Revenu au beurre",
+        "icon": "leaf"
+      },
+      {
+        "label": "Bouillon",
+        "detail": "Un litre, bien chaud",
+        "icon": "drop"
+      }
+    ]
+  },
+  "plates": {
+    "title": "Le menu du midi",
+    "items": [
+      {
+        "label": "Entrée",
+        "detail": "Velouté de potiron",
+        "icon": "bowl-food"
+      },
+      {
+        "label": "Plat",
+        "detail": "Poulet rôti, légumes du marché",
+        "icon": "cooking-pot"
+      },
+      {
+        "label": "Dessert",
+        "detail": "Tarte aux pommes",
+        "icon": "cake"
+      }
+    ]
+  },
+  "badges": {
+    "title": "Qui fait quoi ?",
+    "items": [
+      {
+        "label": "L’accueil",
+        "detail": "Les badges et les plans",
+        "icon": "hand-waving"
+      },
+      {
+        "label": "La régie",
+        "detail": "Le son et la lumière",
+        "icon": "sliders"
+      },
+      {
+        "label": "Les secours",
+        "detail": "Le poste près de l’entrée",
+        "icon": "first-aid"
+      },
+      {
+        "label": "La caisse",
+        "detail": "Les jetons et les remboursements",
+        "icon": "cash-register"
+      }
+    ]
+  },
+  "signpost": {
+    "title": "Après le CAP",
+    "items": [
+      {
+        "label": "Travailler",
+        "detail": "Un poste en cuisine",
+        "icon": "chef-hat"
+      },
+      {
+        "label": "Poursuivre",
+        "detail": "Un bac pro en deux ans",
+        "icon": "graduation-cap"
+      },
+      {
+        "label": "Se spécialiser",
+        "detail": "Une mention pâtisserie",
+        "icon": "cake"
+      },
+      {
+        "label": "Créer",
+        "detail": "Son propre food truck",
+        "icon": "truck"
+      }
+    ]
+  },
+  "stage": {
+    "title": "L’affiche du samedi",
+    "items": [
+      {
+        "label": "18 h",
+        "detail": "Les Lumières du Port",
+        "icon": "guitar"
+      },
+      {
+        "label": "20 h",
+        "detail": "Nina Sol",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "22 h",
+        "detail": "Big Orchestra",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Minuit",
+        "detail": "DJ set",
+        "icon": "headphones"
+      }
+    ]
+  },
+  "calendar": {
+    "title": "Les dates à retenir",
+    "items": [
+      {
+        "label": "1er mars",
+        "detail": "Ouverture des inscriptions",
+        "icon": "pencil-simple"
+      },
+      {
+        "label": "15 avril",
+        "detail": "Fin des inscriptions",
+        "icon": "hourglass"
+      },
+      {
+        "label": "3 mai",
+        "detail": "Réunion des bénévoles",
+        "icon": "users-three"
+      },
+      {
+        "label": "21 juin",
+        "detail": "Le festival",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "map-pins": {
+    "title": "Le parcours de la visite",
+    "items": [
+      {
+        "label": "La gare",
+        "detail": "Point de départ, 9 h",
+        "icon": "train"
+      },
+      {
+        "label": "Le marché",
+        "detail": "Halte gourmande",
+        "icon": "storefront"
+      },
+      {
+        "label": "Le château",
+        "detail": "Visite guidée",
+        "icon": "castle-turret"
+      },
+      {
+        "label": "Le parc",
+        "detail": "Pique-nique",
+        "icon": "tree"
+      }
+    ]
+  },
+  "suitcases": {
+    "title": "Avant de partir",
+    "items": [
+      {
+        "label": "Les papiers",
+        "detail": "Carte d’identité et billets",
+        "icon": "identification-card"
+      },
+      {
+        "label": "Les médicaments",
+        "detail": "Avec l’ordonnance",
+        "icon": "pill"
+      },
+      {
+        "label": "Les vêtements",
+        "detail": "Pour trois jours",
+        "icon": "t-shirt"
+      },
+      {
+        "label": "Le chargeur",
+        "detail": "Et une batterie",
+        "icon": "battery-charging"
+      }
+    ]
+  },
+  "laptop": {
+    "title": "Ce que fait l’appli",
+    "items": [
+      {
+        "label": "Les billets",
+        "detail": "Dans le téléphone",
+        "icon": "ticket"
+      },
+      {
+        "label": "Le plan",
+        "detail": "Les scènes et les bars",
+        "icon": "map-trifold"
+      },
+      {
+        "label": "Le programme",
+        "detail": "Avec des rappels",
+        "icon": "calendar-check"
+      },
+      {
+        "label": "Le paiement",
+        "detail": "Sans contact",
+        "icon": "credit-card"
+      }
+    ]
+  },
+  "phones": {
+    "title": "Réserver en trois gestes",
+    "items": [
+      {
+        "label": "Choisir",
+        "detail": "La date et la formule",
+        "icon": "hand-tap"
+      },
+      {
+        "label": "Payer",
+        "detail": "Carte ou Apple Pay",
+        "icon": "credit-card"
+      },
+      {
+        "label": "Recevoir",
+        "detail": "Le billet dans l’appli",
+        "icon": "qr-code"
+      }
+    ]
+  },
+  "building": {
+    "title": "La résidence",
+    "items": [
+      {
+        "label": "Le hall",
+        "detail": "Boîtes aux lettres et local vélos",
+        "icon": "bicycle"
+      },
+      {
+        "label": "Le 1er",
+        "detail": "Les logements familiaux",
+        "icon": "users-three"
+      },
+      {
+        "label": "Le 2e",
+        "detail": "Les studios",
+        "icon": "bed"
+      },
+      {
+        "label": "Le toit",
+        "detail": "Un jardin partagé",
+        "icon": "plant"
+      }
+    ]
+  },
+  "keys": {
+    "title": "Obtenir son logement",
+    "items": [
+      {
+        "label": "Le dossier",
+        "detail": "Pièces d’identité et revenus",
+        "icon": "folder"
+      },
+      {
+        "label": "La visite",
+        "detail": "Avec le bailleur",
+        "icon": "eye"
+      },
+      {
+        "label": "Le bail",
+        "detail": "Signé à deux",
+        "icon": "signature"
+      },
+      {
+        "label": "L’état des lieux",
+        "detail": "Le jour de l’entrée",
+        "icon": "clipboard-text"
+      }
+    ]
+  },
+  "clipboard": {
+    "title": "Pour s’inscrire",
+    "items": [
+      {
+        "label": "Le formulaire",
+        "detail": "Rempli et signé",
+        "icon": "pencil-simple"
+      },
+      {
+        "label": "Une photo",
+        "detail": "Récente, sur fond clair",
+        "icon": "camera"
+      },
+      {
+        "label": "Un justificatif",
+        "detail": "De domicile, de moins de 3 mois",
+        "icon": "house"
+      },
+      {
+        "label": "Le règlement",
+        "detail": "Par chèque ou en ligne",
+        "icon": "credit-card"
+      }
+    ]
+  },
+  "envelopes": {
+    "title": "Les courriers à attendre",
+    "items": [
+      {
+        "label": "L’accusé de réception",
+        "detail": "Sous huit jours",
+        "icon": "envelope-open"
+      },
+      {
+        "label": "La convocation",
+        "detail": "Un mois avant",
+        "icon": "calendar"
+      },
+      {
+        "label": "La décision",
+        "detail": "Après la commission",
+        "icon": "seal-check"
+      }
+    ]
+  },
+  "medals": {
+    "title": "Les récompenses de la saison",
+    "items": [
+      {
+        "label": "Champion régional",
+        "detail": "L’équipe des moins de 15 ans",
+        "icon": "trophy"
+      },
+      {
+        "label": "Meilleur espoir",
+        "detail": "Léa, 14 ans",
+        "icon": "star"
+      },
+      {
+        "label": "Fair-play",
+        "detail": "Le club tout entier",
+        "icon": "handshake"
+      }
+    ]
+  },
+  "running-track": {
+    "title": "Le relais des bénévoles",
+    "items": [
+      {
+        "label": "Équipe Bar",
+        "detail": "42 tours",
+        "icon": "beer-stein",
+        "value": 42
+      },
+      {
+        "label": "Équipe Accueil",
+        "detail": "35 tours",
+        "icon": "hand-waving",
+        "value": 35
+      },
+      {
+        "label": "Équipe Scène",
+        "detail": "48 tours",
+        "icon": "microphone-stage",
+        "value": 48
+      },
+      {
+        "label": "Équipe Parking",
+        "detail": "29 tours",
+        "icon": "car",
+        "value": 29
+      }
+    ]
+  },
+  "balloons": {
+    "title": "L’anniversaire au centre",
+    "items": [
+      {
+        "label": "Le maquillage",
+        "detail": "Pour les 3 à 6 ans",
+        "icon": "paint-brush"
+      },
+      {
+        "label": "Le goûter",
+        "detail": "Gâteau et jus de fruits",
+        "icon": "cake"
+      },
+      {
+        "label": "Les jeux",
+        "detail": "Chasse au trésor",
+        "icon": "puzzle-piece"
+      },
+      {
+        "label": "Le spectacle",
+        "detail": "Un magicien à 16 h",
+        "icon": "magic-wand"
+      }
+    ]
+  },
+  "crayons": {
+    "title": "Grandir à la crèche",
+    "items": [
+      {
+        "label": "Les bébés",
+        "detail": "De 3 mois à 1 an",
+        "icon": "baby"
+      },
+      {
+        "label": "Les moyens",
+        "detail": "Les premiers pas",
+        "icon": "footprints"
+      },
+      {
+        "label": "Les grands",
+        "detail": "Les premiers mots",
+        "icon": "chat-circle"
+      },
+      {
+        "label": "Le départ",
+        "detail": "Vers la maternelle",
+        "icon": "backpack"
+      }
+    ]
+  },
+  "crates": {
+    "title": "Au marché de la ferme",
+    "items": [
+      {
+        "label": "Les pommes",
+        "detail": "Six variétés",
+        "icon": "basket"
+      },
+      {
+        "label": "Les légumes",
+        "detail": "De saison",
+        "icon": "carrot"
+      },
+      {
+        "label": "Les œufs",
+        "detail": "Plein air",
+        "icon": "egg"
+      },
+      {
+        "label": "Le fromage",
+        "detail": "De chèvre",
+        "icon": "cheese"
+      }
+    ]
+  },
+  "field-rows": {
+    "title": "Le potager partagé",
+    "items": [
+      {
+        "label": "Les salades",
+        "detail": "Semées en mars",
+        "icon": "leaf"
+      },
+      {
+        "label": "Les tomates",
+        "detail": "Plantées en mai",
+        "icon": "plant"
+      },
+      {
+        "label": "Les courges",
+        "detail": "Récoltées à l’automne",
+        "icon": "orange-slice"
+      },
+      {
+        "label": "Les fraises",
+        "detail": "En juin",
+        "icon": "heart"
+      }
+    ]
+  },
+  "conveyor": {
+    "title": "De la planche au meuble",
+    "items": [
+      {
+        "label": "La découpe",
+        "detail": "Au laser",
+        "icon": "scissors"
+      },
+      {
+        "label": "Le ponçage",
+        "detail": "Deux passages",
+        "icon": "hand"
+      },
+      {
+        "label": "Le vernis",
+        "detail": "À l’eau",
+        "icon": "paint-bucket"
+      },
+      {
+        "label": "L’emballage",
+        "detail": "Carton recyclé",
+        "icon": "package"
+      }
+    ]
+  },
+  "factory": {
+    "title": "Nos trois ateliers",
+    "items": [
+      {
+        "label": "Menuiserie",
+        "detail": "Douze ouvriers",
+        "icon": "hammer"
+      },
+      {
+        "label": "Métallerie",
+        "detail": "Soudure et découpe",
+        "icon": "wrench"
+      },
+      {
+        "label": "Logistique",
+        "detail": "Expéditions",
+        "icon": "truck"
+      }
+    ]
+  },
+  "traffic-light": {
+    "title": "Sur le chantier",
+    "items": [
+      {
+        "label": "Interdit",
+        "detail": "Entrer sans casque",
+        "icon": "prohibit"
+      },
+      {
+        "label": "Attention",
+        "detail": "Engins en mouvement",
+        "icon": "warning"
+      },
+      {
+        "label": "Autorisé",
+        "detail": "Le chemin balisé",
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "cones": {
+    "title": "Les règles du chantier",
+    "items": [
+      {
+        "label": "Le casque",
+        "detail": "Obligatoire partout",
+        "icon": "hard-hat"
+      },
+      {
+        "label": "Le gilet",
+        "detail": "Visible de loin",
+        "icon": "t-shirt"
+      },
+      {
+        "label": "Les gants",
+        "detail": "Pour la manutention",
+        "icon": "hand"
+      },
+      {
+        "label": "Les chaussures",
+        "detail": "De sécurité",
+        "icon": "boot"
+      }
+    ]
+  },
+  "theatre": {
+    "title": "La pièce en trois actes",
+    "items": [
+      {
+        "label": "L’arrivée",
+        "detail": "Lucie découvre le village",
+        "icon": "house"
+      },
+      {
+        "label": "Le secret",
+        "detail": "La lettre retrouvée",
+        "icon": "envelope"
+      },
+      {
+        "label": "La fête",
+        "detail": "Tout le monde se réconcilie",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "frames": {
+    "title": "L’exposition des élèves",
+    "items": [
+      {
+        "label": "Les paysages",
+        "detail": "Peinture à l’eau",
+        "icon": "mountains"
+      },
+      {
+        "label": "Les portraits",
+        "detail": "Au fusain",
+        "icon": "user"
+      },
+      {
+        "label": "Les natures mortes",
+        "detail": "À l’huile",
+        "icon": "flower-tulip"
+      },
+      {
+        "label": "Les collages",
+        "detail": "Papiers découpés",
+        "icon": "scissors"
+      }
+    ]
+  },
+  "umbrella": {
+    "title": "Ce que la mutuelle couvre",
+    "items": [
+      {
+        "label": "Les soins",
+        "detail": "Médecin et pharmacie",
+        "icon": "stethoscope"
+      },
+      {
+        "label": "L’hôpital",
+        "detail": "Les frais de séjour",
+        "icon": "hospital"
+      },
+      {
+        "label": "Les lunettes",
+        "detail": "Tous les deux ans",
+        "icon": "eyeglasses"
+      },
+      {
+        "label": "Les dents",
+        "detail": "Soins et prothèses",
+        "icon": "tooth"
+      }
+    ]
+  },
+  "bridge": {
+    "title": "Ceux qui font tenir le projet",
+    "items": [
+      {
+        "label": "Les bénévoles",
+        "detail": "Quarante personnes",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "La mairie",
+        "detail": "Le local et les salles",
+        "icon": "bank"
+      },
+      {
+        "label": "Les entreprises",
+        "detail": "Le mécénat",
+        "icon": "handshake"
+      },
+      {
+        "label": "Les familles",
+        "detail": "Les adhésions",
+        "icon": "users-three"
+      }
+    ]
   }
 }

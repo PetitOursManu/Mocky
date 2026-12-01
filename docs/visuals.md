@@ -26,7 +26,7 @@ would be a call for nothing.
 
 ## The families
 
-Forty-eight families, grouped by what the text does, then by theme:
+Eighty-four families, grouped by what the text does, then by theme:
 
 | Family | For |
 |---|---|
@@ -61,7 +61,7 @@ Forty-eight families, grouped by what the text does, then by theme:
 | Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
 | Made to measure | When the items are people, places or objects no family draws: the generation draws each one, and the subject they turn on (see *Drawings of its own*) |
 
-Eighteen more are drawn for a THEME — each an illustrated object per item, at the level of detail of the plates:
+Fifty-four more are drawn for a THEME, three for each subject — each an illustrated object per item, at the level of detail of the plates:
 
 | Family | Theme, and what it draws |
 |---|---|
@@ -83,6 +83,42 @@ Eighteen more are drawn for a THEME — each an illustrated object per item, at 
 | Road signs | Safety: rules as road signs on their posts along a road |
 | Film strip | Culture: the scenes of a story, a frame of film each, off its reel |
 | Chain | Solidarity: links that hold together, each through the next |
+| Pill organiser | Health: a pill organiser on a table, a compartment per item, its lid open on the pills |
+| Heart monitor | Health: a patient monitor, the trace of a heartbeat across its screen, a beat per item |
+| Abacus | Education: an abacus, a rod per item, its beads counted from the figure when every item has one |
+| Diplomas | Education: diplomas unrolled between their rods, a seal and its ribbons on each, rising to the last |
+| Banknotes | Money: bundles of banknotes in their paper bands, a pile per item, as high as its figure |
+| Piggy bank | Money: a piggy bank, each item a coin whose dotted way leads into the slot |
+| Fruit tree | Ecology: a tree in the middle, each item a fruit of its crown, its caption beside it |
+| Planet | Ecology: the Earth on its orbit, a pin per item, its caption beside it |
+| Cooking pot | Cooking: each item an ingredient in its bowl, an arrow from each into the steaming pot below |
+| Plates | Cooking: a plate per item on the table, the dish in it, a fork and a knife either side |
+| Badges | Work: a name badge hanging from its lanyard per item, its icon in the photo |
+| Signpost | Work: a signpost planted in the grass, a board per item pointing left or right, the words on it |
+| Concert stage | Events: a stage under its lighting rig, a spotlight per item, its words under the boards |
+| Calendar pages | Events: a calendar page per item, its rings and its coloured band, its day circled |
+| Map pins | Transport: a folded map, a pin per item and the dotted route that joins them |
+| Suitcases | Transport: a suitcase per item, each its own size and its stickers, standing on its wheels |
+| Laptop | Digital: a laptop in the middle, a window on its screen per item, its caption beside it |
+| Smartphones | Digital: a smartphone per item, its screen in the item colour with its icon and its interface |
+| Apartment building | Housing: an apartment building, a storey per item from the ground floor up, its words beside it |
+| Bunch of keys | Housing: a bunch of keys on their ring, a key per item, its icon on the key’s head |
+| Clipboard | Administration: a clipboard, a box ticked per item, its words beside it |
+| Envelopes | Administration: an envelope per item, its stamp in the item colour and its seal |
+| Medals | Sport: a medal hanging on its ribbon per item, gold, silver and bronze first |
+| Running track | Sport: a running track, a lane per item, its runner placed by its figure, the finish line checkered |
+| Balloons | Early childhood: a balloon per item on its string, each at its own height, its icon on it |
+| Wax crayons | Early childhood: a wax crayon per item standing on its end, as tall as its figure or its rank |
+| Crates | Farming: a wooden crate of produce per item, its paper label in front with the icon |
+| Field rows | Farming: a field under the sun, a row of crops per item, its words beside it |
+| Conveyor belt | Industry: a conveyor belt carrying a box per item into the machine, the words under each |
+| Factories | Industry: a factory hall per item, its sawtooth roof and its smoking chimney, its icon on the wall |
+| Traffic light | Safety: a traffic light, exactly three items — stop, take care, go — a lamp each, its words beside it |
+| Traffic cones | Safety: a traffic cone per item on the road, its reflective bands and its icon |
+| Theatre | Culture: a theatre stage between its red curtains, its pelmet and its footlights, an act per item on the stage |
+| Picture gallery | Culture: a picture frame per item hung on the wall, each its own size and its painting |
+| Umbrella | Solidarity: a large umbrella in the rain, the items sheltered underneath, a panel each |
+| Bridge | Solidarity: a bridge over the water, a pillar per item holding its deck, the words under each pillar |
 
 :::why
 Mocky drew sixty-three families, chosen from what the tools of this kind draw —

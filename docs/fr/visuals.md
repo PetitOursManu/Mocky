@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 06a0fbeb1284
+source_hash: 9e21ca653f49
 ---
 
 # Visuels
@@ -30,7 +30,7 @@ image, le dossier serait un appel pour rien.
 
 ## Les familles
 
-Quarante-huit familles, rangées par ce que fait le texte, puis par thème :
+Quatre-vingt-quatre familles, rangées par ce que fait le texte, puis par thème :
 
 | Famille | Pour |
 |---|---|
@@ -65,7 +65,7 @@ Quarante-huit familles, rangées par ce que fait le texte, puis par thème :
 | Nuage de mots | Les mots auxquels un texte revient, les plus lourds plus grands, tous à plat et modifiables |
 | Sur mesure | Quand les éléments sont des personnes, des lieux ou des objets qu’aucune famille ne dessine : la génération dessine chacun, et le sujet autour duquel ils tournent (voir *Ses propres dessins*) |
 
-Dix-huit autres sont dessinées pour un THÈME — chacune un objet illustré par élément, au niveau de détail des planches :
+Cinquante-quatre autres sont dessinées pour un THÈME, trois par sujet — chacune un objet illustré par élément, au niveau de détail des planches :
 
 | Famille | Thème, et ce qu’elle dessine |
 |---|---|
@@ -87,6 +87,42 @@ Dix-huit autres sont dessinées pour un THÈME — chacune un objet illustré pa
 | Panneaux | Sécurité : des consignes en panneaux de signalisation le long d’une route |
 | Pellicule | Culture : les scènes d’une histoire, une image de film chacune, sortie de sa bobine |
 | Chaîne | Solidarité : des maillons qui tiennent ensemble, chacun passé dans le suivant |
+| Pilulier | Santé : un pilulier sur une table, un compartiment par élément, son couvercle ouvert sur les comprimés |
+| Moniteur cardiaque | Santé : un moniteur, le tracé d’un cœur sur son écran, un battement par élément |
+| Boulier | Éducation : un boulier, une tige par élément, ses perles comptées d’après le chiffre quand chaque élément en a un |
+| Diplômes | Éducation : des diplômes déroulés entre leurs baguettes, un sceau et ses rubans sur chacun, de plus en plus grands |
+| Liasses de billets | Argent : des liasses de billets dans leurs bandes, une pile par élément, haute comme son chiffre |
+| Tirelire | Argent : une tirelire, chaque élément une pièce dont le chemin en pointillé mène à la fente |
+| Arbre fruitier | Écologie : un arbre au milieu, chaque élément un fruit de sa couronne, sa légende à côté |
+| Planète | Écologie : la Terre sur son orbite, un repère par élément, sa légende à côté |
+| Marmite | Cuisine : chaque élément un ingrédient dans son bol, une flèche de chacun vers la marmite fumante |
+| Assiettes | Cuisine : une assiette par élément sur la table, le plat dedans, fourchette et couteau de chaque côté |
+| Badges | Emploi : un badge suspendu à son cordon par élément, son icône à la place de la photo |
+| Panneau indicateur | Emploi : un poteau planté dans l’herbe, une planche par élément tournée à gauche ou à droite, les mots dessus |
+| Scène de concert | Événementiel : une scène sous son pont de lumières, un projecteur par élément, ses mots sous les planches |
+| Pages de calendrier | Événementiel : une page de calendrier par élément, ses anneaux et son bandeau de couleur, son jour entouré |
+| Carte et épingles | Transport : une carte dépliée, une épingle par élément et l’itinéraire en pointillé qui les relie |
+| Valises | Transport : une valise par élément, chacune de sa taille avec ses autocollants, posée sur ses roulettes |
+| Ordinateur portable | Numérique : un ordinateur portable au milieu, une fenêtre à l’écran par élément, sa légende à côté |
+| Smartphones | Numérique : un smartphone par élément, son écran dans la couleur de l’élément avec son icône et son interface |
+| Immeuble | Habitat : un immeuble, un étage par élément en partant du rez-de-chaussée, ses mots à côté |
+| Trousseau de clés | Habitat : un trousseau sur son anneau, une clé par élément, son icône sur la tête de la clé |
+| Porte-bloc | Administratif : un porte-bloc, une case cochée par élément, ses mots à côté |
+| Enveloppes | Administratif : une enveloppe par élément, son timbre dans la couleur de l’élément et son cachet |
+| Médailles | Sport : une médaille suspendue à son ruban par élément, l’or, l’argent et le bronze d’abord |
+| Piste d’athlétisme | Sport : une piste d’athlétisme, un couloir par élément, son coureur placé d’après son chiffre, l’arrivée en damier |
+| Ballons | Petite enfance : un ballon par élément au bout de sa ficelle, chacun à sa hauteur, son icône dessus |
+| Crayons de cire | Petite enfance : un crayon de cire par élément debout, haut comme son chiffre ou son rang |
+| Cagettes | Agriculture : une cagette de produits par élément, son étiquette en papier devant avec l’icône |
+| Champ cultivé | Agriculture : un champ sous le soleil, un rang de culture par élément, ses mots à côté |
+| Tapis roulant | Industrie : un tapis roulant qui porte un colis par élément jusqu’à la machine, les mots sous chacun |
+| Usines | Industrie : un atelier par élément, son toit en dents de scie et sa cheminée qui fume, son icône sur le mur |
+| Feu tricolore | Sécurité : un feu tricolore, exactement trois éléments (stop, prudence, on y va), une lampe chacun, ses mots à côté |
+| Cônes de chantier | Sécurité : un cône de chantier par élément sur la route, ses bandes réfléchissantes et son icône |
+| Théâtre | Culture : une scène de théâtre entre ses rideaux rouges, son lambrequin et sa rampe, un acte par élément sur la scène |
+| Galerie de tableaux | Culture : un cadre par élément accroché au mur, chacun de sa taille avec sa peinture |
+| Parapluie | Solidarité : un grand parapluie sous la pluie, les éléments à l’abri dessous, un pan chacun |
+| Pont | Solidarité : un pont au-dessus de l’eau, une pile par élément qui porte le tablier, les mots sous chaque pile |
 
 :::why
 Mocky dessinait soixante-trois familles, choisies parmi ce que dessinent les
