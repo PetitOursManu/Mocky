@@ -16,16 +16,16 @@ function renderAll() {
   var ground = token('--card') || '#ffffff', ink = token('--fg') || '#141416';
   document.querySelectorAll('.mount').forEach(function (el, i) {
     if (!roots[i]) roots[i] = ReactDOM.createRoot(el);
-    var fam = el.getAttribute('data-family');
+    var fam = el.getAttribute('data-family'), key = el.getAttribute('data-sample') || fam;
     // A new key on a motion change: the entrance plays again, on screen.
     roots[i].render(React.createElement(Visual, {
-      key: fam + '-' + state.motion, family: fam, doc: sampleFor(fam), colors: PALETTE, ink: ink, ground: ground,
+      key: key + '-' + state.motion, family: fam, doc: key === fam ? sampleFor(fam) : SAMPLES[key], colors: PALETTE, ink: ink, ground: ground,
       variant: state.variant, motion: state.motion, iconStyle: state.iconStyle || undefined,
       // The family's n-th composition; a family with fewer keeps its last one.
       decor: state.decor === 'on' ? DECORS[fam] : undefined,
       // A sample may carry the drawings a model would write for it.
-      motifs: SAMPLES[fam].motifs, scene: SAMPLES[fam].scene,
-      layout: (function (l) { return l.length ? l[Math.min(l.length - 1, Number(state.comp))] : undefined; })(MOCKY_VISUAL_LAYOUTS[fam] || []),
+      motifs: SAMPLES[key].motifs, scene: SAMPLES[key].scene,
+      layout: SAMPLES[key].layout || (function (l) { return l.length ? l[Math.min(l.length - 1, Number(state.comp))] : undefined; })(MOCKY_VISUAL_LAYOUTS[fam] || []),
     }));
   });
 }

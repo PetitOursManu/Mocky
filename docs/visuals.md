@@ -59,7 +59,7 @@ Forty-eight families, grouped by what the text does, then by theme:
 | Positioning | Things placed on two axes (impact / effort…) |
 | Radar | A profile scored on several axes |
 | Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
-| Free plate | When none of the others fits: a stage per item, drawn by the generation itself (see *Drawings of its own*) |
+| Made to measure | When the items are people, places or objects no family draws: the generation draws each one, and the subject they turn on (see *Drawings of its own*) |
 
 Eighteen more are drawn for a THEME — each an illustrated object per item, at the level of detail of the plates:
 
@@ -167,6 +167,12 @@ the reason: a chart needs a figure on every item, a matrix exactly four items, a
 comparison sub-points under each option. The same dialog switches the boxes
 between **Tinted**, **Filled** and **Outline**. **Undo** takes any change back.
 
+**Propose other diagrams** asks the model for two or three other ways to draw
+the same content — another family, or a made-to-measure diagram drawn for it —
+and shows each one as the page it would make. **Use this one** writes it on the
+screen; the words stay exactly as they were. It is one model call, made only
+when you click, and a drawing that breaks the decor's rules is not offered.
+
 To change the words, edit the screen as usual: a sentence in the composer ("add a
 step after testing", "make it a pyramid") rewrites the content like any other
 edit, or **Fill…** changes a value without a model.
@@ -238,8 +244,8 @@ decor, and to the level of detail of the plates.
 
 Two more attributes take the generation's own drawings:
 
-- **`motifs`**: one drawing per item. On a **free plate** they are the drawing;
-  on a **train**, a **metamorphosis** or a **growth** they replace the family's
+- **`motifs`**: one drawing per item. On a **made-to-measure** diagram they are
+  the drawing; on a **train**, a **metamorphosis** or a **growth** they replace the family's
   own objects, which gives the family a theme of the project's — a caravan
   instead of a train, trees instead of potted plants, a rocket's stages instead
   of a butterfly's.
@@ -253,6 +259,29 @@ inks: your palette, softened, and the tints of an illustrated map. A drawing
 that carries anything refused is removed whole, like a decor. A drawing too
 thin for the plates — fewer than six shapes for an item, twenty for a scene —
 is not drawn: the family's own drawing is used instead.
+
+### The made-to-measure diagram
+
+A diagram shows real things. When the items are people, places or objects — a
+doctor, a pharmacy, a phone — and no family draws those very things, the
+generation is asked to draw them rather than fall back on an abstract hub or on
+a themed family whose objects are not the items (a health poster's contacts once
+came back as the bandage and the pill bottle of a first-aid kit). Besides one
+drawing per item it may draw the **subject** they turn on — the person who is
+ill, a face, a building — as the group `m0`, and a composition arranges the
+whole:
+
+| Composition | What it draws |
+|---|---|
+| In a row | The drawings side by side on a ground, the words under each (the usual one) |
+| As branches | The subject on the left, a branch to each item, whose detail says when to take it |
+| Around the subject | The subject in the middle, the items either side, joined to it |
+| Captions on the drawing | The subject drawn large, each item a caption pointing at its own place in it |
+| Grid | Four to six drawings in a grid, the words beside each |
+
+The words stay HTML, laid out and measured by Mocky like every other family's.
+Without a drawing of the subject, *Captions on the drawing* is drawn *Around the
+subject*, the title in the middle.
 
 ## Icons
 

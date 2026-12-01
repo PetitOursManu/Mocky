@@ -1,8 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isOfferedFamily, visualLayoutsFor, VISUAL_FAMILIES, VISUAL_OFFERED, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
 import { themeDocumentFormats } from '../lib/screenThemes'
 import type { PageFormatId } from '../lib/pageFormats'
-import { changeScreenVisual, dropVisualDecor, findScreenVisuals, setVisualEmphasis, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
+import { applyVisualIdea, changeScreenVisual, dropVisualDecor, findScreenVisuals, setVisualEmphasis, setVisualItemIcon, type ScreenVisual, type VisualChange } from '../lib/visuals/read'
+import { proposeVisualIdeas, type VisualIdea } from '../lib/visuals/ideas'
+import { loadSettings } from '../lib/settings'
+import Preview from './Preview'
 import { VISUAL_ICON_STYLES, isVisualIconStyle, type VisualIconStyle } from '../lib/visuals/icons'
 import VisualIconPicker from './VisualIconPicker'
 import { Banner, Button, Modal, Spinner } from '../ui'
@@ -140,6 +143,9 @@ export default function ScreenVisualDialog({
   screenName,
   code,
   page,
+  caps,
+  request,
+  size,
   onChange,
   onDecline,
   onClose,
@@ -149,6 +155,12 @@ export default function ScreenVisualDialog({
   code: string
   /** The screen's page, when it is a document: the sizes it can be declined in are the others. */
   page?: PageFormatId
+  /** The screen's packs, so an idea's preview draws what the screen draws. */
+  caps?: string[]
+  /** The screen's request, as context for "Propose other diagrams". */
+  request?: string
+  /** The screen's size, so an idea's preview is the page at its own proportions. */
+  size?: { width: number; height: number }
   /** Hands the rewritten source back; the caller owns previousCode and Revert. */
   onChange: (nextCode: string) => void
   /** A copy of the screen at another size, beside it — no model. */
@@ -158,6 +170,34 @@ export default function ScreenVisualDialog({
   const t = useT()
   const [visuals, setVisuals] = useState<ScreenVisual[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // "Propose other diagrams": one model call, its ideas previewed as the page
+  // they would make (lib/visuals/ideas.ts). Per visual, by index.
+  const [ideas, setIdeas] = useState<Record<number, Array<{ idea: VisualIdea; code: string }> | 'busy' | 'none'>>({})
+  const ideasCall = useRef<AbortController | null>(null)
+  useEffect(() => () => ideasCall.current?.abort(), [])
+
+  async function askIdeas(v: ScreenVisual) {
+    if (!v.doc) return
+    ideasCall.current?.abort()
+    const ac = new AbortController()
+    ideasCall.current = ac
+    setError(null)
+    setIdeas((m) => ({ ...m, [v.index]: 'busy' }))
+    try {
+      const found = await proposeVisualIdeas(loadSettings(), v.doc, { current: v.family, layout: v.layout, request }, ac.signal)
+      const drawn: Array<{ idea: VisualIdea; code: string }> = []
+      for (const idea of found) {
+        const next = await applyVisualIdea(code, v.index, idea)
+        if (next) drawn.push({ idea, code: next })
+      }
+      if (!ac.signal.aborted) setIdeas((m) => ({ ...m, [v.index]: drawn.length ? drawn : 'none' }))
+    } catch {
+      if (!ac.signal.aborted) {
+        setIdeas((m) => ({ ...m, [v.index]: 'none' }))
+        setError(t('visuals.ideas.failed'))
+      }
+    }
+  }
 
   useEffect(() => {
     let live = true
@@ -284,6 +324,41 @@ export default function ScreenVisualDialog({
           <section key={v.index} className="mt-5 border-t border-line-soft pt-4 first-of-type:border-t-0">
             {visuals.length > 1 && <p className="kicker">{t('visuals.which', { n: v.index + 1 })}</p>}
             {!v.doc && <p className="mt-1 text-caption text-ink-faint">{t('visuals.unreadable')}</p>}
+            {v.doc && (
+              <div className="mt-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button size="sm" variant="ghost" disabled={ideas[v.index] === 'busy'} onClick={() => void askIdeas(v)}>
+                    {ideas[v.index] === 'busy' ? <Spinner /> : null} {t(Array.isArray(ideas[v.index]) ? 'visuals.ideas.again' : 'visuals.ideas')}
+                  </Button>
+                  <span className="text-caption text-ink-faint">{t('visuals.ideas.help')}</span>
+                </div>
+                {ideas[v.index] === 'none' && <p className="mt-1 text-caption text-ink-faint">{t('visuals.ideas.none')}</p>}
+                {Array.isArray(ideas[v.index]) && (
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {(ideas[v.index] as Array<{ idea: VisualIdea; code: string }>).map(({ idea, code: next }, k) => {
+                      const w = size?.width ?? 794, h = size?.height ?? 1123, scale = 200 / w
+                      return (
+                        <div key={k} className="flex flex-col gap-2 border border-line-soft p-2">
+                          <div className="relative overflow-hidden bg-paper" style={{ width: 200, height: h * scale }} aria-hidden="true">
+                            <div style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: '0 0', pointerEvents: 'none' }}>
+                              <Preview code={next} caps={caps} animations={false} radius="0" />
+                            </div>
+                          </div>
+                          <span className="text-body-sm text-ink">
+                            {t(`visuals.family.${idea.family}`)}
+                            {idea.layout ? ` · ${t(`visuals.layout.${idea.layout}`)}` : ''}
+                          </span>
+                          {idea.why && <span className="text-caption text-ink-faint">{idea.why}</span>}
+                          <Button size="sm" variant="primary" onClick={() => { setIdeas((m) => ({ ...m, [v.index]: 'none' })); onChange(next) }}>
+                            {t('visuals.ideas.pick')}
+                          </Button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
             {order.length > 0 && (
               <>
                 <p className="kicker mt-2">{t('visuals.suggested')}</p>

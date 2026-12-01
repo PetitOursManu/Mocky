@@ -466,6 +466,52 @@ export async function setVisualItemIcon(source: string, index: number, item: num
   return out === source ? null : out
 }
 
+/**
+ * The source with one visual redrawn as an idea of lib/visuals/ideas.ts: its
+ * family and composition, the made-to-measure family's drawings, and the place
+ * each caption points at. The content is not touched (G3). Drawings the idea
+ * does not carry are taken off — a catalogue family drawn under the previous
+ * idea's people would be neither. Null when nothing could be written.
+ */
+export async function applyVisualIdea(
+  source: string,
+  index: number,
+  idea: { family: VisualFamily; layout?: string; motifs?: string; points?: Array<{ x: number; y: number } | null> },
+): Promise<string | null> {
+  if (!isVisualFamily(idea.family)) return null
+  if (idea.layout !== undefined && !isVisualLayout(idea.family, idea.layout)) return null
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  if (!el || typeof el.opening?.name?.end !== 'number') return null
+  const at = el.opening.name.end
+  const edits: Edit[] = []
+  const put = (name: string, text: string | null) => {
+    const attr = attrOf(el.opening, name)
+    if (attr && typeof attr.start === 'number') edits.push({ start: attr.start, end: attr.end, text: text == null ? '' : `${name}=${text}` })
+    else if (text != null) edits.push({ start: at, end: at, text: ` ${name}=${text}` })
+  }
+  put('family', JSON.stringify(idea.family))
+  put('layout', idea.layout ? JSON.stringify(idea.layout) : null)
+  put('motifs', idea.motifs ? `{${JSON.stringify(idea.motifs)}}` : null)
+  if (idea.points?.length) {
+    const itemsProp = el.docNode?.properties?.find((p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name === 'items' || p.key?.value === 'items'))
+    const elements: any[] = itemsProp?.value?.type === 'ArrayExpression' ? itemsProp.value.elements : []
+    idea.points.forEach((pt, i) => {
+      const obj = elements[i]
+      if (!pt || obj?.type !== 'ObjectExpression') return
+      const props: any[] = obj.properties ?? []
+      for (const key of ['x', 'y'] as const) {
+        const value = String(Math.round(Math.max(0, Math.min(100, pt[key]))))
+        const cur = props.find((p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name ?? p.key?.value) === key)
+        if (cur && typeof cur.value?.start === 'number') edits.push({ start: cur.value.start, end: cur.value.end, text: value })
+        else if (props.length) edits.push({ start: props[props.length - 1].end, end: props[props.length - 1].end, text: `, ${key}: ${value}` })
+      }
+    })
+  }
+  const out = apply(source, edits)
+  return out === source ? null : out
+}
+
 /** What a direction says about a visual's look: its corners, its display face, its icons. */
 export interface VisualDirection {
   /** A length, as `readRadius` (designTokens.ts) states it: "0px", "14px". */

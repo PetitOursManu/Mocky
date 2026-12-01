@@ -396,7 +396,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   // which then is not set a second time above the drawing.
   var items = all.slice(0, bounds.max);
   if (centerIdx >= items.length) centerIdx = -1;
-  var titleIsCentre = ((fam === 'hub' || fam === 'mindmap' || fam === 'tree' || fam === 'fishbone') && centerIdx < 0) || (fam === 'wheel' && !!doc.title) || (fam === 'cycle' && !!doc.title) || (fam === 'ripple' && centerIdx < 0 && !!doc.title);
+  var titleIsCentre = ((fam === 'hub' || fam === 'mindmap' || fam === 'tree' || fam === 'fishbone') && centerIdx < 0) || (fam === 'wheel' && !!doc.title) || (fam === 'cycle' && !!doc.title) || (fam === 'ripple' && centerIdx < 0 && !!doc.title) || (fam === 'custom' && (comp === 'around' || comp === 'callouts') && !(opts && opts.subject) && !!doc.title);
   var n = items.length;
 
   // ---- header and footer ----
@@ -768,16 +768,102 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     });
     scene = { kind: 'shelf', x: bx, y: by, w: bw, h: bh, base: gwBase };
   } else if (fam === 'custom') {
-    // A family the model invents when none fits: a stage per item, the model's
-    // own drawing in it (\`motifs\`), the words under the ground line. With no
-    // drawing, a medallion with the item's icon stands in.
-    var cuSlot = bw / n, cuBase = by + bh * 0.6, cuS = Math.min(cuSlot * 0.86, cuBase - by - u * 0.6);
-    items.forEach(function (it, i) {
-      var cx = bx + cuSlot * (i + 0.5);
-      node('motif', cx - cuS / 2, cuBase - cuS, cuS, cuS, 'none', {}, i, { motif: 'medal', item: i, icon: it.icon || '', num: String(i + 1) });
-      node('card', bx + cuSlot * i + u * 0.2, cuBase + u * 1.4, cuSlot - u * 0.4, by + bh - cuBase - u * 1.4, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
-    });
-    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: cuBase };
+    /*
+     * A diagram the model draws for its subject when no family's objects ARE
+     * its items (2026-12-01: a health poster's contacts came back as the
+     * bandage and the pill bottle of a first-aid kit). Its own drawing per item
+     * (\`m1\`…) and, for the compositions that have one, the SUBJECT they turn
+     * on (\`m0\`: a person, a face, a building). Mocky places every word in
+     * HTML (G1) and joins the parts; with no drawing, a medallion stands in.
+     *   stages    a row of drawings on a ground, the words under each
+     *   around    the subject in the middle, the items round it
+     *   branches  the subject at the left, a branch to each item
+     *   callouts  one large drawing of the subject, the items as captions
+     *             pointing at their place in it (\`x\`, \`y\` in its 0–100 box)
+     *   grid      the drawings in a grid, the words beside each
+     */
+    var cuSubj = !!(opts && opts.subject);
+    var cuComp = comp === 'callouts' && !cuSubj ? 'around' : comp;
+    var cuMedal = function (it, i, x, y, s) { return node('motif', x, y, s, s, 'none', {}, i, { motif: 'medal', item: i, icon: it.icon || '', num: i >= 0 ? String(i + 1) : '' }); };
+    var cuCurve = function (p0, p3, across) {
+      var dx = p3[0] - p0[0], dy = p3[1] - p0[1], pts = [];
+      var c1 = across ? [p0[0] + dx * 0.5, p0[1]] : [p0[0], p0[1] + dy * 0.5], c2 = across ? [p0[0] + dx * 0.5, p3[1]] : [p3[0], p0[1] + dy * 0.5];
+      for (var q = 0; q <= 24; q++) {
+        var t = q / 24, m = 1 - t;
+        pts.push([m * m * m * p0[0] + 3 * m * m * t * c1[0] + 3 * m * t * t * c2[0] + t * t * t * p3[0], m * m * m * p0[1] + 3 * m * m * t * c1[1] + 3 * m * t * t * c2[1] + t * t * t * p3[1]]);
+      }
+      return pts;
+    };
+    if (cuComp === 'around') {
+      // The subject in the middle, the items in two columns either side of it,
+      // each drawing on the subject's side and its words outside, a dotted
+      // line from the subject to each. A ring was tried first: with three
+      // items the top one sat on the subject, and every drawing shrank to an
+      // icon before the ring cleared.
+      var arD = Math.min(bh * 0.86, bw * 0.3), arCx = bx + bw / 2, arCy = by + bh / 2;
+      if (cuSubj) node('motif', arCx - arD / 2, arCy - arD / 2, arD, arD, 'none', {}, -1, { motif: 'subject', item: -1 });
+      else if (doc.title) node('centre', arCx - arD / 2, arCy - arD / 2, arD, arD, 'centre', { label: doc.title }, 0, { shape: 'circle', pale: true });
+      var arL = Math.ceil(n / 2), arColW = (bw - arD) / 2 - u * 2.4, arG = u * 1;
+      [[0, arL], [arL, n]].forEach(function (side, sd) {
+        var cnt = side[1] - side[0], rh = Math.min(bh * 0.5, (bh - arG * (cnt - 1)) / Math.max(1, cnt)), top = by + (bh - (rh * cnt + arG * (cnt - 1))) / 2;
+        for (var k = side[0]; k < side[1]; k++) {
+          var it = items[k], ty = top + (k - side[0]) * (rh + arG), s = Math.min(rh * 0.94, arColW * 0.42);
+          var mx = sd === 0 ? bx + arColW - s : bx + bw - arColW, my = ty + (rh - s) / 2;
+          cuMedal(it, k, mx, my, s);
+          var tw = arColW - s - u * 1;
+          node('card', sd === 0 ? bx : mx + s + u * 1, ty, tw, rh, 'card', runs(it, {}), k, { plain: true, align: sd === 0 ? 'right' : 'left' });
+          var p0 = [arCx + (sd === 0 ? -1 : 1) * arD * 0.4, arCy + (my + s / 2 - arCy) * 0.3], p3 = [sd === 0 ? mx + s + u * 0.3 : mx - u * 0.3, my + s / 2];
+          links.push({ points: cuCurve(p0, p3, true), arrow: false, dotted: true, tone: k, dotEnd: true });
+        }
+      });
+    } else if (cuComp === 'branches') {
+      // A fork: the subject on the left, a branch to each item; the item's
+      // \`detail\` says when to take it.
+      var brD = Math.min(bh * 0.7, bw * 0.28), brX = bx, brY = by + (bh - brD) / 2;
+      if (cuSubj) node('motif', brX, brY, brD, brD, 'none', {}, -1, { motif: 'subject', item: -1 });
+      else cuMedal({ icon: '' }, -1, brX + brD * 0.15, brY + brD * 0.15, brD * 0.7);
+      var brG = u * 0.8, brRh = (bh - brG * (n - 1)) / n, brS = Math.min(brRh * 0.92, bw * 0.16), brMx = bx + brD + bw * 0.12;
+      var brTx = brMx + brS + u * 1.4, brOut = [brX + brD * 0.98, brY + brD / 2];
+      items.forEach(function (it, i) {
+        var ry = by + i * (brRh + brG), my = ry + (brRh - brS) / 2;
+        cuMedal(it, i, brMx, my, brS);
+        node('card', brTx, ry, bx + bw - brTx, brRh, 'card', runs(it, {}), i, { plain: true, align: 'left' });
+        links.push({ points: cuCurve(brOut, [brMx - u * 0.5, my + brS / 2], true), arrow: true, thick: true, tone: i });
+      });
+    } else if (cuComp === 'callouts') {
+      // An anatomy plate: the drawing in the middle, half the captions on
+      // each side, each leader leaving a dot at the item's own place in it.
+      var caD = Math.min(bh, bw * 0.44), caX = bx + (bw - caD) / 2, caY = by + (bh - caD) / 2;
+      node('motif', caX, caY, caD, caD, 'none', {}, -1, { motif: 'subject', item: -1 });
+      var caL = Math.ceil(n / 2), caCw = caX - bx - u * 2.4, caG = u * 0.8;
+      [[0, caL], [caL, n]].forEach(function (side, sd) {
+        var cnt = side[1] - side[0], rh = Math.min(u * 9, (bh - caG * (cnt - 1)) / Math.max(1, cnt)), top = by + (bh - (rh * cnt + caG * (cnt - 1))) / 2;
+        for (var k = side[0]; k < side[1]; k++) {
+          var it = items[k], ty = top + (k - side[0]) * (rh + caG), cy = ty + rh / 2;
+          var tx = sd === 0 ? bx : caX + caD + u * 2.4;
+          node('card', tx, ty, caCw, rh, 'card', runs(it, { icon: true }), k, { plain: true, align: sd === 0 ? 'right' : 'left' });
+          var px = it.x != null ? Math.max(0, Math.min(100, it.x)) : (sd === 0 ? 34 : 66), py = it.y != null ? Math.max(0, Math.min(100, it.y)) : 100 * (k - side[0] + 0.5) / cnt;
+          var pt = [caX + caD * px / 100, caY + caD * py / 100], edge = sd === 0 ? tx + caCw + u * 0.4 : tx - u * 0.4;
+          links.push({ points: [pt, [edge + (sd === 0 ? u * 1.2 : -u * 1.2), cy], [edge, cy]], arrow: false, over: true, dotStart: true, tone: k });
+        }
+      });
+    } else if (cuComp === 'grid') {
+      var gdC = n <= 4 ? 2 : 3, gdR = Math.ceil(n / gdC), gdG = u * 1.2, gdW = (bw - gdG * (gdC - 1)) / gdC, gdH = (bh - gdG * (gdR - 1)) / gdR;
+      items.forEach(function (it, i) {
+        var gx = bx + (i % gdC) * (gdW + gdG), gy = by + Math.floor(i / gdC) * (gdH + gdG), s = Math.min(gdH * 0.9, gdW * 0.42);
+        cuMedal(it, i, gx, gy + (gdH - s) / 2, s);
+        node('card', gx + s + u * 1, gy, gdW - s - u * 1, gdH, 'card', runs(it, {}), i, { plain: true, align: 'left' });
+      });
+    } else {
+      // stages: a row of drawings on a ground, the words under the ground line.
+      var cuSlot = bw / n, cuBase = by + bh * 0.6, cuS = Math.min(cuSlot * 0.86, cuBase - by - u * 0.6);
+      items.forEach(function (it, i) {
+        var cx = bx + cuSlot * (i + 0.5);
+        cuMedal(it, i, cx - cuS / 2, cuBase - cuS, cuS);
+        node('card', bx + cuSlot * i + u * 0.2, cuBase + u * 1.4, cuSlot - u * 0.4, by + bh - cuBase - u * 1.4, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
+      });
+      scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: cuBase };
+    }
   } else if (fam === 'first-aid') {
     // A first-aid case, open: the lid up behind, one thing per item in its
     // compartments, the front of the case over their feet.
@@ -2742,7 +2828,7 @@ function Visual(props) {
   var W = size[0], H = size[1];
   // One rendering since 2026-11-30, the atlas plate: a \`look\` an older screen
   // still names (flat, neon, sketch…) is drawn as one.
-  var lay = mockyVisualLayout(p.family, p.doc, W, H, { floor: floor, layout: p.layout });
+  var lay = mockyVisualLayout(p.family, p.doc, W, H, { floor: floor, layout: p.layout, subject: typeof p.motifs === 'string' && /<g\\s+id=["']m0["']/.test(p.motifs) });
   // The direction's corners and display face, written on the element by Mocky
   // after the generation (lib/visuals/read.ts, setVisualDirection) — never
   // left to the model, which drew rounded boxes on a square-cornered poster.
@@ -4302,6 +4388,13 @@ function Visual(props) {
       }
       var top3 = pTop - stemH * 0.98;
       P('M' + bend(1) + ' ' + top3 + 'c' + (-pw * 0.12) + ' ' + (-pw * 0.1) + ' ' + (-pw * 0.08) + ' ' + (-pw * 0.28) + ' 0 ' + (-pw * 0.3) + 'c' + pw * 0.08 + ' ' + pw * 0.02 + ' ' + pw * 0.12 + ' ' + pw * 0.2 + ' 0 ' + pw * 0.3 + 'Z', leafC);
+    } else if (m === 'subject') {
+      // The subject of a custom diagram when the model's drawing of it was too
+      // thin to keep: a deep disc in a halo, as a hub's centre is drawn.
+      var rs = Math.min(w, h) / 2;
+      C(w / 2, h / 2, rs, c, { fillOpacity: 0.16 });
+      C(w / 2, h / 2, rs * 0.78, deep);
+      C(w / 2, h / 2, rs * 0.6, 'none', { stroke: pl, strokeWidth: 1.2, strokeDasharray: '2 3' });
     } else if (m === 'medal') {
       // A medallion: a ring of the item's ink, a paper face, a laurel of two
       // branches; the icon (or the number) set in it as HTML.

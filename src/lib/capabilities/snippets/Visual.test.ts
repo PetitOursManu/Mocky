@@ -538,6 +538,35 @@ describe('<Visual> compositions', () => {
     }
   }
 
+  it('custom with a drawn subject: every composition inside the frame, nothing on top of anything', () => {
+    for (const layout of VISUAL_LAYOUTS.custom!) {
+      for (const [W, H] of FRAMES) {
+        for (const count of [2, 3, 4, 6]) {
+          const doc = docFor('custom', count)
+          const lay = layoutWith('custom', doc, W, H, { layout, subject: true })
+          const boxes = lay.nodes.filter((n) => BOXES.has(n.kind) || n.kind === 'motif')
+          for (const n of lay.nodes) {
+            expect(n.x, `custom/${layout} ${W}×${H}`).toBeGreaterThanOrEqual(-0.5)
+            expect(n.x + n.w, `custom/${layout} ${W}×${H} ${n.kind}`).toBeLessThanOrEqual(W + 0.5)
+            expect(n.y + n.h, `custom/${layout} ${W}×${H} ${n.kind}`).toBeLessThanOrEqual(H + 0.5)
+          }
+          for (let i = 0; i < boxes.length; i++)
+            for (let j = i + 1; j < boxes.length; j++)
+              expect(overlaps(boxes[i], boxes[j]), `custom/${layout} ${W}×${H} n=${count}: ${boxes[i].kind} ${i} over ${boxes[j].kind} ${j}`).toBe(false)
+          // The subject is drawn once where the composition has one, never in a row or a grid.
+          const subjects = lay.nodes.filter((n) => (n as any).motif === 'subject').length
+          expect(subjects, `custom/${layout}`).toBe(layout === 'stages' || layout === 'grid' ? 0 : 1)
+        }
+      }
+    }
+  })
+
+  it('custom: captions on a drawing nobody drew are drawn around the title instead', () => {
+    const doc = docFor('custom', 4)
+    const pick = (o: unknown) => layoutWith('custom', doc, 1180, 620, o).nodes.map((n) => [n.kind, n.x, n.y, n.w, n.h])
+    expect(pick({ layout: 'callouts' })).toEqual(pick({ layout: 'around' }))
+  })
+
   it('draws the usual composition when none is named, or one the family does not know', () => {
     for (const family of Object.keys(VISUAL_LAYOUTS) as VisualFamily[]) {
       const doc = docFor(family, 4)
@@ -577,6 +606,15 @@ describe('<Visual> drawings the model writes (motifs, scene)', () => {
   it('replaces the plate with a scene of twenty shapes, and keeps Mocky’s under a thinner one', () => {
     expect(html({ scene: shapes(24) })).toContain('data-mocky-visual-plate="drawn"')
     expect(html({ scene: shapes(5) })).toContain('data-mocky-visual-plate="ground"')
+  })
+
+  it('draws the subject the model drew, and stands a disc in for a thin one', () => {
+    const items = `<g id='m1'>${shapes(8)}</g><g id='m2'>${shapes(8)}</g><g id='m3'>${shapes(8)}</g>`
+    const drawn = html({ layout: 'branches', motifs: `<g id='m0'>${shapes(16)}</g>${items}` })
+    expect(drawn.match(/data-mocky-visual-motif="drawn"/g)).toHaveLength(4)
+    const thin = html({ layout: 'branches', motifs: `<g id='m0'>${shapes(2)}</g>${items}` })
+    expect(thin.match(/data-mocky-visual-motif="drawn"/g)).toHaveLength(3)
+    expect(thin).toContain('data-mocky-visual-motif="subject"')
   })
 
   it('gives a family its theme: a train of the model’s own cars', () => {

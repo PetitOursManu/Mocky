@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 10de2140afd6
+source_hash: 06a0fbeb1284
 ---
 
 # Visuels
@@ -63,7 +63,7 @@ Quarante-huit familles, rangées par ce que fait le texte, puis par thème :
 | Positionnement | Des éléments placés sur deux axes (impact / effort…) |
 | Radar | Un profil noté sur plusieurs axes |
 | Nuage de mots | Les mots auxquels un texte revient, les plus lourds plus grands, tous à plat et modifiables |
-| Planche libre | Quand aucune autre ne convient : une étape par élément, dessinée par la génération elle-même (voir *Ses propres dessins*) |
+| Sur mesure | Quand les éléments sont des personnes, des lieux ou des objets qu’aucune famille ne dessine : la génération dessine chacun, et le sujet autour duquel ils tournent (voir *Ses propres dessins*) |
 
 Dix-huit autres sont dessinées pour un THÈME — chacune un objet illustré par élément, au niveau de détail des planches :
 
@@ -179,6 +179,13 @@ contenu est grisée, avec la raison : un graphique demande un chiffre sur chaque
 sous chaque option. Le même dialogue fait passer les cases de **Teintées** à
 **Pleines** ou **Contour**. **Annuler** revient sur n’importe quel changement.
 
+**Proposer d’autres schémas** demande au modèle deux ou trois autres façons de
+dessiner le même contenu (une autre famille, ou un schéma sur mesure dessiné
+pour lui) et montre chacune sur la page qu’elle donnerait. **Choisir celui-ci**
+l’écrit sur l’écran ; les mots restent exactement les mêmes. C’est un appel au
+modèle, fait seulement quand vous cliquez, et un dessin qui enfreint les règles
+du décor n’est pas proposé.
+
 Pour changer les mots, retouchez l’écran comme d’habitude : une phrase dans le
 composeur (« ajoute une étape après les tests », « passe-le en pyramide ») réécrit le
 contenu comme toute retouche, ou **Remplir…** change une valeur sans modèle.
@@ -251,8 +258,8 @@ tenue aux mêmes règles que le décor, et au niveau de détail des planches.
 
 Deux attributs de plus reçoivent les dessins de la génération :
 
-- **`motifs`** : un dessin par élément. Sur une **planche libre**, ils sont le
-  dessin ; sur un **train**, une **métamorphose** ou une **pousse**, ils
+- **`motifs`** : un dessin par élément. Sur un schéma **sur mesure**, ils sont
+  le dessin ; sur un **train**, une **métamorphose** ou une **pousse**, ils
   remplacent les objets de la famille, ce qui lui donne un thème propre au
   projet — une caravane au lieu d’un train, des arbres au lieu de plantes en pot,
   les étages d’une fusée au lieu de ceux d’un papillon.
@@ -267,6 +274,30 @@ illustrée. Un dessin qui contient quelque chose de refusé est retiré entier,
 comme un décor. Un dessin trop maigre pour les planches — moins de six formes
 pour un élément, vingt pour une scène — n’est pas dessiné : celui de la famille
 le remplace.
+
+### Le schéma sur mesure
+
+Un schéma montre des choses réelles. Quand les éléments sont des personnes, des
+lieux ou des objets (un médecin, une pharmacie, un téléphone) et qu’aucune
+famille ne dessine ces choses-là, la génération doit les dessiner. Elle ne se
+rabat ni sur un moyeu abstrait, ni sur une famille par thème dont les objets ne
+sont pas les éléments : les contacts d’une affiche santé sont un jour revenus
+dessinés en pansement et en flacon de trousse de secours. En plus d’un dessin
+par élément, elle peut dessiner le **sujet** autour duquel ils tournent (la
+personne malade, un visage, un bâtiment), dans le groupe `m0`. Une composition
+arrange l’ensemble :
+
+| Composition | Ce qu’elle dessine |
+|---|---|
+| En rangée | Les dessins côte à côte sur un sol, les mots sous chacun (l’habituelle) |
+| En embranchements | Le sujet à gauche, une branche vers chaque élément, dont le détail dit quand le choisir |
+| Autour du sujet | Le sujet au milieu, les éléments de part et d’autre, reliés à lui |
+| Légendes sur le dessin | Le sujet dessiné en grand, chaque élément une légende pointée sur sa place |
+| Grille | Quatre à six dessins en grille, les mots à côté de chacun |
+
+Les mots restent en HTML, placés et mesurés par Mocky comme pour toute autre
+famille. Sans dessin du sujet, *Légendes sur le dessin* est dessiné *Autour du
+sujet*, avec le titre au milieu.
 
 ## Les icônes
 

@@ -49,6 +49,8 @@ export const PURPOSES = new Set([
   'translate',
   'responsive',
   'publication-pack',
+  // Other diagrams for a visual, asked from its dialog (lib/visuals/ideas.ts).
+  'visual-ideas',
 ])
 
 /** POST routes that are work, mapped to what they are. Everything else is not tracked. */

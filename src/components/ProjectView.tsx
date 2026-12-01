@@ -5190,6 +5190,9 @@ export default function ProjectView({
           code={visualScreen.code}
           // The same write as a frame: an attribute at parser offsets, previousCode for Revert.
           page={visualScreen.page}
+          caps={visualScreen.caps}
+          request={visualScreen.prompt}
+          size={visualScreen.page ? { width: getPageFormat(visualScreen.page).w, height: getPageFormat(visualScreen.page).h } : { width: 1280, height: 800 }}
           onChange={(code) => writeScreenFrames(visualScreen.id, code, 'versions.note.visual')}
           onDecline={(page) => void declineVisual(visualScreen.id, page)}
           onClose={() => setVisualForScreen(null)}

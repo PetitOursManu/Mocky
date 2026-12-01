@@ -2470,5 +2470,89 @@
         "icon": "heart"
       }
     ]
+  },
+  "custom-branches": {
+    "family": "custom",
+    "layout": "branches",
+    "title": "Malade : qui appeler ?",
+    "items": [
+      {
+        "label": "Médecin traitant",
+        "detail": "Des symptômes qui durent ou vous inquiètent",
+        "icon": "stethoscope",
+        "emphasis": true
+      },
+      {
+        "label": "Le 15",
+        "detail": "Votre médecin est absent et vous ne savez pas où aller",
+        "icon": "phone"
+      },
+      {
+        "label": "Pharmacien",
+        "detail": "Des symptômes légers, une question sur un médicament",
+        "icon": "pill"
+      }
+    ],
+    "motifs": "<g id='m0'><ellipse cx='50' cy='95' rx='36' ry='4' fill='#28945B' opacity='0.3'/><path d='M24 94 Q24 62 50 60 Q76 62 76 94 Z' fill='#2647A7'/><path d='M50 60 Q76 62 76 94 L66 94 Q66 72 50 64 Z' fill='#1B3478'/><circle cx='50' cy='38' r='18' fill='#efd1a2'/><path d='M32 37 Q33 18 51 18 Q69 19 68 37 Q61 26 49 28 Q39 29 32 37 Z' fill='#6f5a43'/><path d='M41 39 q3 2 6 0 M53 39 q3 2 6 0' stroke='#1a1a19' stroke-width='1.6' fill='none' stroke-linecap='round'/><circle cx='40' cy='45' r='3.2' fill='#F04624' opacity='0.45'/><circle cx='60' cy='45' r='3.2' fill='#F04624' opacity='0.45'/><path d='M46 50 q3 -1.5 6 0' stroke='#1a1a19' stroke-width='1.4' fill='none' stroke-linecap='round'/><rect x='53' y='48.5' width='17' height='3' rx='1.5' fill='#ffffff'/><circle cx='70' cy='50' r='2.4' fill='#F04624'/><path d='M71 22 q3.5 5 0 7.5 q-3.5 -2.5 0 -7.5 Z' fill='#adcdd2'/><path d='M20 94 Q22 72 50 70 Q78 72 80 94 Z' fill='#E0A800'/><path d='M27 81 H73 M24 88 H76' stroke='#ffffff' stroke-width='1.3' opacity='0.6'/><rect x='82' y='78' width='10' height='13' rx='2' fill='#F04624'/><path d='M92 81 q4 0 4 4 q0 4 -4 4' stroke='#F04624' stroke-width='2' fill='none'/><path d='M85 74 q-2 -3 0 -6 M89 74 q-2 -3 0 -6' stroke='#adcdd2' stroke-width='1.3' fill='none' stroke-linecap='round'/></g><g id='m1'><ellipse cx='50' cy='96' rx='30' ry='3.5' fill='#28945B' opacity='0.3'/><path d='M22 96 Q22 62 50 60 Q78 62 78 96 Z' fill='#ffffff'/><path d='M50 60 Q78 62 78 96 L68 96 Q68 70 50 64 Z' fill='#e1e6d9'/><path d='M42 61 L50 76 L58 61 Z' fill='#2647A7'/><path d='M50 76 V96' stroke='#c9a57a' stroke-width='1'/><circle cx='50' cy='38' r='17' fill='#efd1a2'/><path d='M33 36 Q34 19 50 19 Q66 19 67 36 Q66 27 58 25 Q49 30 35 30 Z' fill='#1a1a19'/><circle cx='44' cy='39' r='1.6' fill='#1a1a19'/><circle cx='56' cy='39' r='1.6' fill='#1a1a19'/><path d='M45 46 q5 3.5 10 0' stroke='#1a1a19' stroke-width='1.4' fill='none' stroke-linecap='round'/><path d='M40 62 Q36 80 50 82 Q64 80 60 62' stroke='#1B3478' stroke-width='2.4' fill='none'/><circle cx='50' cy='84' r='4' fill='#1B3478'/><circle cx='50' cy='84' r='2' fill='#adcdd2'/><rect x='62' y='70' width='9' height='9' rx='1.5' fill='#F04624'/><path d='M66.5 72 V77 M64 74.5 H69' stroke='#ffffff' stroke-width='1.6'/></g><g id='m2'><ellipse cx='50' cy='96' rx='24' ry='3.5' fill='#28945B' opacity='0.3'/><rect x='30' y='12' width='40' height='82' rx='7' fill='#1a1a19'/><rect x='33' y='19' width='34' height='62' rx='2' fill='#2647A7'/><rect x='33' y='19' width='34' height='14' fill='#1B3478'/><circle cx='50' cy='87.5' r='3' fill='#52524f'/><rect x='44' y='15' width='12' height='2' rx='1' fill='#52524f'/><circle cx='50' cy='56' r='11' fill='#28945B'/><path d='M45 52 q0 -2 2 -2 l2 3 l-1.5 1.5 q1.5 3 4.5 4.5 l1.5 -1.5 l3 2 q0 2 -2 2 q-9 -1 -9.5 -9.5 Z' fill='#ffffff'/><path d='M74 30 q6 6 0 12 M79 26 q10 10 0 20' stroke='#F04624' stroke-width='2' fill='none' stroke-linecap='round'/><path d='M26 30 q-6 6 0 12 M21 26 q-10 10 0 20' stroke='#F04624' stroke-width='2' fill='none' stroke-linecap='round'/></g><g id='m3'><rect x='8' y='92' width='84' height='5' fill='#b9ceb8'/><rect x='14' y='40' width='72' height='53' fill='#f5f5e8'/><rect x='14' y='40' width='72' height='7' fill='#e8d6b0'/><path d='M10 47 H90 L86 58 H14 Z' fill='#28945B'/><path d='M22 47 L20 58 M38 47 L37 58 M54 47 L54 58 M70 47 L71 58' stroke='#ffffff' stroke-width='2.5' opacity='0.8'/><rect x='20' y='63' width='24' height='18' fill='#adcdd2'/><path d='M32 63 V81 M20 72 H44' stroke='#ffffff' stroke-width='1.2'/><rect x='54' y='63' width='22' height='30' fill='#426b60'/><circle cx='72' cy='79' r='1.3' fill='#E0A800'/><rect x='46' y='6' width='3' height='34' fill='#52524f'/><rect x='34' y='8' width='27' height='27' rx='3' fill='#1a1a19'/><path d='M43 13 h9 v9 h9 v9 h-9 v-0 M43 13 v9 h-9 v9 h9 v-0' fill='none'/><path d='M44 12 H51 V18.5 H57.5 V25.5 H51 V32 H44 V25.5 H37.5 V18.5 H44 Z' fill='#28945B'/><path d='M45.5 14 H49.5 V20 H55.5 V24 H49.5 V30 H45.5 V24 H39.5 V20 H45.5 Z' fill='#7fd19a'/></g>"
+  },
+  "custom-around": {
+    "family": "custom",
+    "layout": "around",
+    "title": "Les professionnels qui peuvent vous aider",
+    "items": [
+      {
+        "label": "Médecin traitant",
+        "detail": "Des symptômes qui durent ou vous inquiètent",
+        "icon": "stethoscope",
+        "emphasis": true
+      },
+      {
+        "label": "Le 15",
+        "detail": "Votre médecin est absent et vous ne savez pas où aller",
+        "icon": "phone"
+      },
+      {
+        "label": "Pharmacien",
+        "detail": "Des symptômes légers, une question sur un médicament",
+        "icon": "pill"
+      }
+    ],
+    "motifs": "<g id='m0'><ellipse cx='50' cy='95' rx='36' ry='4' fill='#28945B' opacity='0.3'/><path d='M24 94 Q24 62 50 60 Q76 62 76 94 Z' fill='#2647A7'/><path d='M50 60 Q76 62 76 94 L66 94 Q66 72 50 64 Z' fill='#1B3478'/><circle cx='50' cy='38' r='18' fill='#efd1a2'/><path d='M32 37 Q33 18 51 18 Q69 19 68 37 Q61 26 49 28 Q39 29 32 37 Z' fill='#6f5a43'/><path d='M41 39 q3 2 6 0 M53 39 q3 2 6 0' stroke='#1a1a19' stroke-width='1.6' fill='none' stroke-linecap='round'/><circle cx='40' cy='45' r='3.2' fill='#F04624' opacity='0.45'/><circle cx='60' cy='45' r='3.2' fill='#F04624' opacity='0.45'/><path d='M46 50 q3 -1.5 6 0' stroke='#1a1a19' stroke-width='1.4' fill='none' stroke-linecap='round'/><rect x='53' y='48.5' width='17' height='3' rx='1.5' fill='#ffffff'/><circle cx='70' cy='50' r='2.4' fill='#F04624'/><path d='M71 22 q3.5 5 0 7.5 q-3.5 -2.5 0 -7.5 Z' fill='#adcdd2'/><path d='M20 94 Q22 72 50 70 Q78 72 80 94 Z' fill='#E0A800'/><path d='M27 81 H73 M24 88 H76' stroke='#ffffff' stroke-width='1.3' opacity='0.6'/><rect x='82' y='78' width='10' height='13' rx='2' fill='#F04624'/><path d='M92 81 q4 0 4 4 q0 4 -4 4' stroke='#F04624' stroke-width='2' fill='none'/><path d='M85 74 q-2 -3 0 -6 M89 74 q-2 -3 0 -6' stroke='#adcdd2' stroke-width='1.3' fill='none' stroke-linecap='round'/></g><g id='m1'><ellipse cx='50' cy='96' rx='30' ry='3.5' fill='#28945B' opacity='0.3'/><path d='M22 96 Q22 62 50 60 Q78 62 78 96 Z' fill='#ffffff'/><path d='M50 60 Q78 62 78 96 L68 96 Q68 70 50 64 Z' fill='#e1e6d9'/><path d='M42 61 L50 76 L58 61 Z' fill='#2647A7'/><path d='M50 76 V96' stroke='#c9a57a' stroke-width='1'/><circle cx='50' cy='38' r='17' fill='#efd1a2'/><path d='M33 36 Q34 19 50 19 Q66 19 67 36 Q66 27 58 25 Q49 30 35 30 Z' fill='#1a1a19'/><circle cx='44' cy='39' r='1.6' fill='#1a1a19'/><circle cx='56' cy='39' r='1.6' fill='#1a1a19'/><path d='M45 46 q5 3.5 10 0' stroke='#1a1a19' stroke-width='1.4' fill='none' stroke-linecap='round'/><path d='M40 62 Q36 80 50 82 Q64 80 60 62' stroke='#1B3478' stroke-width='2.4' fill='none'/><circle cx='50' cy='84' r='4' fill='#1B3478'/><circle cx='50' cy='84' r='2' fill='#adcdd2'/><rect x='62' y='70' width='9' height='9' rx='1.5' fill='#F04624'/><path d='M66.5 72 V77 M64 74.5 H69' stroke='#ffffff' stroke-width='1.6'/></g><g id='m2'><ellipse cx='50' cy='96' rx='24' ry='3.5' fill='#28945B' opacity='0.3'/><rect x='30' y='12' width='40' height='82' rx='7' fill='#1a1a19'/><rect x='33' y='19' width='34' height='62' rx='2' fill='#2647A7'/><rect x='33' y='19' width='34' height='14' fill='#1B3478'/><circle cx='50' cy='87.5' r='3' fill='#52524f'/><rect x='44' y='15' width='12' height='2' rx='1' fill='#52524f'/><circle cx='50' cy='56' r='11' fill='#28945B'/><path d='M45 52 q0 -2 2 -2 l2 3 l-1.5 1.5 q1.5 3 4.5 4.5 l1.5 -1.5 l3 2 q0 2 -2 2 q-9 -1 -9.5 -9.5 Z' fill='#ffffff'/><path d='M74 30 q6 6 0 12 M79 26 q10 10 0 20' stroke='#F04624' stroke-width='2' fill='none' stroke-linecap='round'/><path d='M26 30 q-6 6 0 12 M21 26 q-10 10 0 20' stroke='#F04624' stroke-width='2' fill='none' stroke-linecap='round'/></g><g id='m3'><rect x='8' y='92' width='84' height='5' fill='#b9ceb8'/><rect x='14' y='40' width='72' height='53' fill='#f5f5e8'/><rect x='14' y='40' width='72' height='7' fill='#e8d6b0'/><path d='M10 47 H90 L86 58 H14 Z' fill='#28945B'/><path d='M22 47 L20 58 M38 47 L37 58 M54 47 L54 58 M70 47 L71 58' stroke='#ffffff' stroke-width='2.5' opacity='0.8'/><rect x='20' y='63' width='24' height='18' fill='#adcdd2'/><path d='M32 63 V81 M20 72 H44' stroke='#ffffff' stroke-width='1.2'/><rect x='54' y='63' width='22' height='30' fill='#426b60'/><circle cx='72' cy='79' r='1.3' fill='#E0A800'/><rect x='46' y='6' width='3' height='34' fill='#52524f'/><rect x='34' y='8' width='27' height='27' rx='3' fill='#1a1a19'/><path d='M43 13 h9 v9 h9 v9 h-9 v-0 M43 13 v9 h-9 v9 h9 v-0' fill='none'/><path d='M44 12 H51 V18.5 H57.5 V25.5 H51 V32 H44 V25.5 H37.5 V18.5 H44 Z' fill='#28945B'/><path d='M45.5 14 H49.5 V20 H55.5 V24 H49.5 V30 H45.5 V24 H39.5 V20 H45.5 Z' fill='#7fd19a'/></g>"
+  },
+  "custom-callouts": {
+    "family": "custom",
+    "layout": "callouts",
+    "title": "Deux soignants, deux rôles",
+    "items": [
+      {
+        "label": "Le médecin",
+        "detail": "Il examine, écoute le cœur, pose le diagnostic",
+        "icon": "stethoscope",
+        "x": 34,
+        "y": 40
+      },
+      {
+        "label": "L’ordonnance",
+        "detail": "Il prescrit le traitement adapté",
+        "icon": "file-text",
+        "x": 44,
+        "y": 66
+      },
+      {
+        "label": "Le pharmacien",
+        "detail": "Il délivre le traitement et vérifie les interactions",
+        "icon": "first-aid",
+        "x": 70,
+        "y": 50
+      },
+      {
+        "label": "Le conseil",
+        "detail": "Pour un petit mal, il conseille sans ordonnance",
+        "icon": "pill",
+        "x": 66,
+        "y": 71
+      }
+    ],
+    "motifs": "<g id='m0'><circle cx='50' cy='50' r='46' fill='#f5f5e8'/><path d='M58 10 Q30 10 26 36 Q24 44 18 52 Q16 56 22 57 L24 58 Q22 62 25 64 Q23 67 26 69 Q26 78 34 79 L44 78 L46 92 L74 92 Q72 74 78 64 Q86 50 84 34 Q80 12 58 10 Z' fill='#2647A7'/><path d='M58 10 Q80 12 84 34 Q86 50 78 64 Q72 74 74 92 L54 92 L54 10 Z' fill='#28945B'/><path d='M54 8 V94' stroke='#ffffff' stroke-width='2.2' stroke-dasharray='3 3'/><circle cx='34' cy='40' r='2.2' fill='#ffffff'/><path d='M36 30 q-6 -3 -10 1' stroke='#ffffff' stroke-width='1.6' fill='none' stroke-linecap='round'/><path d='M64 38 a6 6 0 1 1 0.1 0' stroke='#ffffff' stroke-width='1.6' fill='none'/><path d='M40 50 Q40 62 46 64 Q52 62 52 52' stroke='#E0A800' stroke-width='2.4' fill='none'/><circle cx='46' cy='66' r='3' fill='#E0A800'/><path d='M62 54 H70 V46 H76 V54 H84' fill='none'/><path d='M64 48 H68 V44 H72 V48 H76 V52 H72 V56 H68 V52 H64 Z' fill='#ffffff'/><rect x='60' y='68' width='12' height='6' rx='3' fill='#F04624'/><rect x='66' y='68' width='6' height='6' rx='3' fill='#ffffff'/><path d='M30 74 Q38 76 44 72' stroke='#1B3478' stroke-width='1.4' fill='none'/><circle cx='22' cy='86' r='3' fill='#E0A800' opacity='0.6'/></g>"
   }
 }

@@ -1242,6 +1242,15 @@ families of `lib/visuals/families.ts` and writes the CONTENT; the layout in
    `runNewScreen`, `screenCapabilities` and the element edit: a flyer asked for
    "des schémas" came back without one because only the host types had the kit.
 
+A diagram shows REAL things (2026-12-01, a health poster's contacts drawn as a
+first-aid kit's bandage and pill bottle): when the items are people, places or
+objects no family draws, the model draws them as `custom` — `m0` the subject,
+`m1…` the items, `layout` stages / around / branches / callouts / grid — and the
+words stay HTML. A themed family is right only when its objects ARE the items.
+**Propose other diagrams** in Visual… (`lib/visuals/ideas.ts`, purpose
+`visual-ideas`) is one call on click, ideas previewed as the page, written by
+`applyVisualIdea` without touching the words.
+
 "Illustrate a text" (`IllustratePanel.tsx`, `lib/visuals/textBlocks.ts`) cuts a
 text into blocks with no model and runs `runNewScreen` once per block; a screen
 remembers its block by DIGEST (`Screen.illustrates`), never by position.
