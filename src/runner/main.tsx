@@ -892,6 +892,7 @@ async function runOnScreen(job: RunnerJob): Promise<RunnerResult> {
       ].filter(Boolean).join(t('project.ultraLossAnd'))
       notices.push(t('project.ultraEditLoss', { what, name: screen.name }))
     }
+    if (res.visualsRestored) notices.push(t('visuals.restoredOnRestyle', { count: res.visualsRestored, name: screen.name }))
     if (res.interactLost) notices.push(interactLossNotice(t, screen.name, res.interactLost))
   } else if (kind === 'polish') {
     progress('polishing')

@@ -16,7 +16,8 @@
 import { auditFixComponent, editComponent, polishComponent, writeNewDirection, type GeneratedComponent } from '../generate'
 import { capabilitiesFor, resolveCapabilities, selectCapabilities } from '../capabilities/select'
 import { documentPipeline, hintForScreen } from '../documentMode'
-import { VISUALS_CAP, requestAsksForVisual } from '../visuals/families'
+import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_RESTYLE_SECTION, requestAsksForVisual } from '../visuals/families'
+import { keepVisualsOnRestyle } from '../visuals/read'
 import { buildDesignPreamble } from '../design'
 import { checkQuality, type QualityFinding } from '../quality'
 import { auditScreen } from '../audit'
@@ -55,6 +56,8 @@ export interface EditedScreen {
   locksRestored?: string[]
   /** What an interactive screen lost to the edit (lib/briefCheck.ts) — said, never undone. */
   interactLost?: InteractLoss | null
+  /** Diagram contents a restyle had changed, written back as they were (lib/visuals/read.ts). */
+  visualsRestored?: number
 }
 
 /**
@@ -77,17 +80,40 @@ export async function editScreen(req: {
   restyle?: boolean
 }): Promise<EditedScreen> {
   const { screen, designMd } = req
-  // `hintForScreen`: a document keeps its page hint on every edit.
-  const extraSystem = joinSystem([designMd ? buildDesignPreamble(designMd) : undefined, hintForScreen(screen)])
-  const { capIds, caps } = screenCapabilities(screen, req.instruction, designMd)
+  const hasVisuals = screen.code.includes('<Visual')
+  // `hintForScreen`: a document keeps its page hint on every edit. The
+  // diagrams' rules ride only on a screen that has one.
+  const extraSystem = joinSystem([
+    designMd ? buildDesignPreamble(designMd) : undefined,
+    hintForScreen(screen),
+    hasVisuals ? VISUAL_EDIT_SECTION : undefined,
+    hasVisuals && req.restyle ? VISUAL_RESTYLE_SECTION : undefined,
+  ])
+  let { capIds, caps } = screenCapabilities(screen, req.instruction, designMd)
+  // The kit's card is what says how a <Visual> is painted. A screen saved
+  // without the cap in its record still draws one.
+  if (hasVisuals && !capIds.includes(VISUALS_CAP)) {
+    capIds = [...capIds, VISUALS_CAP]
+    caps = resolveCapabilities(capIds)
+  }
   const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps, 'edit', !!req.restyle)
+  // A restyle keeps what each diagram SAYS and gives it the new direction's
+  // look — enforced here, not asked (lib/visuals/read.ts). A lost diagram throws.
+  let code = res.code
+  let visualsRestored = 0
+  if (hasVisuals && req.restyle && designMd && !res.truncated) {
+    const kept = await keepVisualsOnRestyle(screen.code, code, designMd)
+    code = kept.code
+    visualsRestored = kept.restored
+  }
   return {
-    code: res.code,
+    code,
     componentName: res.componentName,
-    caps: capabilitiesFor(capIds, res.code),
-    loss: screen.ultra ? ultraLoss(screen.code, res.code, screen.ultra) : null,
+    visualsRestored,
+    caps: capabilitiesFor(capIds, code),
+    loss: screen.ultra ? ultraLoss(screen.code, code, screen.ultra) : null,
     locksRestored: res.locksRestored,
-    interactLost: interactLoss(screen.code, res.code),
+    interactLost: interactLoss(screen.code, code),
   }
 }
 

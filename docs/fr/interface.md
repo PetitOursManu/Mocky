@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: 7b17f7bd9318
+source_hash: e10d5207bd09
 ---
 
 # L’interface
@@ -728,7 +728,7 @@ modèle écrit d’abord une **nouvelle direction artistique** à partir de vos 
 (en quittant la palette et les polices actuelles, ce qui est mesuré et non
 supposé), puis **restyle** les écrans sélectionnés sous cette direction —
 chaque couleur, police et traitement change, le texte, les sections, les liens
-et les interactions restent. Cette direction devient celle du projet : les
+et les interactions restent. Un schéma (`<Visual>`) garde ce qu’il dit — sa famille et son contenu sont remis si le modèle y a touché — et prend la nouvelle palette, les nouveaux coins et la nouvelle police de titre ; un restylage qui en supprimerait un est refusé et l’écran reste tel quel. Cette direction devient celle du projet : les
 écrans suivants la suivent, le panneau `Design System` peut remettre
 l’ancienne, et les écrans encore peints dans l’ancienne se voient proposer les
 nouvelles valeurs. « Applique la direction artistique du projet à cet écran »

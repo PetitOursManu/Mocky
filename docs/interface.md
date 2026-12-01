@@ -692,7 +692,7 @@ the entire style" — is read as such, before any model call, and runs
 differently: the model first writes a **new art direction** from your words
 (leaving the current palette and typefaces, measured, not trusted), then
 **restyles** the selected screens under it — every colour, typeface and
-treatment changes, the text, the sections, the links and the interactions stay.
+treatment changes, the text, the sections, the links and the interactions stay. A diagram (`<Visual>`) keeps what it says — its family and its content are put back if the model touched them — and takes the new palette, corners and display face; a restyle that would remove one is refused and the screen stays as it was.
 That direction becomes the project's: the next screens follow it, the
 `Design System` panel can put the old one back, and the screens still painted
 in the old one are offered the new values. "Apply the project's art direction

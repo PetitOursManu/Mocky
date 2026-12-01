@@ -2356,6 +2356,8 @@ export default function ProjectView({
           wrap: withBrand,
           signal: ac.signal,
         })
+        // Said with the direction's own notice at the end, which would replace it.
+        const visualNotes: string[] = []
         for (const sc of targets) {
           // Snapshot the old code before overwriting.
           const oldCode = sc.code
@@ -2407,6 +2409,10 @@ export default function ProjectView({
               setNotice(t('project.ultraEditLoss', { what, name: sc.name }))
             }
             if (res.locksRestored?.length) setNotice(t('lock.restored', { names: res.locksRestored.join(', '), name: sc.name }))
+            if (res.visualsRestored) {
+              visualNotes.push(t('visuals.restoredOnRestyle', { count: res.visualsRestored, name: sc.name }))
+              setNotice(visualNotes.join(' '))
+            }
             if (res.interactLost) setNotice(interactLossNotice(t, sc.name, res.interactLost))
           } catch (err) {
             // Put the screen back the way we found it. A half-written component
@@ -2428,7 +2434,7 @@ export default function ProjectView({
           // in the old one. The Design System panel can put the old one back.
           setDesignUndo({ screenId: targets[0].id, markdown: project.design ?? null })
           onSetDesign(plan.newDirection)
-          setNotice(t(plan.left ? 'project.redirectDone' : 'project.redirectClose', { count: targets.length }))
+          setNotice([t(plan.left ? 'project.redirectDone' : 'project.redirectClose', { count: targets.length }), ...visualNotes].join(' '))
         }
         setPrompt('')
         setAnnotations([])

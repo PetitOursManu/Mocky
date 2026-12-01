@@ -13,6 +13,9 @@
  * visual says: the dialog still switches the family, the number check stays
  * silent. Never a guess.
  */
+import { getLang, translate } from '../../i18n'
+import { parseDesignSystem, readRadius } from '../designTokens'
+import { parseDesignSpec } from '../designSpec'
 import { creativeLookFor, isVisualFamily, isVisualLook, isVisualMotion, isVisualVariant, type VisualDoc, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from './families'
 
 export const VISUAL_COMPONENT = 'Visual'
@@ -342,4 +345,126 @@ export async function setVisualDirection(source: string, dir: VisualDirection): 
   if (!edits.length) return null
   const out = apply(source, edits)
   return out === source ? null : out
+}
+
+/**
+ * A restyle removed a diagram the screen had. Refused like a lost lock
+ * (`LockedElementError`): the screen is put back as it was, because a new look
+ * is not worth a diagram the person built, and a diagram cannot be put back
+ * into a layout that no longer has its place.
+ */
+export class VisualLostError extends Error {
+  constructor(public lost: number) {
+    super(translate(getLang(), 'visuals.lostOnRestyle', { count: lost }))
+    this.name = 'VisualLostError'
+  }
+}
+
+const hexKey = (v: string | null | undefined) => {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(v ?? '').trim())
+  if (!m) return null
+  const h = m[1].toLowerCase()
+  return h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+}
+const hexSet = (text: string) => {
+  const out = new Set<string>()
+  for (const m of text.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)) out.add(hexKey(m[1]) as string)
+  return out
+}
+
+/**
+ * The diagrams of a screen through a RESTYLE (lib/redirection.ts), enforced
+ * after the model and never trusted to it — the same contract as `keepLocks`.
+ *
+ * A restyle is told to change every colour, and a model told that redrew the
+ * diagrams by hand, rewrote their content or left them in the old palette: the
+ * `<Visual>` is a component whose look lives in a few attributes, and nothing
+ * in "change the whole look" says which ones. So, for each diagram, in source
+ * order:
+ *
+ * - WHAT it says stays: `family` and `doc` are written back as they were. A
+ *   new look is not a new diagram; switching a family is the Visual dialog's.
+ * - HOW it looks follows the new direction: `radius` and `headingFont` are the
+ *   direction's (overwritten, unlike `setVisualDirection`, because the ones
+ *   there were the OLD direction's), and a `ground`, `ink` or `colors` still in
+ *   a hex of the screen's old palette that the new direction does not have is
+ *   given the new direction's page, text and accents. A colour the model did
+ *   change is its choice and is kept.
+ * - A diagram that disappeared refuses the pass (`VisualLostError`).
+ *
+ * `direction` is the document the screen was restyled under. Unreadable code
+ * on either side returns `after` untouched (Q1).
+ */
+export async function keepVisualsOnRestyle(
+  before: string,
+  after: string,
+  direction: string,
+): Promise<{ code: string; restored: number }> {
+  const was = await visit(before)
+  if (!was?.length) return { code: after, restored: 0 }
+  const now = await visit(after)
+  if (!now) return { code: after, restored: 0 }
+  if (now.length < was.length) throw new VisualLostError(was.length - now.length)
+
+  const sys = parseDesignSystem(direction)
+  const fresh = hexSet(direction)
+  const stale = new Set([...hexSet(before)].filter((h) => !fresh.has(h)))
+  const isStale = (v: string | null) => {
+    const k = hexKey(v)
+    return !!k && stale.has(k)
+  }
+  const accents = [...new Set([sys.roles.accent, ...sys.colors.filter((c) => c.role === 'accent' || c.role === 'other').map((c) => c.hex)])]
+    .map((h) => `#${hexKey(h)}`)
+    .filter((h) => h !== '#null')
+  const radiusRaw = readRadius(direction)
+  const radius = radiusRaw && /^\d+(?:\.\d+)?(?:px|rem)$/.test(radiusRaw.trim()) ? radiusRaw.trim() : null
+  const faceRaw = parseDesignSpec(direction).typography.display
+  const face = typeof faceRaw === 'string' && /^[\p{L}\p{N} -]{1,48}$/u.test(faceRaw.trim()) ? faceRaw.trim() : null
+
+  const edits: Edit[] = []
+  let restored = 0
+  for (let i = 0; i < was.length; i++) {
+    const b = was[i]
+    const a = now[i]
+    const at = a.opening?.name?.end
+    if (typeof at !== 'number') continue
+    const set = (name: string, text: string) => {
+      const attr = attrOf(a.opening, name)
+      if (attr && typeof attr.start === 'number') edits.push({ start: attr.start, end: attr.end, text })
+      else if (!attr) edits.push({ start: at, end: at, text: ` ${text}` })
+    }
+    // What it says.
+    const family = literal(attrOf(b.opening, 'family'))
+    if (family && literal(attrOf(a.opening, 'family')) !== family) {
+      set('family', `family="${family}"`)
+      restored++
+    }
+    const docBefore = b.docNode ? staticValue(b.docNode, b.consts) : NOT_DATA
+    if (docBefore !== NOT_DATA && asDoc(docBefore)) {
+      const docAfter = a.docNode ? staticValue(a.docNode, a.consts) : NOT_DATA
+      if (docAfter === NOT_DATA || JSON.stringify(docAfter) !== JSON.stringify(docBefore)) {
+        set('doc', `doc={${JSON.stringify(docBefore)}}`)
+        restored++
+      }
+    }
+    // How it looks.
+    const literalOrAbsent = (name: string) => {
+      const attr = attrOf(a.opening, name)
+      return !attr || literal(attr) !== null
+    }
+    if (radius && literalOrAbsent('radius') && literal(attrOf(a.opening, 'radius')) !== radius) set('radius', `radius="${radius}"`)
+    if (face && literalOrAbsent('headingFont') && literal(attrOf(a.opening, 'headingFont')) !== face) set('headingFont', `headingFont="${face}"`)
+    const ground = literal(attrOf(a.opening, 'ground'))
+    if (isStale(ground)) set('ground', `ground="${sys.roles.bg}"`)
+    const ink = literal(attrOf(a.opening, 'ink'))
+    if (isStale(ink)) set('ink', `ink="${sys.roles.text}"`)
+    const colorsAttr = attrOf(a.opening, 'colors')
+    const colors = colorsAttr?.value?.type === 'JSXExpressionContainer' ? staticValue(colorsAttr.value.expression, a.consts) : NOT_DATA
+    if (Array.isArray(colors) && colors.length && accents.length && colors.every((c) => typeof c === 'string' && isStale(c))) {
+      const next = Array.from({ length: Math.min(colors.length, 4) }, (_, k) => accents[k % accents.length])
+      set('colors', `colors={${JSON.stringify(next)}}`)
+    }
+  }
+  if (!edits.length) return { code: after, restored }
+  return { code: apply(after, edits), restored }
 }
