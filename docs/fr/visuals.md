@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 9f26ce8fd3b0
+source_hash: 55cf78f6f789
 ---
 
 # Visuels
@@ -10,8 +10,8 @@ Un **visuel** est un texte mis en un seul schéma qui montre sa structure d’un
 coup d’œil : les étapes d’un projet sur une route, l’ascension vers un but, ce qui
 se cache sous la surface, des niveaux autour d’un cœur, des pièces qui
 s’assemblent, un profil sur des axes. Vous écrivez ou collez
-le texte ; Mocky choisit la forme et la dessine dans les couleurs et les polices
-du projet.
+le texte ; Mocky propose les formes qui lui vont, vous en choisissez une, et Mocky
+la dessine dans les couleurs et les polices du projet.
 
 ## En faire un
 
@@ -21,12 +21,46 @@ du projet.
    « en iceberg ».
 3. Choisissez une taille : diapositive 16:9 (par défaut), post carré, portrait
    ou paysage, ou page A4.
+4. Générez. Mocky propose d’abord les schémas qui vont à votre texte, dessinés,
+   le plus pertinent en premier : choisissez-en un, ou gardez le premier (voir
+   [Choisir le schéma](#choisir-le-schema)).
 
 La génération lit le texte pour sa structure, choisit une famille et écrit le
 contenu une seule fois : un titre, un sous-titre et un élément par idée, avec un
 libellé court et une phrase de détail. Muse ne tourne pas pour un visuel, même
 activé : un visuel est dessiné dans la direction du projet et n’a besoin d’aucune
 image, le dossier serait un appel pour rien.
+
+## Choisir le schéma
+
+:::why
+Laissé seul, le modèle prenait souvent une forme qui n’allait pas au sujet, ou en
+dessinait une de toutes pièces qui n’atteignait pas le niveau des planches. Le
+choix est désormais le vôtre : Mocky propose, vous décidez, et le schéma choisi
+est celui qui est dessiné.
+:::
+
+Quand une génération va dessiner un schéma — le type **Visuel**, ou un document
+avec **Schémas** activé (par vous, ou par Auto) — Mocky lit d’abord votre demande
+et **classe le catalogue** : le modèle de décision (Jev) quand l’instance en a un,
+le modèle de texte sinon. Une fenêtre montre alors les six premiers, chacun
+dessiné avec un contenu d’exemple, le plus pertinent en premier et déjà
+sélectionné. **Générer** prend celui qui est sélectionné ; **Voir tous les
+schémas** ouvre tout le catalogue ; **Annuler** vous rend le composeur avec votre
+demande dedans.
+
+La génération apprend ensuite quelle famille dessiner, et Mocky vérifie le
+résultat : un schéma dessiné avec une autre famille, ou que le modèle a dessiné
+de toutes pièces, est remis sur votre choix sans nouvel appel — le contenu reste
+tel qu’il a été écrit.
+
+Le modèle peut encore **adapter** le schéma au sujet, jamais le remplacer : il
+peut redessiner l’objet qui représente un élément (la pièce sur une chaîne de
+fabrication, un wagon du train, les produits d’une cagette) et ajouter quelques
+ornements, mais la disposition, la scène et la façon dont chaque élément est mis
+en avant sont celles de la famille. Un tapis roulant reste un tapis roulant ; ses
+cartons et ses bras peuvent prendre votre sujet. Les nouveaux schémas arrivent en
+étant dessinés dans le catalogue, une famille à la fois.
 
 ## Les familles
 
@@ -185,7 +219,8 @@ avec un schéma des étapes », « une affiche avec un graphique des résultats 
 « un style graphique »), *frise*, *organigramme*, *feuille de route*, et leurs
 équivalents anglais. Sans eux, la consigne reste celle d’avant — ou activez
 **Schémas** dans le composeur, qui les demande quels que soient les mots ; en
-Auto, le modèle de décision le décide.
+Auto, le modèle de décision le décide. Avec **Schémas** activé, Mocky vous
+demande quel schéma avant de générer ([Choisir le schéma](#choisir-le-schema)).
 
 Quand vous demandez des schémas, les informations que vous donnez **deviennent**
 les schémas : le programme, les dates, les étapes, les chiffres vont dans le
@@ -286,54 +321,30 @@ sort en une image sous les formes.
 ## Ses propres dessins
 
 :::why
-Trente familles ne couvriront jamais tous les sujets, et un train de wagons dit
-peu de chose à une agence spatiale. Plutôt que de forcer le contenu dans une
-forme qui ne lui va pas, la génération peut dessiner elle-même les objets —
-tenue aux mêmes règles que le décor, et au niveau de détail des planches.
+Aucun catalogue ne couvre tous les sujets, et un train de wagons dit peu de chose
+à une agence spatiale. La génération peut redessiner les objets dont un schéma
+est fait dans les termes du sujet — tenue aux règles du décor et au niveau de
+détail des planches — mais jamais le schéma lui-même.
 :::
 
-Deux attributs de plus reçoivent les dessins de la génération :
+**`motifs`** porte un dessin par élément : il remplace l’OBJET qui représente cet
+élément, partout où la famille en dessine un par élément — un wagon du
+**train**, une étape de la **métamorphose**, un pot de la **pousse**, une
+cagette, un bocal, la pièce sur le **tapis roulant** — ce qui donne à la famille
+un thème propre au projet : une caravane au lieu d’un train, des arbres au lieu
+de plantes en pot. La disposition de la famille et son paysage restent.
 
-- **`motifs`** : un dessin par élément. Sur un schéma **sur mesure**, ils sont
-  le dessin ; sur un **train**, une **métamorphose** ou une **pousse**, ils
-  remplacent les objets de la famille, ce qui lui donne un thème propre au
-  projet — une caravane au lieu d’un train, des arbres au lieu de plantes en pot,
-  les étages d’une fusée au lieu de ceux d’un papillon.
-- **`scene`** : un paysage à soi sous n’importe quelle famille — une ligne
-  d’immeubles, une côte, un champ d’étoiles — à la place de la planche de Mocky,
-  découpé autour de chaque mot.
+Il passe par la liste blanche du décor (formes, traits et dégradés, ni texte ni
+image) avec un budget plus large, et ses couleurs sont ramenées aux encres de la
+planche : votre palette, adoucie, et les teintes d’une carte illustrée. Un dessin
+qui contient quelque chose de refusé est retiré entier, comme un décor. Un dessin
+trop maigre pour les planches — moins de six formes — n’est pas dessiné : celui
+de la famille le remplace.
 
-Les deux passent par la liste blanche du décor (formes, traits et dégradés, ni
-texte ni image) avec un budget plus large, et leurs couleurs sont ramenées aux
-encres de la planche : votre palette, adoucie, et les teintes d’une carte
-illustrée. Un dessin qui contient quelque chose de refusé est retiré entier,
-comme un décor. Un dessin trop maigre pour les planches — moins de six formes
-pour un élément, vingt pour une scène — n’est pas dessiné : celui de la famille
-le remplace.
-
-### Le schéma sur mesure
-
-Un schéma montre des choses réelles. Quand les éléments sont des personnes, des
-lieux ou des objets (un médecin, une pharmacie, un téléphone) et qu’aucune
-famille ne dessine ces choses-là, la génération doit les dessiner. Elle ne se
-rabat ni sur un moyeu abstrait, ni sur une famille par thème dont les objets ne
-sont pas les éléments : les contacts d’une affiche santé sont un jour revenus
-dessinés en pansement et en flacon de trousse de secours. En plus d’un dessin
-par élément, elle peut dessiner le **sujet** autour duquel ils tournent (la
-personne malade, un visage, un bâtiment), dans le groupe `m0`. Une composition
-arrange l’ensemble :
-
-| Composition | Ce qu’elle dessine |
-|---|---|
-| En rangée | Les dessins côte à côte sur un sol, les mots sous chacun (l’habituelle) |
-| En embranchements | Le sujet à gauche, une branche vers chaque élément, dont le détail dit quand le choisir |
-| Autour du sujet | Le sujet au milieu, les éléments de part et d’autre, reliés à lui |
-| Légendes sur le dessin | Le sujet dessiné en grand, chaque élément une légende pointée sur sa place |
-| Grille | Quatre à six dessins en grille, les mots à côté de chacun |
-
-Les mots restent en HTML, placés et mesurés par Mocky comme pour toute autre
-famille. Sans dessin du sujet, *Légendes sur le dessin* est dessiné *Autour du
-sujet*, avec le titre au milieu.
+Le schéma **sur mesure** (`custom` : un dessin du sujet, les éléments disposés
+autour) et une **`scene`** du modèle sous une famille ne sont plus proposés depuis
+le 2 décembre 2026 : le modèle adapte un schéma, il n’en invente pas. Les écrans
+faits avant les dessinent toujours.
 
 ## Les icônes
 
@@ -428,6 +439,15 @@ de la même façon pour chaque visuel d’une famille :
   disparaissent avant les libellés quand la place manque ;
 - chaque texte est mesuré contre la couleur sur laquelle il est posé et reste
   lisible, les couleurs de votre palette essayées en premier.
+
+## Posé sur la page
+
+Un visuel n’a pas de cadre : ni feuille de papier, ni bordure, ni carte à lui. Il
+est dessiné sur le fond même de la page, et ses paysages (un potager, un pont sur
+sa rivière, une piste d’athlétisme) se fondent dans la page à leurs bords au lieu
+de s’arrêter sur un rectangle. La génération a aussi pour consigne de ne pas le
+mettre dans une carte, un panneau ou une ombre : un schéma dans une boîte se lit
+comme une image collée sur la page.
 
 ## Exporter
 
@@ -565,7 +585,11 @@ copie est un écran comme les autres, à changer, retoucher ou exporter seul.
 Avec Mocky connecté à Claude, ChatGPT ou un autre assistant ([Mocky dans votre
 assistant](mcp.md)), `create_visual` fait un visuel d’un texte dans un nouveau
 projet, et `add_screen` avec le type `visual` en ajoute un à un projet existant.
-`list_visual_families` dit à l’assistant à quoi sert chaque famille.
+Le choix y revient aussi à la personne : `suggest_visual_families` donne à
+l’assistant les propositions classées, qu’il vous montre en vous demandant
+laquelle ; il transmet ensuite votre réponse (`family`, ou `diagram_family` sur
+`add_screen` et `create_design`). Sans réponse, la première.
+`list_visual_families` donne tout le catalogue.
 
 ## Limites
 

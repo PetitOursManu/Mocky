@@ -65,6 +65,7 @@ import { editScreen, fixScreenAudit, polishScreenCode } from '../lib/pipeline/sc
 import { auditScreen, type AuditReport } from '../lib/audit'
 import { isScreenThemeId } from '../lib/screenThemes'
 import { canvasScale, isPageFormat } from '../lib/pageFormats'
+import { isOfferedFamily } from '../lib/visuals/families'
 import { translate, type TranslationKey } from '../i18n'
 import Preview, { previewDocument } from '../components/Preview'
 
@@ -120,6 +121,8 @@ export interface RunnerJob {
   pictureSubject?: string
   /** The screen's name on the canvas, when the assistant gave one. */
   screenName?: string
+  /** The diagram family the person chose (suggest_visual_families, G6). */
+  visualFamily?: string
   muse?: boolean
   lang?: 'fr' | 'en'
   /**
@@ -391,6 +394,7 @@ async function run(job: RunnerJob): Promise<RunnerResult> {
     presetId,
     themeId: isScreenThemeId(job.screenType) ? job.screenType : null,
     pageFormatId: isPageFormat(job.pageFormat) ? job.pageFormat : null,
+    ...(isOfferedFamily(job.visualFamily) ? { visualFamily: job.visualFamily } : {}),
     redesign: false,
     museConfig,
     museAvail: job.muse ? await museAvailable().catch(() => false) : false,

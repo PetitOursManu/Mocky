@@ -69,7 +69,8 @@ describe('create_visual', () => {
     await call(deps, 'create_visual', { text: TEXT, family: 'pyramid' })
     const job = runner.enqueue.mock.calls[0][1]
     expect(job.pageFormat).toBe('slides')
-    expect(job.brief).toContain('"pyramid" family')
+    // The person's choice travels as the job's family (G6), held by the runner.
+    expect(job.visualFamily).toBe('pyramid')
   })
 
   it('refuses a retired family before anything is queued', async () => {

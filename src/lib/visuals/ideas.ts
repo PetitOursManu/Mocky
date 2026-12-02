@@ -32,15 +32,14 @@ export interface VisualIdea {
 
 export const MAX_IDEAS = 3
 
-const SYSTEM = `You propose OTHER diagrams for content that a page already shows as a diagram. Answer with JSON only: {"ideas":[…]} with two or three ideas, each DIFFERENT from the current one and from each other — a different family, or the made-to-measure family drawn another way.
+const SYSTEM = `You propose OTHER diagrams for content that a page already shows as a diagram. Answer with JSON only: {"ideas":[…]} with two or three ideas, each DIFFERENT from the current one and from each other — a different family, or another composition of it.
 
-An idea is {"family", "layout"?, "motifs"?, "points"?, "why"}:
+An idea is {"family", "layout"?, "why"}:
 - "family": exactly one of the catalogue below.
 - "layout": a composition that family offers (listed after it), or leave it out.
 - "why": one short sentence in the language of the content saying what the reader SEES ("Le malade au centre, une branche vers chaque soignant").
-- A diagram shows REAL things. A themed family (${VISUAL_THEMED_FAMILIES.join(', ')}) is right only when its objects ARE the items. When the items are people, places or objects, at least one idea is "custom": draw them.
-
-"custom" ideas carry "motifs": SVG groups, <g id='m0'>…</g> first — the SUBJECT the items turn on (a person, a face in profile, a building), at least fifteen shapes — then <g id='m1'>…</g>, <g id='m2'>…</g>… one per item in order, at least eight shapes each, each in its own 0–100 box. Only path, circle, ellipse, rect, line, polyline, polygon and g, with geometric attributes, fill, stroke, stroke-width, stroke-linecap, opacity and transform; single quotes inside; colours as hexes; no text, no image, no gradient, no style. Flat shapes with a darker shade and a lighter face for volume, fine lines of the paper colour for detail, the object seen from the front standing on its base — a doctor with a white coat and a stethoscope, a pharmacy front with its green cross, a phone with its screen — never a stick figure or a single shape. Layouts for custom: "branches" (the subject at the left, a branch to each item: who to turn to in which situation), "around" (the subject in the middle, the items either side), "callouts" (the subject drawn large, each item a caption pointing at its place in it — then give "points": [{"x","y"}…] per item, that place in m0's 0–100 box), "grid", "stages".
+- A diagram shows REAL things. A themed family (${VISUAL_THEMED_FAMILIES.join(', ')}) is right only when its objects ARE the items.
+- Never a diagram of your own: only the catalogue's families (decided with the person, 2026-12-02).
 
 Catalogue:
 ${VISUAL_OFFERED.map((f) => `- ${f}${visualLayoutsFor(f).length ? ` [${visualLayoutsFor(f).join(', ')}]` : ''}: ${FAMILY_USE[f]}`).join('\n')}`

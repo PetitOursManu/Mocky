@@ -1,5 +1,5 @@
 ---
-source_hash: 9c0af5c3f303
+source_hash: fe4fe91ae61e
 ---
 
 # Invariants
@@ -28,7 +28,7 @@ Il y a quatorze séries :
 - **P1 à P3**, apportés par les dépliants et les publications.
 - **A1 à A4**, introduites par ce qu’un modèle fabrique lui-même.
 - **S1 à S5**, apportées par les sites interactifs.
-- **G1 à G5**, apportées par les visuels.
+- **G1 à G6**, apportées par les visuels.
 - **L1 à L5**, apportées par le mode Libre.
 
 Plus deux règles sans numéro qui comptent tout autant : la protection contre le
@@ -1759,6 +1759,27 @@ l’utilisateur) sans rouvrir ce que tiennent G1 et G4 : un décor ne peut porte
 ni mot, ni lien, ni code, ne peut apporter une couleur que la page n’a pas, ni
 passer sous un mot dont le contraste a été mesuré. Un décor gardé à moitié serait
 un dessin que personne n’a choisi.
+
+### G6. La personne choisit le schéma ; le modèle l’adapte, il n’en invente pas
+
+**La règle.** Quand un nouvel écran dessine un schéma (le type Visuel, ou un
+document avec « Schémas » activé), la famille est choisie par la PERSONNE avant la
+génération : la demande est classée contre le catalogue par le modèle de décision
+(`server/decision/diagrams.js`, le modèle de texte à défaut), le composeur montre
+les premiers dessinés (`DiagramPicker.tsx`) avec le plus pertinent sélectionné,
+et la génération porte `visualFamily`. Après la génération, `enforceChosenFamily`
+(`lib/visuals/check.ts`) réécrit cette famille sur le schéma de la page si le
+modèle en a écrit une autre ou en a dessiné un de toutes pièces (`custom`), et
+retire une `scene` du modèle — aux positions de l’analyseur, sans modèle. Le
+modèle peut adapter l’OBJET d’un élément (`motifs`) et ajouter un `decor` ; la
+famille sur mesure est retirée de toutes les offres (carte, idées, assistant). Un
+assistant reçoit le même classement (`suggest_visual_families`) et a pour
+consigne de demander à sa personne.
+
+**Ce qu’elle protège.** Un schéma que la personne n’a pas choisi, ou dessiné à
+partir de rien sous le niveau des planches — les deux défauts qui rendaient un
+schéma généré peu fiable. Le catalogue grandit à la main : chaque schéma qu’on
+peut montrer à une personne a été dessiné et vérifié par quelqu’un.
 
 ## Série L — le mode Libre
 

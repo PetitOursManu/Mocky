@@ -1,5 +1,5 @@
 ---
-source_hash: fb5e25a88a71
+source_hash: 775a3cf196fe
 ---
 
 # Connecter un assistant (MCP)
@@ -49,6 +49,7 @@ clé fixe que le compte crée pour lui-même, en lecture seule ou en lecture +
 | `write_publication_pack` | Pour un projet de campagne : le [pack de publication](campaign.md#pack-de-publication) — une légende avec ses hashtags pour Instagram, Facebook et LinkedIn et un texte alternatif par création, en un appel au modèle — gardé dans la campagne et rendu à l’assistant. |
 | `create_visual` | Un [visuel](visuals.md) d’un texte — ses idées en route sinueuse, en montagne, en iceberg, en pyramide, en Venn, en radar… — dans un nouveau projet. Le texte est passé tel quel ; un chiffre qu’il ne donne pas est retiré. |
 | `list_visual_families` | Les formes qu’un visuel peut prendre et à quoi sert chacune. Ne change rien. |
+| `suggest_visual_families` | Les schémas qui pourraient dessiner un texte, classés, le plus pertinent en premier — l’assistant vous les montre et vous demande lequel. Ne change rien. |
 | `check_document` | La [vérification avant export](documents.md#contrôler-avant-dexporter) d’un document : netteté des images, marges et zones sûres, fonds perdus, texte coupé, QR codes, ce que Canva aplatit. Ne change rien, n’appelle aucun modèle. |
 
 Et sept prompts (le menu « / » de Claude), chacun un message de départ qui nomme
@@ -441,7 +442,7 @@ compte et son travail unique à la fois, la maintenance.
 
 | Niveau | Ce qu'il atteint |
 |---|---|
-| **Lecture seule** | `mocky_guide`, `list_projects`, `get_project`, `get_design`, `get_screenshot`, `export_screen`, `check_document`, `list_templates`, `list_visual_families`, `audit_design`, `audit_project`, `search_free_images` — les outils qui ne modifient rien dans le compte. Aucun autre outil n'est listé ni appelable, et aucun prompt n'est proposé. |
+| **Lecture seule** | `mocky_guide`, `list_projects`, `get_project`, `get_design`, `get_screenshot`, `export_screen`, `check_document`, `list_templates`, `list_visual_families`, `suggest_visual_families`, `audit_design`, `audit_project`, `search_free_images` — les outils qui ne modifient rien dans le compte. Aucun autre outil n'est listé ni appelable, et aucun prompt n'est proposé. |
 | **Lecture + écriture** | Tous les outils permis au compte, comme avec une connexion OAuth. |
 
 La liste de lecture est **fermée**, dans le code (`server/mcp/levels.js`) : un

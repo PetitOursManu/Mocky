@@ -106,8 +106,9 @@ import { buildBriefMediaSection, extractBriefMedia } from '../briefMedia'
 import { currentUsageRun, setUsageRun } from '../proxy'
 import { briefFixInstruction, briefImageCount, interactUnused, missingBriefImages } from '../briefCheck'
 import type { TranslationKey } from '../../i18n'
-import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals } from '../visuals/families'
-import { checkVisualDecor, checkVisualFigures } from '../visuals/check'
+import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
+import { checkVisualDecor, checkVisualFigures, enforceChosenFamily } from '../visuals/check'
+import { chosenFamilySection } from '../visuals/choose'
 import { setVisualDirection, visualPaletteOf } from '../visuals/read'
 import { parseColors, readRadius } from '../designTokens'
 import { parseDesignSpec } from '../designSpec'
@@ -226,6 +227,12 @@ export interface NewScreenRequest {
    * says "schéma" in so many words; absent, the words alone decide, as before.
    */
   diagrams?: boolean
+  /**
+   * The diagram family the PERSON chose before the run (G6, lib/visuals/choose.ts):
+   * the page's diagram is drawn with it, and `enforceChosenFamily` puts it back
+   * if the model wrote another. Absent, the model picks as before.
+   */
+  visualFamily?: VisualFamily
   /** A companion screen's place in the flow (`companionSection`), appended to the plan. */
   flowContext?: string
   /** The route this screen answers to, for a companion screen. */
@@ -1420,8 +1427,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     capIds = pipe.caps(capIds)
     // A visual: the component that draws it, whatever the shortlist said (the
     // pack is never a guess — `forcedOnly`, see the registry).
-    const diagramsAsked = req.diagrams === true || requestAsksForVisual(text)
-    if (screenDrawsVisuals(runTheme, pipe.document, text, diagramsAsked) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+    const diagramsAsked = req.diagrams === true || !!req.visualFamily || requestAsksForVisual(text)
+    if ((screenDrawsVisuals(runTheme, pipe.document, text, diagramsAsked) || req.visualFamily) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
     // A flyer, a poster, a post… asked for a diagram: its brief does not say
     // when to use the kit, so the request's own wish is said here.
     if (!themeDrawsVisuals(runTheme) && pipe.document && diagramsAsked) {
@@ -1432,6 +1439,9 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     if (creative && capIds.includes(VISUALS_CAP)) {
       planSection = [planSection, VISUAL_CREATIVE_SECTION].filter(Boolean).join('\n\n')
     }
+    // The person chose the diagram (G6): said last, so it outranks every
+    // sentence above that would have let the model pick one.
+    if (req.visualFamily) planSection = [planSection, chosenFamilySection(req.visualFamily)].filter(Boolean).join('\n\n')
     // A working prototype: the kit and its rules, on a screen (never a page of
     // a document — paper has no next page to open).
     if (req.flows && !pipe.document && !capIds.includes('flow')) capIds = [...capIds, 'flow']
@@ -1562,6 +1572,20 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
       ...(pipe.document ? { caps: capabilitiesFor(capIds, result.code) } : {}),
     })
     hooks.screenWritten(screenId)
+    // The family the person chose is the one drawn (G6), whatever the model
+    // wrote — the assistant's own code included. Before the figures check, so
+    // that check reads the family the page really has.
+    if (req.visualFamily && !result.truncated) {
+      try {
+        const held = await enforceChosenFamily(result.code, req.visualFamily)
+        if (held.changed) {
+          result.code = held.code
+          hooks.updateScreen(screenId, { code: result.code })
+        }
+      } catch {
+        // Q1: the page keeps what the model wrote; the Visual dialog can switch it.
+      }
+    }
     // A visual shows only the figures the request gave (lib/visuals/check.ts):
     // one it made up is taken out before anybody reads it as a fact — the
     // assistant's own code included, no model call. Only on a VISUAL screen,
@@ -1590,7 +1614,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // "Schémas" ticked and no <Visual> in the page: said, never hidden. A flyer
     // came back with numbered steps and a line drawn between them by hand, and
     // nothing told the person their box had not been honoured.
-    if (req.diagrams === true && pipe.document && !result.truncated && !/<Visual[\s>]/.test(result.code)) {
+    if ((req.diagrams === true || req.visualFamily) && pipe.document && !result.truncated && !/<Visual[\s>]/.test(result.code)) {
       hooks.notice(t('visuals.diagramsMissing'))
     }
     if (result.code.includes('<Visual') && !result.truncated) {

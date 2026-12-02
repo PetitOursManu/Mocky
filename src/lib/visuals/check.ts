@@ -7,9 +7,10 @@
  * chart) then draws a bar of nothing for it, which is the honest picture of a
  * text that did not say — and the dialog offers the families that need none.
  */
-import { findScreenVisuals, dropVisualDecor, dropVisualFlowValues, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
+import { changeScreenVisual, findScreenVisuals, dropVisualDecor, dropVisualFlowValues, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
 import { ART_LIMITS, cleanVisualDecor } from './decor'
 import { inventedFlows, inventedReference, inventedValues } from './numbers'
+import type { VisualFamily } from './families'
 
 export interface DroppedFigure {
   label: string
@@ -82,4 +83,39 @@ export async function checkVisualDecor(code: string): Promise<{ code: string; re
     }
   }
   return { code: out, removed }
+}
+
+/**
+ * The family the PERSON chose before the generation (G6, decided with the user
+ * on 2026-12-02): the page's diagram is drawn with it, whatever the model wrote.
+ * No model, no retry — the attribute is rewritten at parser offsets, as the
+ * "Visual…" switcher does, so the content the model wrote stays whole:
+ *
+ *  - no visual has the chosen family → the first one gets it;
+ *  - a visual drawn from scratch (`custom`) gets it too: the model adapts the
+ *    chosen diagram, it no longer invents one;
+ *  - a `scene` of the model's own is taken off every visual: it would replace
+ *    the family's plate, which is the diagram's principle (the conveyor's
+ *    gantry, the bridge's river), not an adaptation of it.
+ *
+ * `missing` is a page with no <Visual> at all, which the caller says.
+ */
+export async function enforceChosenFamily(code: string, family: VisualFamily): Promise<{ code: string; changed: boolean; missing: boolean }> {
+  if (!code.includes(`<${VISUAL_COMPONENT}`)) return { code, changed: false, missing: true }
+  let out = code
+  let visuals = await findScreenVisuals(out)
+  if (!visuals.length) return { code, changed: false, missing: true }
+  const targets = visuals.some((v) => v.family === family) ? [] : [visuals[0].index]
+  for (const v of visuals) if (v.family === 'custom' && !targets.includes(v.index)) targets.push(v.index)
+  for (const index of targets) {
+    const next = await changeScreenVisual(out, index, { family })
+    if (next != null) out = next
+  }
+  visuals = await findScreenVisuals(out)
+  for (const v of [...visuals].reverse()) {
+    if (v.scene == null) continue
+    const next = await dropVisualDecor(out, v.index, 'scene')
+    if (next != null) out = next
+  }
+  return { code: out, changed: out !== code, missing: false }
 }

@@ -109,12 +109,21 @@ export function visualsPerPageRule(page: string | null | undefined): string {
   return 'Up to ' + (n === 2 ? 'two' : 'three') + " <Visual> per page — one for each body of information that has its own structure, never two of the same family side by side, each given at least a quarter of the page's height"
 }
 
+/**
+ * A diagram sits straight on its page. Decided with the user on 2026-12-02 —
+ * "il ne faut surtout pas avoir ce genre de chose sinon ça paraît pas naturel":
+ * every diagram came back inside a card, a sheet of paper or a bordered panel,
+ * which reads as a picture pasted on the page. The layout no longer paints a
+ * sheet of its own (snippets/Visual.ts), and the model is told not to add one.
+ */
+export const VISUAL_FRAMELESS = "Never put a <Visual> in a frame: no card, panel, border, ring, shadow, rounded box or background colour of its own around it or behind it — it sits straight on the page's ground like an illustration printed on it, and its parent is a plain layout box."
+
 /** The DIAGRAMS section for a page of this format. */
 export function visualAskedSection(page: string | null | undefined): string {
   return VISUAL_ASKED_SECTION.replace('At most one <Visual> per page', visualsPerPageRule(page))
 }
 
-export const VISUAL_ASKED_SECTION = `DIAGRAMS: the request asks for its information to be SHOWN as diagrams. The facts it gives — a programme, dates and times, steps, figures, prices, a comparison — are the diagrams' content: put them in the \`doc\` of a <Visual> and do NOT also write them out as text elsewhere on the page. A diagram never repeats what the page already says (a headline, a slogan, the price block), and never stands in for content it does not have: draw one only for information that has a structure (a sequence, parts of a whole, figures to compare, a timeline); what has none stays in the page's own layout. The person asked for diagrams, so draw AT LEAST ONE: draw REAL things: when the items are people, places or objects (a doctor, a pharmacy, a phone, a bin, a bus), the diagram SHOWS them — a family whose objects ARE those items, else the family \`custom\` with your own drawing of each (\`motifs\`) and of the subject they turn on (\`m0\`, with \`layout\` "branches" for who to turn to in which situation) — never an abstract hub, tiles or flow of boxes for things that can be drawn. Instructions and "what to do if…" that nothing can draw are a sequence — a flow or a winding road. Draw each with the <Visual> component (a family from its card), never boxes, arrows, SVG or a chart of your own — not even in Libre mode, whose kits are shortcuts for everything EXCEPT a diagram the request asked for — your drawings go INTO the <Visual> (\`motifs\`, \`scene\`, \`decor\`), never around it: numbered steps in the page's own markup with a line drawn between their numbers is exactly the hand-made diagram this forbids (its \`decor\` attribute is the one place for ornaments you draw yourself), and give it a real share of the page — about a third of its height or more, never a strip at the foot — because a diagram that is short of room drops its details first. Pass the page's own colours (\`colors\`, \`ink\`, \`ground\`). At most one <Visual> per page; the rest of the page keeps its own design.`
+export const VISUAL_ASKED_SECTION = `DIAGRAMS: the request asks for its information to be SHOWN as diagrams. The facts it gives — a programme, dates and times, steps, figures, prices, a comparison — are the diagrams' content: put them in the \`doc\` of a <Visual> and do NOT also write them out as text elsewhere on the page. A diagram never repeats what the page already says (a headline, a slogan, the price block), and never stands in for content it does not have: draw one only for information that has a structure (a sequence, parts of a whole, figures to compare, a timeline); what has none stays in the page's own layout. The person asked for diagrams, so draw AT LEAST ONE, each with the <Visual> component and a family from its card — never boxes, arrows, SVG or a chart of your own, and never a diagram you invent: not even in Libre mode, whose kits are shortcuts for everything EXCEPT a diagram the request asked for. What you may draw goes INTO the <Visual> (\`motifs\` to adapt an item's object to the subject, \`decor\` for a few ornaments), never around it: numbered steps in the page's own markup with a line drawn between their numbers is exactly the hand-made diagram this forbids. ${VISUAL_FRAMELESS} Give it a real share of the page — about a third of its height or more, never a strip at the foot — because a diagram that is short of room drops its details first. Pass the page's own colours (\`colors\`, \`ink\`, and \`ground\` the page's background exactly). At most one <Visual> per page; the rest of the page keeps its own design.`
 
 export const VISUAL_FAMILIES = [
   'steps',
@@ -300,7 +309,7 @@ export function isVisualMotion(v: unknown): v is VisualMotion {
  * is asked for an expressive family, a decor and room.
  */
 export const VISUAL_CREATIVE_SECTION = `CREATIVE DIAGRAMS — this project is in Creative mode, so a diagram must not look like an office-software chart:
-- When the items can be drawn (people, places, objects), draw them: a family whose objects ARE them, or \`custom\` with your own drawings. Otherwise, among the families the content allows, pick the most expressive one: a winding road or a switchback for a plan, a mountain for a climb, a spiral for what grows in turns, an iceberg, a target, an onion or a pyramid for levels, a puzzle or a Venn for parts that combine.
+- When the items can be drawn (people, places, objects), a family whose objects ARE them. Otherwise, among the families the content allows, pick the most expressive one: a winding road or a switchback for a plan, a mountain for a climb, a spiral for what grows in turns, an iceberg, a target, an onion or a pyramid for levels, a puzzle or a Venn for parts that combine.
 - \`variant\` "solid" for strong colour fields.
 - Give it a \`decor\` that belongs to the page (see the card): a burst behind the highlighted item, hand-drawn marks, a texture, in the palette — sparingly, never under the words.
 - Give it room and scale: it is a centrepiece of the page, not an illustration in a corner.
@@ -728,6 +737,9 @@ export const VISUAL_RETIRED: readonly VisualFamily[] = [
   'diverging', 'fishbone', 'stats', 'bars', 'columns', 'line', 'donut', 'treemap',
   'progress', 'pictogram', 'funnel', 'hero-stat', 'quote-stat', 'big-list', 'waterfall', 'slope',
   'bullet', 'gauge', 'bubbles', 'sankey', 'swimlane', 'hourglass', 'heatmap',
+  // 2026-12-02: the model no longer draws a diagram from scratch (G6). The
+  // person chooses a family; a new one is drawn by hand and added here.
+  'custom',
 ]
 
 /** The families the model, an assistant and the switcher are offered, in catalogue order. */
@@ -751,7 +763,6 @@ export const VISUAL_INTENTS: readonly (readonly [string, readonly VisualFamily[]
   ['parts that combine, surround a whole or overlap', ['hub', 'converging', 'equation', 'puzzle', 'ring', 'wheel', 'venn', 'tiles', 'train', 'ripple', 'first-aid', 'recycling', 'jars', 'tickets', 'folders', 'beehive', 'gears', 'road-signs', 'chain', 'pill-box', 'piggy-bank', 'fruit-tree', 'planet', 'cooking-pot', 'badges', 'signpost', 'stage', 'suitcases', 'laptop', 'keys', 'envelopes', 'balloons', 'crates', 'factory', 'cones', 'frames', 'umbrella', 'bridge']],
   ['things placed or scored on axes', ['quadrant-chart', 'radar']],
   ['the words a text keeps saying', ['wordcloud']],
-  ['nothing above fits: an illustration of your own', ['custom']],
 ]
 
 export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans' | 'froms' | 'totals' | 'flows' | 'lanes'

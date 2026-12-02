@@ -150,6 +150,7 @@ export const VISUAL_RETIRED = [
   'diverging', 'fishbone', 'stats', 'bars', 'columns', 'line', 'donut', 'treemap',
   'progress', 'pictogram', 'funnel', 'hero-stat', 'quote-stat', 'big-list', 'waterfall', 'slope',
   'bullet', 'gauge', 'bubbles', 'sankey', 'swimlane', 'hourglass', 'heatmap',
+  'custom',
 ]
 
 /** The families an assistant is offered, in catalogue order. */

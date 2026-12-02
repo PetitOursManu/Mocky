@@ -49,6 +49,9 @@ export const READ_TOOLS = Object.freeze([
   'check_document',
   // The catalogue of a visual's shapes: a constant, nothing of the account.
   'list_visual_families',
+  // The diagrams a text could be drawn as, ranked to be put to the person:
+  // one model call, nothing of the account written.
+  'suggest_visual_families',
 ])
 const readTools = new Set(READ_TOOLS)
 

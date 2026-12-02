@@ -24,7 +24,7 @@ Dockerfile).
 
 | Document | Why |
 |---|---|
-| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G5 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
+| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G6 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
 | `docs/architecture/overview.md` | How the pieces fit. |
 | `docs/adr/001-muse.md` | Why Muse is shaped the way it is. A historical record — do not "correct" it when the code moves on. |
 | `docs/DESIGN-SYSTEM.md` | Mocky's own visual language. |
@@ -1220,7 +1220,7 @@ data: URL of the path. Three things:
 ## Visuals (a text as a diagram)
 
 The screen type `visual` and `<Visual family doc>` (user doc `docs/visuals.md`,
-invariants G1–G5, roadmap `plans/visuels.md`). The model names one of the
+invariants G1–G6, roadmap `plans/visuels.md`). The model names one of the
 families of `lib/visuals/families.ts` and writes the CONTENT; the layout in
 `snippets/Visual.ts` draws it. Three things:
 
@@ -1242,11 +1242,22 @@ families of `lib/visuals/families.ts` and writes the CONTENT; the layout in
    `runNewScreen`, `screenCapabilities` and the element edit: a flyer asked for
    "des schémas" came back without one because only the host types had the kit.
 
-A diagram shows REAL things (2026-12-01, a health poster's contacts drawn as a
-first-aid kit's bandage and pill bottle): when the items are people, places or
-objects no family draws, the model draws them as `custom` — `m0` the subject,
-`m1…` the items, `layout` stages / around / branches / callouts / grid — and the
-words stay HTML. A themed family is right only when its objects ARE the items.
+**The PERSON chooses the diagram (G6, 2026-12-02).** A run that draws one — the
+Visual type, or a document with "Schémas" on (ticked or by Auto) — first ranks
+the catalogue for the request (`server/decision/diagrams.js`,
+`POST /api/muse/visual-families`: one Jev `choice`, whose probabilities ARE the
+ranking; a text model is asked three choices), then waits on `DiagramPicker.tsx`
+(first six drawn with the gallery's samples, the first selected, Cancel aborts
+the run). The run carries `visualFamily`; `chosenFamilySection` tells the model,
+and `enforceChosenFamily` (check.ts) writes the family back after it, drops a
+`custom` and a `scene` — the model may ADAPT an item's object (`motifs`, now also
+the conveyor's piece through `itemArt`), never invent a diagram. `custom` is
+retired (rendering kept for old screens) and `m0` is ignored outside it. MCP:
+`suggest_visual_families` (read) and `diagram_family`; the guide says to ASK the
+person. New diagrams come by drawing families into the catalogue, by hand.
+**No frame** either (`VISUAL_FRAMELESS`): the layout paints no sheet, the map
+families lose their neat line, and the landscapes fade at their edges
+(`fadeEdges`) — a diagram in a box read as a picture pasted on the page.
 **Propose other diagrams** in Visual… (`lib/visuals/ideas.ts`, purpose
 `visual-ideas`) is one call on click, ideas previewed as the page, written by
 `applyVisualIdea` without touching the words.

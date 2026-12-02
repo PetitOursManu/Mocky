@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { promptRefusesUltra } from '../lib/ultra/refusal'
 import { describeLibreLoss, libreActive } from '../lib/libre'
-import { loadSettings } from '../lib/settings'
+import { loadSettings, type Settings } from '../lib/settings'
 import { buildDesignPreamble, isDesignActive, loadBrands, loadDesign, saveBrand, extractDesignColors, extractProductName } from '../lib/design'
 import { brandOfProject, brandSection, defaultBrandId, type BrandIdentity } from '../lib/brand'
 import { editComponent, fixComponent, generateComponent, fitComponent, responsiveComponent, detectComponentName, buildAnimationInstruction, ANIMATION_LEVELS, buildElementEditInstruction, buildElementsEditInstruction, tryDirectTextReplace, deriveDesignSystem, refreshDesignSystem, type AnimationLevel } from '../lib/generate'
@@ -86,6 +86,7 @@ import FillDialog from './FillDialog'
 import BrandPicker from './BrandPicker'
 import RulesDialog, { ruleOfferOn, setRuleOfferOn } from './RulesDialog'
 import DirectionsDialog from './DirectionsDialog'
+import DiagramPicker from './DiagramPicker'
 import { appendRule, projectRulesSection, ruleList, suggestRule } from '../lib/rules'
 import { applyFill, type FillField, type FillRefusal } from '../lib/fillFields'
 import { downloadZip, downloadTsx } from '../lib/export'
@@ -229,7 +230,8 @@ import CampaignPanel, { type PieceResult } from './CampaignPanel'
 import { setDocFormat } from '../lib/visuals/read'
 import IllustratePanel from './IllustratePanel'
 import { blockName, type TextBlock } from '../lib/visuals/textBlocks'
-import { VISUAL_THEME, VISUALS_CAP, requestAsksForVisual, themeDrawsVisuals } from '../lib/visuals/families'
+import { VISUAL_THEME, VISUALS_CAP, requestAsksForVisual, themeDrawsVisuals, type VisualFamily } from '../lib/visuals/families'
+import { rankVisualFamilies, type RankedFamily } from '../lib/visuals/choose'
 import { flowFromScreenInstruction, flowScreenName, knownRoutes, loadFlowsOn, missingRoutes, readFlow, saveFlowsOn } from '../lib/flows'
 import { getLang, useT, type TranslationKey } from '../i18n'
 import { Banner, Button, Icon, IconButton, MockyLoader, Modal, Select, type IconName } from '../ui'
@@ -436,7 +438,7 @@ export default function ProjectView({
   const composerField = useRef<HTMLTextAreaElement>(null)
   useAutoGrow(composerField, prompt, COMPOSER_MIN_H, COMPOSER_MAX_H)
   const [busy, setBusy] = useState(false)
-  const [phase, setPhase] = useState<'auto' | 'planning' | 'generating' | 'muse' | 'design' | 'ultra' | 'site' | 'sitePictures' | 'docPicture' | null>(null)
+  const [phase, setPhase] = useState<'auto' | 'diagram' | 'planning' | 'generating' | 'muse' | 'design' | 'ultra' | 'site' | 'sitePictures' | 'docPicture' | null>(null)
   /**
    * Motion Ultra paused for the next generations, from the composer.
    *
@@ -701,6 +703,32 @@ export default function ProjectView({
    * the pictures' rule, said for a clip that costs more than a picture.
    */
   const [aiVideoAsk, setAiVideoAsk] = useState<((answer: 'ai' | 'motion' | 'none') => void) | null>(null)
+  /**
+   * The diagram the person picks before a run that draws one (G6,
+   * lib/visuals/choose.ts): the picker opens at once, the ranking fills it, and
+   * the run waits on the answer — a family, or null when the person cancelled.
+   */
+  const [diagramAsk, setDiagramAsk] = useState<{ ranked: RankedFamily[] | null; answer: (family: VisualFamily | null) => void } | null>(null)
+  function askDiagram(req: { text: string; screenType: string | null }, settings: Settings, signal: AbortSignal): Promise<VisualFamily | null> {
+    return new Promise((resolve) => {
+      let open = true
+      const answer = (family: VisualFamily | null) => {
+        if (!open) return
+        open = false
+        signal.removeEventListener('abort', onAbort)
+        setDiagramAsk(null)
+        resolve(family)
+      }
+      const onAbort = () => answer(null)
+      signal.addEventListener('abort', onAbort)
+      setDiagramAsk({ ranked: null, answer })
+      void rankVisualFamilies({ ...req, lang: getLang() === 'en' ? 'en' : 'fr' }, settings, signal)
+        .catch(() => [] as RankedFamily[])
+        .then((ranked) => {
+          if (open) setDiagramAsk({ ranked, answer })
+        })
+    })
+  }
   function askAiVideo(): Promise<'ai' | 'motion' | 'none'> {
     return new Promise((resolve) => {
       setAiVideoAsk(() => (answer: 'ai' | 'motion' | 'none') => {
@@ -2511,6 +2539,19 @@ export default function ProjectView({
             setNotice(t('project.autoFailed', { error: err instanceof Error ? err.message : String(err) }))
           }
         }
+        /*
+         * A run that draws a diagram — the Schéma type, or a document with
+         * "Schémas" on (ticked, or turned on by Auto) — asks the PERSON which
+         * one first (G6). Not on site screenshots: the screenshot is the shape.
+         */
+        let runFamily: VisualFamily | null = null
+        const runDocument = !!composerPageFormat(runThemeId, pageFormatId)
+        if (!siteNew && (runThemeId === VISUAL_THEME || (run.diagrams && runDocument && !themeDrawsVisuals(runThemeId)))) {
+          setPhase('diagram')
+          runFamily = await askDiagram({ text, screenType: runThemeId }, settings, ac.signal)
+          if (!runFamily) throw new DOMException('diagram not chosen', 'AbortError')
+          setNotice((prev) => [prev, t('visuals.picker.chosen', { name: t(`visuals.family.${runFamily}`) })].filter(Boolean).join(' '))
+        }
         // Motion Ultra switched on by Auto in a project that never set it up:
         // the run gets the first series size allowed, and the PROJECT is not
         // changed — the storyboard reads `project.ultra`, so the request does.
@@ -2562,6 +2603,7 @@ export default function ProjectView({
             // always was (snippets/Flow.ts).
             ...(run.flows ? { flows: true } : {}),
             ...(run.diagrams ? { diagrams: true } : {}),
+            ...(runFamily ? { visualFamily: runFamily } : {}),
             ...(composerFold ? { foldId: composerFold } : {}),
             ...(projectBrand() ? { brand: projectBrand() } : {}),
             ...(run.creative ? { creative: true } : {}),
@@ -4928,6 +4970,8 @@ export default function ProjectView({
   const busyLabel = phase === 'ultra' && ultraStage ? ultraStage : t(
     phase === 'auto'
       ? 'project.busyAuto'
+      : phase === 'diagram'
+      ? 'project.busyDiagram'
       : phase === 'site'
       ? 'project.busySite'
       : phase === 'sitePictures'
@@ -5020,6 +5064,9 @@ export default function ProjectView({
           onAttach={(media) => attachScreenMedia(imageSwapScreen.id, media)}
           onClose={() => setImagesForScreen(null)}
         />
+      )}
+      {diagramAsk && (
+        <DiagramPicker ranked={diagramAsk.ranked} onPick={(f) => diagramAsk.answer(f)} onCancel={() => diagramAsk.answer(null)} />
       )}
       {aiVideoAsk && (
         <Modal
@@ -5394,6 +5441,8 @@ export default function ProjectView({
         busyLabel={
           phase === 'auto'
             ? t('project.busyAuto')
+            : phase === 'diagram'
+            ? t('project.busyDiagram')
             : phase === 'ultra'
             ? ultraStage
             : phase === 'site'

@@ -200,6 +200,7 @@ export const project = {
     // ---- busy & brief ----
     'project.busyMuse': 'Muse…',
     'project.busyAuto': 'Jev choisit les options…',
+    'project.busyDiagram': 'Choix du schéma…',
     'project.autoChose': 'Auto : Jev a activé {list}.',
     'project.autoChoseNone': 'Auto : Jev n’a activé aucune option pour cette demande.',
     'project.autoByText': 'Jev n’a pas répondu ; le modèle de texte a choisi à sa place.',
@@ -657,6 +658,7 @@ export const project = {
     // ---- busy & brief ----
     'project.busyMuse': 'Muse…',
     'project.busyAuto': 'Jev is choosing the options…',
+    'project.busyDiagram': 'Choosing the diagram…',
     'project.autoChose': 'Auto: Jev switched on {list}.',
     'project.autoChoseNone': 'Auto: Jev switched on no option for this request.',
     'project.autoByText': 'Jev did not answer; the text model chose instead.',

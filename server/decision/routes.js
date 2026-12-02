@@ -16,6 +16,7 @@ import { makeDecider } from './decide.js'
 import { runProjectAudit } from './audit.js'
 import { langOf } from './grid.js'
 import { composerInputFrom, decideComposer } from './composer.js'
+import { diagramInputFrom, rankDiagrams } from './diagrams.js'
 
 const clip = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '')
 
@@ -135,6 +136,47 @@ export function createDecisionRouter({ resolveTarget, decisionTarget, meter, dec
     } catch (err) {
       if (ctrl.signal.aborted) return
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) })
+    }
+  })
+
+  /*
+   * The diagrams this request could be drawn as, ranked, for the person to
+   * pick before the generation (diagrams.js, G6). Unlike Auto it answers on
+   * EVERY account: the decision model where the account may use it, else the
+   * text model, the same fallback as every decision — the choice is the
+   * person's, and a list nobody could rank is an empty one, which the composer
+   * shows as the whole catalogue.
+   */
+  router.post('/muse/visual-families', async (req, res) => {
+    const input = diagramInputFrom(req.body)
+    if (!input.text) return res.status(400).json({ error: 'text' })
+    const target = decisionTarget(req)
+    let admin = null
+    try {
+      admin = resolveTarget ? resolveTarget('inspiration', req) : null
+    } catch {
+      admin = null
+    }
+    const creds = admin ? { ...admin, trusted: true } : credsFromReq(req)
+    if (creds && meter) creds.onUsage = meter(req, 'inspiration')
+    const notices = []
+    const decider = makeDecider({
+      target,
+      llm: creds ? makeLlm(creds) : null,
+      fetchImpl,
+      onUsage: target ? decisionMeter?.(req) : undefined,
+      onNotice: (m) => notices.push(m),
+    })
+    const ctrl = new AbortController()
+    res.on('close', () => {
+      if (!res.writableEnded) ctrl.abort()
+    })
+    try {
+      res.json({ ...(await rankDiagrams(input, { decider, signal: ctrl.signal })), notices })
+    } catch (err) {
+      if (ctrl.signal.aborted) return
+      // A ranking that failed is the catalogue shown whole, not an error to read.
+      res.json({ families: [], engines: [], notices: [...notices, err instanceof Error ? err.message : String(err)] })
     }
   })
 

@@ -7,8 +7,8 @@ badge: New
 
 A **visual** is a text turned into one diagram that shows its structure at a
 glance: the stages of a project on a road, a climb to a goal, what lies beneath
-the surface, levels around a core, parts that fit together, a profile on axes. You write or paste the text; Mocky picks
-the shape and draws it in your project's colours and fonts.
+the surface, levels around a core, parts that fit together, a profile on axes. You write or paste the text; Mocky proposes
+the shapes that fit it, you pick one, and Mocky draws it in your project's colours and fonts.
 
 ## Making one
 
@@ -17,12 +17,43 @@ the shape and draws it in your project's colours and fonts.
    draw it. You may still say "as a pyramid" or "as an iceberg".
 3. Pick a size: 16:9 slide (the default), a square, portrait or landscape post,
    or an A4 page.
+4. Generate. Mocky first proposes the diagrams that fit your text, drawn, the
+   most relevant first: pick one, or keep the first (see
+   [Choosing the diagram](#choosing-the-diagram)).
 
 The generation reads the text for its structure, chooses a family, and writes
 the content once: a title, a subtitle, and one item per idea, with a short label
 and a sentence of detail. Muse does not run for a visual, even when it is on: a
 visual is drawn in the project's direction and needs no pictures, so the dossier
 would be a call for nothing.
+
+## Choosing the diagram
+
+:::why
+Left to choose alone, the model often took a shape that did not suit the
+subject, or drew one from scratch that did not reach the plates' level. The
+choice is now yours: Mocky proposes, you decide, and the diagram you pick is the
+one drawn.
+:::
+
+When a generation is going to draw a diagram — the **Visual** type, or a
+document with **Diagrams** switched on (by you, or by Auto) — Mocky reads your
+request first and **ranks the catalogue**: the decision model (Jev) where the
+instance has one, the text model otherwise. A window then shows the first six,
+each drawn with sample content, the most relevant first and already selected.
+**Generate** takes the one selected; **See every diagram** opens the whole
+catalogue; **Cancel** gives you the composer back with your request in it.
+
+The generation is then told which family to draw, and Mocky checks the result:
+a diagram drawn with another family, or one the model drew from scratch, is set
+back to your choice without a new call — the content stays as written.
+
+The model may still **adapt** the diagram to the subject, never replace it: it
+can redraw the object an item is drawn as (the piece on a production line, a
+car of the train, a crate's produce) and add a few ornaments, but the
+arrangement, the scene and the way each item is put forward are the family's. A
+conveyor stays a conveyor; its boxes and its arms may take on your subject. New
+diagrams arrive by being drawn into the catalogue, one family at a time.
 
 ## The families
 
@@ -175,7 +206,9 @@ that count are *schéma*, *diagramme*, *infographie*, *graphique* (as a noun —
 "des graphiques", not "un style graphique"), *frise*, *organigramme*,
 *feuille de route*, and their English equivalents. Without them the brief stays
 as it was — or switch on **Diagrams** in the composer, which asks for them
-whatever the words; in Auto the decision model decides it.
+whatever the words; in Auto the decision model decides it. With **Diagrams**
+on, Mocky asks you which diagram before generating
+([Choosing the diagram](#choosing-the-diagram)).
 
 When you ask for diagrams, the information you give **becomes** the diagrams:
 the programme, the dates, the steps, the figures go into the visual instead of
@@ -272,52 +305,30 @@ comes out as one picture under the shapes.
 ## Drawings of its own
 
 :::why
-Thirty families never cover every subject, and a train of wagons says little to
-a space agency. Rather than force the content into a shape that does not fit,
-the generation may draw the objects itself — held to the same rules as the
-decor, and to the level of detail of the plates.
+No catalogue covers every subject, and a train of wagons says little to a space
+agency. The generation may redraw the objects a diagram is made of in the
+subject's terms — held to the decor's rules and to the plates' level of detail —
+but never the diagram itself.
 :::
 
-Two more attributes take the generation's own drawings:
+**`motifs`** holds one drawing per item: it replaces the OBJECT that item is
+drawn as, wherever the family draws one per item — a car of the **train**, a
+stage of the **metamorphosis**, a pot of the **growth**, a crate, a jar, the piece
+on the **conveyor** — which gives the family a theme of the project's: a caravan
+instead of a train, trees instead of potted plants. The family's arrangement and
+its landscape stay.
 
-- **`motifs`**: one drawing per item. On a **made-to-measure** diagram they are
-  the drawing; on a **train**, a **metamorphosis** or a **growth** they replace the family's
-  own objects, which gives the family a theme of the project's — a caravan
-  instead of a train, trees instead of potted plants, a rocket's stages instead
-  of a butterfly's.
-- **`scene`**: a landscape of its own under any family — a city skyline, a
-  coast, a field of stars — in place of Mocky's plate, cut away around every
-  word.
+It goes through the decor's allow-list (shapes, lines and gradients, no text, no
+picture) with a larger budget, and its colours are snapped to the plate's inks:
+your palette, softened, and the tints of an illustrated map. A drawing that
+carries anything refused is removed whole, like a decor. A drawing too thin for
+the plates — fewer than six shapes — is not drawn: the family's own drawing is
+used instead.
 
-Both go through the decor's allow-list (shapes, lines and gradients, no text,
-no picture) with a larger budget, and their colours are snapped to the plate's
-inks: your palette, softened, and the tints of an illustrated map. A drawing
-that carries anything refused is removed whole, like a decor. A drawing too
-thin for the plates — fewer than six shapes for an item, twenty for a scene —
-is not drawn: the family's own drawing is used instead.
-
-### The made-to-measure diagram
-
-A diagram shows real things. When the items are people, places or objects — a
-doctor, a pharmacy, a phone — and no family draws those very things, the
-generation is asked to draw them rather than fall back on an abstract hub or on
-a themed family whose objects are not the items (a health poster's contacts once
-came back as the bandage and the pill bottle of a first-aid kit). Besides one
-drawing per item it may draw the **subject** they turn on — the person who is
-ill, a face, a building — as the group `m0`, and a composition arranges the
-whole:
-
-| Composition | What it draws |
-|---|---|
-| In a row | The drawings side by side on a ground, the words under each (the usual one) |
-| As branches | The subject on the left, a branch to each item, whose detail says when to take it |
-| Around the subject | The subject in the middle, the items either side, joined to it |
-| Captions on the drawing | The subject drawn large, each item a caption pointing at its own place in it |
-| Grid | Four to six drawings in a grid, the words beside each |
-
-The words stay HTML, laid out and measured by Mocky like every other family's.
-Without a drawing of the subject, *Captions on the drawing* is drawn *Around the
-subject*, the title in the middle.
+The **made-to-measure** diagram (`custom`: a drawing of the subject, the items
+arranged around it) and a **`scene`** of the model's own under a family are no
+longer offered since 2026-12-02: the model adapts a diagram, it does not invent
+one. Screens made before still draw them.
 
 ## Icons
 
@@ -406,6 +417,15 @@ same for every visual of a family:
   before the labels when space runs out;
 - every text is measured against the colour it sits on and kept readable, with
   your palette's colours tried first.
+
+## Straight on the page
+
+A visual has no frame: no sheet of paper, no border, no card of its own. It is
+drawn on the page's own background, and its landscapes (a garden, a bridge over
+its river, a running track) fade into the page at their edges instead of
+stopping on a rectangle. The generation is told not to put it in a card, a
+panel or a shadow either: a diagram in a box reads as a picture pasted on the
+page.
 
 ## Exporting
 
@@ -535,7 +555,11 @@ copy is an ordinary screen, to switch, edit or export on its own.
 With Mocky connected to Claude, ChatGPT or another assistant ([Mocky in your
 assistant](mcp.md)), `create_visual` makes a visual of a text in a new project,
 and `add_screen` with the type `visual` adds one to an existing project.
-`list_visual_families` tells the assistant what each family is for.
+The choice is the person's there too: `suggest_visual_families` gives the
+assistant the ranked proposals, which it shows you and asks which one; it then
+passes your answer (`family`, or `diagram_family` on `add_screen` and
+`create_design`). With no answer, the first. `list_visual_families` lists the
+whole catalogue.
 
 ## Limits
 

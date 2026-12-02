@@ -43,6 +43,7 @@ account makes for itself, read-only or read and write.
 | `write_publication_pack` | For a campaign project: the [publication pack](campaign.md#publication-pack) — a caption with hashtags for Instagram, Facebook and LinkedIn and a text alternative per piece, in one model call — kept in the campaign and handed back to the assistant. |
 | `create_visual` | A [visual](visuals.md) of a text — its ideas as a winding road, a mountain, an iceberg, a pyramid, a Venn, a radar… — in a new project. The text is passed as written; a figure it does not give is taken out. |
 | `list_visual_families` | The shapes a visual can take and what each is for. Changes nothing. |
+| `suggest_visual_families` | The diagrams a text could be drawn as, ranked, the most relevant first — the assistant shows them to you and asks which one. Changes nothing. |
 | `check_document` | The [pre-export check](documents.md#checking-before-you-export) of a document: picture sharpness, margins and safe zones, bleed, cut text, QR codes, what Canva flattens. Changes nothing, calls no model. |
 
 And seven prompts (the "/" menu in Claude), each a starting message that already
@@ -398,7 +399,7 @@ maintenance.
 
 | Level | What it reaches |
 |---|---|
-| **Read-only** | `mocky_guide`, `list_projects`, `get_project`, `get_design`, `get_screenshot`, `export_screen`, `check_document`, `list_templates`, `list_visual_families`, `audit_design`, `audit_project`, `search_free_images` — the tools that change nothing in the account. Every other tool is neither listed nor callable, and no prompt is offered. |
+| **Read-only** | `mocky_guide`, `list_projects`, `get_project`, `get_design`, `get_screenshot`, `export_screen`, `check_document`, `list_templates`, `list_visual_families`, `suggest_visual_families`, `audit_design`, `audit_project`, `search_free_images` — the tools that change nothing in the account. Every other tool is neither listed nor callable, and no prompt is offered. |
 | **Read and write** | Every tool the account may use, as with an OAuth connection. |
 
 The read-only list is **closed**, in code (`server/mcp/levels.js`): a tool

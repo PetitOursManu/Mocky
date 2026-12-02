@@ -24,6 +24,7 @@ import { TextConfigStore, TEXT_PROFILES, looksLikeImageModel, configuredProvider
 import { DecisionConfigStore } from './decision/config.js'
 import { askSystemOne } from './decision/jev.js'
 import { createDecisionRouter } from './decision/routes.js'
+import { diagramInputFrom, rankDiagrams } from './decision/diagrams.js'
 import { makeDecider } from './decision/decide.js'
 import { makeLlm } from './muse/llm.js'
 import { runProjectAudit } from './decision/audit.js'
@@ -781,7 +782,7 @@ function providerFor({ kind, action }, req) {
     case 'mocky':
       return textProviderFor(req, profileFromRequest(req))
     case 'muse':
-      return textProviderFor(req, action === 'dossier' || action === 'project-audit' || action === 'composer-auto' ? 'inspiration' : 'generation')
+      return textProviderFor(req, action === 'dossier' || action === 'project-audit' || action === 'composer-auto' || action === 'visual-families' ? 'inspiration' : 'generation')
     case 'image': {
       const p = req.body?.profile === 'inspiration' || req.body?.profile === 'edit' ? req.body.profile : 'content'
       return { provider: images.configStore.profile(p)?.provider || images.configStore.profile('content')?.provider }
@@ -2898,6 +2899,8 @@ app.use(
 app.use('/api/muse/project-audit', authRateLimit(10, 60_000, 'muse-project-audit'))
 // The composer's Auto mode: one decision before each new screen, typed by hand.
 app.use('/api/muse/composer-auto', authRateLimit(30, 60_000, 'muse-composer-auto'))
+// The diagrams a request could be drawn as, ranked for the person to pick (G6).
+app.use('/api/muse/visual-families', authRateLimit(30, 60_000, 'muse-visual-families'))
 app.use(
   '/api',
   createDecisionRouter({
@@ -3500,6 +3503,21 @@ app.post('/api/capture/native', requireUser, async (req, res) => {
  * run the project keeps, so the answer compares with the person's own history,
  * and writes nothing back — the history is the panel's.
  */
+/*
+ * The diagrams an assistant's request could be drawn as, ranked, so the
+ * assistant can ASK its person which one (G6, the same ranking the composer
+ * shows). Charged like the audit: the decision model where the account may use
+ * it, the text model else.
+ */
+async function rankVisualFamiliesFor(user, { text, lang }) {
+  const textTarget = textTargetFor(user, 'inspiration')
+  const charge = (provider) => (u) => spend.record({ userId: user.id, projectId: null, provider, source: 'instance', ...u })
+  const llm = textTarget ? makeLlm({ ...textTarget, trusted: true, onUsage: charge(textTarget.id) }) : null
+  const target = decisionTargetFor(user)
+  const decider = makeDecider({ target, llm, onUsage: target ? charge(target.id) : undefined })
+  return rankDiagrams(diagramInputFrom({ text, lang }), { decider })
+}
+
 async function auditStoredProject(user, project, { lang, goal, expected, newGrid } = {}) {
   const text = textTargetFor(user, 'inspiration')
   const charge = (provider) => (u) => spend.record({ userId: user.id, projectId: cleanProjectId(project.id), provider, source: 'instance', ...u })
@@ -3575,6 +3593,7 @@ const mcpServer = createMcpServerRoutes({
   writeProject: (userId, project) => writeOneProject(userId, project),
   // audit_project (server/decision/): the Audit panel's engine, on the stored project.
   auditProject: (user, project, opts) => auditStoredProject(user, project, opts),
+  rankVisualFamilies: (user, opts) => rankVisualFamiliesFor(user, opts),
   maintenance: () => maintenance.on,
   audit,
   auditActor,

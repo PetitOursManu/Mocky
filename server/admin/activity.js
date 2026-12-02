@@ -60,6 +60,7 @@ const POST_ROUTES = new Map([
   ['/api/muse/audit', ['muse', 'audit']],
   ['/api/muse/project-audit', ['muse', 'project-audit']],
   ['/api/muse/composer-auto', ['muse', 'composer-auto']],
+  ['/api/muse/visual-families', ['muse', 'visual-families']],
   ['/api/images/generate', ['image', 'generate']],
   ['/api/images/stock/pick', ['stock', 'pick']],
   ['/api/images/stock/candidates', ['stock', 'candidates']],

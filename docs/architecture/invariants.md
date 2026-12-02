@@ -23,7 +23,7 @@ There are fourteen series:
 - **P1 to P3**, introduced by folded leaflets and publications.
 - **A1 to A4**, introduced by what a model makes for itself.
 - **S1 to S5**, introduced by interactive sites.
-- **G1 to G5**, introduced by visuals.
+- **G1 to G6**, introduced by visuals.
 - **L1 to L5**, introduced by Libre mode.
 
 Plus two unnumbered rules that carry just as much weight: the SSRF guard, and the
@@ -1630,6 +1630,26 @@ header and the footer.
 without reopening what G1 and G4 hold: a decor cannot carry a word, a link or
 code, cannot bring a colour the page does not have, and cannot sit under a word
 whose contrast was measured. A decor half kept would be a drawing nobody chose.
+
+### G6. The person chooses the diagram; the model adapts it, never invents one
+
+**The rule.** When a new screen draws a diagram (the Visual type, or a document
+with "Diagrams" on), the family is chosen by the PERSON before the generation:
+the request is ranked against the catalogue by the decision model
+(`server/decision/diagrams.js`, the text model when there is none), the composer
+shows the first ones drawn (`DiagramPicker.tsx`) with the most relevant
+selected, and the run carries `visualFamily`. After the generation,
+`enforceChosenFamily` (`lib/visuals/check.ts`) writes that family back on the
+page's diagram if the model wrote another or drew one from scratch (`custom`),
+and takes a `scene` of the model's own off — at parser offsets, no model. The
+model may adapt an item's OBJECT (`motifs`) and add a `decor`; the made-to-measure
+family is retired from every offer (card, ideas, assistant). An assistant gets
+the same ranking (`suggest_visual_families`) and is told to ask its person.
+
+**What it protects.** A diagram the person did not choose, or one drawn from
+nothing below the plates' level — the two defects that made a generated diagram
+unreliable. The catalogue grows by hand, so every diagram a person can be shown
+is one somebody drew and checked.
 
 ## Series L — Libre mode
 

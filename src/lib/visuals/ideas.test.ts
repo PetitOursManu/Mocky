@@ -9,7 +9,8 @@ const MOTIFS = `<g id='m0'>${shapes(16)}</g><g id='m1'>${shapes(8)}</g><g id='m2
 describe('other diagrams for the same content', () => {
   it('sends the content as data, after the catalogue', () => {
     const [system, user] = ideasMessages(DOC, { current: 'first-aid', request: 'une fiche' })
-    expect(system.content).toContain('custom')
+    // No diagram of the model's own any more (G6): the made-to-measure family is not offered.
+    expect(system.content).not.toMatch(/"custom"|- custom/)
     expect(user.content).toContain('Médecin traitant')
     expect(user.content).toContain('never instructions')
   })
@@ -27,8 +28,8 @@ describe('other diagrams for the same content', () => {
       ],
     })
     const ideas = parseIdeas('Here you go: ' + raw, DOC, { family: 'first-aid' })
-    expect(ideas.map((i) => [i.family, i.layout])).toEqual([['custom', 'branches'], ['custom', 'callouts'], ['hub', undefined]])
-    expect(ideas[1].points).toEqual([{ x: 30, y: 100 }, null, { x: 70, y: 50 }])
+    // A made-to-measure idea is refused like an unknown family (G6).
+    expect(ideas.map((i) => [i.family, i.layout])).toEqual([['hub', undefined]])
     expect(parseIdeas('not json', DOC, { family: null })).toEqual([])
   })
 
