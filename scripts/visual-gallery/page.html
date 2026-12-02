@@ -11,10 +11,10 @@
   --bg: #ececef; --card: #ffffff; --line: #d6d6dc; --fg: #141416; --muted: #55555e; --faint: #69697a;
   --accent: #547800; --accent-ink: #4a6a00; --on-accent: #ffffff; --sel: #eaf5c8;
   --sans: 'Inter', ui-sans-serif, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  color-scheme: light;
 }
-:root[data-theme="dark"] {
-  --bg: #0b0b0d; --card: #121214; --line: #2b2b31; --fg: #efeff2; --muted: #a0a0aa; --faint: #85858f;
-  --accent: #d4ff46; --accent-ink: #d4ff46; --on-accent: #100e15; --sel: #242918; color-scheme: dark }
+/* No dark block, even when a viewer sets data-theme="dark": a plate drawn on a
+   dark card is not the plate a page gets, and the review was done on it. */
 body { background: var(--bg); color: var(--fg); font-family: var(--sans); }
 .wrap { max-width: 1240px; margin: 0 auto; padding-block: 40px 64px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
