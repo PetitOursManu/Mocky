@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 9e21ca653f49
+source_hash: 9f26ce8fd3b0
 ---
 
 # Visuels
@@ -96,12 +96,12 @@ Cinquante-quatre autres sont dessinées pour un THÈME, trois par sujet — chac
 | Arbre fruitier | Écologie : un arbre au milieu, chaque élément un fruit de sa couronne, sa légende à côté |
 | Planète | Écologie : la Terre sur son orbite, un repère par élément, sa légende à côté |
 | Marmite | Cuisine : chaque élément un ingrédient dans son bol, une flèche de chacun vers la marmite fumante |
-| Assiettes | Cuisine : une assiette par élément sur la table, le plat dedans, fourchette et couteau de chaque côté |
+| Assiettes | Cuisine : un couvert par élément, un set à sa couleur, serviette et couverts, l’assiette garnie d’un vrai plat à tour de rôle — soupe, plat, tarte, salade, pâtes, poisson |
 | Badges | Emploi : un badge suspendu à son cordon par élément, son icône à la place de la photo |
 | Panneau indicateur | Emploi : un poteau planté dans l’herbe, une planche par élément tournée à gauche ou à droite, les mots dessus |
 | Scène de concert | Événementiel : une scène sous son pont de lumières, un projecteur par élément, ses mots sous les planches |
 | Pages de calendrier | Événementiel : une page de calendrier par élément, ses anneaux et son bandeau de couleur, son jour entouré |
-| Carte et épingles | Transport : une carte dépliée, une épingle par élément et l’itinéraire en pointillé qui les relie |
+| Carte et épingles | Transport : un plan de ville comme sur un téléphone, un repère par élément et l’itinéraire tracé le long des rues, le zoom et l’échelle |
 | Valises | Transport : une valise par élément, chacune de sa taille avec ses autocollants, posée sur ses roulettes |
 | Ordinateur portable | Numérique : un ordinateur portable au milieu, une fenêtre à l’écran par élément, sa légende à côté |
 | Smartphones | Numérique : un smartphone par élément, son écran dans la couleur de l’élément avec son icône et son interface |
@@ -110,19 +110,19 @@ Cinquante-quatre autres sont dessinées pour un THÈME, trois par sujet — chac
 | Porte-bloc | Administratif : un porte-bloc, une case cochée par élément, ses mots à côté |
 | Enveloppes | Administratif : une enveloppe par élément, son timbre dans la couleur de l’élément et son cachet |
 | Médailles | Sport : une médaille suspendue à son ruban par élément, l’or, l’argent et le bronze d’abord |
-| Piste d’athlétisme | Sport : une piste d’athlétisme, un couloir par élément, son coureur placé d’après son chiffre, l’arrivée en damier |
-| Ballons | Petite enfance : un ballon par élément au bout de sa ficelle, chacun à sa hauteur, son icône dessus |
+| Piste d’athlétisme | Sport : une piste d’athlétisme, un couloir numéroté par élément, la zone de relais marquée, son coureur placé d’après son chiffre, l’arrivée en damier |
+| Ballons | Petite enfance : une fête sous les fanions et les confettis, un ballon par élément au bout de son ruban, attaché à un cadeau, son icône dessus |
 | Crayons de cire | Petite enfance : un crayon de cire par élément debout, haut comme son chiffre ou son rang |
 | Cagettes | Agriculture : une cagette de produits par élément, son étiquette en papier devant avec l’icône |
-| Champ cultivé | Agriculture : un champ sous le soleil, un rang de culture par élément, ses mots à côté |
-| Tapis roulant | Industrie : un tapis roulant qui porte un colis par élément jusqu’à la machine, les mots sous chacun |
+| Champ cultivé | Agriculture : un potager derrière sa palissade, un bac surélevé par élément avec sa propre culture, une étiquette à sa couleur, ses mots à côté |
+| Tapis roulant | Industrie : une chaîne de fabrication sous son portique, un outil par élément au-dessus de la pièce qu’il travaille, de la planche brute au carton emballé, les mots sous chacun |
 | Usines | Industrie : un atelier par élément, son toit en dents de scie et sa cheminée qui fume, son icône sur le mur |
 | Feu tricolore | Sécurité : un feu tricolore, exactement trois éléments (stop, prudence, on y va), une lampe chacun, ses mots à côté |
 | Cônes de chantier | Sécurité : un cône de chantier par élément sur la route, ses bandes réfléchissantes et son icône |
 | Théâtre | Culture : une scène de théâtre entre ses rideaux rouges, son lambrequin et sa rampe, un acte par élément sur la scène |
 | Galerie de tableaux | Culture : un cadre par élément accroché au mur, chacun de sa taille avec sa peinture |
 | Parapluie | Solidarité : un grand parapluie sous la pluie, les éléments à l’abri dessous, un pan chacun |
-| Pont | Solidarité : un pont au-dessus de l’eau, une pile par élément qui porte le tablier, les mots sous chaque pile |
+| Pont | Solidarité : un pont de pierre dans son paysage, une pile par élément avec son médaillon et son lampadaire, son reflet dans la rivière, les mots sous chaque pile |
 
 :::why
 Mocky dessinait soixante-trois familles, choisies parmi ce que dessinent les

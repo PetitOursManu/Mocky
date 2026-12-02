@@ -953,7 +953,7 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
   } else if (fam === 'plates') {
     // The courses of a meal: a plate per item on the table, the dish in it,
     // cutlery either side, the words under each.
-    objectRow({ base: 0.6, aspect: 1.35, wFrac: 0.92, keepAspect: true, hOf: function () { return 0.78; }, extra: function () { return { motif: 'plate' }; } });
+    objectRow({ base: 0.6, aspect: 1.35, wFrac: 0.96, keepAspect: true, hOf: function () { return 0.86; }, extra: function () { return { motif: 'plate' }; } });
     scene = { kind: 'table', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.6 };
   } else if (fam === 'badges') {
     // A team: a name badge on its lanyard per item, the item's icon where the
@@ -1057,9 +1057,11 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       node('card', bx, by + rtLane * i + rtLane * 0.06, rtCw, rtLane * 0.88, 'card', runs(it, { icon: !rtUse, value: rtUse }), i, { plain: true, align: 'right' });
     });
   } else if (fam === 'balloons') {
-    // A balloon per item on its string, each at its own height, the item's
-    // icon on the balloon, the words under it.
-    objectRow({ base: 0.66, aspect: 0.5, wFrac: 0.7, keepAspect: true, hOf: function (i) { return [1, 0.82, 0.92, 0.76, 0.96, 0.86][i % 6]; }, extra: function () { return { motif: 'balloon' }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.w * 0.58, mm.w * 0.36]; } });
+    // A party: bunting across the top and confetti behind, then a balloon
+    // per item on its curled ribbon, tied to a present on the floor, the
+    // item's icon on the balloon, the words under the present.
+    node('motif', bx, by, bw, bh * 0.66, 'none', {}, -1, { motif: 'party', item: -1, n: n });
+    objectRow({ base: 0.66, top: bh * 0.13, aspect: 0.5, wFrac: 0.7, keepAspect: true, hOf: function (i) { return [1, 0.86, 0.95, 0.82, 0.98, 0.9][i % 6]; }, extra: function () { return { motif: 'balloon' }; }, icon: function (mm) { var bR = Math.min(mm.w * 0.46, (mm.h - mm.w * 0.5) * 0.3); return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.01 + bR * 0.945, bR * 0.78]; } });
   } else if (fam === 'crayons') {
     // Wax crayons standing on their ends, each as tall as its figure or its
     // rank, the item's icon on the wrapper, the words under each.
@@ -1084,9 +1086,10 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       links.push({ points: [[frX + frW + u * 0.4, ry], [frTx - u * 0.6, ry]], arrow: false, dotted: true, tone: i });
     });
   } else if (fam === 'conveyor') {
-    // A conveyor belt carrying a box per item towards the machine at its end,
-    // the words under each box.
-    var cvH = bh * 0.54, cvMw = Math.min(bw * 0.14, cvH * 0.6), cvSlot = (bw - cvMw) / n;
+    // A production line under its gantry: a tool per item over the piece it
+    // works on, the piece going from a rough plank to a packed box; the words
+    // under each station.
+    var cvH = bh * 0.58, cvMw = 0, cvSlot = bw / n;
     node('motif', bx, by, bw, cvH, 'none', {}, -1, { motif: 'conveyor', item: -1, boxes: n, mw: cvMw / bw });
     items.forEach(function (it, i) {
       node('card', bx + cvSlot * i + u * 0.2, by + cvH + u * 1.2, cvSlot - u * 0.4, bh - cvH - u * 1.2, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
@@ -4288,26 +4291,47 @@ function Visual(props) {
         return true;
       }
       if (m === 'notes') {
-        var nc = mockyVisualMix(c, nat('#b9ceb8'), 0.45), ncSh = mockyVisualMix(nc, '#000000', 0.22), ncLt = mockyVisualMix(nc, '#ffffff', 0.45), bandC = mockyVisualMix(pl, nat('#efd1a2'), 0.5);
-        var nb = Math.max(2, Math.round(h * 0.78 / Math.max(6, w * 0.16))), bh0 = h * 0.78 / nb;
-        el(0.5, 0.995, 0.48, 0.02, shadowC);
+        // A pile of banknote bundles seen from a little above: the sheets'
+        // edges along the front and the side, a paper band round each bundle,
+        // and the note itself printed on top — not a stack of flat stripes.
+        var nc = mockyVisualMix(c, nat('#a9c6a4'), 0.45), ncFace = mockyVisualMix(nc, '#ffffff', 0.42), ncSh = mockyVisualMix(nc, '#000000', 0.26), ncSide = mockyVisualMix(nc, '#000000', 0.12), ncEdge = mockyVisualMix(nc, '#ffffff', 0.6);
+        var band = mockyVisualMix(pl, nat('#ecd3a4'), 0.7), bandSh = mockyVisualMix(band, '#000000', 0.16), nInk = mockyVisualMix(nc, ink, 0.55);
+        var dX = w * 0.1, dY = Math.min(h * 0.24, w * 0.2), bW = w * 0.84, body = h - dY - h * 0.02;
+        var nb = Math.max(1, Math.round(body / Math.max(8, w * 0.12))), bh0 = body / nb;
+        var Q = function (q2, fill, extra) { P('M' + q2.map(function (q) { return F(q[0]) + ' ' + F(q[1]); }).join('L') + 'Z', fill, extra); };
+        var jit = function (b) { return w * 0.02 + (((b * 37) % 5) - 2) * w * 0.007; };
+        el(0.5, 0.99, 0.5, 0.02, shadowC);
         for (var bi = 0; bi < nb; bi++) {
-          var y0 = h - bh0 * (bi + 1), jx2 = (((bi * 37) % 5) - 2) * w * 0.012;
-          R(w * 0.04 + jx2, y0 + bh0 * 0.06, w * 0.92, bh0 * 0.92, ncSh, { rx: 2 });
-          R(w * 0.04 + jx2, y0 + bh0 * 0.06, w * 0.92, bh0 * 0.7, nc, { rx: 2 });
-          var lns = '';
-          for (var li = 1; li < 5; li++) lns += 'M' + F(w * 0.05 + jx2) + ' ' + F(y0 + bh0 * (0.06 + 0.86 * li / 5)) + 'h' + F(w * 0.9);
-          L(lns, ncLt, 0.7);
-          R(w * 0.42 + jx2, y0 + bh0 * 0.04, w * 0.16, bh0 * 0.96, bandC);
-          R(w * 0.42 + jx2, y0 + bh0 * 0.04, w * 0.16, bh0 * 0.22, mockyVisualMix(bandC, '#ffffff', 0.4));
+          var y0 = h - h * 0.01 - bh0 * (bi + 1), x0 = jit(bi);
+          Q([[x0 + bW, y0], [x0 + bW + dX, y0 - dY], [x0 + bW + dX, y0 - dY + bh0], [x0 + bW, y0 + bh0]], ncSide);
+          R(x0, y0, bW, bh0, ncSh);
+          var lns = '', sl = '';
+          for (var li = 1; li < 6; li++) { var ly = y0 + bh0 * li / 6; lns += 'M' + F(x0 + 1) + ' ' + F(ly) + 'H' + F(x0 + bW - 1); sl += 'M' + F(x0 + bW + 1) + ' ' + F(ly - 1) + 'l' + F(dX - 2) + ' ' + F(-dY + 2); }
+          L(lns, ncEdge, Math.max(0.5, bh0 * 0.05)); L(sl, mockyVisualMix(ncEdge, ncSide, 0.45), Math.max(0.5, bh0 * 0.045));
+          // the band, round the front and the side of the bundle
+          R(x0 + bW * 0.42, y0, bW * 0.14, bh0, band);
+          R(x0 + bW * 0.42, y0 + bh0 * 0.8, bW * 0.14, bh0 * 0.2, bandSh);
+          L('M' + F(x0) + ' ' + F(y0 + bh0) + 'H' + F(x0 + bW) + 'l' + F(dX) + ' ' + F(-dY), mockyVisualMix(ncSh, '#000000', 0.25), 0.8);
         }
-        var ty = h - bh0 * nb;
-        grp(function () {
-          R(w * 0.08, ty - bh0 * 0.55, w * 0.84, bh0 * 0.62, nc, { rx: 2, stroke: ncSh, strokeWidth: 1 });
-          kids.push(e('ellipse', { key: 'pt', cx: w * 0.3, cy: ty - bh0 * 0.24, rx: w * 0.08, ry: bh0 * 0.2, fill: ncLt }));
-          C(w * 0.8, ty - bh0 * 0.35, Math.min(w * 0.05, bh0 * 0.12), ncSh);
-          L('M' + F(w * 0.48) + ' ' + F(ty - bh0 * 0.34) + 'h' + F(w * 0.2) + 'M' + F(w * 0.48) + ' ' + F(ty - bh0 * 0.18) + 'h' + F(w * 0.32), ncSh, 1);
-        }, 'rotate(-5 ' + F(w * 0.5) + ' ' + F(ty) + ')');
+        // the top of the pile: the note itself, in perspective
+        var tY = h - h * 0.01 - bh0 * nb, tX = jit(nb - 1);
+        var T = function (uu, vv) { return [tX + bW * uu + dX * vv, tY - dY * vv]; };
+        Q([T(0, 0), T(1, 0), T(1, 1), T(0, 1)], ncFace, { stroke: ncSh, strokeWidth: 0.8 });
+        Q([T(0.04, 0.14), T(0.96, 0.14), T(0.96, 0.86), T(0.04, 0.86)], 'none', { stroke: mockyVisualMix(ncFace, nInk, 0.45), strokeWidth: 0.8 });
+        var gu = '';
+        for (var gq = 0; gq < 3; gq++) {
+          var gv = 0.32 + gq * 0.18, a0 = T(0.28, gv);
+          gu += 'M' + F(a0[0]) + ' ' + F(a0[1]);
+          for (var gs = 1; gs <= 8; gs++) { var a1 = T(0.28 + 0.1 * gs / 8 + 0.3 * gs / 8, gv + (gs % 2 ? 0.07 : -0.07)); gu += 'L' + F(a1[0]) + ' ' + F(a1[1]); }
+        }
+        L(gu, mockyVisualMix(ncFace, nInk, 0.32), 0.7);
+        var cV = T(0.16, 0.5), cP = T(0.84, 0.5);
+        kids.push(e('ellipse', { key: 'nv', cx: cV[0], cy: cV[1], rx: bW * 0.08, ry: dY * 0.3, fill: mockyVisualMix(ncFace, nc, 0.4), stroke: nInk, strokeWidth: Math.max(0.8, dY * 0.07) }));
+        kids.push(e('ellipse', { key: 'np', cx: cP[0], cy: cP[1], rx: bW * 0.075, ry: dY * 0.32, fill: mockyVisualMix(ncFace, '#ffffff', 0.55), stroke: mockyVisualMix(ncFace, nInk, 0.4), strokeWidth: 0.7 }));
+        Q([T(0.42, 0), T(0.56, 0), T(0.56, 1), T(0.42, 1)], band);
+        Q([T(0.42, 0), T(0.56, 0), T(0.56, 0.12), T(0.42, 0.12)], bandSh);
+        var bS = T(0.49, 0.55);
+        C(bS[0], bS[1], Math.min(bW * 0.035, dY * 0.2), mockyVisualMix(band, c, 0.6));
         return true;
       }
       if (m === 'piggy') {
@@ -4391,21 +4415,104 @@ function Visual(props) {
         return true;
       }
       if (m === 'plate') {
-        var food = c, foodSh = sh, foodLt = lt, porc = mockyVisualMix(pl, '#ffffff', 0.4), porcSh = mockyVisualMix(pl, ink, 0.12);
-        el(0.5, 0.93, 0.44, 0.06, shadowC);
-        rr(0.02, 0.5, 0.045, 0.95, metal, { rx: w * 0.01 }); rr(0.012, 0.32, 0.055, 0.52, metal, { rx: w * 0.008 });
-        L('M' + F(w * 0.02) + ' ' + F(h * 0.32) + 'v' + F(-h * 0.1) + 'M' + F(w * 0.033) + ' ' + F(h * 0.32) + 'v' + F(-h * 0.1) + 'M' + F(w * 0.046) + ' ' + F(h * 0.32) + 'v' + F(-h * 0.1), metal, Math.max(1, w * 0.006));
-        rr(0.955, 0.56, 0.98, 0.95, metal, { rx: w * 0.01 });
-        P('M' + F(w * 0.955) + ' ' + F(h * 0.56) + 'V' + F(h * 0.24) + 'Q' + F(w * 0.995) + ' ' + F(h * 0.3) + ' ' + F(w * 0.98) + ' ' + F(h * 0.56) + 'Z', mockyVisualMix(metal, '#ffffff', 0.3));
-        el(0.5, 0.82, 0.42, 0.13, porcSh);
-        el(0.5, 0.8, 0.42, 0.12, porc, o1);
-        el(0.5, 0.8, 0.3, 0.08, mockyVisualMix(porc, ink, 0.05));
-        el(0.5, 0.7, 0.24, 0.16, foodSh);
-        el(0.48, 0.66, 0.22, 0.14, food);
-        el(0.42, 0.6, 0.08, 0.05, foodLt);
-        el(0.62, 0.6, 0.05, 0.03, nat('#7fae8a')); el(0.58, 0.57, 0.035, 0.025, nat('#769480'));
-        C(w * 0.34, h * 0.76, h * 0.02, foodSh); C(w * 0.66, h * 0.78, h * 0.018, foodSh);
-        [0.42, 0.56].forEach(function (x) { L('M' + F(w * x) + ' ' + F(h * 0.42) + 'q' + F(w * 0.025) + ' ' + F(-h * 0.08) + ' 0 ' + F(-h * 0.16) + 'q' + F(-w * 0.025) + ' ' + F(-h * 0.08) + ' 0 ' + F(-h * 0.16), mockyVisualMix(ground, ink, 0.2), Math.max(1.2, w * 0.008)); });
+        // A place set for one course, seen from a little above: a mat in the
+        // item's colour, the napkin under the fork, the knife, a plate with a
+        // filet of that colour — and a dish in the colours of FOOD, one per
+        // course in turn: a soup, a main course, a tart, a salad, pasta, fish.
+        var kk = (nd.item || 0) % 6, porc = mockyVisualMix(pl, '#ffffff', 0.55), porcSh = mockyVisualMix(pl, ink, 0.16), porcIn = mockyVisualMix(pl, ink, 0.05);
+        var mat = mockyVisualMix(c, pl, 0.74), matLine = mockyVisualMix(c, pl, 0.45), silver = mockyVisualMix(metal, '#ffffff', 0.45), silverSh = mockyVisualMix(metal, '#ffffff', 0.1);
+        var E = function (x, y, rx, ry, fill, extra) { kids.push(e('ellipse', Object.assign({ key: 'k' + kids.length, cx: x, cy: y, rx: rx, ry: ry, fill: fill }, extra || {}))); };
+        var cx = w * 0.5, cy = h * 0.63, R0 = Math.min(w * 0.33, h * 0.46), S = 0.5, fy = R0 * S;
+        // the mat, its stitched border
+        pg([[0.07, 0.38], [0.93, 0.38], [0.99, 0.98], [0.01, 0.98]], mat);
+        pg([[0.1, 0.41], [0.9, 0.41], [0.955, 0.95], [0.045, 0.95]], 'none', { stroke: matLine, strokeWidth: Math.max(0.8, w * 0.005), strokeDasharray: '3 3' });
+        // the napkin, folded, and the fork on it
+        pg([[0.04, 0.47], [0.19, 0.45], [0.215, 0.93], [0.05, 0.95]], c);
+        pg([[0.04, 0.47], [0.19, 0.45], [0.193, 0.53], [0.043, 0.56]], lt);
+        ln([[0.128, 0.46], [0.138, 0.94]], sh, 0.8);
+        rr(0.114, 0.6, 0.134, 0.9, silverSh, { rx: w * 0.01 }); rr(0.11, 0.6, 0.128, 0.9, silver, { rx: w * 0.01 });
+        P('M' + F(w * 0.094) + ' ' + F(h * 0.54) + 'Q' + F(w * 0.096) + ' ' + F(h * 0.62) + ' ' + F(w * 0.119) + ' ' + F(h * 0.62) + 'Q' + F(w * 0.142) + ' ' + F(h * 0.62) + ' ' + F(w * 0.144) + ' ' + F(h * 0.54) + 'Z', silver);
+        L('M' + F(w * 0.097) + ' ' + F(h * 0.47) + 'V' + F(h * 0.56) + 'M' + F(w * 0.111) + ' ' + F(h * 0.465) + 'V' + F(h * 0.56) + 'M' + F(w * 0.127) + ' ' + F(h * 0.465) + 'V' + F(h * 0.56) + 'M' + F(w * 0.141) + ' ' + F(h * 0.47) + 'V' + F(h * 0.56), silver, Math.max(0.9, w * 0.006));
+        // the knife
+        rr(0.868, 0.66, 0.894, 0.93, silverSh, { rx: w * 0.012 });
+        P('M' + F(w * 0.868) + ' ' + F(h * 0.67) + 'V' + F(h * 0.47) + 'Q' + F(w * 0.872) + ' ' + F(h * 0.44) + ' ' + F(w * 0.885) + ' ' + F(h * 0.45) + 'Q' + F(w * 0.9) + ' ' + F(h * 0.55) + ' ' + F(w * 0.892) + ' ' + F(h * 0.67) + 'Z', silver);
+        L('M' + F(w * 0.874) + ' ' + F(h * 0.5) + 'V' + F(h * 0.65), mockyVisualMix(silver, '#ffffff', 0.6), 0.8);
+        // the plate: its shadow, its rim, its coloured filet, its well
+        E(cx + R0 * 0.05, cy + fy * 0.14, R0 * 1.01, fy * 1.02, mockyVisualMix(mat, '#000000', 0.12));
+        E(cx, cy, R0, fy, porc, { stroke: porcSh, strokeWidth: 0.8 });
+        E(cx, cy, R0 * 0.9, fy * 0.9, 'none', { stroke: c, strokeWidth: Math.max(1, R0 * 0.025) });
+        E(cx, cy + fy * 0.04, R0 * 0.68, fy * 0.64, porcIn);
+        E(cx, cy + fy * 0.07, R0 * 0.62, fy * 0.57, porc);
+        L('M' + F(cx - R0 * 0.82) + ' ' + F(cy - fy * 0.42) + 'Q' + F(cx - R0 * 0.55) + ' ' + F(cy - fy * 0.92) + ' ' + F(cx - R0 * 0.05) + ' ' + F(cy - fy * 0.96), '#ffffff', Math.max(1, R0 * 0.03));
+        var steam = false;
+        if (kk === 0) {
+          // a soup in a deep bowl: cream swirled in, herbs, croutons
+          var soup = nat('#e59a48'), bcY = cy - fy * 0.12, bR = R0 * 0.56;
+          P('M' + F(cx - bR) + ' ' + F(bcY) + 'Q' + F(cx - bR * 0.96) + ' ' + F(bcY + fy * 0.95) + ' ' + F(cx) + ' ' + F(bcY + fy * 0.98) + 'Q' + F(cx + bR * 0.96) + ' ' + F(bcY + fy * 0.95) + ' ' + F(cx + bR) + ' ' + F(bcY) + 'Z', porc, { stroke: porcSh, strokeWidth: 0.8 });
+          P('M' + F(cx + bR * 0.55) + ' ' + F(bcY + fy * 0.3) + 'Q' + F(cx + bR * 0.6) + ' ' + F(bcY + fy * 0.8) + ' ' + F(cx + bR * 0.1) + ' ' + F(bcY + fy * 0.92) + 'Q' + F(cx + bR * 0.85) + ' ' + F(bcY + fy * 0.75) + ' ' + F(cx + bR * 0.96) + ' ' + F(bcY + fy * 0.1) + 'Z', porcIn);
+          E(cx, bcY, bR, bR * S, porc, { stroke: porcSh, strokeWidth: 0.8 });
+          E(cx, bcY + bR * S * 0.06, bR * 0.86, bR * S * 0.8, soup);
+          E(cx - bR * 0.12, bcY - bR * S * 0.1, bR * 0.5, bR * S * 0.36, mockyVisualMix(soup, '#ffffff', 0.18));
+          L('M' + F(cx + bR * 0.3) + ' ' + F(bcY) + 'A' + F(bR * 0.3) + ' ' + F(bR * S * 0.3) + ' 0 1 0 ' + F(cx) + ' ' + F(bcY + bR * S * 0.3) + 'A' + F(bR * 0.18) + ' ' + F(bR * S * 0.18) + ' 0 1 0 ' + F(cx + bR * 0.12) + ' ' + F(bcY), mockyVisualMix(soup, '#ffffff', 0.75), Math.max(1, bR * 0.05));
+          [[-0.45, 0.1], [-0.3, -0.25], [0.42, -0.15], [0.5, 0.2]].forEach(function (q, j) { R(cx + bR * q[0] - bR * 0.05, bcY + bR * S * q[1] - bR * 0.04, bR * 0.1, bR * 0.08, j % 2 ? woodLt : wood, { rx: 1 }); });
+          [[-0.1, 0.35], [0.25, 0.3], [-0.55, -0.2], [0.05, -0.38]].forEach(function (q) { C(cx + bR * q[0], bcY + bR * S * q[1], Math.max(0.8, bR * 0.025), nat('#5f8f4c')); });
+          steam = true;
+        } else if (kk === 1) {
+          // a main course: a grilled piece, a dome of purée, green beans and a sauce
+          var meat = nat('#9b5b3d'), puree = nat('#f0dfb4'), bean = nat('#6c9c55');
+          P('M' + F(cx - R0 * 0.5) + ' ' + F(cy - fy * 0.05) + 'C' + F(cx - R0 * 0.52) + ' ' + F(cy - fy * 0.55) + ' ' + F(cx + R0 * 0.02) + ' ' + F(cy - fy * 0.6) + ' ' + F(cx + R0 * 0.06) + ' ' + F(cy - fy * 0.15) + 'C' + F(cx + R0 * 0.1) + ' ' + F(cy + fy * 0.3) + ' ' + F(cx - R0 * 0.46) + ' ' + F(cy + fy * 0.35) + ' ' + F(cx - R0 * 0.5) + ' ' + F(cy - fy * 0.05) + 'Z', meat);
+          L('M' + F(cx - R0 * 0.4) + ' ' + F(cy - fy * 0.28) + 'l' + F(R0 * 0.3) + ' ' + F(fy * 0.3) + 'M' + F(cx - R0 * 0.42) + ' ' + F(cy + fy * 0.02) + 'l' + F(R0 * 0.3) + ' ' + F(fy * 0.3) + 'M' + F(cx - R0 * 0.26) + ' ' + F(cy - fy * 0.42) + 'l' + F(R0 * 0.24) + ' ' + F(fy * 0.24), mockyVisualMix(meat, '#000000', 0.35), Math.max(1, R0 * 0.03));
+          E(cx - R0 * 0.26, cy - fy * 0.28, R0 * 0.1, fy * 0.08, mockyVisualMix(meat, '#ffffff', 0.25));
+          E(cx + R0 * 0.3, cy - fy * 0.18, R0 * 0.24, fy * 0.36, mockyVisualMix(puree, '#000000', 0.08));
+          E(cx + R0 * 0.28, cy - fy * 0.26, R0 * 0.22, fy * 0.3, puree);
+          L('M' + F(cx + R0 * 0.18) + ' ' + F(cy - fy * 0.3) + 'q' + F(R0 * 0.1) + ' ' + F(-fy * 0.2) + ' ' + F(R0 * 0.2) + ' 0', mockyVisualMix(puree, '#000000', 0.15), 1);
+          var bn = '';
+          for (var bq = 0; bq < 6; bq++) bn += 'M' + F(cx - R0 * 0.08 + bq * R0 * 0.07) + ' ' + F(cy + fy * 0.42) + 'l' + F(R0 * 0.2) + ' ' + F(-fy * 0.32);
+          L(bn, bean, Math.max(1.5, R0 * 0.05));
+          [[0.1, 0.35], [0.2, 0.18], [0.36, 0.3]].forEach(function (q) { E(cx + R0 * q[0], cy + fy * q[1], R0 * 0.045, fy * 0.06, nat('#e8893b')); });
+          L('M' + F(cx - R0 * 0.55) + ' ' + F(cy + fy * 0.35) + 'q' + F(R0 * 0.2) + ' ' + F(fy * 0.2) + ' ' + F(R0 * 0.45) + ' ' + F(fy * 0.05), mockyVisualMix(meat, '#000000', 0.15), Math.max(1.2, R0 * 0.035));
+          steam = true;
+        } else if (kk === 2) {
+          // a slice of tart: its crust, its apples, a spoon of cream, a leaf of mint
+          var crust = nat('#d9a95f'), crustSh = mockyVisualMix(crust, '#000000', 0.2), apple = nat('#f2d48c'), tip = [cx - R0 * 0.48, cy + fy * 0.3], b1 = [cx + R0 * 0.34, cy - fy * 0.55], b2 = [cx + R0 * 0.52, cy + fy * 0.15], th = fy * 0.22;
+          P('M' + F(tip[0]) + ' ' + F(tip[1]) + 'L' + F(b2[0]) + ' ' + F(b2[1]) + 'V' + F(b2[1] + th) + 'L' + F(tip[0]) + ' ' + F(tip[1] + th) + 'Z', crustSh);
+          P('M' + F(tip[0]) + ' ' + F(tip[1]) + 'L' + F(b1[0]) + ' ' + F(b1[1]) + 'Q' + F(cx + R0 * 0.56) + ' ' + F(cy - fy * 0.3) + ' ' + F(b2[0]) + ' ' + F(b2[1]) + 'Z', apple);
+          L('M' + F(b1[0]) + ' ' + F(b1[1]) + 'Q' + F(cx + R0 * 0.56) + ' ' + F(cy - fy * 0.3) + ' ' + F(b2[0]) + ' ' + F(b2[1]), crust, Math.max(3, R0 * 0.1));
+          for (var ap = 0; ap < 4; ap++) { var tt = 0.3 + ap * 0.17, ax = tip[0] + (b1[0] - tip[0]) * tt, ay = tip[1] + (b1[1] - tip[1]) * tt, bx2 = tip[0] + (b2[0] - tip[0]) * tt, by2 = tip[1] + (b2[1] - tip[1]) * tt; L('M' + F(ax) + ' ' + F(ay) + 'Q' + F((ax + bx2) / 2 + R0 * 0.06) + ' ' + F((ay + by2) / 2) + ' ' + F(bx2) + ' ' + F(by2), mockyVisualMix(apple, '#000000', 0.18), Math.max(0.8, R0 * 0.02)); }
+          E(cx - R0 * 0.18, cy + fy * 0.5, R0 * 0.17, fy * 0.2, '#ffffff', { fillOpacity: 0.95, stroke: porcSh, strokeWidth: 0.6 });
+          L('M' + F(cx - R0 * 0.28) + ' ' + F(cy + fy * 0.5) + 'q' + F(R0 * 0.1) + ' ' + F(-fy * 0.16) + ' ' + F(R0 * 0.2) + ' 0', porcSh, 0.8);
+          pg([[(cx - R0 * 0.1) / w, (cy + fy * 0.42) / h], [(cx + R0 * 0.02) / w, (cy + fy * 0.3) / h], [(cx + R0 * 0.0) / w, (cy + fy * 0.46) / h]], nat('#5f9a58'));
+          C(cx - R0 * 0.08, cy + fy * 0.36, Math.max(1.2, R0 * 0.04), nat('#c9443c'));
+        } else if (kk === 3) {
+          // a salad: leaves, half tomatoes, cucumber
+          [[-0.35, -0.1, 0.22, 30, '#7fb062'], [0.1, -0.3, 0.24, -20, '#9cc471'], [0.32, 0.05, 0.22, 60, '#6c9e54'], [-0.1, 0.22, 0.24, -50, '#8fbd66'], [-0.05, -0.05, 0.18, 10, '#b3d488']].forEach(function (q, j) {
+            kids.push(e('ellipse', { key: 'sl' + j, cx: cx + R0 * q[0], cy: cy + fy * q[1], rx: R0 * q[2], ry: fy * q[2] * 1.1, fill: nat(q[4]), transform: 'rotate(' + q[3] + ' ' + F(cx + R0 * q[0]) + ' ' + F(cy + fy * q[1]) + ')' }));
+          });
+          [[-0.25, 0.05], [0.25, -0.2], [0.05, 0.3]].forEach(function (q) { var tx = cx + R0 * q[0], ty = cy + fy * q[1]; E(tx, ty, R0 * 0.1, fy * 0.13, nat('#d4513d')); E(tx, ty, R0 * 0.06, fy * 0.08, nat('#ec8a6a')); });
+          [[0.38, 0.3], [-0.4, -0.3]].forEach(function (q) { var tx = cx + R0 * q[0], ty = cy + fy * q[1]; E(tx, ty, R0 * 0.08, fy * 0.1, nat('#7aa860')); E(tx, ty, R0 * 0.06, fy * 0.075, nat('#d8ecc0')); });
+        } else if (kk === 4) {
+          // pasta: a nest of noodles, a red sauce, basil and cheese
+          var pasta = nat('#edc867'), nest = '';
+          for (var nq = 0; nq < 9; nq++) { var ang = nq * 0.7; nest += 'M' + F(cx + Math.cos(ang) * R0 * 0.42) + ' ' + F(cy + Math.sin(ang) * fy * 0.42) + 'Q' + F(cx + Math.cos(ang + 1.6) * R0 * 0.1) + ' ' + F(cy + Math.sin(ang + 1.6) * fy * 0.1) + ' ' + F(cx + Math.cos(ang + 3) * R0 * 0.42) + ' ' + F(cy + Math.sin(ang + 3) * fy * 0.42); }
+          E(cx, cy, R0 * 0.46, fy * 0.46, mockyVisualMix(pasta, '#000000', 0.08));
+          L(nest, pasta, Math.max(1.5, R0 * 0.05));
+          E(cx + R0 * 0.02, cy - fy * 0.08, R0 * 0.2, fy * 0.2, nat('#c9473a'));
+          E(cx - R0 * 0.03, cy - fy * 0.14, R0 * 0.08, fy * 0.07, nat('#e36f5c'));
+          [[0.08, -0.22, 30], [-0.12, -0.1, -40]].forEach(function (q, j) { kids.push(e('ellipse', { key: 'ba' + j, cx: cx + R0 * q[0], cy: cy + fy * q[1], rx: R0 * 0.07, ry: fy * 0.07, fill: nat('#4f8c46'), transform: 'rotate(' + q[2] + ' ' + F(cx + R0 * q[0]) + ' ' + F(cy + fy * q[1]) + ')' })); });
+          [[0.3, 0.2], [-0.3, 0.15], [0.2, -0.35], [-0.25, -0.3]].forEach(function (q) { C(cx + R0 * q[0], cy + fy * q[1], Math.max(0.8, R0 * 0.025), '#ffffff'); });
+          steam = true;
+        } else {
+          // fish: a fillet, a wedge of lemon, potatoes and dill
+          var fish = nat('#ef9f7e');
+          P('M' + F(cx - R0 * 0.5) + ' ' + F(cy) + 'C' + F(cx - R0 * 0.3) + ' ' + F(cy - fy * 0.6) + ' ' + F(cx + R0 * 0.3) + ' ' + F(cy - fy * 0.5) + ' ' + F(cx + R0 * 0.48) + ' ' + F(cy - fy * 0.1) + 'C' + F(cx + R0 * 0.3) + ' ' + F(cy + fy * 0.3) + ' ' + F(cx - R0 * 0.3) + ' ' + F(cy + fy * 0.35) + ' ' + F(cx - R0 * 0.5) + ' ' + F(cy) + 'Z', fish);
+          var fl = '';
+          for (var fq = 0; fq < 5; fq++) fl += 'M' + F(cx - R0 * 0.3 + fq * R0 * 0.15) + ' ' + F(cy - fy * 0.3) + 'q' + F(R0 * 0.06) + ' ' + F(fy * 0.25) + ' 0 ' + F(fy * 0.5);
+          L(fl, mockyVisualMix(fish, '#ffffff', 0.6), Math.max(0.8, R0 * 0.02));
+          P('M' + F(cx + R0 * 0.3) + ' ' + F(cy + fy * 0.5) + 'A' + F(R0 * 0.16) + ' ' + F(fy * 0.2) + ' 0 0 1 ' + F(cx + R0 * 0.6) + ' ' + F(cy + fy * 0.4) + 'Z', nat('#f0cf4a'));
+          [[-0.3, 0.45], [-0.12, 0.52]].forEach(function (q) { E(cx + R0 * q[0], cy + fy * q[1], R0 * 0.08, fy * 0.11, nat('#e9cf8c')); });
+          L('M' + F(cx - R0 * 0.05) + ' ' + F(cy - fy * 0.4) + 'l' + F(R0 * 0.12) + ' ' + F(-fy * 0.1) + 'M' + F(cx + R0 * 0.05) + ' ' + F(cy - fy * 0.35) + 'l' + F(R0 * 0.1) + ' ' + F(-fy * 0.15), nat('#5f8f4c'), 1);
+        }
+        if (steam) [-0.18, 0.02, 0.22].forEach(function (x) { L('M' + F(cx + R0 * x) + ' ' + F(h * 0.42) + 'q' + F(w * 0.025) + ' ' + F(-h * 0.07) + ' 0 ' + F(-h * 0.14) + 'q' + F(-w * 0.025) + ' ' + F(-h * 0.07) + ' 0 ' + F(-h * 0.14), mockyVisualMix(ground, ink, 0.16), Math.max(1, w * 0.007)); });
         return true;
       }
       if (m === 'badge') {
@@ -4478,21 +4585,75 @@ function Visual(props) {
         return true;
       }
       if (m === 'map-sheet') {
-        var mpPaper = mockyVisualMix(pl, nat('#e8d6b0'), 0.4), mpFold = mockyVisualMix(mpPaper, ink, 0.08), parks = nat('#b9ceb8'), water = nat('#adcdd2'), road = mockyVisualMix(mpPaper, ink, 0.18);
-        el(0.5, 0.985, 0.48, 0.015, shadowC);
-        for (var fp = 0; fp < 4; fp++) pg([[fp / 4, fp % 2 ? 0.02 : 0.06], [(fp + 1) / 4, fp % 2 ? 0.06 : 0.02], [(fp + 1) / 4, fp % 2 ? 0.98 : 0.94], [fp / 4, fp % 2 ? 0.94 : 0.98]], fp % 2 ? mpFold : mpPaper);
-        P('M' + F(0) + ' ' + F(h * 0.72) + 'C' + F(w * 0.3) + ' ' + F(h * 0.6) + ' ' + F(w * 0.5) + ' ' + F(h * 0.95) + ' ' + F(w) + ' ' + F(h * 0.8) + 'V' + F(h * 0.9) + 'C' + F(w * 0.5) + ' ' + F(h * 1.05) + ' ' + F(w * 0.3) + ' ' + F(h * 0.7) + ' ' + F(0) + ' ' + F(h * 0.82) + 'Z', water, { fillOpacity: 0.8 });
-        [[0.15, 0.25, 0.08, 0.1], [0.62, 0.18, 0.1, 0.08], [0.84, 0.5, 0.07, 0.12], [0.38, 0.55, 0.06, 0.07]].forEach(function (q, j) { el(q[0], q[1], q[2], q[3], parks, { transform: 'rotate(' + (j * 29) + ' ' + F(w * q[0]) + ' ' + F(h * q[1]) + ')' }); });
-        L('M0 ' + F(h * 0.4) + 'H' + F(w) + 'M' + F(w * 0.33) + ' 0V' + F(h) + 'M' + F(w * 0.7) + ' 0L' + F(w * 0.58) + ' ' + F(h), road, Math.max(1.5, h * 0.012));
-        var pts = nd.pts || [], rt = '';
-        pts.forEach(function (q, i) { rt += (i ? 'Q' + F(w * (pts[i - 1][0] + q[0]) / 2) + ' ' + F(h * Math.min(pts[i - 1][1], q[1]) - h * 0.12) + ' ' : 'M') + F(w * q[0]) + ' ' + F(h * q[1]); });
-        L(rt, accent, Math.max(2, h * 0.014)); kids[kids.length - 1] = e('path', { key: 'rt', d: rt, fill: 'none', stroke: accent, strokeWidth: Math.max(2, h * 0.014), strokeDasharray: '6 5', strokeLinecap: 'round' });
+        // A street map as a phone shows one, not a folded sheet: blocks of
+        // buildings between white streets, a yellow avenue, a park, a river,
+        // the route laid ALONG the streets in one stroke, a marker per stop in
+        // the item's colour, the zoom buttons, the north and the scale.
+        var land = mockyVisualMix(pl, nat('#ebe7de'), 0.75), blockC = mockyVisualMix(land, ink, 0.045), roofC = mockyVisualMix(land, ink, 0.1);
+        var parkC = nat('#c2dfb2'), treeC = mockyVisualMix(parkC, '#000000', 0.16), waterC = nat('#a7d0e4'), waterLt = mockyVisualMix(waterC, '#ffffff', 0.35);
+        var streetC = mockyVisualMix(pl, '#ffffff', 0.85), streetEdge = mockyVisualMix(land, ink, 0.13), aveC = nat('#f4d57c'), aveEdge = mockyVisualMix(aveC, '#000000', 0.18);
+        var routeC = nat('#4a82d4'), routeEdge = mockyVisualMix(routeC, '#000000', 0.32), uiC = mockyVisualMix(pl, '#ffffff', 0.9), uiInk = mockyVisualMix(ink, ground, 0.25);
+        var pts = nd.pts || [], np = pts.length, rad = Math.min(w, h) * 0.035;
+        var cols = Math.max(6, Math.round(w / Math.max(34, h * 0.24))), rows = 6, cw = w / cols, ch = h / rows, gap = Math.max(2, Math.min(cw, ch) * 0.13);
+        var sw = Math.max(2.5, gap * 1.5), aw = Math.max(4, gap * 2.4), rw = Math.max(3.5, gap * 1.7);
+        var snapY = function (y) { return Math.max(1, Math.min(rows - 1, Math.round(y * rows))) * ch; };
+        var snapX = function (x) { return Math.max(1, Math.min(cols - 1, Math.round(x * cols))) * cw; };
+        var mapAt = kids.length, mapId = id + '-' + key + '-map';
+        rr(0, 0, 1, 1, land);
+        for (var gx = 0; gx < cols; gx++) for (var gy = 0; gy < rows; gy++) {
+          var sd2 = (gx * 7 + gy * 13) % 5;
+          R(gx * cw + gap / 2, gy * ch + gap / 2, cw - gap, ch - gap, blockC, { rx: gap * 0.5 });
+          [[0.08, 0.12, 0.34, 0.36], [0.5, 0.1, 0.4, 0.3], [0.12, 0.58, 0.28, 0.3], [0.52, 0.54, 0.38, 0.34]].forEach(function (q, j) { if ((sd2 + j) % 4 !== 3) R(gx * cw + gap / 2 + (cw - gap) * q[0], gy * ch + gap / 2 + (ch - gap) * q[1], (cw - gap) * q[2], (ch - gap) * q[3], roofC, { rx: 1 }); });
+        }
+        // a park over two blocks, its trees and its path
+        var pkX = snapX(0.22), pkY = 0;
+        R(pkX + gap / 2, pkY + gap / 2, cw * 2 - gap, ch * 2 - gap, parkC, { rx: gap });
+        L('M' + F(pkX + gap) + ' ' + F(pkY + ch * 1.6) + 'Q' + F(pkX + cw) + ' ' + F(pkY + ch * 0.4) + ' ' + F(pkX + cw * 2 - gap) + ' ' + F(pkY + ch * 0.9), mockyVisualMix(parkC, '#ffffff', 0.5), Math.max(1, gap * 0.5));
+        [[0.3, 0.35], [0.75, 0.3], [0.5, 0.7], [1.3, 0.5], [1.6, 1.2], [1.2, 1.55], [0.4, 1.4]].forEach(function (q) { C(pkX + cw * q[0], pkY + ch * q[1], Math.min(cw, ch) * 0.13, treeC); });
+        // the streets: every gap between blocks, then the ones the route takes
+        var minor = '';
+        for (var vx = 1; vx < cols; vx++) minor += 'M' + F(vx * cw) + ' 0V' + F(h);
+        for (var hy = 1; hy < rows; hy++) minor += 'M0 ' + F(hy * ch) + 'H' + F(w);
+        L(minor, streetC, gap);
+        // the river, over the side streets, under the main ones
+        P('M0 ' + F(h * 0.8) + 'C' + F(w * 0.3) + ' ' + F(h * 0.7) + ' ' + F(w * 0.6) + ' ' + F(h * 0.94) + ' ' + F(w) + ' ' + F(h * 0.8) + 'V' + F(h * 0.92) + 'C' + F(w * 0.6) + ' ' + F(h * 1.06) + ' ' + F(w * 0.3) + ' ' + F(h * 0.82) + ' 0 ' + F(h * 0.92) + 'Z', waterC);
+        L('M' + F(w * 0.05) + ' ' + F(h * 0.84) + 'q' + F(w * 0.06) + ' ' + F(-h * 0.02) + ' ' + F(w * 0.12) + ' 0M' + F(w * 0.6) + ' ' + F(h * 0.93) + 'q' + F(w * 0.06) + ' ' + F(h * 0.01) + ' ' + F(w * 0.12) + ' ' + F(-h * 0.02), waterLt, 1);
+        var ys = pts.map(function (q) { return snapY(q[1]); }), mids = [], main = '';
+        for (var pi3 = 0; pi3 < np - 1; pi3++) mids.push(snapX((pts[pi3][0] + pts[pi3 + 1][0]) / 2));
+        ys.forEach(function (y) { main += 'M0 ' + F(y) + 'H' + F(w); });
+        mids.forEach(function (x) { main += 'M' + F(x) + ' 0V' + F(h); });
+        L(main, streetEdge, sw + 1.5); L(main, streetC, sw);
+        var ave = 'M0 ' + F(h * 0.12) + 'C' + F(w * 0.35) + ' ' + F(h * 0.02) + ' ' + F(w * 0.62) + ' ' + F(h * 0.4) + ' ' + F(w) + ' ' + F(h * 0.3);
+        L(ave, aveEdge, aw + 1.5); L(ave, aveC, aw);
+        // the route, along the streets
+        if (np > 1) {
+          var rt = 'M' + F(w * pts[0][0]) + ' ' + F(ys[0]);
+          for (var ri = 1; ri < np; ri++) rt += 'H' + F(mids[ri - 1]) + 'V' + F(ys[ri]) + 'H' + F(w * pts[ri][0]);
+          L(rt, routeEdge, rw + 2.5); L(rt, routeC, rw);
+        }
+        // a marker per stop
         pts.forEach(function (q, i) {
-          var px = w * q[0], py = h * q[1], pr = Math.min(w / Math.max(1, pts.length), h) * 0.06, col = tone(i);
-          kids.push(e('ellipse', { key: 'ps' + i, cx: px, cy: py, rx: pr * 0.7, ry: pr * 0.25, fill: shadowC }));
-          P('M' + F(px) + ' ' + F(py) + 'L' + F(px - pr * 0.9) + ' ' + F(py - pr * 1.5) + 'A' + F(pr) + ' ' + F(pr) + ' 0 1 1 ' + F(px + pr * 0.9) + ' ' + F(py - pr * 1.5) + 'Z', col);
-          C(px, py - pr * 1.85, pr * 0.42, pl);
+          var px = w * q[0], py = ys[i], pr = Math.max(5, Math.min(w / Math.max(1, np) * 0.09, h * 0.075)), col = tone(i);
+          kids.push(e('ellipse', { key: 'ps' + i, cx: px, cy: py, rx: pr * 0.6, ry: pr * 0.22, fill: '#000000', fillOpacity: 0.18 }));
+          P('M' + F(px) + ' ' + F(py) + 'C' + F(px - pr * 0.25) + ' ' + F(py - pr * 0.6) + ' ' + F(px - pr) + ' ' + F(py - pr * 1.05) + ' ' + F(px - pr) + ' ' + F(py - pr * 1.7) + 'A' + F(pr) + ' ' + F(pr) + ' 0 1 1 ' + F(px + pr) + ' ' + F(py - pr * 1.7) + 'C' + F(px + pr) + ' ' + F(py - pr * 1.05) + ' ' + F(px + pr * 0.25) + ' ' + F(py - pr * 0.6) + ' ' + F(px) + ' ' + F(py) + 'Z', col, { stroke: mockyVisualMix(col, '#000000', 0.3), strokeWidth: 1 });
+          C(px, py - pr * 1.7, pr * 0.4, '#ffffff');
         });
+        // the controls: zoom, north, scale
+        var zb = Math.max(10, Math.min(w * 0.045, h * 0.1)), zx = w - zb - h * 0.04, zy = h - zb * 2 - h * 0.06;
+        R(zx, zy, zb, zb * 2, uiC, { rx: zb * 0.2, stroke: streetEdge, strokeWidth: 1 });
+        L('M' + F(zx + zb * 0.3) + ' ' + F(zy + zb * 0.5) + 'h' + F(zb * 0.4) + 'M' + F(zx + zb * 0.5) + ' ' + F(zy + zb * 0.3) + 'v' + F(zb * 0.4) + 'M' + F(zx + zb * 0.3) + ' ' + F(zy + zb * 1.5) + 'h' + F(zb * 0.4), uiInk, Math.max(1, zb * 0.09));
+        L('M' + F(zx + zb * 0.15) + ' ' + F(zy + zb) + 'h' + F(zb * 0.7), streetEdge, 0.8);
+        var nx = w - zb / 2 - h * 0.04, ny = h * 0.05 + zb / 2;
+        C(nx, ny, zb * 0.5, uiC, { stroke: streetEdge, strokeWidth: 1 });
+        P('M' + F(nx) + ' ' + F(ny - zb * 0.36) + 'L' + F(nx + zb * 0.14) + ' ' + F(ny) + 'H' + F(nx - zb * 0.14) + 'Z', nat('#d4513d'));
+        P('M' + F(nx) + ' ' + F(ny + zb * 0.36) + 'L' + F(nx + zb * 0.14) + ' ' + F(ny) + 'H' + F(nx - zb * 0.14) + 'Z', mockyVisualMix(uiInk, ground, 0.3));
+        var scY = h * 0.95, scX = h * 0.05, scW = Math.min(w * 0.12, zb * 4);
+        L('M' + F(scX) + ' ' + F(scY - zb * 0.25) + 'V' + F(scY) + 'H' + F(scX + scW) + 'V' + F(scY - zb * 0.25), uiC, Math.max(3, zb * 0.22));
+        L('M' + F(scX) + ' ' + F(scY - zb * 0.25) + 'V' + F(scY) + 'H' + F(scX + scW) + 'V' + F(scY - zb * 0.25), uiInk, Math.max(1, zb * 0.08));
+        var mapPart = kids.splice(mapAt);
+        kids.push(e('defs', { key: 'mdefs' }, e('clipPath', { id: mapId }, e('rect', { x: 0, y: 0, width: w, height: h, rx: rad }))));
+        kids.push(e('g', { key: 'mbody', clipPath: 'url(#' + mapId + ')' }, mapPart));
+        R(0.5, 0.5, w - 1, h - 1, 'none', { rx: rad, stroke: streetEdge, strokeWidth: 1 });
         return true;
       }
       if (m === 'suitcase') {
@@ -4618,28 +4779,96 @@ function Visual(props) {
         return true;
       }
       if (m === 'track') {
-        var trk = mockyVisualMix(nat('#c9875a'), ground, 0.15), trkLt = mockyVisualMix(trk, '#ffffff', 0.85), at = nd.at || [], nl2 = at.length || 1, lh = h / nl2;
+        // The straight of an athletics track: the grain of the rubber, a grass
+        // verge and a white kerb each side, the lanes numbered at the start,
+        // the starting blocks, the relay's changeover zone marked across every
+        // lane, the chequered finish — and a runner per lane.
+        var trk = mockyVisualMix(nat('#c9875a'), ground, 0.15), trkLt = mockyVisualMix(trk, '#ffffff', 0.85), trkSh = mockyVisualMix(trk, '#000000', 0.1), at = nd.at || [], nl2 = at.length || 1, lh = h / nl2;
+        var grass = nat('#a7c995'), zoneC = nat('#f0cf5a'), vg = Math.min(h * 0.035, lh * 0.14);
         rr(0, 0, 1, 1, trk);
+        var grain = '', grain2 = '';
+        for (var gq = 0; gq < 140; gq++) { var gx2 = w * ((gq * 53 + 11) % 197) / 197, gy2 = h * ((gq * 31 + 7) % 113) / 113; if (gq % 2) grain += 'M' + F(gx2) + ' ' + F(gy2) + 'h0.01'; else grain2 += 'M' + F(gx2) + ' ' + F(gy2) + 'h0.01'; }
+        kids.push(e('path', { key: 'gr1', d: grain, stroke: trkLt, strokeOpacity: 0.35, strokeWidth: Math.max(1.4, h * 0.008), strokeLinecap: 'round', fill: 'none' }));
+        kids.push(e('path', { key: 'gr2', d: grain2, stroke: trkSh, strokeOpacity: 0.5, strokeWidth: Math.max(1.4, h * 0.008), strokeLinecap: 'round', fill: 'none' }));
+        R(0, 0, w, vg, grass); R(0, h - vg, w, vg, grass);
+        L('M0 ' + F(vg) + 'H' + F(w) + 'M0 ' + F(h - vg) + 'H' + F(w), trkLt, Math.max(2, h * 0.012));
         for (var la = 1; la < nl2; la++) L('M0 ' + F(lh * la) + 'H' + F(w), trkLt, Math.max(1.2, h * 0.006));
-        L('M' + F(w * 0.03) + ' 0V' + F(h), trkLt, Math.max(1.5, w * 0.006));
+        L('M' + F(w * 0.03) + ' ' + F(vg) + 'V' + F(h - vg), trkLt, Math.max(1.5, w * 0.006));
+        // the changeover zone: two lines across each lane and its triangles
+        [0.42, 0.6].forEach(function (zx2) {
+          L('M' + F(w * zx2) + ' ' + F(vg) + 'V' + F(h - vg), zoneC, Math.max(1.2, w * 0.004));
+          for (var zl = 0; zl < nl2; zl++) { var zy = lh * (zl + 0.5); P('M' + F(w * zx2) + ' ' + F(zy - lh * 0.12) + 'l' + F(lh * 0.16) + ' ' + F(lh * 0.12) + 'l' + F(-lh * 0.16) + ' ' + F(lh * 0.12) + 'Z', zoneC); }
+        });
+        // a lane number painted after the start, and the blocks on the line
+        var seg = { 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg' };
+        for (var ln2 = 0; ln2 < nl2; ln2++) {
+          var dg = seg[(ln2 % 8) + 1], dh = Math.min(lh * 0.36, w * 0.04), dw = dh * 0.55, dx0 = w * 0.07, dy0 = lh * (ln2 + 0.5) - dh / 2, sg = '';
+          var A = [dx0, dy0], B = [dx0 + dw, dy0], Cc = [dx0 + dw, dy0 + dh / 2], D = [dx0 + dw, dy0 + dh], E2 = [dx0, dy0 + dh], F2 = [dx0, dy0 + dh / 2];
+          var segs = { a: [A, B], b: [B, Cc], c: [Cc, D], d: [D, E2], e: [E2, F2], f: [F2, A], g: [F2, Cc] };
+          dg.split('').forEach(function (s2) { var q = segs[s2]; sg += 'M' + F(q[0][0]) + ' ' + F(q[0][1]) + 'L' + F(q[1][0]) + ' ' + F(q[1][1]); });
+          L(sg, trkLt, Math.max(1, dh * 0.16));
+          var by3 = lh * (ln2 + 0.5);
+          P('M' + F(w * 0.038) + ' ' + F(by3 - lh * 0.2) + 'l' + F(w * 0.014) + ' ' + F(lh * 0.06) + 'v' + F(lh * 0.1) + 'h' + F(-w * 0.014) + 'Z', mockyVisualMix(ink, ground, 0.35));
+          P('M' + F(w * 0.038) + ' ' + F(by3 + lh * 0.04) + 'l' + F(w * 0.014) + ' ' + F(lh * 0.06) + 'v' + F(lh * 0.1) + 'h' + F(-w * 0.014) + 'Z', mockyVisualMix(ink, ground, 0.35));
+        }
         var cs = Math.max(3, Math.min(lh / 4, w * 0.02));
-        for (var cy3 = 0; cy3 * cs < h; cy3++) for (var cx3 = 0; cx3 < 2; cx3++) R(w * 0.97 - cs * (2 - cx3), cy3 * cs, cs, cs, (cy3 + cx3) % 2 ? ink : pl);
+        for (var cy3 = 0; cy3 * cs < h; cy3++) for (var cx3 = 0; cx3 < 2; cx3++) R(w * 0.97 - cs * (2 - cx3), cy3 * cs, cs, Math.min(cs, h - cy3 * cs), (cy3 + cx3) % 2 ? ink : pl);
         at.forEach(function (f, i) {
-          var ry3 = lh * (i + 0.5), rx3 = w * (0.08 + 0.78 * Math.max(0, Math.min(1, f))), rr3 = Math.min(lh * 0.3, w * 0.04), col = tone(i);
+          var ry3 = lh * (i + 0.5), rx3 = w * (0.14 + 0.72 * Math.max(0, Math.min(1, f))), rr3 = Math.min(lh * 0.3, w * 0.04), col = tone(i);
           L('M' + F(rx3 - rr3 * 4) + ' ' + F(ry3 - rr3 * 0.4) + 'h' + F(rr3 * 2.4) + 'M' + F(rx3 - rr3 * 3.4) + ' ' + F(ry3 + rr3 * 0.4) + 'h' + F(rr3 * 2), mockyVisualMix(trk, '#ffffff', 0.6), Math.max(1.2, rr3 * 0.2));
           kids.push(e('ellipse', { key: 'rs' + i, cx: rx3, cy: ry3 + rr3 * 0.8, rx: rr3 * 0.9, ry: rr3 * 0.25, fill: mockyVisualMix(trk, '#000000', 0.25) }));
           C(rx3, ry3, rr3, col); C(rx3, ry3, rr3 * 0.55, pl);
         });
         return true;
       }
+      if (m === 'party') {
+        // The party itself, behind the balloons: bunting in two swags across
+        // the top, a pennant in each item's colour in turn, confetti falling.
+        var nPal = Math.max(1, nd.n || 3), y0 = h * 0.02, sag = h * 0.12, str = mockyVisualMix(ink, ground, 0.45);
+        var swag = function (t) { var s2 = t < 0.5 ? t * 2 : t * 2 - 1, x0 = t < 0.5 ? 0 : w / 2; return [x0 + s2 * w / 2, y0 + 4 * sag * s2 * (1 - s2)]; };
+        L('M0 ' + F(y0) + 'Q' + F(w / 4) + ' ' + F(y0 + sag * 2) + ' ' + F(w / 2) + ' ' + F(y0) + 'Q' + F(w * 3 / 4) + ' ' + F(y0 + sag * 2) + ' ' + F(w) + ' ' + F(y0), str, 1.2);
+        var flags = Math.max(10, Math.round(w / 34)), fw = w / flags * 0.36;
+        for (var fq = 0; fq < flags; fq++) {
+          var t0 = (fq + 0.5) / flags, p0 = swag(t0 - 0.36 / flags), p1 = swag(t0 + 0.36 / flags), pm = swag(t0), col = tone(fq % nPal);
+          P('M' + F(p0[0]) + ' ' + F(p0[1]) + 'L' + F(p1[0]) + ' ' + F(p1[1]) + 'L' + F(pm[0]) + ' ' + F(pm[1] + fw * 2.2) + 'Z', col);
+          P('M' + F(pm[0]) + ' ' + F(pm[1]) + 'L' + F(p1[0]) + ' ' + F(p1[1]) + 'L' + F(pm[0]) + ' ' + F(pm[1] + fw * 2.2) + 'Z', mockyVisualMix(col, '#000000', 0.18));
+        }
+        for (var cq = 0; cq < 46; cq++) {
+          var cx2 = w * ((cq * 61 + 17) % 101) / 101, cy2 = h * (0.24 + 0.72 * ((cq * 37 + 5) % 89) / 89), cs2 = Math.max(2, Math.min(w, h) * 0.012), colc = tone(cq % nPal);
+          if (cq % 3 === 0) C(cx2, cy2, cs2 * 0.55, colc, { fillOpacity: 0.75 });
+          else if (cq % 3 === 1) R(cx2, cy2, cs2 * 1.4, cs2 * 0.6, colc, { fillOpacity: 0.75, transform: 'rotate(' + ((cq * 47) % 180) + ' ' + F(cx2) + ' ' + F(cy2) + ')' });
+          else L('M' + F(cx2) + ' ' + F(cy2) + 'q' + F(cs2) + ' ' + F(-cs2) + ' ' + F(cs2 * 2) + ' 0t' + F(cs2 * 2) + ' 0', colc, Math.max(1, cs2 * 0.4));
+        }
+        return true;
+      }
       if (m === 'balloon') {
-        var bR = w * 0.46, bCy = w * 0.6;
-        L('M' + F(w * 0.5) + ' ' + F(bCy + bR * 1.2) + 'q' + F(w * 0.12) + ' ' + F((h - bCy - bR * 1.2) * 0.3) + ' 0 ' + F((h - bCy - bR * 1.2) * 0.55) + 'q' + F(-w * 0.12) + ' ' + F((h - bCy - bR * 1.2) * 0.25) + ' 0 ' + F((h - bCy - bR * 1.2) * 0.45), mockyVisualMix(ground, ink, 0.45), 1.1);
-        kids.push(e('ellipse', { key: 'bb', cx: w * 0.5, cy: bCy, rx: bR, ry: bR * 1.18, fill: c }));
-        kids.push(e('ellipse', { key: 'bs', cx: w * 0.58, cy: bCy + bR * 0.2, rx: bR * 0.78, ry: bR * 0.95, fill: sh, fillOpacity: 0.35 }));
-        kids.push(e('ellipse', { key: 'bl', cx: w * 0.36, cy: bCy - bR * 0.5, rx: bR * 0.16, ry: bR * 0.28, fill: '#ffffff', fillOpacity: 0.55, transform: 'rotate(-25 ' + F(w * 0.36) + ' ' + F(bCy - bR * 0.5) + ')' }));
-        C(w * 0.5, bCy, bR * 0.5, mockyVisualMix(c, '#ffffff', 0.7));
-        P('M' + F(w * 0.44) + ' ' + F(bCy + bR * 1.24) + 'L' + F(w * 0.56) + ' ' + F(bCy + bR * 1.24) + 'L' + F(w * 0.5) + ' ' + F(bCy + bR * 1.12) + 'Z', sh);
+        // A latex balloon — a pear, not an egg — with its shine and its knot,
+        // on a curled ribbon down to a present on the floor, the present's
+        // ribbon and bow in the balloon's colour.
+        var gW = w * 0.66, gH = Math.min(w * 0.5, h * 0.24), gX = (w - gW) / 2, gY = h - gH;
+        var bR = Math.min(w * 0.46, (h - w * 0.5) * 0.3), bTop = h * 0.01, bH = bR * 2.25, bcx = w * 0.5, tipY = bTop + bH;
+        var rib = mockyVisualMix(c, ink, 0.3), ry1 = tipY + bR * 0.12, rLen = Math.max(1, gY - gH * 0.1 - ry1), rp = 'M' + F(bcx) + ' ' + F(ry1) + 'C' + F(bcx + w * 0.2) + ' ' + F(ry1 + rLen * 0.3) + ' ' + F(bcx - w * 0.2) + ' ' + F(ry1 + rLen * 0.62) + ' ' + F(bcx) + ' ' + F(ry1 + rLen);
+        L(rp, rib, Math.max(1, w * 0.016));
+        var bp = 'M' + F(bcx) + ' ' + F(bTop) + 'C' + F(bcx + bR * 1.32) + ' ' + F(bTop) + ' ' + F(bcx + bR * 1.12) + ' ' + F(bTop + bH * 0.78) + ' ' + F(bcx) + ' ' + F(tipY) + 'C' + F(bcx - bR * 1.12) + ' ' + F(bTop + bH * 0.78) + ' ' + F(bcx - bR * 1.32) + ' ' + F(bTop) + ' ' + F(bcx) + ' ' + F(bTop) + 'Z';
+        P(bp, c);
+        P('M' + F(bcx + bR * 0.25) + ' ' + F(bTop + bH * 0.03) + 'C' + F(bcx + bR * 1.3) + ' ' + F(bTop + bH * 0.1) + ' ' + F(bcx + bR * 1.05) + ' ' + F(bTop + bH * 0.8) + ' ' + F(bcx) + ' ' + F(tipY) + 'C' + F(bcx + bR * 0.72) + ' ' + F(bTop + bH * 0.7) + ' ' + F(bcx + bR * 0.95) + ' ' + F(bTop + bH * 0.26) + ' ' + F(bcx + bR * 0.25) + ' ' + F(bTop + bH * 0.03) + 'Z', sh, { fillOpacity: 0.4 });
+        kids.push(e('ellipse', { key: 'bg', cx: bcx - bR * 0.08, cy: bTop + bH * 0.4, rx: bR * 0.66, ry: bR * 0.76, fill: lt, fillOpacity: 0.3 }));
+        kids.push(e('ellipse', { key: 'bl', cx: bcx - bR * 0.5, cy: bTop + bH * 0.2, rx: bR * 0.12, ry: bR * 0.3, fill: '#ffffff', fillOpacity: 0.7, transform: 'rotate(28 ' + F(bcx - bR * 0.5) + ' ' + F(bTop + bH * 0.2) + ')' }));
+        C(bcx - bR * 0.22, bTop + bH * 0.07, Math.max(1, bR * 0.06), '#ffffff', { fillOpacity: 0.65 });
+        C(bcx, bTop + bR * 0.945, bR * 0.5, mockyVisualMix(c, '#ffffff', 0.72));
+        P('M' + F(bcx - bR * 0.13) + ' ' + F(tipY + bR * 0.15) + 'Q' + F(bcx) + ' ' + F(tipY + bR * 0.08) + ' ' + F(bcx + bR * 0.13) + ' ' + F(tipY + bR * 0.15) + 'L' + F(bcx) + ' ' + F(tipY - bR * 0.03) + 'Z', sh);
+        // the present
+        var box = mockyVisualMix(pl, c, 0.12), boxSh = mockyVisualMix(box, '#000000', 0.12), lid = mockyVisualMix(box, '#ffffff', 0.3);
+        el(0.5, 0.995, 0.4, 0.02, shadowC);
+        R(gX, gY + gH * 0.3, gW, gH * 0.7, box);
+        R(gX + gW * 0.72, gY + gH * 0.3, gW * 0.28, gH * 0.7, boxSh);
+        [[0.18, 0.55], [0.3, 0.85], [0.82, 0.6], [0.88, 0.88], [0.15, 0.85]].forEach(function (q) { C(gX + gW * q[0], gY + gH * q[1], Math.max(0.8, gW * 0.035), lt); });
+        R(gX - gW * 0.05, gY + gH * 0.14, gW * 1.1, gH * 0.2, lid, { rx: 1 });
+        R(gX + gW * 0.43, gY + gH * 0.14, gW * 0.14, gH * 0.86, c);
+        R(gX - gW * 0.05, gY + gH * 0.2, gW * 1.1, gH * 0.08, c);
+        kids.push(e('ellipse', { key: 'bw1', cx: bcx - gW * 0.14, cy: gY + gH * 0.06, rx: gW * 0.15, ry: gH * 0.12, fill: 'none', stroke: c, strokeWidth: Math.max(1.5, gW * 0.07), transform: 'rotate(-20 ' + F(bcx - gW * 0.14) + ' ' + F(gY + gH * 0.06) + ')' }));
+        kids.push(e('ellipse', { key: 'bw2', cx: bcx + gW * 0.14, cy: gY + gH * 0.06, rx: gW * 0.15, ry: gH * 0.12, fill: 'none', stroke: c, strokeWidth: Math.max(1.5, gW * 0.07), transform: 'rotate(20 ' + F(bcx + gW * 0.14) + ' ' + F(gY + gH * 0.06) + ')' }));
+        C(bcx, gY + gH * 0.14, Math.max(1.5, gW * 0.07), sh);
         return true;
       }
       if (m === 'crayon') {
@@ -4669,41 +4898,188 @@ function Visual(props) {
         return true;
       }
       if (m === 'field') {
-        var soil = mockyVisualMix(wood, ground, 0.25), soilSh = mockyVisualMix(soil, '#000000', 0.18), sky = mockyVisualMix(nat('#c7dfe0'), ground, 0.4), nr3 = nd.rows || 3;
-        rr(0, 0, 1, 0.2, sky, { rx: h * 0.02 });
-        C(w * 0.82, h * 0.08, Math.min(w, h) * 0.06, nat('#e8c25a'));
-        P('M0 ' + F(h * 0.2) + 'Q' + F(w * 0.3) + ' ' + F(h * 0.12) + ' ' + F(w * 0.55) + ' ' + F(h * 0.18) + 'T' + F(w) + ' ' + F(h * 0.16) + 'V' + F(h * 0.2) + 'Z', nat('#b9ceb8'));
-        rr(0, 0.2, 1, 1, soil);
-        for (var fr2 = 0; fr2 < nr3; fr2++) {
-          var fy3 = 0.2 + 0.78 * (fr2 + 0.5) / nr3, rowH = 0.78 / nr3, col = tone(fr2), crop = mockyVisualMix(nat('#7fae8a'), col, 0.4), cropLt = mockyVisualMix(crop, '#ffffff', 0.3);
-          rr(0.02, fy3 + rowH * 0.18, 0.98, fy3 + rowH * 0.34, soilSh, { rx: h * 0.01 });
-          var per = 7;
-          for (var pq2 = 0; pq2 < per; pq2++) {
-            var px4 = w * (0.08 + 0.84 * pq2 / (per - 1)), py4 = h * fy3, pr4 = Math.min(w * 0.05, h * rowH * 0.32);
-            C(px4, py4, pr4, crop); C(px4 - pr4 * 0.3, py4 - pr4 * 0.3, pr4 * 0.4, cropLt);
-            C(px4 + pr4 * 0.4, py4 + pr4 * 0.1, pr4 * 0.28, col);
+        // A kitchen garden: sky, sun and hills, a picket fence, then a raised
+        // bed of planks per item from the back to the front, each growing its
+        // own crop in turn — lettuces, staked tomatoes, squash, strawberries,
+        // carrots, leeks — and a marker in the item's colour in its soil.
+        var nr3 = nd.rows || 3, top0 = 0.2, sky = mockyVisualMix(nat('#d3e8ec'), ground, 0.25), hillA = nat('#bcd4a8'), hillB = nat('#a9c897'), lawn = nat('#c5dcae'), lawnSh = mockyVisualMix(lawn, '#000000', 0.08);
+        var soil = nat('#86603f'), soilSh = mockyVisualMix(soil, '#000000', 0.28), soilLt = mockyVisualMix(soil, '#ffffff', 0.22), leafC = nat('#6c9f57'), leafLt = nat('#9cc77a'), leafSh = nat('#4d7c43');
+        var fence = mockyVisualMix(pl, '#ffffff', 0.5), fenceSh = mockyVisualMix(fence, ink, 0.18);
+        rr(0, 0, 1, 1, lawn, { rx: h * 0.02 });
+        rr(0, 0, 1, top0, sky, { rx: h * 0.02 }); rr(0, top0 * 0.5, 1, top0, sky);
+        C(w * 0.84, h * 0.07, Math.min(w, h) * 0.045, nat('#f1c85a'));
+        [[0.2, 0.06, 0.07], [0.27, 0.05, 0.05], [0.55, 0.09, 0.05]].forEach(function (q) { el(q[0], q[1], q[2], q[2] * w / h * 0.45, '#ffffff', { fillOpacity: 0.85 }); });
+        P('M0 ' + F(h * top0) + 'V' + F(h * 0.14) + 'Q' + F(w * 0.25) + ' ' + F(h * 0.08) + ' ' + F(w * 0.5) + ' ' + F(h * 0.15) + 'T' + F(w) + ' ' + F(h * 0.12) + 'V' + F(h * top0) + 'Z', hillA);
+        P('M0 ' + F(h * top0) + 'V' + F(h * 0.17) + 'Q' + F(w * 0.4) + ' ' + F(h * 0.13) + ' ' + F(w * 0.7) + ' ' + F(h * 0.18) + 'T' + F(w) + ' ' + F(h * 0.17) + 'V' + F(h * top0) + 'Z', hillB);
+        // the picket fence along the back
+        var pk = Math.max(8, Math.round(w / 12)), pkw = w / pk;
+        L('M0 ' + F(h * 0.175) + 'H' + F(w) + 'M0 ' + F(h * 0.205) + 'H' + F(w), fenceSh, Math.max(1, h * 0.008));
+        for (var pq = 0; pq < pk; pq++) { var px0 = pq * pkw + pkw * 0.2; P('M' + F(px0) + ' ' + F(h * 0.22) + 'V' + F(h * 0.16) + 'L' + F(px0 + pkw * 0.3) + ' ' + F(h * 0.145) + 'L' + F(px0 + pkw * 0.6) + ' ' + F(h * 0.16) + 'V' + F(h * 0.22) + 'Z', fence, { stroke: fenceSh, strokeWidth: 0.6 }); }
+        var band = (1 - top0 - 0.02) / nr3;
+        for (var bi = 0; bi < nr3; bi++) {
+          var b0 = top0 + band * bi, ix = 0.03 + 0.02 * (nr3 - 1 - bi), x0 = w * ix, x1 = w * (1 - ix), bH = h * band;
+          var sTop = h * b0 + bH * 0.44, sFront = h * b0 + bH * 0.64, pBot = h * b0 + bH * 0.94, crop = bi % 6, col = tone(bi);
+          kids.push(e('ellipse', { key: 'bs' + bi, cx: (x0 + x1) / 2, cy: pBot, rx: (x1 - x0) * 0.52, ry: bH * 0.06, fill: lawnSh }));
+          // soil, then the front plank with its posts and its grain
+          P('M' + F(x0 + w * 0.02) + ' ' + F(sTop) + 'H' + F(x1 - w * 0.02) + 'L' + F(x1) + ' ' + F(sFront) + 'H' + F(x0) + 'Z', soil);
+          var dots = '';
+          for (var dq = 0; dq < 16; dq++) dots += 'M' + F(x0 + (x1 - x0) * ((dq * 37 + 5) % 97) / 97) + ' ' + F(sTop + (sFront - sTop) * (0.2 + 0.6 * ((dq * 23) % 11) / 11)) + 'h0.01';
+          kids.push(e('path', { key: 'sd' + bi, d: dots, stroke: soilLt, strokeWidth: Math.max(1.2, bH * 0.025), strokeLinecap: 'round', fill: 'none' }));
+          R(x0, sFront, x1 - x0, pBot - sFront, wood);
+          R(x0, sFront, x1 - x0, (pBot - sFront) * 0.14, woodLt);
+          L('M' + F(x0) + ' ' + F((sFront + pBot) / 2) + 'H' + F(x1), woodSh, Math.max(0.8, bH * 0.012));
+          L('M' + F(x0 + (x1 - x0) * 0.2) + ' ' + F(sFront + (pBot - sFront) * 0.3) + 'q' + F((x1 - x0) * 0.08) + ' ' + F(-(pBot - sFront) * 0.08) + ' ' + F((x1 - x0) * 0.16) + ' 0M' + F(x0 + (x1 - x0) * 0.6) + ' ' + F(sFront + (pBot - sFront) * 0.78) + 'q' + F((x1 - x0) * 0.08) + ' ' + F(-(pBot - sFront) * 0.08) + ' ' + F((x1 - x0) * 0.16) + ' 0', woodSh, 0.7);
+          R(x0, sFront - bH * 0.04, w * 0.022, pBot - sFront + bH * 0.04, woodSh); R(x1 - w * 0.022, sFront - bH * 0.04, w * 0.022, pBot - sFront + bH * 0.04, woodSh);
+          // the crop, along the bed
+          var per = crop === 2 ? 3 : crop === 1 ? 4 : 6, gx0 = x0 + (x1 - x0) * 0.08, gx1 = x1 - (x1 - x0) * 0.18, base = (sTop + sFront) / 2, s = Math.min(bH * 0.55, (gx1 - gx0) / per * 0.75);
+          for (var cq = 0; cq < per; cq++) {
+            var gx = gx0 + (gx1 - gx0) * (per > 1 ? cq / (per - 1) : 0.5);
+            if (crop === 0) {
+              C(gx, base - s * 0.25, s * 0.42, leafSh);
+              [[-0.25, -0.3], [0.25, -0.3], [0, -0.45], [-0.3, -0.1], [0.3, -0.1]].forEach(function (q) { C(gx + s * q[0], base + s * q[1], s * 0.24, leafLt); });
+              C(gx, base - s * 0.32, s * 0.2, mockyVisualMix(leafLt, '#ffffff', 0.35));
+            } else if (crop === 1) {
+              L('M' + F(gx) + ' ' + F(base) + 'V' + F(base - s * 1.5), woodSh, Math.max(1, s * 0.06));
+              [[-0.22, -1.25, -30], [0.22, -1.0, 30], [-0.24, -0.7, -30], [0.22, -0.45, 30]].forEach(function (q, j) { kids.push(e('ellipse', { key: 'tl' + bi + '-' + cq + '-' + j, cx: gx + s * q[0], cy: base + s * q[1], rx: s * 0.22, ry: s * 0.1, fill: j % 2 ? leafC : leafSh, transform: 'rotate(' + q[2] + ' ' + F(gx + s * q[0]) + ' ' + F(base + s * q[1]) + ')' })); });
+              [[-0.12, -0.9], [0.15, -0.62], [-0.1, -0.35]].forEach(function (q) { var tx = gx + s * q[0], ty = base + s * q[1]; C(tx, ty, s * 0.15, nat('#d9533e')); C(tx - s * 0.05, ty - s * 0.05, s * 0.04, '#ffffff', { fillOpacity: 0.6 }); C(tx, ty - s * 0.13, s * 0.04, leafSh); });
+            } else if (crop === 2) {
+              [[-0.45, -0.35, 0.36], [0.4, -0.45, 0.4], [0, -0.7, 0.32]].forEach(function (q) { C(gx + s * q[0], base + s * q[1], s * q[2], q[2] > 0.35 ? leafC : leafSh); });
+              L('M' + F(gx - s * 0.45) + ' ' + F(base - s * 0.35) + 'l' + F(s * 0.2) + ' ' + F(-s * 0.15) + 'M' + F(gx + s * 0.4) + ' ' + F(base - s * 0.45) + 'l' + F(-s * 0.2) + ' ' + F(-s * 0.15), leafLt, 0.8);
+              var sq = nat('#e8933a');
+              kids.push(e('ellipse', { key: 'sq' + bi + '-' + cq, cx: gx + s * 0.1, cy: base - s * 0.1, rx: s * 0.42, ry: s * 0.3, fill: sq }));
+              L('M' + F(gx - s * 0.12) + ' ' + F(base - s * 0.36) + 'q' + F(-s * 0.08) + ' ' + F(s * 0.26) + ' 0 ' + F(s * 0.52) + 'M' + F(gx + s * 0.1) + ' ' + F(base - s * 0.4) + 'v' + F(s * 0.6) + 'M' + F(gx + s * 0.32) + ' ' + F(base - s * 0.36) + 'q' + F(s * 0.08) + ' ' + F(s * 0.26) + ' 0 ' + F(s * 0.52), mockyVisualMix(sq, '#000000', 0.2), Math.max(0.7, s * 0.03));
+              R(gx + s * 0.06, base - s * 0.48, s * 0.08, s * 0.1, leafSh);
+            } else if (crop === 3) {
+              [[-0.2, -0.3, -30], [0.2, -0.3, 30], [0, -0.45, 0]].forEach(function (q, j) { kids.push(e('ellipse', { key: 'sw' + bi + '-' + cq + '-' + j, cx: gx + s * q[0], cy: base + s * q[1], rx: s * 0.18, ry: s * 0.24, fill: j === 2 ? leafC : leafSh, transform: 'rotate(' + q[2] + ' ' + F(gx + s * q[0]) + ' ' + F(base + s * q[1]) + ')' })); });
+              [[-0.25, -0.05], [0.22, -0.02]].forEach(function (q) { var tx = gx + s * q[0], ty = base + s * q[1]; P('M' + F(tx - s * 0.11) + ' ' + F(ty - s * 0.08) + 'Q' + F(tx) + ' ' + F(ty - s * 0.16) + ' ' + F(tx + s * 0.11) + ' ' + F(ty - s * 0.08) + 'Q' + F(tx + s * 0.08) + ' ' + F(ty + s * 0.1) + ' ' + F(tx) + ' ' + F(ty + s * 0.16) + 'Q' + F(tx - s * 0.08) + ' ' + F(ty + s * 0.1) + ' ' + F(tx - s * 0.11) + ' ' + F(ty - s * 0.08) + 'Z', nat('#d8443f')); C(tx, ty, Math.max(0.6, s * 0.02), nat('#f3d36b')); });
+              if (cq % 2) { C(gx, base - s * 0.62, s * 0.08, '#ffffff'); C(gx, base - s * 0.62, s * 0.03, nat('#f1c85a')); }
+            } else if (crop === 4) {
+              var tops = '';
+              for (var fq = -2; fq <= 2; fq++) tops += 'M' + F(gx) + ' ' + F(base - s * 0.05) + 'Q' + F(gx + fq * s * 0.1) + ' ' + F(base - s * 0.5) + ' ' + F(gx + fq * s * 0.2) + ' ' + F(base - s * 0.85);
+              L(tops, leafC, Math.max(0.8, s * 0.05));
+              [-2, -1, 1, 2].forEach(function (fq2) { C(gx + fq2 * s * 0.2, base - s * 0.85, s * 0.07, leafLt); });
+              kids.push(e('ellipse', { key: 'ca' + bi + '-' + cq, cx: gx, cy: base, rx: s * 0.12, ry: s * 0.08, fill: nat('#e9853a') }));
+            } else {
+              L('M' + F(gx) + ' ' + F(base) + 'Q' + F(gx - s * 0.05) + ' ' + F(base - s * 0.6) + ' ' + F(gx - s * 0.32) + ' ' + F(base - s * 1.1) + 'M' + F(gx) + ' ' + F(base) + 'V' + F(base - s * 1.25) + 'M' + F(gx) + ' ' + F(base) + 'Q' + F(gx + s * 0.05) + ' ' + F(base - s * 0.6) + ' ' + F(gx + s * 0.32) + ' ' + F(base - s * 1.05), nat('#6f9f8d'), Math.max(1.2, s * 0.1));
+              R(gx - s * 0.07, base - s * 0.3, s * 0.14, s * 0.32, mockyVisualMix(pl, '#ffffff', 0.4), { rx: s * 0.05 });
+            }
           }
+          // the marker stuck in the soil, in the item's colour
+          var mx = x1 - (x1 - x0) * 0.07;
+          L('M' + F(mx) + ' ' + F(base + bH * 0.05) + 'V' + F(base - bH * 0.42), woodSh, Math.max(1, w * 0.006));
+          R(mx - w * 0.035, base - bH * 0.5, w * 0.07, bH * 0.2, col, { rx: 1.5 });
+          L('M' + F(mx - w * 0.022) + ' ' + F(base - bH * 0.4) + 'h' + F(w * 0.044), mockyVisualMix(col, '#ffffff', 0.7), Math.max(0.8, bH * 0.02));
         }
         return true;
       }
       if (m === 'conveyor') {
-        var nbx = nd.boxes || 3, mwf = nd.mw || 0.14, beltY = 0.7, beltC = mockyVisualMix(ink, ground, 0.3), slotF = (1 - mwf) / nbx, mm3 = mockyVisualMix(ink, ground, 0.4);
+        // A production line: a belt on its legs under a gantry, a tool per item
+        // hanging over the piece it works on — a saw first, a gripper last that
+        // packs, a sander, a sprayer, a scanner or a press between — and the
+        // piece changing on the way from a rough plank to a taped box.
+        var nbx = nd.boxes || 3, slotF = 1 / nbx, frame = mockyVisualMix(ink, ground, 0.38), frameLt = mockyVisualMix(frame, '#ffffff', 0.22), frameSh = mockyVisualMix(frame, '#000000', 0.2);
+        var beltTop = mockyVisualMix(ink, ground, 0.62), beltLine = mockyVisualMix(beltTop, '#000000', 0.15), hz = nat('#ecc75a'), carton = nat('#c9a06a'), cartonSh = mockyVisualMix(carton, '#000000', 0.18), cartonLt = mockyVisualMix(carton, '#ffffff', 0.22);
+        var gT = 0.04, gB = 0.1, bY0 = 0.66, bY1 = 0.71, bY2 = 0.8;
         el(0.5, 0.985, 0.5, 0.015, shadowC);
-        [0.1, 0.5, 0.86].forEach(function (x) { rr(x * (1 - mwf), beltY + 0.08, x * (1 - mwf) + 0.02, 0.98, metal); });
-        rr(0, beltY, 1 - mwf, beltY + 0.09, beltC, { rx: h * 0.045 });
-        for (var rq = 0; rq < 18; rq++) C(w * (1 - mwf) * (rq + 0.5) / 18, h * (beltY + 0.045), Math.min(h * 0.03, w * 0.01), metal);
-        for (var bq2 = 0; bq2 < nbx; bq2++) {
-          var col = tone(bq2), bxc = slotF * (bq2 + 0.5), bs2 = Math.min(slotF * 0.5, 0.42 * h / w), bt3 = beltY - bs2 * w / h;
-          rr(bxc - bs2 / 2, bt3, bxc + bs2 / 2, beltY, mockyVisualMix(wood, col, 0.35));
-          rr(bxc + bs2 * 0.2, bt3, bxc + bs2 / 2, beltY, mockyVisualMix(mockyVisualMix(wood, col, 0.35), '#000000', 0.18));
-          rr(bxc - bs2 * 0.08, bt3, bxc + bs2 * 0.08, beltY, mockyVisualMix(pl, wood, 0.3));
-          rr(bxc - bs2 * 0.34, bt3 + (beltY - bt3) * 0.5, bxc - bs2 * 0.12, bt3 + (beltY - bt3) * 0.75, col);
+        // the gantry and its posts
+        rr(0.004, gT, 0.022, 0.97, frame); rr(0.978, gT, 0.996, 0.97, frame);
+        rr(0, gT, 1, gB, frame, { rx: h * 0.01 }); rr(0, gT, 1, gT + 0.015, frameLt);
+        var bolts = ''; for (var bq = 0; bq < 24; bq++) bolts += 'M' + F(w * (bq + 0.5) / 24) + ' ' + F(h * (gB - 0.02)) + 'h0.01';
+        kids.push(e('path', { key: 'gb', d: bolts, stroke: frameLt, strokeWidth: Math.max(1.5, h * 0.012), strokeLinecap: 'round', fill: 'none' }));
+        // the legs, the belt and its frame with a hazard stripe, the rollers
+        [0.06, 0.35, 0.65, 0.94].forEach(function (x) { rr(x - 0.008, bY2, x + 0.008, 0.96, frame); rr(x - 0.02, 0.955, x + 0.02, 0.975, frameSh, { rx: 1 }); });
+        pg([[0.03, bY0], [0.97, bY0], [0.985, bY1], [0.015, bY1]], beltTop);
+        var cleats = ''; for (var cq = 0; cq < 40; cq++) { var tx = 0.03 + 0.94 * (cq + 0.5) / 40; cleats += 'M' + F(w * tx) + ' ' + F(h * bY0) + 'L' + F(w * (tx + (tx - 0.5) * 0.03)) + ' ' + F(h * bY1); }
+        L(cleats, beltLine, 0.7);
+        rr(0.015, bY1, 0.985, bY2, frame);
+        var stripes = 'M' + F(w * 0.015) + ' ' + F(h * (bY1 + 0.012));
+        var sw2 = Math.max(6, h * 0.04);
+        for (var sx = w * 0.02; sx < w * 0.98; sx += sw2 * 2) P('M' + F(sx) + ' ' + F(h * (bY1 + 0.042)) + 'l' + F(sw2 * 0.6) + ' ' + F(-h * 0.03) + 'h' + F(sw2) + 'l' + F(-sw2 * 0.6) + ' ' + F(h * 0.03) + 'Z', hz);
+        rr(0.015, bY1 + 0.012, 0.985, bY1 + 0.042, 'none', { stroke: hz, strokeWidth: 0.8 });
+        for (var rq = 0; rq < 16; rq++) { var rx0 = w * (0.04 + 0.92 * (rq + 0.5) / 16); C(rx0, h * (bY2 - 0.022), Math.min(h * 0.016, w * 0.008), frameLt); }
+        // each station: its tool, its piece
+        for (var si = 0; si < nbx; si++) {
+          var cx = w * slotF * (si + 0.5), col = tone(si), colSh = mockyVisualMix(col, '#000000', 0.25), colLt = mockyVisualMix(col, '#ffffff', 0.3), last = nbx > 1 && si === nbx - 1;
+          var pw = Math.min(w * slotF * 0.5, h * 0.4), ph = Math.min(h * 0.2, pw * 0.6), pBase = h * (bY0 + 0.025), pTop = pBase - ph, dd = pw * 0.14;
+          var kind = si === 0 ? 'saw' : last ? 'arm' : ['sand', 'spray', 'scan', 'press'][(si - 1) % 4];
+          // the carriage on the gantry and the rod
+          R(cx - pw * 0.22, h * (gB - 0.005), pw * 0.44, h * 0.035, frameLt, { rx: 2 });
+          var toolBot = pTop - h * 0.06, rodTop = h * (gB + 0.03);
+          // the piece
+          if (si === 0) {
+            [[0, 0], [pw * 0.05, -ph * 0.42]].forEach(function (o, j) {
+              var y1 = pBase + o[1], x1 = cx - pw * 0.55 + o[0];
+              P('M' + F(x1) + ' ' + F(y1 - ph * 0.38) + 'L' + F(x1 + dd) + ' ' + F(y1 - ph * 0.38 - dd * 0.5) + 'H' + F(x1 + pw * 1.1 + dd) + 'L' + F(x1 + pw * 1.1) + ' ' + F(y1 - ph * 0.38) + 'Z', woodLt);
+              R(x1, y1 - ph * 0.38, pw * 1.1, ph * 0.38, j ? wood : mockyVisualMix(wood, '#000000', 0.04));
+              L('M' + F(x1 + pw * 0.05) + ' ' + F(y1 - ph * 0.26) + 'q' + F(pw * 0.3) + ' ' + F(-ph * 0.06) + ' ' + F(pw * 0.6) + ' 0t' + F(pw * 0.4) + ' 0M' + F(x1 + pw * 0.1) + ' ' + F(y1 - ph * 0.12) + 'q' + F(pw * 0.3) + ' ' + F(ph * 0.05) + ' ' + F(pw * 0.7) + ' 0', woodSh, 0.7);
+              kids.push(e('ellipse', { key: 'kn' + j, cx: x1 + pw * 0.75, cy: y1 - ph * 0.2, rx: pw * 0.05, ry: ph * 0.06, fill: woodSh }));
+            });
+          } else if (last) {
+            R(cx - pw * 0.45, pTop, pw * 0.9, ph, carton);
+            P('M' + F(cx - pw * 0.45) + ' ' + F(pTop) + 'L' + F(cx - pw * 0.45 + dd) + ' ' + F(pTop - dd * 0.6) + 'H' + F(cx + pw * 0.45 + dd) + 'L' + F(cx + pw * 0.45) + ' ' + F(pTop) + 'Z', cartonLt);
+            P('M' + F(cx + pw * 0.45) + ' ' + F(pTop) + 'L' + F(cx + pw * 0.45 + dd) + ' ' + F(pTop - dd * 0.6) + 'V' + F(pBase - dd * 0.6) + 'L' + F(cx + pw * 0.45) + ' ' + F(pBase) + 'Z', cartonSh);
+            R(cx - pw * 0.06, pTop, pw * 0.12, ph * 0.5, mockyVisualMix(carton, '#ffffff', 0.45));
+            P('M' + F(cx - pw * 0.06) + ' ' + F(pTop) + 'L' + F(cx - pw * 0.06 + dd) + ' ' + F(pTop - dd * 0.6) + 'h' + F(pw * 0.12) + 'L' + F(cx + pw * 0.06) + ' ' + F(pTop) + 'Z', mockyVisualMix(carton, '#ffffff', 0.55));
+            R(cx - pw * 0.36, pTop + ph * 0.55, pw * 0.3, ph * 0.3, pl, { rx: 1 }); R(cx - pw * 0.36, pTop + ph * 0.55, pw * 0.3, ph * 0.08, col);
+            L('M' + F(cx + pw * 0.2) + ' ' + F(pTop + ph * 0.85) + 'v' + F(-ph * 0.25) + 'm' + F(-pw * 0.05) + ' ' + F(ph * 0.07) + 'l' + F(pw * 0.05) + ' ' + F(-ph * 0.07) + 'l' + F(pw * 0.05) + ' ' + F(ph * 0.07), cartonSh, 1);
+          } else {
+            var tint = mockyVisualMix(wood, col, Math.min(0.85, 0.2 + 0.7 * si / Math.max(1, nbx - 1))), tintLt = mockyVisualMix(tint, '#ffffff', 0.3), tintSh = mockyVisualMix(tint, '#000000', 0.2);
+            R(cx - pw * 0.45, pTop + ph * 0.2, pw * 0.9, ph * 0.8, tint, { rx: 1 });
+            P('M' + F(cx - pw * 0.45) + ' ' + F(pTop + ph * 0.2) + 'L' + F(cx - pw * 0.45 + dd) + ' ' + F(pTop + ph * 0.2 - dd * 0.6) + 'H' + F(cx + pw * 0.45 + dd) + 'L' + F(cx + pw * 0.45) + ' ' + F(pTop + ph * 0.2) + 'Z', tintLt);
+            P('M' + F(cx + pw * 0.45) + ' ' + F(pTop + ph * 0.2) + 'L' + F(cx + pw * 0.45 + dd) + ' ' + F(pTop + ph * 0.2 - dd * 0.6) + 'V' + F(pBase - dd * 0.6) + 'L' + F(cx + pw * 0.45) + ' ' + F(pBase) + 'Z', tintSh);
+            R(cx - pw * 0.38, pTop + ph * 0.36, pw * 0.36, ph * 0.52, 'none', { stroke: tintSh, strokeWidth: 0.8, rx: 1 });
+            R(cx + pw * 0.02, pTop + ph * 0.36, pw * 0.36, ph * 0.52, 'none', { stroke: tintSh, strokeWidth: 0.8, rx: 1 });
+            C(cx - pw * 0.06, pTop + ph * 0.62, Math.max(1, pw * 0.02), tintSh); C(cx + pw * 0.06, pTop + ph * 0.62, Math.max(1, pw * 0.02), tintSh);
+            if (si / Math.max(1, nbx - 1) > 0.4) L('M' + F(cx - pw * 0.4) + ' ' + F(pTop + ph * 0.3) + 'l' + F(pw * 0.2) + ' ' + F(ph * 0.4), '#ffffff', Math.max(1, pw * 0.03));
+          }
+          // the tool
+          if (kind === 'saw') {
+            var sr = Math.min(pw * 0.32, (toolBot - rodTop) * 0.45), sy = toolBot - sr * 0.3, teeth = 'M';
+            L('M' + F(cx) + ' ' + F(rodTop) + 'V' + F(sy - sr), metal, Math.max(2, pw * 0.05));
+            for (var tq = 0; tq < 32; tq++) { var an = Math.PI * 2 * tq / 32, rr2 = tq % 2 ? sr : sr * 0.86; teeth += (tq ? 'L' : '') + F(cx + Math.cos(an) * rr2) + ' ' + F(sy + Math.sin(an) * rr2); }
+            P(teeth + 'Z', mockyVisualMix(metal, '#ffffff', 0.35), { stroke: mockyVisualMix(metal, '#000000', 0.2), strokeWidth: 0.6 });
+            C(cx, sy, sr * 0.6, mockyVisualMix(metal, '#ffffff', 0.55));
+            C(cx, sy, sr * 0.16, frame);
+            P('M' + F(cx - sr * 1.15) + ' ' + F(sy) + 'A' + F(sr * 1.15) + ' ' + F(sr * 1.15) + ' 0 0 1 ' + F(cx + sr * 1.15) + ' ' + F(sy) + 'H' + F(cx + sr * 0.8) + 'A' + F(sr * 0.8) + ' ' + F(sr * 0.8) + ' 0 0 0 ' + F(cx - sr * 0.8) + ' ' + F(sy) + 'Z', col);
+            [[1.3, 0.6], [1.5, 0.9], [1.1, 1.0], [-1.3, 0.8]].forEach(function (q) { C(cx + sr * q[0], sy + sr * q[1], Math.max(0.8, sr * 0.06), woodLt); });
+          } else if (kind === 'sand') {
+            var mH = (toolBot - rodTop) * 0.5;
+            L('M' + F(cx) + ' ' + F(rodTop) + 'V' + F(toolBot - mH), metal, Math.max(2, pw * 0.05));
+            R(cx - pw * 0.2, toolBot - mH, pw * 0.4, mH * 0.7, col, { rx: pw * 0.05 }); R(cx + pw * 0.08, toolBot - mH, pw * 0.12, mH * 0.7, colSh, { rx: pw * 0.04 });
+            L('M' + F(cx - pw * 0.12) + ' ' + F(toolBot - mH * 0.8) + 'h' + F(pw * 0.16) + 'M' + F(cx - pw * 0.12) + ' ' + F(toolBot - mH * 0.62) + 'h' + F(pw * 0.16), colLt, 1);
+            R(cx - pw * 0.03, toolBot - mH * 0.3, pw * 0.06, mH * 0.22, metal);
+            kids.push(e('ellipse', { key: 'sd' + si, cx: cx, cy: toolBot, rx: pw * 0.36, ry: pw * 0.08, fill: mockyVisualMix(metal, '#ffffff', 0.3), stroke: frameSh, strokeWidth: 0.8 }));
+            L('M' + F(cx - pw * 0.5) + ' ' + F(toolBot + h * 0.02) + 'q' + F(-pw * 0.06) + ' ' + F(-h * 0.02) + ' ' + F(-pw * 0.1) + ' 0M' + F(cx + pw * 0.5) + ' ' + F(toolBot + h * 0.02) + 'q' + F(pw * 0.06) + ' ' + F(-h * 0.02) + ' ' + F(pw * 0.1) + ' 0', woodLt, 1);
+          } else if (kind === 'spray') {
+            var bodyH = (toolBot - rodTop) * 0.55;
+            L('M' + F(cx) + ' ' + F(rodTop) + 'V' + F(toolBot - bodyH), metal, Math.max(2, pw * 0.05));
+            R(cx - pw * 0.14, toolBot - bodyH, pw * 0.28, bodyH * 0.75, col, { rx: pw * 0.14 });
+            R(cx + pw * 0.04, toolBot - bodyH, pw * 0.1, bodyH * 0.75, colSh, { rx: pw * 0.05 });
+            P('M' + F(cx - pw * 0.06) + ' ' + F(toolBot - bodyH * 0.25) + 'H' + F(cx + pw * 0.06) + 'L' + F(cx + pw * 0.03) + ' ' + F(toolBot) + 'H' + F(cx - pw * 0.03) + 'Z', metal);
+            P('M' + F(cx) + ' ' + F(toolBot) + 'L' + F(cx + pw * 0.45) + ' ' + F(pTop + ph * 0.18) + 'H' + F(cx - pw * 0.45) + 'Z', col, { fillOpacity: 0.2 });
+            [[-0.2, 0.4], [0.15, 0.5], [0, 0.7], [-0.3, 0.8], [0.3, 0.75], [0.08, 0.3]].forEach(function (q) { C(cx + pw * q[0], toolBot + (pTop + ph * 0.18 - toolBot) * q[1], Math.max(0.8, pw * 0.02), col); });
+          } else if (kind === 'scan') {
+            var aT = toolBot - (toolBot - rodTop) * 0.35;
+            L('M' + F(cx) + ' ' + F(rodTop) + 'V' + F(aT), metal, Math.max(2, pw * 0.05));
+            P('M' + F(cx - pw * 0.6) + ' ' + F(pBase) + 'V' + F(aT) + 'H' + F(cx + pw * 0.6) + 'V' + F(pBase) + 'H' + F(cx + pw * 0.5) + 'V' + F(aT + h * 0.04) + 'H' + F(cx - pw * 0.5) + 'V' + F(pBase) + 'Z', col);
+            R(cx - pw * 0.2, aT + h * 0.04, pw * 0.4, h * 0.02, colSh);
+            P('M' + F(cx - pw * 0.15) + ' ' + F(aT + h * 0.06) + 'H' + F(cx + pw * 0.15) + 'L' + F(cx + pw * 0.48) + ' ' + F(pTop + ph * 0.2) + 'H' + F(cx - pw * 0.48) + 'Z', accent, { fillOpacity: 0.18 });
+            L('M' + F(cx - pw * 0.45) + ' ' + F(pTop + ph * 0.5) + 'H' + F(cx + pw * 0.45), accent, Math.max(1, h * 0.008));
+          } else if (kind === 'press') {
+            var cylH = (toolBot - rodTop) * 0.5;
+            R(cx - pw * 0.18, rodTop, pw * 0.36, cylH, col, { rx: pw * 0.04 }); R(cx + pw * 0.06, rodTop, pw * 0.12, cylH, colSh);
+            R(cx - pw * 0.04, rodTop + cylH, pw * 0.08, toolBot - rodTop - cylH - h * 0.03, mockyVisualMix(metal, '#ffffff', 0.4));
+            R(cx - pw * 0.42, toolBot - h * 0.03, pw * 0.84, h * 0.035, frame, { rx: 2 });
+          } else {
+            // the gripper that packs: a jointed arm, its fingers round the box
+            var j1 = [cx - pw * 0.4, rodTop + (toolBot - rodTop) * 0.45], j2 = [cx, toolBot - h * 0.02], aw2 = Math.max(3, pw * 0.11);
+            C(cx, rodTop, aw2 * 0.9, colSh);
+            L('M' + F(cx) + ' ' + F(rodTop) + 'L' + F(j1[0]) + ' ' + F(j1[1]) + 'L' + F(j2[0]) + ' ' + F(j2[1]), colSh, aw2 + 2);
+            L('M' + F(cx) + ' ' + F(rodTop) + 'L' + F(j1[0]) + ' ' + F(j1[1]) + 'L' + F(j2[0]) + ' ' + F(j2[1]), col, aw2);
+            C(j1[0], j1[1], aw2 * 0.75, colSh); C(j1[0], j1[1], aw2 * 0.35, colLt); C(j2[0], j2[1], aw2 * 0.6, colSh);
+            L('M' + F(cx - pw * 0.3) + ' ' + F(pTop - dd * 0.6 + h * 0.015) + 'V' + F(j2[1]) + 'H' + F(cx + pw * 0.3) + 'V' + F(pTop - dd * 0.6 + h * 0.015), frame, Math.max(1.5, pw * 0.04));
+          }
         }
-        rr(1 - mwf, 0.2, 1, 0.98, mm3, { rx: h * 0.02 });
-        rr(1 - mwf, 0.2, 1, 0.28, mockyVisualMix(mm3, '#000000', 0.25));
-        rr(1 - mwf + 0.01, 0.5, 1 - 0.01, 0.8, mockyVisualMix(mm3, '#000000', 0.35));
-        C(w * (1 - mwf / 2), h * 0.38, Math.min(w * mwf * 0.2, h * 0.05), accent);
-        L('M' + F(w * (1 - mwf / 2)) + ' ' + F(h * 0.2) + 'V' + F(h * 0.04) + 'H' + F(w * (1 - mwf * 1.2)) + 'V' + F(h * 0.14), metal, Math.max(2, h * 0.025));
         return true;
       }
       if (m === 'factory-hall') {
@@ -4800,21 +5176,96 @@ function Visual(props) {
         return true;
       }
       if (m === 'bridge') {
-        var npl = nd.pillars || 3, stone = mockyVisualMix(nat('#e8d6b0'), ink, 0.12), stoneSh = mockyVisualMix(stone, '#000000', 0.2), water2 = nat('#adcdd2'), deckY = 0.24;
-        rr(0, 0.72, 1, 1, water2);
-        var wv = ''; for (var wq = 0; wq < 3; wq++) { wv += 'M0 ' + F(h * (0.8 + wq * 0.06)); for (var wx2 = 0; wx2 < 12; wx2++) wv += 'q' + F(w / 24) + ' ' + F(-h * 0.015) + ' ' + F(w / 12) + ' 0'; }
-        L(wv, mockyVisualMix(water2, '#ffffff', 0.5), 1);
-        for (var pi2 = 0; pi2 < npl; pi2++) {
-          var pc = (pi2 + 0.5) / npl, pw = Math.min(0.06, 0.3 / npl), col = tone(pi2);
-          if (pi2 < npl - 1) { var nx = (pi2 + 1.5) / npl; P('M' + F(w * (pc + pw / 2)) + ' ' + F(h * 0.62) + 'Q' + F(w * (pc + nx) / 2) + ' ' + F(h * 0.32) + ' ' + F(w * (nx - pw / 2)) + ' ' + F(h * 0.62) + 'V' + F(h * deckY) + 'H' + F(w * (pc + pw / 2)) + 'Z', stone); }
-          rr(pc - pw / 2, deckY, pc + pw / 2, 0.92, stone); rr(pc + pw * 0.15, deckY, pc + pw / 2, 0.92, stoneSh);
-          rr(pc - pw * 0.7, 0.62, pc + pw * 0.7, 0.68, col);
-          C(w * pc, h * 0.45, Math.min(w * pw * 0.35, h * 0.05), col);
+        // A stone bridge in its landscape: sky, hills and the trees of the far
+        // bank seen through the arches, the river and the bridge's reflection
+        // in it, arches of dressed stones with their keystones, and a pier per
+        // item — its cutwater in the current, a medallion in its colour, a
+        // lamp above it on the balustrade. The bridge runs on past both edges.
+        var npl = nd.pillars || 3, sp = 1 / npl, rad = Math.min(w, h) * 0.035;
+        var sky = mockyVisualMix(nat('#d4e9ee'), ground, 0.2), skyLo = mockyVisualMix(sky, '#ffffff', 0.35), hillA = nat('#c1d7b0'), hillB = nat('#a8c79a'), treeC = nat('#87ad78'), treeSh = mockyVisualMix(treeC, '#000000', 0.18);
+        var stone = mockyVisualMix(nat('#e2cda3'), ink, 0.06), stoneSh = mockyVisualMix(stone, '#000000', 0.2), stoneLt = mockyVisualMix(stone, '#ffffff', 0.32), jointC = mockyVisualMix(stone, '#000000', 0.13);
+        var waterC = nat('#9cc7d3'), waterLt = mockyVisualMix(waterC, '#ffffff', 0.5), waterSh = mockyVisualMix(waterC, '#000000', 0.1);
+        var parY = h * 0.17, deckY = h * 0.27, springY = h * 0.56, waterY = h * 0.76, pw = w * Math.min(0.07, 0.34 * sp), arx = (w * sp - pw) / 2, ary = h * 0.22, vt = Math.min(w * 0.025, h * 0.05);
+        var clipId = id + '-' + key + '-brg', at0 = kids.length;
+        // the landscape behind
+        R(0, 0, w, waterY, sky); R(0, waterY * 0.55, w, waterY * 0.45, skyLo, { fillOpacity: 0.6 });
+        [[0.18, 0.1, 0.06], [0.24, 0.085, 0.045], [0.7, 0.07, 0.05]].forEach(function (q) { kids.push(e('ellipse', { key: 'cl' + kids.length, cx: w * q[0], cy: h * q[1], rx: w * q[2], ry: w * q[2] * 0.35, fill: '#ffffff', fillOpacity: 0.85 })); });
+        P('M0 ' + F(waterY) + 'V' + F(h * 0.5) + 'Q' + F(w * 0.2) + ' ' + F(h * 0.38) + ' ' + F(w * 0.42) + ' ' + F(h * 0.5) + 'T' + F(w * 0.8) + ' ' + F(h * 0.44) + 'T' + F(w) + ' ' + F(h * 0.48) + 'V' + F(waterY) + 'Z', hillA);
+        P('M0 ' + F(waterY) + 'V' + F(h * 0.62) + 'Q' + F(w * 0.3) + ' ' + F(h * 0.55) + ' ' + F(w * 0.55) + ' ' + F(h * 0.63) + 'T' + F(w) + ' ' + F(h * 0.6) + 'V' + F(waterY) + 'Z', hillB);
+        for (var tq = 0; tq < Math.round(w / 14); tq++) { var tx = w * ((tq * 37 + 9) % 101) / 101, tr = h * (0.03 + 0.015 * (tq % 3)), ty = waterY - h * 0.03 - tr * 0.6; R(tx - 1, ty, 2, waterY - ty, treeSh); C(tx, ty, tr, tq % 2 ? treeC : treeSh); }
+        // the river
+        R(0, waterY, w, h - waterY, waterC);
+        // the bridge, as one shape with its arches cut out
+        var body = 'M0 ' + F(deckY) + 'H' + F(w) + 'V' + F(waterY) + 'H0Z';
+        var archAt = function (j) { return w * sp * j; };
+        for (var aj = 0; aj <= npl; aj++) {
+          var ax = archAt(aj), a0 = ax - arx, a1 = ax + arx;
+          if (aj === 0) body += 'M0 ' + F(waterY) + 'V' + F(springY - ary) + 'A' + F(arx) + ' ' + F(ary) + ' 0 0 1 ' + F(a1) + ' ' + F(springY) + 'V' + F(waterY) + 'Z';
+          else if (aj === npl) body += 'M' + F(w) + ' ' + F(waterY) + 'V' + F(springY - ary) + 'A' + F(arx) + ' ' + F(ary) + ' 0 0 0 ' + F(a0) + ' ' + F(springY) + 'V' + F(waterY) + 'Z';
+          else body += 'M' + F(a0) + ' ' + F(waterY) + 'V' + F(springY) + 'A' + F(arx) + ' ' + F(ary) + ' 0 0 1 ' + F(a1) + ' ' + F(springY) + 'V' + F(waterY) + 'Z';
         }
-        rr(0, deckY - 0.08, 1, deckY, mockyVisualMix(stone, ink, 0.2));
-        rr(0, deckY - 0.1, 1, deckY - 0.08, accent);
-        var rails = ''; for (var rq3 = 0; rq3 < 30; rq3++) rails += 'M' + F(w * (rq3 + 0.5) / 30) + ' ' + F(h * (deckY - 0.1)) + 'v' + F(-h * 0.08);
-        L(rails + 'M0 ' + F(h * (deckY - 0.18)) + 'H' + F(w), mockyVisualMix(ink, ground, 0.35), Math.max(1, h * 0.008));
+        // its reflection, then the bridge itself
+        kids.push(e('g', { key: 'refl', transform: 'matrix(1 0 0 -1 0 ' + F(waterY * 2) + ')', opacity: 0.28 }, e('path', { d: body, fill: stoneSh, fillRule: 'evenodd' })));
+        var rip = '';
+        for (var rq = 0; rq < 7; rq++) { var ry0 = waterY + (h - waterY) * (0.12 + 0.13 * rq), rx0 = w * ((rq * 29) % 17) / 17 * 0.5; rip += 'M' + F(rx0) + ' ' + F(ry0) + 'h' + F(w * 0.18) + 'M' + F(rx0 + w * 0.45) + ' ' + F(ry0 + h * 0.01) + 'h' + F(w * 0.12); }
+        L(rip, waterLt, Math.max(1, h * 0.008));
+        P(body, stone, { fillRule: 'evenodd' });
+        // dressed stone: courses and staggered joints, kept inside the masonry
+        var bClip = clipId + '-m', courses = '', ch2 = Math.max(6, h * 0.045);
+        for (var cy4 = deckY + ch2, row = 0; cy4 < waterY; cy4 += ch2, row++) {
+          courses += 'M0 ' + F(cy4) + 'H' + F(w);
+          for (var jx = (row % 2 ? 0.5 : 0) * ch2 * 2; jx < w; jx += ch2 * 2) courses += 'M' + F(jx) + ' ' + F(cy4) + 'v' + F(-ch2);
+        }
+        kids.push(e('defs', { key: 'bdefs' }, e('clipPath', { id: bClip }, e('path', { d: body, clipRule: 'evenodd' }))));
+        kids.push(e('g', { key: 'bjoints', clipPath: 'url(#' + bClip + ')' }, e('path', { d: courses, fill: 'none', stroke: jointC, strokeWidth: 0.7 })));
+        // the arches: the shadow under each, its ring of voussoirs, its keystone
+        for (var vj = 0; vj <= npl; vj++) {
+          var vx = archAt(vj), ring = '', soffit = '';
+          var arcPt = function (a, k2) { return [vx + Math.cos(a) * (arx + k2), springY - Math.sin(a) * (ary + k2)]; };
+          for (var va = 0; va <= 12; va++) {
+            var an = Math.PI * va / 12, p0 = arcPt(an, 0), p1 = arcPt(an, vt);
+            if (p0[0] < 0 || p0[0] > w) continue;
+            ring += 'M' + F(p0[0]) + ' ' + F(p0[1]) + 'L' + F(p1[0]) + ' ' + F(p1[1]);
+          }
+          var o0 = arcPt(Math.PI, vt), o1 = arcPt(0, vt);
+          ring += 'M' + F(o0[0]) + ' ' + F(o0[1]) + 'A' + F(arx + vt) + ' ' + F(ary + vt) + ' 0 0 1 ' + F(o1[0]) + ' ' + F(o1[1]);
+          soffit = 'M' + F(vx - arx) + ' ' + F(springY) + 'A' + F(arx) + ' ' + F(ary) + ' 0 0 1 ' + F(vx + arx) + ' ' + F(springY);
+          L(soffit, stoneSh, Math.max(2, vt * 0.5));
+          L(ring, stoneSh, 0.8);
+          var kTop = springY - ary - vt * 1.25, kBot = springY - ary + 1;
+          if (vx > 0 && vx < w) P('M' + F(vx - vt * 0.55) + ' ' + F(kTop) + 'H' + F(vx + vt * 0.55) + 'L' + F(vx + vt * 0.38) + ' ' + F(kBot) + 'H' + F(vx - vt * 0.38) + 'Z', stoneLt, { stroke: stoneSh, strokeWidth: 0.8 });
+        }
+        // the piers: a cutwater in the current, a medallion, a lamp
+        for (var pi2 = 0; pi2 < npl; pi2++) {
+          var pc = w * sp * (pi2 + 0.5), col = tone(pi2), cwT = springY + h * 0.05;
+          R(pc - pw * 0.34, cwT, pw * 0.68, waterY - cwT + 1, stoneLt);
+          R(pc, cwT, pw * 0.34, waterY - cwT + 1, stoneSh);
+          P('M' + F(pc - pw * 0.34) + ' ' + F(cwT) + 'L' + F(pc) + ' ' + F(cwT - h * 0.045) + 'V' + F(cwT) + 'Z', stoneLt);
+          P('M' + F(pc) + ' ' + F(cwT - h * 0.045) + 'L' + F(pc + pw * 0.34) + ' ' + F(cwT) + 'H' + F(pc) + 'Z', stoneSh);
+          L('M' + F(pc - pw * 0.6) + ' ' + F(waterY + h * 0.012) + 'q' + F(pw * 0.6) + ' ' + F(h * 0.02) + ' ' + F(pw * 1.2) + ' 0', waterLt, Math.max(1, h * 0.01));
+          var mR = Math.min(pw * 0.62, (springY - deckY) * 0.2), mY = (deckY + springY - ary * 0.2) / 2;
+          C(pc, mY, mR * 1.25, stoneLt, { stroke: stoneSh, strokeWidth: 0.8 });
+          C(pc, mY, mR, col);
+          C(pc - mR * 0.25, mY - mR * 0.25, mR * 0.3, mockyVisualMix(col, '#ffffff', 0.4));
+        }
+        // the cornice, the balustrade, its pedestals and its lamps
+        R(0, deckY - h * 0.025, w, h * 0.03, stoneLt); L('M0 ' + F(deckY + h * 0.005) + 'H' + F(w), stoneSh, 1);
+        R(0, parY - h * 0.012, w, h * 0.022, stoneLt); L('M0 ' + F(parY + h * 0.01) + 'H' + F(w), stoneSh, 0.8);
+        var balN = Math.max(16, Math.round(w / 9)), bal = '', bH = deckY - h * 0.025 - (parY + h * 0.01);
+        for (var bq = 0; bq < balN; bq++) { var bxq = w * (bq + 0.5) / balN; bal += 'M' + F(bxq) + ' ' + F(parY + h * 0.01) + 'v' + F(bH); }
+        L(bal, stone, Math.max(1.5, w / balN * 0.42));
+        for (var lp = 0; lp < npl; lp++) {
+          var lx = w * sp * (lp + 0.5), lc = tone(lp), lampY = h * 0.05, lr = Math.max(3, Math.min(pw * 0.32, h * 0.035));
+          R(lx - pw * 0.4, parY - h * 0.03, pw * 0.8, deckY - parY + h * 0.01, stoneLt, { stroke: stoneSh, strokeWidth: 0.8 });
+          L('M' + F(lx) + ' ' + F(parY - h * 0.03) + 'V' + F(lampY + lr), mockyVisualMix(ink, ground, 0.3), Math.max(1.2, w * 0.004));
+          C(lx, lampY, lr * 2.2, lc, { fillOpacity: 0.18 });
+          P('M' + F(lx - lr * 0.7) + ' ' + F(lampY - lr) + 'H' + F(lx + lr * 0.7) + 'L' + F(lx + lr * 0.5) + ' ' + F(lampY + lr) + 'H' + F(lx - lr * 0.5) + 'Z', lc);
+          P('M' + F(lx - lr * 0.9) + ' ' + F(lampY - lr) + 'L' + F(lx) + ' ' + F(lampY - lr * 1.7) + 'L' + F(lx + lr * 0.9) + ' ' + F(lampY - lr) + 'Z', mockyVisualMix(ink, ground, 0.3));
+          C(lx, lampY, lr * 0.35, mockyVisualMix(lc, '#ffffff', 0.7));
+        }
+        var all = kids.splice(at0);
+        kids.push(e('defs', { key: 'cdefs' }, e('clipPath', { id: clipId }, e('rect', { x: 0, y: 0, width: w, height: h, rx: rad }))));
+        kids.push(e('g', { key: 'cbody', clipPath: 'url(#' + clipId + ')' }, all));
         return true;
       }
       if (m === 'kit') {

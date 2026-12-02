@@ -92,12 +92,12 @@ Fifty-four more are drawn for a THEME, three for each subject — each an illust
 | Fruit tree | Ecology: a tree in the middle, each item a fruit of its crown, its caption beside it |
 | Planet | Ecology: the Earth on its orbit, a pin per item, its caption beside it |
 | Cooking pot | Cooking: each item an ingredient in its bowl, an arrow from each into the steaming pot below |
-| Plates | Cooking: a plate per item on the table, the dish in it, a fork and a knife either side |
+| Plates | Cooking: a place set per item, a mat in its colour, a napkin and cutlery, the plate holding a real dish in turn — soup, main course, tart, salad, pasta, fish |
 | Badges | Work: a name badge hanging from its lanyard per item, its icon in the photo |
 | Signpost | Work: a signpost planted in the grass, a board per item pointing left or right, the words on it |
 | Concert stage | Events: a stage under its lighting rig, a spotlight per item, its words under the boards |
 | Calendar pages | Events: a calendar page per item, its rings and its coloured band, its day circled |
-| Map pins | Transport: a folded map, a pin per item and the dotted route that joins them |
+| Map pins | Transport: a street map as a phone shows one, a marker per item and the route drawn along the streets, the zoom buttons and the scale |
 | Suitcases | Transport: a suitcase per item, each its own size and its stickers, standing on its wheels |
 | Laptop | Digital: a laptop in the middle, a window on its screen per item, its caption beside it |
 | Smartphones | Digital: a smartphone per item, its screen in the item colour with its icon and its interface |
@@ -106,19 +106,19 @@ Fifty-four more are drawn for a THEME, three for each subject — each an illust
 | Clipboard | Administration: a clipboard, a box ticked per item, its words beside it |
 | Envelopes | Administration: an envelope per item, its stamp in the item colour and its seal |
 | Medals | Sport: a medal hanging on its ribbon per item, gold, silver and bronze first |
-| Running track | Sport: a running track, a lane per item, its runner placed by its figure, the finish line checkered |
-| Balloons | Early childhood: a balloon per item on its string, each at its own height, its icon on it |
+| Running track | Sport: a running track, a lane per item numbered at the start, the relay zone marked, its runner placed by its figure, the finish line checkered |
+| Balloons | Early childhood: a party under bunting and confetti, a balloon per item on its ribbon, tied to a present, its icon on it |
 | Wax crayons | Early childhood: a wax crayon per item standing on its end, as tall as its figure or its rank |
 | Crates | Farming: a wooden crate of produce per item, its paper label in front with the icon |
-| Field rows | Farming: a field under the sun, a row of crops per item, its words beside it |
-| Conveyor belt | Industry: a conveyor belt carrying a box per item into the machine, the words under each |
+| Field rows | Farming: a kitchen garden behind its fence, a raised bed per item growing its own crop, a marker in its colour, its words beside it |
+| Conveyor belt | Industry: a production line under its gantry, a tool per item over the piece it works on, from a rough plank to a packed box, the words under each |
 | Factories | Industry: a factory hall per item, its sawtooth roof and its smoking chimney, its icon on the wall |
 | Traffic light | Safety: a traffic light, exactly three items — stop, take care, go — a lamp each, its words beside it |
 | Traffic cones | Safety: a traffic cone per item on the road, its reflective bands and its icon |
 | Theatre | Culture: a theatre stage between its red curtains, its pelmet and its footlights, an act per item on the stage |
 | Picture gallery | Culture: a picture frame per item hung on the wall, each its own size and its painting |
 | Umbrella | Solidarity: a large umbrella in the rain, the items sheltered underneath, a panel each |
-| Bridge | Solidarity: a bridge over the water, a pillar per item holding its deck, the words under each pillar |
+| Bridge | Solidarity: a stone bridge in its landscape, a pier per item with its medallion and its lamp, its reflection in the river, the words under each pier |
 
 :::why
 Mocky drew sixty-three families, chosen from what the tools of this kind draw —
