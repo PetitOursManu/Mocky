@@ -459,14 +459,15 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     var placed = [];
     items.forEach(function (it, i) {
       var cx = bx + slot * (i + 0.5), hh = (o.uniform ? full : room) * (o.hOf ? o.hOf(i) : 1);
-      var ww = o.uniform ? hh * (o.aspect || 1) : Math.min(slot * (o.wFrac || 0.84), hh * (o.aspect || 1));
-      if (o.keepAspect && !o.uniform) hh = Math.min(hh, ww / (o.aspect || 1));
+      var asp = o.aspectOf ? o.aspectOf(i) : (o.aspect || 1);
+      var ww = o.uniform ? hh * (o.aspect || 1) : Math.min(slot * (o.wFrac || 0.84), hh * asp);
+      if (o.keepAspect && !o.uniform) hh = Math.min(hh, ww / asp);
       var mx = Math.max(bx, Math.min(bx + bw - ww, cx - ww / 2));
       var m = node('motif', mx, base - hh, ww, hh, 'none', {}, i, Object.assign({ item: i }, o.extra ? o.extra(i, it, ww, hh) : {}));
       placed.push(m);
       if (o.icon && it.icon) { var ic = o.icon(m); node('icon', ic[0] - ic[2] / 2, ic[1] - ic[2] / 2, ic[2], ic[2], 'none', { icon: it.icon, on: true }, i, {}); }
       var ly = base + u * (o.gap || 1.5);
-      node('card', bx + slot * i + u * 0.2, ly, slot - u * 0.4, by + bh - ly, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
+      node('card', bx + slot * i + u * 0.2, ly, slot - u * 0.4, by + bh - ly, 'card', runs(it, { icon: !!o.cardIcon }), i, { plain: true, valign: 'start' });
     });
     return { slot: slot, base: base, placed: placed };
   }
@@ -490,6 +491,18 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
       links.push({ points: [[px + pw + u * 0.4, my], [tx - u * 0.6, my]], arrow: false, dotted: true, tone: i });
     });
     return { pieces: pieces, colX: colX, colW: colW, top: top, bot: bot };
+  }
+  /*
+   * Which object a family draws for an item, read off the item's icon (a
+   * bicycle for \`bicycle\`, a bus for \`bus\`): \`table\` pairs a kind with the
+   * words its icon may contain, \`order\` is the turn taken when none matches.
+   */
+  function kindFromIcon(it, i, table, order) {
+    var name = String(it.icon || '').toLowerCase();
+    for (var t = 0; name && t < table.length; t++) {
+      for (var w2 = 0; w2 < table[t][1].length; w2++) if (name.indexOf(table[t][1][w2]) >= 0) return table[t][0];
+    }
+    return order[i % order.length];
   }
 
   if (atl && fam === 'iceberg') {
@@ -1146,6 +1159,277 @@ function mockyVisualLayout(family, rawDoc, W, H, opts) {
     items.forEach(function (it, i) {
       node('card', bx + brgSlot * i + u * 0.2, by + brgH + u * 1.2, brgSlot - u * 0.4, bh - brgH - u * 1.2, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
     });
+  } else if (fam === 'thermometer') {
+    // A thermometer: a graduation per item from the bulb up — the first item
+    // the lowest reading — the words beside each mark, led to it by a line.
+    var thW = Math.min(bw * 0.2, bh * 0.36), thX = bx + bw * 0.06, thTop = by + bh * 0.01, thH = bh * 0.98;
+    node('motif', thX, thTop, thW, thH, 'none', {}, -1, { motif: 'thermometer', item: -1, marks: n });
+    var thTx = thX + thW + u * 3.4, thT0 = thTop + thH * 0.05, thT1 = thTop + thH * 0.76, thRow = (thT1 - thT0) / n;
+    items.forEach(function (it, i) {
+      var ry = thT1 - thRow * (i + 0.5);
+      node('card', thTx, ry - thRow * 0.46, bx + bw - thTx, thRow * 0.92, 'card', runs(it, { icon: true }), i, { plain: true, align: 'left' });
+      links.push({ points: [[thX + thW * 0.86, ry], [thTx - u * 0.6, ry]], arrow: false, dotted: true, tone: i });
+    });
+  } else if (fam === 'medicine-bottles') {
+    // A pharmacy bottle per item on the shelf — a dropper, a pill bottle, a
+    // syrup with its measuring cup, a spray — its label with the item's icon.
+    objectRow({ base: 0.64, aspect: 0.56, wFrac: 0.62, keepAspect: true, hOf: function (i) { return [0.86, 1, 0.78, 0.94, 0.82, 0.9][i % 6]; }, extra: function (i) { return { motif: 'bottle', k: i % 4 }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.7, Math.min(mm.w * 0.36, mm.h * 0.2)]; } });
+    scene = { kind: 'shelves', x: bx, y: by, w: bw, h: bh, shelves: [by + bh * 0.64] };
+  } else if (fam === 'blackboard') {
+    // A classroom blackboard: a chalk column per item, its icon ringed in
+    // coloured chalk, the lesson sketched under it; the words under the board.
+    var bbH = bh * 0.6, bbSlot = bw / n;
+    node('motif', bx, by, bw, bbH, 'none', {}, -1, { motif: 'blackboard', item: -1, cols: n });
+    items.forEach(function (it, i) {
+      var cx = bx + bbSlot * (i + 0.5), s = Math.min(bbSlot * 0.24, bbH * 0.17);
+      if (it.icon) node('icon', cx - s / 2, by + bbH * 0.31 - s / 2, s, s, 'none', { icon: it.icon, on: true }, i, {});
+      node('card', bx + bbSlot * i + u * 0.2, by + bbH + u * 1.2, bbSlot - u * 0.4, bh - bbH - u * 1.2, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'notebooks') {
+    // A spiral notebook per item, in its colour, its label with the icon, a
+    // pencil lying across the first; the words under each.
+    objectRow({ base: 0.6, aspect: 0.76, wFrac: 0.8, keepAspect: true, hOf: function (i) { return [0.92, 0.84, 1, 0.88, 0.95, 0.86][i % 6]; }, extra: function (i) { return { motif: 'notebook', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.58, mm.y + mm.h * 0.42, Math.min(mm.w * 0.26, mm.h * 0.16)]; } });
+    scene = { kind: 'table', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.6 };
+  } else if (fam === 'bank-cards') {
+    // A bank card per item, in its colour, its chip, its contactless sign
+    // and the item's icon; the words under each.
+    objectRow({ base: 0.6, aspect: 1.58, wFrac: 0.92, keepAspect: true, hOf: function () { return 0.72; }, extra: function (i) { return { motif: 'bank-card', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.8, mm.y + mm.h * 0.3, Math.min(mm.w * 0.16, mm.h * 0.26)]; } });
+  } else if (fam === 'receipt') {
+    // A shop receipt in the middle: a line per item with its amount, the
+    // total under them; the words of one line in two on the left, the others
+    // on the right, so each gets the height of two lines.
+    var rcW = Math.min(bw * 0.3, bh * 0.62), rcX = bx + (bw - rcW) / 2, rcTop = by + bh * 0.01, rcH = bh * 0.98;
+    node('motif', rcX, rcTop, rcW, rcH, 'none', {}, -1, { motif: 'receipt', item: -1, rows: n });
+    var rcRow = rcH * 0.62 / n, rcCw = rcX - bx - u * 3, rcVal = items.every(function (it) { return typeof it.value === 'number'; });
+    items.forEach(function (it, i) {
+      var ry = rcTop + rcH * 0.21 + rcRow * (i + 0.5), left = i % 2 === 0, ch = Math.min(rcRow * 1.9, bh), cy = Math.max(by + ch / 2, Math.min(by + bh - ch / 2, ry));
+      var tx = left ? bx : rcX + rcW + u * 3;
+      node('card', tx, cy - ch / 2, rcCw, ch, 'card', runs(it, { icon: !rcVal, value: rcVal }), i, { plain: true, align: left ? 'right' : 'left' });
+      var edge = left ? tx + rcCw + u * 0.4 : tx - u * 0.4;
+      links.push({ points: [[left ? rcX + rcW * 0.06 : rcX + rcW * 0.94, ry], [edge + (left ? u * 1.2 : -u * 1.2), cy], [edge, cy]], arrow: false, dotted: true, tone: i });
+    });
+  } else if (fam === 'wind-turbines') {
+    // A wind turbine per item on the hills, as tall as its figure when every
+    // item has one; the words, with the icon, under each.
+    var wtVals = items.map(function (it) { return typeof it.value === 'number' && it.value > 0 ? it.value : null; });
+    var wtUse = wtVals.every(function (v) { return v != null; }), wtMax = Math.max.apply(null, wtVals.map(function (v) { return v || 0; }).concat([1]));
+    objectRow({ base: 0.66, aspect: 0.5, wFrac: 0.96, cardIcon: true, hOf: function (i) { return wtUse ? 0.4 + 0.6 * wtVals[i] / wtMax : [0.9, 0.76, 1, 0.82, 0.94, 0.8][i % 6]; }, extra: function (i) { return { motif: 'turbine', k: i }; } });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.66 };
+  } else if (fam === 'herbarium') {
+    // An herbarium sheet per item, its pressed leaf taped on, the item's icon
+    // on the label in the corner; the words under each.
+    objectRow({ base: 0.66, aspect: 0.74, wFrac: 0.86, keepAspect: true, hOf: function (i) { return [0.94, 1, 0.9, 0.97, 0.92, 0.98][i % 6]; }, extra: function (i) { return { motif: 'herb-sheet', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.76, mm.y + mm.h * 0.86, Math.min(mm.w * 0.14, mm.h * 0.1)]; } });
+  } else if (fam === 'layer-cake') {
+    // A layer cake on its stand: a tier per item from the bottom up, a cherry
+    // on the top one, the words beside each tier.
+    var lcSt = objectStack({ col: 0.36, colX: 0.05, top: 0.17, bot: 0.9, wOf: function (i) { return 1 - 0.46 * (n > 1 ? i / (n - 1) : 0); }, extra: function (i) { return { motif: 'cake-tier', k: i, crown: i === n - 1 }; } });
+    node('motif', lcSt.colX - lcSt.colW * 0.06, lcSt.bot, lcSt.colW * 1.12, bh * 0.09, 'none', {}, -1, { motif: 'cake-stand', item: -1 });
+  } else if (fam === 'mugs') {
+    // A steaming cup per item on its saucer — an espresso, a mug, a teacup,
+    // a latte glass, a hot chocolate; the words, with the icon, under each.
+    objectRow({ base: 0.64, aspect: 1.05, wFrac: 0.86, keepAspect: true, cardIcon: true, hOf: function (i) { return [0.7, 0.92, 0.78, 1, 0.86, 0.84][i % 6]; }, extra: function (i, it) { return { motif: 'cup', k: { espresso: 0, mug: 1, tea: 2, latte: 3, choc: 4 }[kindFromIcon(it, i, [['tea', ['leaf', 'tea', 'plant', 'flower']], ['latte', ['drop', 'milk', 'ice', 'glass', 'snowflake']], ['choc', ['cookie', 'cake', 'chocolate', 'candy', 'heart', 'cooking']], ['espresso', ['coffee', 'lightning', 'timer', 'clock', 'sun']], ['mug', ['mug', 'briefcase', 'laptop', 'book']]], ['mug', 'espresso', 'tea', 'latte', 'choc'])] }; } });
+    scene = { kind: 'table', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.64 };
+  } else if (fam === 'desks') {
+    // A desk per item, its screen showing the item's icon, its lamp and its
+    // chair; the words under each.
+    objectRow({ base: 0.66, aspect: 1.12, wFrac: 0.94, keepAspect: true, hOf: function () { return 0.96; }, extra: function (i) { return { motif: 'desk', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.27, Math.min(mm.w * 0.16, mm.h * 0.15)]; } });
+  } else if (fam === 'corkboard') {
+    // A cork board: a paper note per item pinned on it, the words on the
+    // note; the notes a little askew, as people put them up.
+    var cbC = n <= 3 ? n : Math.ceil(n / 2), cbR = Math.ceil(n / cbC), cbPad = Math.min(bw, bh) * 0.07, cbG = u * 1.4;
+    var cbNw = (bw - cbPad * 2 - cbG * (cbC - 1)) / cbC, cbNh = Math.min((bh - cbPad * 2 - cbG * (cbR - 1)) / cbR, cbNw * 0.9), cbY0 = by + (bh - (cbNh * cbR + cbG * (cbR - 1))) / 2;
+    var cbNotes = items.map(function (it, i) {
+      var r = Math.floor(i / cbC), inRow = Math.min(cbC, n - r * cbC), x0 = bx + (bw - (cbNw * inRow + cbG * (inRow - 1))) / 2;
+      return [x0 + (i - r * cbC) * (cbNw + cbG), cbY0 + r * (cbNh + cbG), cbNw, cbNh];
+    });
+    node('motif', bx, by, bw, bh, 'none', {}, -1, { motif: 'corkboard', item: -1, notes: cbNotes.map(function (q) { return [(q[0] - bx) / bw, (q[1] - by) / bh, q[2] / bw, q[3] / bh]; }) });
+    cbNotes.forEach(function (q, i) { node('card', q[0] + q[2] * 0.08, q[1] + q[3] * 0.2, q[2] * 0.84, q[3] * 0.74, 'card', runs(items[i], { icon: true }), i, { plain: true, align: 'left', valign: 'start' }); });
+  } else if (fam === 'fireworks') {
+    // A firework over the town: a burst per item in its colour, its trail
+    // rising from the roofs; the words under the town.
+    var fwH = bh * 0.62, fwSlot = bw / n;
+    node('motif', bx, by, bw, fwH, 'none', {}, -1, { motif: 'fireworks', item: -1, bursts: n });
+    items.forEach(function (it, i) {
+      node('card', bx + fwSlot * i + u * 0.2, by + fwH + u * 1.2, fwSlot - u * 0.4, bh - fwH - u * 1.2, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'market-stalls') {
+    // A market stall per item under its striped awning, its sign with the
+    // item's icon, the counter full; the words under each.
+    objectRow({ base: 0.66, aspect: 0.9, wFrac: 0.94, keepAspect: true, hOf: function () { return 0.98; }, extra: function (i) { return { motif: 'stall', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.085, Math.min(mm.w * 0.12, mm.h * 0.1)]; } });
+    scene = { kind: 'street', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.66 };
+  } else if (fam === 'vehicles') {
+    // A vehicle per item, chosen from its icon (a bicycle for a bicycle, a
+    // bus for a bus), on the road; the words, with the icon, under each.
+    var vhKinds = items.map(function (it, i) { return kindFromIcon(it, i, [['bike', ['bicycle', 'bike', 'velo']], ['bus', ['bus', 'van']], ['tram', ['train', 'tram', 'subway', 'metro']], ['plane', ['airplane', 'plane', 'flight']], ['boat', ['boat', 'ship', 'sailboat', 'anchor', 'ferry']], ['scooter', ['scooter', 'moped', 'motorcycle']], ['walk', ['walk', 'person', 'footprints', 'sneaker']], ['car', ['car', 'taxi', 'jeep']]], ['car', 'bike', 'bus', 'tram', 'scooter', 'walk']); });
+    var vhAsp = { bike: 1.55, car: 1.9, bus: 2.3, tram: 2.5, plane: 2.1, boat: 1.8, scooter: 1.3, walk: 0.55 };
+    objectRow({ base: 0.62, aspectOf: function (i) { return vhAsp[vhKinds[i]]; }, wFrac: 0.94, keepAspect: true, cardIcon: true, hOf: function (i) { return { bike: 0.62, car: 0.56, bus: 0.66, tram: 0.66, plane: 0.62, boat: 0.66, scooter: 0.7, walk: 0.98 }[vhKinds[i]]; }, extra: function (i) { return { motif: 'vehicle', sort: vhKinds[i], fit: vhAsp[vhKinds[i]] }; } });
+    scene = { kind: 'street', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.62 };
+  } else if (fam === 'sailboats') {
+    // A sailboat per item on the sea, its mainsail in its colour with the
+    // item's icon; the words under the waves.
+    objectRow({ base: 0.62, aspect: 0.86, wFrac: 0.86, keepAspect: true, hOf: function (i) { return [1, 0.86, 0.94, 0.8, 0.9, 0.84][i % 6]; }, extra: function (i) { return { motif: 'sailboat', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.36, mm.y + mm.h * 0.5, Math.min(mm.w * 0.17, mm.h * 0.13)]; } });
+    scene = { kind: 'sea', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.62 };
+  } else if (fam === 'server-rack') {
+    // A server rack: a unit per item from the bottom up, its lights and its
+    // drives, the words beside each unit.
+    node('motif', bx + bw * 0.05, by + bh * 0.02, bw * 0.34, bh * 0.97, 'none', {}, -1, { motif: 'rack', item: -1 });
+    objectStack({ col: 0.3, colX: 0.07, top: 0.07, bot: 0.9, extra: function (i) { return { motif: 'rack-unit', k: i }; } });
+  } else if (fam === 'chat-bubbles') {
+    // A conversation: a speech bubble per item, left and right in turn, its
+    // avatar with the item's icon beside it, the words in the bubble.
+    var chG = u * 0.9, chRh = Math.min(u * 9.5, (bh - chG * (n - 1)) / n), chTop = by + (bh - (chRh * n + chG * (n - 1))) / 2, chA = Math.min(chRh * 0.72, u * 5.2), chBw = Math.min(bw * 0.66, bw - chA * 2 - u * 3);
+    items.forEach(function (it, i) {
+      var y = chTop + i * (chRh + chG), left = i % 2 === 0, ax = left ? bx : bx + bw - chA, bxx = left ? bx + chA + u * 1.2 : bx + bw - chA - u * 1.2 - chBw;
+      node('motif', ax, y + chRh - chA, chA, chA, 'none', {}, i, { motif: 'avatar', item: i });
+      if (it.icon) node('icon', ax + chA * 0.22, y + chRh - chA * 0.78, chA * 0.56, chA * 0.56, 'none', { icon: it.icon, on: true }, i, {});
+      node('motif', bxx, y, chBw, chRh, 'none', {}, i, { motif: 'bubble', item: i, left: left });
+      node('card', bxx + chBw * 0.05, y + chRh * 0.08, chBw * 0.9, chRh * 0.84, 'card', runs(it, {}), i, { plain: true, align: left ? 'left' : 'right' });
+    });
+  } else if (fam === 'rooms') {
+    // A house cut open: a furnished room per item, the first half down the
+    // left, the rest down the right, each caption beside its room.
+    var rmD = Math.min(bh, bw * 0.46), rmX = bx + (bw - rmD) / 2, rmY = by + (bh - rmD) / 2;
+    var rmL = Math.ceil(n / 2), rmCw = rmX - bx - u * 2.4, rmG = u * 0.8, rmKinds = [];
+    [[0, rmL], [rmL, n]].forEach(function (side, sd) {
+      var cnt = side[1] - side[0], rowH = 0.64 / rmL;
+      for (var k = side[0]; k < side[1]; k++) {
+        var r = k - side[0], cyF = 0.32 + rowH * (r + 0.5), cy = rmY + rmD * cyF, rh = Math.min(u * 9, rmD * rowH * 0.96);
+        var tx = sd === 0 ? bx : rmX + rmD + u * 2.4;
+        node('card', tx, cy - rh / 2, rmCw, rh, 'card', runs(items[k], { icon: true }), k, { plain: true, align: sd === 0 ? 'right' : 'left' });
+        var edge = sd === 0 ? tx + rmCw + u * 0.4 : tx - u * 0.4, rp = [rmX + rmD * (sd === 0 ? 0.2 : 0.8), cy];
+        links.push({ points: [rp, [edge + (sd === 0 ? u * 1.2 : -u * 1.2), cy], [edge, cy]], arrow: false, over: true, dotStart: true, tone: k });
+      }
+    });
+    items.forEach(function (it, i) { rmKinds.push(kindFromIcon(it, i, [['sofa', ['couch', 'armchair', 'television', 'sofa']], ['kitchen', ['cooking', 'fork', 'knife', 'bowl', 'chef', 'oven']], ['bed', ['bed', 'moon']], ['bath', ['bath', 'shower', 'toilet', 'drop']], ['desk', ['desk', 'laptop', 'computer', 'book']], ['toys', ['puzzle', 'baby', 'game', 'toy', 'smiley']]], ['sofa', 'kitchen', 'bed', 'bath', 'desk', 'toys'])); });
+    node('motif', rmX, rmY, rmD, rmD, 'none', {}, -1, { motif: 'house-cut', item: -1, left: rmL, kinds: rmKinds });
+  } else if (fam === 'doors') {
+    // A front door per item in its colour, its frame, its step and its
+    // doormat, a plate above with the item's icon; the words under each.
+    objectRow({ base: 0.66, aspect: 0.6, wFrac: 0.72, keepAspect: true, hOf: function () { return 0.98; }, extra: function (i) { return { motif: 'door', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.08, Math.min(mm.w * 0.18, mm.h * 0.1)]; } });
+    scene = { kind: 'street', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.66 };
+  } else if (fam === 'rubber-stamps') {
+    // A rubber stamp per item standing beside its print on a sheet, the print
+    // in its colour around the item's icon; the words under each.
+    objectRow({ base: 0.62, aspect: 1.2, wFrac: 0.94, keepAspect: true, hOf: function () { return 0.9; }, extra: function (i) { return { motif: 'stamp', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.66, mm.y + mm.h * 0.68, Math.min(mm.w * 0.17, mm.h * 0.2)]; } });
+    scene = { kind: 'table', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.62 };
+  } else if (fam === 'filing-cabinet') {
+    // A filing cabinet: a drawer per item from the top down, the top one open
+    // on its folders, the words beside each drawer.
+    var fcW = Math.min(bw * 0.3, bh * 0.66), fcX = bx + bw * 0.04, fcTop = by + bh * 0.02, fcH = bh * 0.97;
+    node('motif', fcX, fcTop, fcW, fcH, 'none', {}, -1, { motif: 'cabinet', item: -1, rows: n });
+    var fcRow = fcH * 0.82 / n, fcTx = fcX + fcW + u * 3;
+    items.forEach(function (it, i) {
+      var ry = fcTop + fcH * 0.12 + fcRow * (i + 0.5);
+      node('card', fcTx, ry - fcRow * 0.46, bx + bw - fcTx, fcRow * 0.92, 'card', runs(it, { icon: true }), i, { plain: true, align: 'left' });
+      links.push({ points: [[fcX + fcW * 0.9, ry], [fcTx - u * 0.6, ry]], arrow: false, dotted: true, tone: i });
+    });
+  } else if (fam === 'balls') {
+    // A ball per item, chosen from its icon (a football, a basketball, a
+    // tennis ball…), on the grass; the words, with the icon, under each.
+    var blKinds = items.map(function (it, i) { return kindFromIcon(it, i, [['soccer', ['soccer', 'football']], ['basket', ['basketball']], ['tennis', ['tennis', 'racquet', 'ping-pong', 'badminton']], ['volley', ['volleyball']], ['rugby', ['rugby', 'american']], ['baseball', ['baseball']]], ['soccer', 'basket', 'tennis', 'volley', 'rugby', 'baseball']); });
+    objectRow({ base: 0.64, aspect: 1, wFrac: 0.66, keepAspect: true, cardIcon: true, hOf: function (i) { return { soccer: 0.8, basket: 0.86, tennis: 0.5, volley: 0.78, rugby: 0.7, baseball: 0.52 }[blKinds[i]]; }, extra: function (i) { return { motif: 'ball', sort: blKinds[i] }; } });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.64 };
+  } else if (fam === 'jerseys') {
+    // A jersey per item on its hanger along the rail, in its colour with its
+    // stripes, the item's icon on the chest; the words under each.
+    var jyRow = objectRow({ base: 0.68, aspect: 0.86, wFrac: 0.86, keepAspect: true, hOf: function () { return 0.94; }, extra: function (i) { return { motif: 'jersey', k: i }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.52, Math.min(mm.w * 0.2, mm.h * 0.18)]; } });
+    var jyTop = jyRow.placed.length ? jyRow.placed[0].y : by;
+    node('motif', bx, jyTop - u * 0.6, bw, u * 1.4, 'none', {}, -1, { motif: 'rail', item: -1 });
+  } else if (fam === 'kites') {
+    // Kites in the sky, one per item, its sail in its colour with the icon,
+    // its bow tail, its string running down to its words.
+    var ktBase = by + bh * 0.66, ktSlot = bw / n;
+    node('motif', bx, by, bw, ktBase - by, 'none', {}, -1, { motif: 'sky', item: -1 });
+    items.forEach(function (it, i) {
+      var s = Math.min(ktSlot * 0.62, bh * 0.3), cx = bx + ktSlot * (i + 0.5) + ((i % 2) ? ktSlot * 0.08 : -ktSlot * 0.06), top = by + bh * [0.03, 0.12, 0.06, 0.15, 0.04, 0.1][i % 6];
+      node('motif', cx - s / 2, top, s, ktBase - top, 'none', {}, i, { motif: 'kite', item: i, k: i, s: s, dx: bx + ktSlot * (i + 0.5) - (cx - s / 2) });
+      if (it.icon) node('icon', cx - s * 0.13, top + s * 0.5 - s * 0.13, s * 0.26, s * 0.26, 'none', { icon: it.icon, on: true }, i, {});
+      node('card', bx + ktSlot * i + u * 0.2, ktBase + u * 1.2, ktSlot - u * 0.4, by + bh - ktBase - u * 1.2, 'card', runs(it, {}), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'stacking-rings') {
+    // A stacking-ring toy: a ring per item from the widest at the bottom, the
+    // pole through them, a ball on top, the words beside each ring.
+    var srColW = bw * 0.32, srColX = bx + bw * 0.06, srTop = by + bh * 0.16, srBot = by + bh * 0.88;
+    node('motif', srColX, by + bh * 0.04, srColW, bh * 0.94, 'none', {}, -1, { motif: 'ring-pole', item: -1, top: (srTop - by - bh * 0.04) / (bh * 0.94), bot: (srBot - by - bh * 0.04) / (bh * 0.94) });
+    objectStack({ col: 0.32, colX: 0.06, top: 0.16, bot: 0.88, wOf: function (i) { return 1 - 0.5 * (n > 1 ? i / (n - 1) : 0); }, extra: function (i) { return { motif: 'stack-ring', k: i }; } });
+  } else if (fam === 'tractor') {
+    // A tractor pulling a trailer per item — hay, crates, grain, pumpkins —
+    // along the track; the words under each trailer.
+    var trBase = by + bh * 0.62, trTw = Math.min(bw * 0.26, (trBase - by) * 1.3), trSlot = (bw - trTw) / n, trTh = Math.min(trBase - by - u, trTw * 0.86);
+    node('motif', bx, trBase - trTh, trTw, trTh, 'none', {}, -1, { motif: 'tractor', item: -1 });
+    items.forEach(function (it, i) {
+      var x = bx + trTw + trSlot * i, th = Math.min(trTh * 0.78, trSlot * 0.62);
+      node('motif', x, trBase - th, trSlot, th, 'none', {}, i, { motif: 'trailer', item: i, k: i });
+      node('card', x + u * 0.2, trBase + u * 1.5, trSlot - u * 0.4, by + bh - trBase - u * 1.5, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: trBase };
+  } else if (fam === 'silos') {
+    // A grain silo per item, its corrugated walls and its ladder, as tall as
+    // its figure when every item has one; the words, with the icon, under each.
+    var slVals = items.map(function (it) { return typeof it.value === 'number' && it.value > 0 ? it.value : null; });
+    var slUse = slVals.every(function (v) { return v != null; }), slMax = Math.max.apply(null, slVals.map(function (v) { return v || 0; }).concat([1]));
+    objectRow({ base: 0.66, aspect: 0.48, wFrac: 0.62, cardIcon: true, hOf: function (i) { return slUse ? 0.36 + 0.64 * slVals[i] / slMax : [0.86, 1, 0.78, 0.94, 0.82, 0.9][i % 6]; }, extra: function (i) { return { motif: 'silo', k: i }; } });
+    scene = { kind: 'ground', x: bx, y: by, w: bw, h: bh, base: by + bh * 0.66 };
+  } else if (fam === 'pegboard') {
+    // A pegboard: a tool per item, chosen from its icon, hanging in its
+    // painted outline; the words under the board.
+    var pbH = bh * 0.62, pbSlot = bw / n;
+    node('motif', bx, by, bw, pbH, 'none', {}, -1, { motif: 'pegboard', item: -1, tools: items.map(function (it, i) { return kindFromIcon(it, i, [['wrench', ['wrench', 'gear', 'engine']], ['hammer', ['hammer', 'nail']], ['screwdriver', ['screwdriver']], ['pliers', ['plug', 'lightning', 'electric', 'pliers', 'cable']], ['saw', ['saw', 'tree', 'wood', 'axe']], ['tape', ['ruler', 'measure', 'tape', 'compass']]], ['wrench', 'hammer', 'screwdriver', 'pliers', 'saw', 'tape']); }) });
+    items.forEach(function (it, i) {
+      node('card', bx + pbSlot * i + u * 0.2, by + pbH + u * 1.2, pbSlot - u * 0.4, bh - pbH - u * 1.2, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'pipeline') {
+    // A pipeline: a valve per item in its colour with its gauge, the flow
+    // running to the tank; the words under each valve.
+    var ppH = bh * 0.56, ppTank = Math.min(bw * 0.14, ppH * 0.7), ppSlot = (bw - ppTank) / n;
+    node('motif', bx, by, bw, ppH, 'none', {}, -1, { motif: 'pipeline', item: -1, valves: n, tank: ppTank / bw });
+    items.forEach(function (it, i) {
+      node('card', bx + ppSlot * i + u * 0.2, by + ppH + u * 1.2, ppSlot - u * 0.4, bh - ppH - u * 1.2, 'card', runs(it, { icon: true }), i, { plain: true, valign: 'start' });
+    });
+  } else if (fam === 'safety-gear') {
+    // A piece of protective gear per item, chosen from its icon — a hard hat,
+    // goggles, ear defenders, gloves, a vest, boots; the words under each.
+    var sgKinds = items.map(function (it, i) { return kindFromIcon(it, i, [['helmet', ['hard-hat', 'helmet', 'hard']], ['goggles', ['eyeglasses', 'eye', 'goggles', 'sunglasses']], ['ears', ['ear', 'headphones', 'speaker']], ['gloves', ['hand', 'glove']], ['vest', ['t-shirt', 'vest', 'shirt']], ['boots', ['sneaker', 'boot', 'shoe', 'footprints']], ['mask', ['mask', 'wind', 'virus']]], ['helmet', 'goggles', 'gloves', 'vest', 'boots', 'ears']); });
+    objectRow({ base: 0.64, aspect: 1.1, wFrac: 0.84, keepAspect: true, cardIcon: true, hOf: function (i) { return { helmet: 0.72, goggles: 0.5, ears: 0.8, gloves: 0.86, vest: 0.98, boots: 0.74, mask: 0.6 }[sgKinds[i]]; }, extra: function (i) { return { motif: 'ppe', sort: sgKinds[i] }; } });
+  } else if (fam === 'padlocks') {
+    // A padlock per item — keyed, with a dial, with code wheels — its body in
+    // its colour with the item's icon; the words under each.
+    objectRow({ base: 0.66, aspect: 0.72, wFrac: 0.6, keepAspect: true, hOf: function (i) { return [1, 0.88, 0.94, 0.84, 0.97, 0.9][i % 6]; }, extra: function (i) { return { motif: 'padlock', k: i % 3 }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.62, Math.min(mm.w * 0.3, mm.h * 0.2)]; } });
+  } else if (fam === 'instruments') {
+    // A musical instrument per item, chosen from its icon — a guitar, a
+    // violin, a trumpet, a drum, a keyboard, a saxophone; the words under each.
+    var inKinds = items.map(function (it, i) { return kindFromIcon(it, i, [['guitar', ['guitar']], ['piano', ['piano', 'keyboard']], ['trumpet', ['megaphone', 'trumpet', 'horn', 'brass']], ['drum', ['drum', 'metronome']], ['sax', ['saxophone', 'sax', 'jazz']], ['violin', ['violin', 'music-note', 'cello']]], ['guitar', 'violin', 'trumpet', 'drum', 'piano', 'sax']); });
+    var inAsp = { guitar: 0.42, violin: 0.4, trumpet: 2, drum: 1.05, piano: 1.9, sax: 0.5 };
+    objectRow({ base: 0.66, aspectOf: function (i) { return inAsp[inKinds[i]]; }, wFrac: 0.86, keepAspect: true, cardIcon: true, hOf: function (i) { return { guitar: 1, violin: 0.9, trumpet: 0.46, drum: 0.6, piano: 0.56, sax: 0.98 }[inKinds[i]]; }, extra: function (i) { return { motif: 'instrument', sort: inKinds[i] }; } });
+  } else if (fam === 'pedestals') {
+    // A white plinth per item under its spotlight, a work on it in the item's
+    // colour — a vase, a bust, a sculpture; the words under each.
+    objectRow({ base: 0.68, aspect: 0.5, wFrac: 0.62, cardIcon: true, hOf: function (i) { return [0.92, 1, 0.84, 0.96, 0.88, 0.94][i % 6]; }, extra: function (i) { return { motif: 'pedestal', k: i }; } });
+  } else if (fam === 'donation-boxes') {
+    // An open cardboard box per item, filled with what it collects, a heart
+    // sticker in its colour with the item's icon; the words under each.
+    var dbKinds = items.map(function (it, i) { return kindFromIcon(it, i, [['clothes', ['t-shirt', 'shirt', 'coat', 'hoodie', 'dress']], ['tins', ['bowl', 'food', 'cooking', 'can', 'carrot', 'fork']], ['books', ['book', 'notebook', 'student']], ['toys', ['puzzle', 'teddy', 'toy', 'game', 'baby']], ['bread', ['bread', 'basket', 'cookie']], ['hygiene', ['drop', 'soap', 'toilet', 'tooth', 'hand-soap']]], ['clothes', 'tins', 'books', 'toys', 'bread', 'hygiene']); });
+    objectRow({ base: 0.66, aspect: 1.05, wFrac: 0.86, keepAspect: true, hOf: function () { return 0.9; }, extra: function (i) { return { motif: 'donation', sort: dbKinds[i] }; }, icon: function (mm) { return [mm.x + mm.w * 0.5, mm.y + mm.h * 0.68, Math.min(mm.w * 0.15, mm.h * 0.15)]; } });
+  } else if (fam === 'round-table') {
+    // A round table seen from above: a chair per item in its colour with its
+    // icon, half the captions on each side, each led from its chair.
+    var rtD = Math.min(bh, bw * 0.44), rtX = bx + (bw - rtD) / 2, rtY = by + (bh - rtD) / 2;
+    var rtL = Math.ceil(n / 2), rtCw = rtX - bx - u * 2.4, rtG = u * 0.8, rtSeats = [];
+    [[0, rtL], [rtL, n]].forEach(function (side, sd) {
+      var cnt = side[1] - side[0], rh = Math.min(u * 9, (bh - rtG * (cnt - 1)) / Math.max(1, cnt)), top = by + (bh - (rh * cnt + rtG * (cnt - 1))) / 2;
+      for (var k = side[0]; k < side[1]; k++) {
+        var r = k - side[0], ty = top + r * (rh + rtG), cy = ty + rh / 2, tx = sd === 0 ? bx : rtX + rtD + u * 2.4;
+        // the left side runs top to bottom on the left arc, the right side top to bottom on the right arc
+        var a = sd === 0 ? Math.PI * (1.5 - (r + 0.5) / cnt) : Math.PI * (-0.5 + (r + 0.5) / cnt);
+        var sx = 0.5 + Math.cos(a) * 0.4, sy = 0.5 + Math.sin(a) * 0.4;
+        rtSeats[k] = [sx, sy, a];
+        node('card', tx, ty, rtCw, rh, 'card', runs(items[k], {}), k, { plain: true, align: sd === 0 ? 'right' : 'left' });
+        var edge = sd === 0 ? tx + rtCw + u * 0.4 : tx - u * 0.4, sp = [rtX + rtD * (0.5 + Math.cos(a) * 0.47), rtY + rtD * (0.5 + Math.sin(a) * 0.47)];
+        links.push({ points: [sp, [edge + (sd === 0 ? u * 1.2 : -u * 1.2), cy], [edge, cy]], arrow: false, over: true, tone: k });
+      }
+    });
+    node('motif', rtX, rtY, rtD, rtD, 'none', {}, -1, { motif: 'round-table', item: -1, seats: rtSeats });
+    items.forEach(function (it, i) { if (it.icon) { var q = rtSeats[i], s = rtD * 0.075; node('icon', rtX + rtD * q[0] - s / 2, rtY + rtD * q[1] - s / 2, s, s, 'none', { icon: it.icon, on: true }, i, {}); } });
   } else if (fam === 'first-aid') {
     // A first-aid case, open: the lid up behind, one thing per item in its
     // compartments, the front of the case over their feet.
@@ -3633,6 +3917,15 @@ function Visual(props) {
       out.push(e('rect', { key: 'tt', x: sc.x, y: sc.base - u * 0.5, width: sc.w, height: u * 0.9, fill: nat('#ddc29e') }));
       out.push(e('rect', { key: 'te', x: sc.x, y: sc.base + u * 0.4, width: sc.w, height: u * 0.5, fill: nat('#a9845a') }));
       out.push(e('path', { key: 'tg', d: 'M' + (sc.x + u) + ' ' + (sc.base - u * 0.2) + 'H' + (sc.x + sc.w * 0.45) + 'M' + (sc.x + sc.w * 0.55) + ' ' + (sc.base + u * 0.05) + 'H' + (sc.x + sc.w - u), stroke: nat('#c9a57a'), strokeWidth: 1 }));
+    } else if (sc.kind === 'sea') {
+      // The sea the boats sit in: a band of water at their waterline, its
+      // crests, and the paler water further off.
+      out.push(e('rect', { key: 'sea0', x: sc.x, y: sc.base - u * 2.2, width: sc.w, height: u * 1.4, fill: nat('#e2eff4') }));
+      out.push(e('rect', { key: 'sea1', x: sc.x, y: sc.base - u * 0.9, width: sc.w, height: u * 1.9, fill: nat('#bcdbe6') }));
+      var cr2 = ''; for (var cx4 = sc.x; cx4 < sc.x + sc.w - u; cx4 += u * 2.4) cr2 += 'M' + cx4.toFixed(1) + ' ' + (sc.base - u * 0.4).toFixed(1) + 'q' + (u * 0.6).toFixed(1) + ' ' + (-u * 0.4).toFixed(1) + ' ' + (u * 1.2).toFixed(1) + ' 0';
+      out.push(e('path', { key: 'sea2', d: cr2, fill: 'none', stroke: nat('#f2f8fa'), strokeWidth: 1.4, strokeLinecap: 'round' }));
+      var cr3 = ''; for (var cx5 = sc.x + u * 1.2; cx5 < sc.x + sc.w - u; cx5 += u * 3.1) cr3 += 'M' + cx5.toFixed(1) + ' ' + (sc.base + u * 0.5).toFixed(1) + 'q' + (u * 0.5).toFixed(1) + ' ' + (-u * 0.3).toFixed(1) + ' ' + (u * 1).toFixed(1) + ' 0';
+      out.push(e('path', { key: 'sea3', d: cr3, fill: 'none', stroke: nat('#9cc7d8'), strokeWidth: 1.2, strokeLinecap: 'round' }));
     } else if (sc.kind === 'street') {
       out.push(e('rect', { key: 'pv', x: sc.x, y: sc.base - u * 0.6, width: sc.w, height: u * 1.1, fill: nat('#e4dfd5') }));
       var jt = ''; for (var jx2 = sc.x; jx2 < sc.x + sc.w; jx2 += u * 3.2) jt += 'M' + jx2.toFixed(1) + ' ' + (sc.base - u * 0.6).toFixed(1) + 'v' + (u * 1.1).toFixed(1);
@@ -4228,6 +4521,1053 @@ function Visual(props) {
       var shadow = function () { el(0.5, 0.995, 0.44, 0.025, shadowC); };
       var o1 = { stroke: edge, strokeWidth: 1 };
       var k = nd.k;
+      /*
+       * The families added on 2026-12-02, two per theme: every object drawn in
+       * shares of its box, like the ones below.
+       */
+      var stroke = function (d, col, sw, op) { kids.push(e('path', { key: 'k' + kids.length, d: d, fill: 'none', stroke: col, strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round', strokeOpacity: op == null ? 1 : op })); };
+      var inBox = function (draw, x0, y0, x1, y1, rot) {
+        // A drawing written in a 100 × 100 box, laid uniformly in a share of this one.
+        var s = Math.min(w * (x1 - x0), h * (y1 - y0)) / 100, ox = w * (x0 + x1) / 2 - 50 * s, oy = h * (y0 + y1) / 2 - 50 * s;
+        grp(draw, 'translate(' + F(ox) + ' ' + F(oy) + ') scale(' + s.toFixed(4) + ')' + (rot ? ' rotate(' + rot + ' 50 50)' : ''));
+      };
+      if (m === 'thermometer') {
+        var tg = mockyVisualMix(pl, '#ffffff', 0.5), tgE = mockyVisualMix(ground, ink, 0.32), nm = nd.marks || 3, br = Math.min(w * 0.3, h * 0.1), bcy = h * 0.88, seg = 0.71 / nm;
+        el(0.5, 0.995, 0.32, 0.008, shadowC);
+        rr(0.3, 0.015, 0.7, 0.86, tg, { rx: w * 0.2, stroke: tgE, strokeWidth: 1.2 });
+        C(w * 0.5, bcy, br, tg, { stroke: tgE, strokeWidth: 1.2 });
+        rr(0.31, 0.8, 0.69, 0.88, tg);
+        C(w * 0.5, bcy, br * 0.76, tone(0));
+        C(w * 0.5 + br * 0.12, bcy + br * 0.14, br * 0.6, mockyVisualMix(tone(0), '#000000', 0.15));
+        C(w * 0.5, bcy, br * 0.6, tone(0));
+        rr(0.42, 0.76, 0.58, 0.86, tone(0));
+        for (var tq = 0; tq < nm; tq++) { var ty1 = 0.76 - seg * tq; rr(0.42, ty1 - seg, 0.58, ty1 + 0.003, tone(tq), tq === nm - 1 ? { rx: w * 0.08 } : {}); rr(0.53, ty1 - seg, 0.58, ty1, mockyVisualMix(tone(tq), '#000000', 0.18)); }
+        rr(0.35, 0.05, 0.38, 0.72, '#ffffff', { fillOpacity: 0.7, rx: w * 0.015 });
+        C(w * 0.42, bcy - br * 0.38, br * 0.2, '#ffffff', { fillOpacity: 0.55 });
+        var minor = '';
+        for (var gq = 0; gq <= nm * 4; gq++) { if (gq % 4 === 2) continue; var gy = 0.76 - seg * gq / 4; minor += 'M' + F(w * 0.7) + ' ' + F(h * gy) + 'h' + F(w * (gq % 4 === 0 ? 0.1 : 0.06)); }
+        L(minor, tgE, 1);
+        for (var tm = 0; tm < nm; tm++) { var my2 = 0.76 - seg * (tm + 0.5); ln([[0.7, my2], [0.86, my2]], tone(tm), Math.max(2, h * 0.006)); C(w * 0.86, h * my2, Math.max(2.5, w * 0.04), tone(tm)); C(w * 0.86, h * my2, Math.max(1, w * 0.016), pl); }
+        rr(0.36, 0, 0.64, 0.03, metal, { rx: w * 0.05 });
+        return true;
+      }
+      if (m === 'bottle') {
+        shadow();
+        var amber = mockyVisualMix(nat('#b8742a'), c, 0.15), amberSh = mockyVisualMix(amber, '#000000', 0.25), plastic = mockyVisualMix(pl, '#ffffff', 0.4), plSh = mockyVisualMix(plastic, ink, 0.1);
+        var lb = [0.2, 0.8];
+        if (k === 0) {
+          P('M' + pt([0.16, 0.5]) + 'Q' + pt([0.16, 0.36]) + ' ' + pt([0.36, 0.34]) + 'V' + F(h * 0.26) + 'H' + F(w * 0.64) + 'V' + F(h * 0.34) + 'Q' + pt([0.84, 0.36]) + ' ' + pt([0.84, 0.5]) + 'V' + F(h * 0.94) + 'Q' + pt([0.84, 0.99]) + ' ' + pt([0.76, 0.99]) + 'H' + F(w * 0.24) + 'Q' + pt([0.16, 0.99]) + ' ' + pt([0.16, 0.94]) + 'Z', amber);
+          rr(0.7, 0.42, 0.84, 0.97, amberSh, { rx: w * 0.06 });
+          rr(0.32, 0.16, 0.68, 0.27, c, { rx: w * 0.03 }); rr(0.32, 0.16, 0.68, 0.19, lt, { rx: w * 0.03 });
+          el(0.5, 0.09, 0.13, 0.075, mockyVisualMix(ink, ground, 0.25)); rr(0.38, 0.09, 0.62, 0.17, mockyVisualMix(ink, ground, 0.25));
+          el(0.46, 0.07, 0.04, 0.03, '#ffffff', { fillOpacity: 0.3 });
+        } else if (k === 1) {
+          rr(0.12, 0.22, 0.88, 0.99, plastic, { rx: w * 0.1, stroke: plSh, strokeWidth: 1 });
+          rr(0.76, 0.24, 0.88, 0.97, plSh, { rx: w * 0.06 });
+          rr(0.08, 0.05, 0.92, 0.24, c, { rx: w * 0.06 });
+          var rid = ''; for (var rq = 1; rq < 10; rq++) rid += 'M' + F(w * (0.08 + 0.84 * rq / 10)) + ' ' + F(h * 0.08) + 'V' + F(h * 0.22);
+          L(rid, sh, 1);
+          rr(0.08, 0.05, 0.92, 0.09, lt, { rx: w * 0.04 });
+          lb = [0.18, 0.82];
+        } else if (k === 2) {
+          P('M' + pt([0.18, 0.5]) + 'Q' + pt([0.18, 0.38]) + ' ' + pt([0.4, 0.33]) + 'V' + F(h * 0.22) + 'H' + F(w * 0.6) + 'V' + F(h * 0.33) + 'Q' + pt([0.82, 0.38]) + ' ' + pt([0.82, 0.5]) + 'V' + F(h * 0.95) + 'Q' + pt([0.82, 0.99]) + ' ' + pt([0.76, 0.99]) + 'H' + F(w * 0.24) + 'Q' + pt([0.18, 0.99]) + ' ' + pt([0.18, 0.95]) + 'Z', amber);
+          rr(0.68, 0.44, 0.82, 0.97, amberSh, { rx: w * 0.06 });
+          rr(0.36, 0.15, 0.64, 0.24, plastic, { rx: w * 0.02, stroke: plSh, strokeWidth: 1 });
+          pg([[0.3, 0.02], [0.7, 0.02], [0.66, 0.15], [0.34, 0.15]], mockyVisualMix(c, '#ffffff', 0.55), { fillOpacity: 0.9 });
+          ln([[0.36, 0.06], [0.64, 0.06]], c, 1); ln([[0.37, 0.1], [0.63, 0.1]], c, 1);
+          lb = [0.22, 0.78];
+        } else {
+          var sp = mockyVisualMix(c, '#ffffff', 0.55);
+          rr(0.22, 0.34, 0.78, 0.99, sp, { rx: w * 0.12 });
+          rr(0.64, 0.38, 0.78, 0.97, mockyVisualMix(sp, '#000000', 0.12), { rx: w * 0.08 });
+          rr(0.34, 0.27, 0.66, 0.35, plastic, { stroke: plSh, strokeWidth: 1 });
+          rr(0.36, 0.12, 0.64, 0.28, plastic, { rx: w * 0.04, stroke: plSh, strokeWidth: 1 });
+          rr(0.62, 0.15, 0.84, 0.2, plastic, { rx: w * 0.02, stroke: plSh, strokeWidth: 1 });
+          rr(0.4, 0.06, 0.6, 0.13, c, { rx: w * 0.03 });
+          [[0.9, 0.12], [0.94, 0.17], [0.92, 0.23]].forEach(function (q) { C(w * q[0], h * q[1], Math.max(1, w * 0.018), c, { fillOpacity: 0.5 }); });
+          lb = [0.26, 0.74];
+        }
+        rr(lb[0], 0.56, lb[1], 0.86, pl, { rx: w * 0.02 });
+        rr(lb[0], 0.56, lb[1], 0.6, c);
+        ln([[lb[0] + 0.05, 0.835], [lb[1] - 0.05, 0.835]], mockyVisualMix(pl, ink, 0.25), 1);
+        rr(k === 1 ? 0.2 : 0.24, 0.42, k === 1 ? 0.24 : 0.28, 0.94, '#ffffff', { fillOpacity: 0.35, rx: w * 0.02 });
+        return true;
+      }
+      if (m === 'blackboard') {
+        var board = mockyVisualMix(nat('#2f4b40'), ink, 0.08), chalk = '#f1f1e8', cols = nd.cols || 3, fw = Math.min(w, h) * 0.035;
+        el(0.5, 0.97, 0.48, 0.02, shadowC);
+        R(0, 0, w, h * 0.88, wood, { rx: fw * 0.5 }); R(0, h * 0.86, w, h * 0.02, woodSh);
+        R(fw, fw, w - fw * 2, h * 0.88 - fw * 2, board);
+        R(fw, fw, w - fw * 2, fw * 0.5, mockyVisualMix(board, '#000000', 0.2));
+        [[0.18, 0.6, 0.16, 0.12], [0.7, 0.3, 0.2, 0.14], [0.45, 0.75, 0.22, 0.1]].forEach(function (q) { el(q[0], q[1], q[2], q[3], chalk, { fillOpacity: 0.05 }); });
+        var slot = w / cols, rr0 = Math.min(slot * 0.24, h * 0.17) * 0.86;
+        for (var bc = 0; bc < cols; bc++) {
+          var cxb = slot * (bc + 0.5), cyb = h * 0.31, tcol = mockyVisualMix(tone(bc), chalk, 0.35);
+          stroke('M' + F(cxb + rr0) + ' ' + F(cyb) + 'A' + F(rr0) + ' ' + F(rr0 * 0.96) + ' 0 1 1 ' + F(cxb + rr0 * 0.9) + ' ' + F(cyb - rr0 * 0.45), tcol, Math.max(1.5, rr0 * 0.09), 0.9);
+          stroke('M' + F(cxb + rr0 * 1.05) + ' ' + F(cyb + rr0 * 0.1) + 'A' + F(rr0 * 1.04) + ' ' + F(rr0) + ' 0 0 1 ' + F(cxb - rr0 * 0.6) + ' ' + F(cyb + rr0 * 0.86), tcol, Math.max(1, rr0 * 0.04), 0.5);
+          var sy = cyb + rr0 * 1.55, sw2 = slot * 0.54, sx = cxb - sw2 / 2;
+          [1, 0.78, 0.9].forEach(function (f, j) {
+            var yy = sy + j * h * 0.07, ww3 = sw2 * f, d = 'M' + F(sx) + ' ' + F(yy);
+            for (var sq = 1; sq <= 8; sq++) d += 'L' + F(sx + ww3 * sq / 8) + ' ' + F(yy + ((sq % 2) ? -1 : 1) * h * 0.008 * (1 + (sq % 3) * 0.4));
+            stroke(d, chalk, Math.max(1, h * 0.007), 0.7);
+          });
+          stroke('M' + F(sx) + ' ' + F(sy + h * 0.21) + 'q' + F(sw2 * 0.5) + ' ' + F(h * 0.014) + ' ' + F(sw2 * 0.62) + ' 0', tcol, Math.max(1.5, h * 0.01), 0.85);
+          if (bc < cols - 1) {
+            var dx = slot * (bc + 1);
+            stroke('M' + F(dx) + ' ' + F(h * 0.1) + 'V' + F(h * 0.8), chalk, 1, 0.3);
+            stroke('M' + F(dx - slot * 0.06) + ' ' + F(cyb) + 'h' + F(slot * 0.12) + 'm' + F(-slot * 0.04) + ' ' + F(-h * 0.025) + 'l' + F(slot * 0.04) + ' ' + F(h * 0.025) + 'l' + F(-slot * 0.04) + ' ' + F(h * 0.025), chalk, Math.max(1.2, h * 0.008), 0.8);
+          }
+        }
+        R(fw * 0.4, h * 0.86, w - fw * 0.8, h * 0.05, woodLt, { rx: h * 0.01 }); R(fw * 0.4, h * 0.895, w - fw * 0.8, h * 0.015, woodSh);
+        R(w * 0.08, h * 0.835, w * 0.07, h * 0.03, chalk, { rx: h * 0.01 }); R(w * 0.17, h * 0.84, w * 0.05, h * 0.025, nat('#f4c7c3'), { rx: h * 0.01 }); R(w * 0.235, h * 0.84, w * 0.04, h * 0.025, nat('#bfe0f0'), { rx: h * 0.01 });
+        R(w * 0.78, h * 0.805, w * 0.12, h * 0.055, nat('#7a5c3e'), { rx: h * 0.01 }); R(w * 0.78, h * 0.845, w * 0.12, h * 0.02, mockyVisualMix(chalk, board, 0.3));
+        return true;
+      }
+      if (m === 'notebook') {
+        shadow();
+        grp(function () {
+          rr(0.12, 0.05, 0.97, 0.985, mockyVisualMix(pl, ink, 0.12), { rx: w * 0.04 });
+          rr(0.12, 0.04, 0.95, 0.97, pl, { rx: w * 0.04 });
+          var pg2 = ''; for (var pp = 1; pp < 4; pp++) pg2 += 'M' + F(w * (0.95 + pp * 0.006)) + ' ' + F(h * 0.06) + 'V' + F(h * 0.96);
+          L(pg2, mockyVisualMix(pl, ink, 0.2), 0.6);
+          rr(0.1, 0.03, 0.93, 0.96, c, { rx: w * 0.04 });
+          rr(0.1, 0.03, 0.93, 0.1, lt, { rx: w * 0.04 });
+          rr(0.8, 0.03, 0.85, 0.96, sh);
+          rr(0.3, 0.3, 0.86, 0.54, pl, { rx: w * 0.03, stroke: sh, strokeWidth: 1 });
+          ln([[0.36, 0.5], [0.8, 0.5]], mockyVisualMix(pl, ink, 0.18), 1);
+          for (var sq2 = 0; sq2 < 12; sq2++) { var syy = 0.08 + sq2 * 0.075; el(0.1, syy, 0.05, 0.018, 'none', { stroke: metal, strokeWidth: Math.max(1.2, w * 0.018) }); C(w * 0.14, h * syy, Math.max(1, w * 0.012), mockyVisualMix(c, '#000000', 0.4)); }
+          pg([[0.62, 0.96], [0.7, 0.96], [0.7, 1.04], [0.66, 1.0], [0.62, 1.04]], accent);
+          if (k === 0) {
+            grp(function () {
+              rr(0.3, 0.8, 0.92, 0.85, nat('#e8b84a'), { rx: h * 0.005 }); rr(0.3, 0.8, 0.92, 0.815, nat('#f2cf75'));
+              rr(0.86, 0.8, 0.92, 0.85, nat('#e9a1a1')); rr(0.84, 0.8, 0.86, 0.85, metal);
+              pg([[0.3, 0.8], [0.3, 0.85], [0.22, 0.825]], nat('#e8d2a8')); pg([[0.245, 0.815], [0.245, 0.835], [0.22, 0.825]], ink);
+            }, 'rotate(-14 ' + F(w * 0.6) + ' ' + F(h * 0.82) + ')');
+          }
+        }, 'rotate(' + [-2, 1.5, -1, 2.5, -1.5, 1][(k || 0) % 6] + ' ' + F(w * 0.5) + ' ' + F(h * 0.5) + ')');
+        return true;
+      }
+      if (m === 'bank-card') {
+        var cd = (k || 0) % 3 === 1 ? mockyVisualMix(c, ink, 0.35) : c, cdLt = mockyVisualMix(cd, '#ffffff', 0.3), cdSh = mockyVisualMix(cd, '#000000', 0.25);
+        el(0.5, 0.99, 0.46, 0.02, shadowC);
+        rr(0.03, 0.06, 0.99, 0.98, cdSh, { rx: h * 0.08 });
+        rr(0.01, 0.03, 0.97, 0.95, cd, { rx: h * 0.08 });
+        P('M' + pt([0.4, 0.03]) + 'L' + pt([0.97, 0.03]) + 'L' + pt([0.97, 0.6]) + 'Q' + pt([0.7, 0.2]) + ' ' + pt([0.4, 0.03]) + 'Z', cdLt, { fillOpacity: 0.55 });
+        L('M' + pt([0.01, 0.7]) + 'Q' + pt([0.4, 0.5]) + ' ' + pt([0.97, 0.78]), cdLt, 1);
+        rr(0.09, 0.34, 0.25, 0.58, gold, { rx: h * 0.04 });
+        L('M' + pt([0.09, 0.42]) + 'H' + F(w * 0.25) + 'M' + pt([0.09, 0.5]) + 'H' + F(w * 0.25) + 'M' + pt([0.17, 0.34]) + 'V' + F(h * 0.42) + 'M' + pt([0.17, 0.5]) + 'V' + F(h * 0.58), goldSh, 1);
+        [0.05, 0.085, 0.12].forEach(function (r6) { L('M' + F(w * 0.3) + ' ' + F(h * 0.46 - w * r6 * 0.7) + 'A' + F(w * r6) + ' ' + F(w * r6) + ' 0 0 1 ' + F(w * 0.3) + ' ' + F(h * 0.46 + w * r6 * 0.7), pl, Math.max(1.2, h * 0.018)); });
+        for (var gd = 0; gd < 4; gd++) for (var dd = 0; dd < 4; dd++) C(w * (0.1 + gd * 0.19 + dd * 0.035), h * 0.73, Math.max(1, h * 0.022), pl, { fillOpacity: 0.9 });
+        rr(0.1, 0.84, 0.42, 0.875, pl, { fillOpacity: 0.7, rx: h * 0.01 });
+        rr(0.74, 0.8, 0.9, 0.9, mockyVisualMix(cdLt, '#ffffff', 0.4), { rx: h * 0.02 });
+        L('M' + pt([0.75, 0.88]) + 'L' + pt([0.8, 0.81]) + 'M' + pt([0.8, 0.89]) + 'L' + pt([0.86, 0.81]), cdLt, 1);
+        C(w * 0.8, h * 0.3, Math.min(w * 0.16, h * 0.26) * 0.68, pl);
+        return true;
+      }
+      if (m === 'receipt') {
+        var paper = mockyVisualMix(pl, '#ffffff', 0.5), paperE = mockyVisualMix(ground, ink, 0.2), rows = nd.rows || 3, line2 = mockyVisualMix(paper, ink, 0.3), line3 = mockyVisualMix(paper, ink, 0.6);
+        P('M' + F(w * 0.07) + ' ' + F(h * 0.01) + 'H' + F(w * 0.99) + 'V' + F(h * 0.97) + 'L' + F(w * 0.07) + ' ' + F(h * 0.97) + 'Z', shadowC);
+        var zzd = ''; for (var zq = 0; zq <= 16; zq++) zzd += 'L' + F(w * (0.96 - 0.92 * zq / 16)) + ' ' + F(h * 0.955 + (zq % 2 ? h * 0.012 : 0));
+        P('M' + F(w * 0.04) + ' 0H' + F(w * 0.96) + zzd + 'Z', paper, { stroke: paperE, strokeWidth: 0.8 });
+        C(w * 0.5, h * 0.055, Math.min(w, h) * 0.05, accent); C(w * 0.5, h * 0.055, Math.min(w, h) * 0.022, paper);
+        ln([[0.3, 0.11], [0.7, 0.11]], line3, Math.max(1.5, h * 0.008)); ln([[0.36, 0.14], [0.64, 0.14]], line2, 1); ln([[0.4, 0.165], [0.6, 0.165]], line2, 1);
+        kids.push(e('path', { key: 'rsep', d: 'M' + F(w * 0.1) + ' ' + F(h * 0.195) + 'H' + F(w * 0.9) + 'M' + F(w * 0.1) + ' ' + F(h * 0.835) + 'H' + F(w * 0.9), stroke: line2, strokeWidth: 1, strokeDasharray: '3 2.5' }));
+        var rh2 = 0.62 / rows;
+        for (var ri = 0; ri < rows; ri++) {
+          var ry2 = 0.21 + rh2 * (ri + 0.5);
+          C(w * 0.13, h * ry2, Math.max(2, Math.min(w * 0.03, h * rh2 * 0.14)), tone(ri));
+          ln([[0.2, ry2], [0.2 + 0.32 + ((ri * 7) % 3) * 0.04, ry2]], line2, Math.max(1.5, h * 0.006));
+          for (var dg = 0; dg < 4; dg++) rr(0.68 + dg * 0.055, ry2 - 0.009, 0.72 + dg * 0.055, ry2 + 0.009, line3, { rx: 1 });
+        }
+        ln([[0.1, 0.87], [0.4, 0.87]], ink, Math.max(2, h * 0.012));
+        for (var dg2 = 0; dg2 < 5; dg2++) rr(0.6 + dg2 * 0.06, 0.858, 0.645 + dg2 * 0.06, 0.882, ink, { rx: 1 });
+        var bars = ''; for (var bq = 0; bq < 26; bq++) if ((bq * 7) % 3) bars += 'M' + F(w * (0.24 + bq * 0.02)) + ' ' + F(h * 0.9) + 'V' + F(h * 0.94);
+        L(bars, line3, Math.max(1, w * 0.008));
+        return true;
+      }
+      if (m === 'turbine') {
+        var tw = mockyVisualMix(pl, '#ffffff', 0.5), twE = mockyVisualMix(ground, ink, 0.25), Rb = Math.min(w * 0.5, h * 0.36), hx = w * 0.5, hy2 = Rb * 1.02;
+        el(0.5, 0.995, 0.2, 0.012, shadowC);
+        P('M' + F(hx - w * 0.025) + ' ' + F(hy2) + 'L' + F(hx - w * 0.055) + ' ' + F(h) + 'H' + F(hx + w * 0.055) + 'L' + F(hx + w * 0.025) + ' ' + F(hy2) + 'Z', tw, { stroke: twE, strokeWidth: 0.8 });
+        P('M' + F(hx + w * 0.005) + ' ' + F(hy2) + 'L' + F(hx + w * 0.01) + ' ' + F(h) + 'H' + F(hx + w * 0.055) + 'L' + F(hx + w * 0.025) + ' ' + F(hy2) + 'Z', mockyVisualMix(tw, ink, 0.08));
+        R(hx - w * 0.035, h - h * 0.06, w * 0.03, h * 0.05, twE, { rx: 1 });
+        R(hx - w * 0.055, h * 0.7, w * 0.11, Math.max(2, h * 0.015), c);
+        R(hx - w * 0.07, hy2 - Rb * 0.07, w * 0.2, Rb * 0.14, tw, { rx: Rb * 0.06, stroke: twE, strokeWidth: 0.8 });
+        var a0 = ((k || 0) * 37 + 15) * Math.PI / 180;
+        for (var bl = 0; bl < 3; bl++) {
+          var ang = a0 + bl * 2 * Math.PI / 3, ca = Math.cos(ang), sa = Math.sin(ang), nx = -sa, ny = ca, bw2 = Rb * 0.09;
+          var tip = [hx + ca * Rb, hy2 + sa * Rb], mid = [hx + ca * Rb * 0.3, hy2 + sa * Rb * 0.3];
+          P('M' + F(hx + nx * bw2 * 0.4) + ' ' + F(hy2 + ny * bw2 * 0.4) + 'L' + F(mid[0] + nx * bw2) + ' ' + F(mid[1] + ny * bw2) + 'L' + F(tip[0]) + ' ' + F(tip[1]) + 'L' + F(mid[0] - nx * bw2 * 0.3) + ' ' + F(mid[1] - ny * bw2 * 0.3) + 'L' + F(hx - nx * bw2 * 0.4) + ' ' + F(hy2 - ny * bw2 * 0.4) + 'Z', tw, { stroke: twE, strokeWidth: 0.8 });
+          var t1 = [hx + ca * Rb * 0.82, hy2 + sa * Rb * 0.82];
+          P('M' + F(t1[0] + nx * bw2 * 0.35) + ' ' + F(t1[1] + ny * bw2 * 0.35) + 'L' + F(tip[0]) + ' ' + F(tip[1]) + 'L' + F(t1[0] - nx * bw2 * 0.15) + ' ' + F(t1[1] - ny * bw2 * 0.15) + 'Z', c);
+        }
+        C(hx, hy2, Rb * 0.08, mockyVisualMix(tw, ink, 0.15)); C(hx, hy2, Rb * 0.04, tw);
+        return true;
+      }
+      if (m === 'herb-sheet') {
+        var sheet = mockyVisualMix(pl, nat('#f3ead6'), 0.5), sheetE = mockyVisualMix(ground, ink, 0.18), leaf = mockyVisualMix(nat('#7a9a4e'), c, 0.22), leafD = mockyVisualMix(leaf, '#000000', 0.25), leafL = mockyVisualMix(leaf, '#ffffff', 0.3), kk2 = (k || 0) % 6;
+        rr(0.06, 0.03, 0.98, 0.995, shadowC);
+        rr(0.03, 0.01, 0.95, 0.97, sheet, { stroke: sheetE, strokeWidth: 0.8 });
+        inBox(function () {
+          var V2 = function (d, f) { kids.push(e('path', { key: 'k' + kids.length, d: d, fill: f })); };
+          var W2 = function (d, col, sw) { kids.push(e('path', { key: 'k' + kids.length, d: d, fill: 'none', stroke: col, strokeWidth: sw, strokeLinecap: 'round' })); };
+          if (kk2 === 0) {
+            V2('M50 96L50 86C44 84 36 86 34 80C30 82 22 80 26 72C18 72 14 64 22 60C14 56 16 46 24 46C18 40 22 30 30 32C28 24 34 16 40 22C40 12 46 6 50 4C54 6 60 12 60 22C66 16 72 24 70 32C78 30 82 40 76 46C84 46 86 56 78 60C86 64 82 72 74 72C78 80 70 82 66 80C64 86 56 84 50 86Z', leaf);
+            V2('M50 4C54 6 60 12 60 22C66 16 72 24 70 32C78 30 82 40 76 46C84 46 86 56 78 60C86 64 82 72 74 72C78 80 70 82 66 80C64 86 56 84 50 86Z', leafD);
+            W2('M50 94L50 10M50 70L30 60M50 70L70 60M50 54L26 44M50 54L74 44M50 38L34 28M50 38L66 28', leafL, 1.2);
+          } else if (kk2 === 1) {
+            V2('M50 96L50 80L40 84L42 76L24 78L28 70L10 62L22 56L14 42L30 46L30 34L42 44L40 22L46 26L50 8L54 26L60 22L58 44L70 34L70 46L86 42L78 56L90 62L72 70L76 78L58 76L60 84L50 80Z', mockyVisualMix(leaf, nat('#c0503a'), 0.55));
+            W2('M50 90L50 14M50 72L16 62M50 72L84 62M50 66L26 42M50 66L74 42', mockyVisualMix(leafL, nat('#f0b08a'), 0.5), 1.1);
+          } else if (kk2 === 2) {
+            V2('M50 62C40 64 22 58 12 40C20 30 34 24 46 26L50 34L54 26C66 24 80 30 88 40C78 58 60 64 50 62Z', mockyVisualMix(leaf, nat('#d9b84a'), 0.5));
+            W2('M50 96C50 84 50 72 50 62', leafD, 2);
+            for (var gv = 0; gv < 11; gv++) { var ga = Math.PI * (1.12 + gv * 0.076); W2('M50 62L' + F(50 + Math.cos(ga) * 34) + ' ' + F(62 + Math.sin(ga) * 32), mockyVisualMix(leafL, nat('#f2dc8a'), 0.4), 0.7); }
+          } else if (kk2 === 3) {
+            W2('M50 96Q47 50 53 6', leafD, 2);
+            for (var fq2 = 0; fq2 < 11; fq2++) {
+              var fy = 88 - fq2 * 7.6, ln2 = 30 * (1 - fq2 / 12) + 3, fx = 50 + (fq2 * 0.3);
+              V2('M' + F(fx) + ' ' + F(fy) + 'q' + F(-ln2 * 0.45) + ' ' + F(-ln2 * 0.45) + ' ' + F(-ln2) + ' ' + F(-ln2 * 0.22) + 'q' + F(ln2 * 0.55) + ' ' + F(ln2 * 0.25) + ' ' + F(ln2) + ' ' + F(ln2 * 0.22) + 'Z', fq2 % 2 ? leaf : leafD);
+              V2('M' + F(fx) + ' ' + F(fy) + 'q' + F(ln2 * 0.45) + ' ' + F(-ln2 * 0.45) + ' ' + F(ln2) + ' ' + F(-ln2 * 0.22) + 'q' + F(-ln2 * 0.55) + ' ' + F(ln2 * 0.25) + ' ' + F(-ln2) + ' ' + F(ln2 * 0.22) + 'Z', fq2 % 2 ? leafD : leaf);
+            }
+          } else if (kk2 === 4) {
+            V2('M50 92L50 84C30 80 20 60 26 40C30 26 42 14 50 8C58 14 70 26 74 40C80 60 70 80 50 84Z', leaf);
+            V2('M50 8C58 14 70 26 74 40C80 60 70 80 50 84Z', leafD);
+            W2('M50 90L50 12M50 72L32 60M50 72L68 60M50 56L30 44M50 56L70 44M50 40L36 30M50 40L64 30', leafL, 1);
+          } else {
+            var lav = mockyVisualMix(nat('#9b86c9'), c, 0.2);
+            W2('M50 96L50 18M50 96L44 30M50 96L57 26', leafD, 1.6);
+            V2('M50 92Q36 80 34 62Q44 74 50 90Z', leaf); V2('M50 92Q64 80 66 64Q56 76 50 90Z', leaf);
+            [[50, 18, 30], [44, 30, 22], [57, 26, 24]].forEach(function (q) { for (var bq2 = 0; bq2 < 8; bq2++) { var by2 = q[1] + bq2 * q[2] / 8; kids.push(e('ellipse', { key: 'k' + kids.length, cx: q[0] + (bq2 % 2 ? 1.8 : -1.8), cy: by2, rx: 2.4, ry: 3.2, fill: bq2 % 3 ? lav : mockyVisualMix(lav, '#000000', 0.2) })); } });
+          }
+        }, 0.1, 0.05, 0.88, 0.76, [-6, 4, -3, 5, -4, 3][kk2]);
+        rr(0.18, 0.06, 0.34, 0.1, nat('#f4e3a4'), { fillOpacity: 0.75, transform: 'rotate(-12 ' + F(w * 0.26) + ' ' + F(h * 0.08) + ')' });
+        rr(0.4, 0.66, 0.6, 0.7, nat('#f4e3a4'), { fillOpacity: 0.75, transform: 'rotate(8 ' + F(w * 0.5) + ' ' + F(h * 0.68) + ')' });
+        ln([[0.1, 0.84], [0.46, 0.84]], mockyVisualMix(sheet, ink, 0.3), 1); ln([[0.1, 0.89], [0.36, 0.89]], mockyVisualMix(sheet, ink, 0.2), 1);
+        rr(0.58, 0.78, 0.94, 0.94, pl, { stroke: sheetE, strokeWidth: 0.8 }); rr(0.58, 0.78, 0.61, 0.94, c);
+        return true;
+      }
+      if (m === 'cake-tier') {
+        var sponge = mockyVisualMix(pl, c, 0.3), spSh = mockyVisualMix(sponge, '#000000', 0.12), ice = mockyVisualMix(c, '#ffffff', 0.15), iceLt = mockyVisualMix(ice, '#ffffff', 0.35);
+        rr(0, 0.16, 1, 1, sponge, { rx: h * 0.06 }); rr(0.84, 0.18, 1, 1, spSh, { rx: h * 0.06 });
+        var drip = 'M0 ' + F(h * 0.16);
+        for (var dq = 0; dq < 9; dq++) { var dx0 = w * dq / 9, dx1 = w * (dq + 1) / 9, dl = h * (0.42 + ((dq * 5) % 4) * 0.08); drip += 'L' + F(dx0) + ' ' + F(h * 0.34) + 'Q' + F(dx0 + (dx1 - dx0) * 0.02) + ' ' + F(dl) + ' ' + F((dx0 + dx1) / 2) + ' ' + F(dl) + 'Q' + F(dx1 - (dx1 - dx0) * 0.02) + ' ' + F(dl) + ' ' + F(dx1) + ' ' + F(h * 0.34); }
+        P(drip + 'L' + F(w) + ' ' + F(h * 0.16) + 'Q' + F(w) + ' 0 ' + F(w * 0.94) + ' 0H' + F(w * 0.06) + 'Q0 0 0 ' + F(h * 0.16) + 'Z', ice);
+        rr(0.04, 0.02, 0.6, 0.1, iceLt, { rx: h * 0.04 });
+        var pearls = Math.max(6, Math.round(w / (h * 0.16)));
+        for (var pq2 = 0; pq2 < pearls; pq2++) C(w * (pq2 + 0.5) / pearls, h * 0.93, Math.min(h * 0.06, w / pearls * 0.35), pl);
+        if (nd.crown) {
+          rr(0.47, -0.62, 0.53, 0.04, pl, { stroke: mockyVisualMix(ground, ink, 0.2), strokeWidth: 0.8 });
+          for (var cs = 0; cs < 4; cs++) rr(0.47, -0.56 + cs * 0.16, 0.53, -0.5 + cs * 0.16, accent);
+          P('M' + F(w * 0.5) + ' ' + F(-h * 0.95) + 'Q' + F(w * 0.56) + ' ' + F(-h * 0.76) + ' ' + F(w * 0.5) + ' ' + F(-h * 0.66) + 'Q' + F(w * 0.44) + ' ' + F(-h * 0.76) + ' ' + F(w * 0.5) + ' ' + F(-h * 0.95) + 'Z', nat('#f2b84b'));
+          C(w * 0.5, -h * 0.74, Math.min(w * 0.012, h * 0.05), nat('#fbe7a8'));
+          C(w * 0.28, h * 0.02, Math.min(w * 0.06, h * 0.18), nat('#c9373a')); C(w * 0.26, -h * 0.02, Math.min(w * 0.02, h * 0.05), '#ffffff', { fillOpacity: 0.6 });
+          L('M' + F(w * 0.28) + ' ' + F(-h * 0.14) + 'q' + F(w * 0.02) + ' ' + F(-h * 0.2) + ' ' + F(w * 0.08) + ' ' + F(-h * 0.26), nat('#5c8a3a'), Math.max(1, w * 0.008));
+          P('M' + F(w * 0.72) + ' ' + F(h * 0.02) + 'l' + F(w * 0.04) + ' ' + F(-h * 0.14) + 'l' + F(w * 0.04) + ' ' + F(h * 0.14) + 'Z', nat('#d8524b'));
+        }
+        return true;
+      }
+      if (m === 'cake-stand') {
+        var por = mockyVisualMix(pl, '#ffffff', 0.4), porE = mockyVisualMix(ground, ink, 0.25);
+        el(0.5, 0.97, 0.36, 0.05, shadowC);
+        rr(0, 0, 1, 0.22, por, { rx: h * 0.1, stroke: porE, strokeWidth: 1 }); rr(0.02, 0.14, 0.98, 0.22, mockyVisualMix(por, ink, 0.08), { rx: h * 0.08 });
+        pg([[0.42, 0.22], [0.58, 0.22], [0.55, 0.72], [0.45, 0.72]], por, { stroke: porE, strokeWidth: 0.8 });
+        el(0.5, 0.82, 0.22, 0.12, por, { stroke: porE, strokeWidth: 1 });
+        return true;
+      }
+      if (m === 'cup') {
+        var cer = mockyVisualMix(pl, '#ffffff', 0.4), cerE = mockyVisualMix(ground, ink, 0.25), coffee = nat('#6b4630'), steam = mockyVisualMix(ground, ink, 0.3);
+        var steamAt = function (x0, y0, y1) { [0, 1].forEach(function (s2) { var x = w * (x0 + s2 * 0.1); stroke('M' + F(x) + ' ' + F(h * y0) + 'q' + F(w * 0.05) + ' ' + F(-h * (y0 - y1) * 0.25) + ' 0 ' + F(-h * (y0 - y1) * 0.5) + 't0 ' + F(-h * (y0 - y1) * 0.5), steam, Math.max(1.2, w * 0.015), 0.55); }); };
+        var saucer = function () { el(0.5, 0.95, 0.46, 0.045, cer, { stroke: cerE, strokeWidth: 1 }); el(0.5, 0.935, 0.26, 0.022, mockyVisualMix(cer, ink, 0.07)); };
+        el(0.5, 0.995, 0.44, 0.012, shadowC);
+        if (k === 0) {
+          saucer();
+          P('M' + pt([0.3, 0.5]) + 'H' + F(w * 0.7) + 'Q' + pt([0.7, 0.92]) + ' ' + pt([0.5, 0.92]) + 'Q' + pt([0.3, 0.92]) + ' ' + pt([0.3, 0.5]) + 'Z', cer, { stroke: cerE, strokeWidth: 1 });
+          L('M' + pt([0.7, 0.58]) + 'Q' + pt([0.86, 0.58]) + ' ' + pt([0.8, 0.72]) + 'Q' + pt([0.76, 0.78]) + ' ' + pt([0.66, 0.78]), cer, Math.max(2.5, w * 0.04)); L('M' + pt([0.7, 0.58]) + 'Q' + pt([0.86, 0.58]) + ' ' + pt([0.8, 0.72]) + 'Q' + pt([0.76, 0.78]) + ' ' + pt([0.66, 0.78]), cerE, 0.8);
+          el(0.5, 0.5, 0.2, 0.035, nat('#c08a55')); el(0.5, 0.5, 0.12, 0.018, nat('#d9a873'));
+          rr(0.32, 0.62, 0.68, 0.68, c);
+          steamAt(0.44, 0.44, 0.1);
+        } else if (k === 1) {
+          rr(0.1, 0.94, 0.9, 0.99, c, { rx: h * 0.02 });
+          rr(0.18, 0.28, 0.7, 0.95, c, { rx: w * 0.05 }); rr(0.58, 0.3, 0.7, 0.93, sh, { rx: w * 0.04 }); rr(0.24, 0.32, 0.3, 0.88, lt, { rx: w * 0.02 });
+          L('M' + pt([0.7, 0.42]) + 'H' + F(w * 0.78) + 'Q' + pt([0.9, 0.42]) + ' ' + pt([0.9, 0.58]) + 'Q' + pt([0.9, 0.74]) + ' ' + pt([0.7, 0.76]), c, Math.max(3, w * 0.06));
+          el(0.44, 0.3, 0.26, 0.04, coffee);
+          C(w * 0.44, h * 0.6, Math.min(w, h) * 0.08, pl, { fillOpacity: 0.85 });
+          steamAt(0.36, 0.24, 0.02);
+        } else if (k === 2) {
+          saucer();
+          P('M' + pt([0.14, 0.52]) + 'H' + F(w * 0.86) + 'Q' + pt([0.82, 0.9]) + ' ' + pt([0.5, 0.9]) + 'Q' + pt([0.18, 0.9]) + ' ' + pt([0.14, 0.52]) + 'Z', cer, { stroke: cerE, strokeWidth: 1 });
+          P('M' + pt([0.2, 0.62]) + 'H' + F(w * 0.8) + 'Q' + pt([0.76, 0.72]) + ' ' + pt([0.5, 0.72]) + 'Q' + pt([0.24, 0.72]) + ' ' + pt([0.2, 0.62]) + 'Z', c, { fillOpacity: 0.8 });
+          L('M' + pt([0.86, 0.58]) + 'q' + F(w * 0.12) + ' 0 ' + F(w * 0.08) + ' ' + F(h * 0.12) + 'q' + F(-w * 0.03) + ' ' + F(h * 0.06) + ' ' + F(-w * 0.12) + ' ' + F(h * 0.04), cerE, Math.max(2, w * 0.025));
+          el(0.5, 0.52, 0.36, 0.04, nat('#b8762e'));
+          L('M' + pt([0.4, 0.52]) + 'Q' + pt([0.3, 0.4]) + ' ' + pt([0.16, 0.56]) + 'V' + F(h * 0.6), mockyVisualMix(ink, ground, 0.4), 1);
+          rr(0.1, 0.6, 0.22, 0.72, c, { rx: w * 0.01 }); rr(0.12, 0.62, 0.2, 0.7, pl);
+          steamAt(0.42, 0.46, 0.14);
+        } else if (k === 3) {
+          rr(0.16, 0.95, 0.84, 0.99, mockyVisualMix(c, '#ffffff', 0.5), { rx: h * 0.02 });
+          pg([[0.28, 0.12], [0.72, 0.12], [0.68, 0.96], [0.32, 0.96]], mockyVisualMix(pl, '#ffffff', 0.5), { stroke: cerE, strokeWidth: 1 });
+          pg([[0.315, 0.7], [0.685, 0.7], [0.67, 0.94], [0.33, 0.94]], coffee);
+          pg([[0.3, 0.36], [0.7, 0.36], [0.685, 0.7], [0.315, 0.7]], nat('#e2c49a'));
+          pg([[0.29, 0.2], [0.71, 0.2], [0.7, 0.36], [0.3, 0.36]], nat('#fbf4e6'));
+          L('M' + pt([0.6, 0.02]) + 'L' + pt([0.5, 0.8]), c, Math.max(3, w * 0.05));
+          rr(0.33, 0.14, 0.36, 0.9, '#ffffff', { fillOpacity: 0.5 });
+        } else {
+          saucer();
+          rr(0.2, 0.36, 0.72, 0.9, cer, { rx: w * 0.06, stroke: cerE, strokeWidth: 1 });
+          rr(0.2, 0.52, 0.72, 0.62, c);
+          L('M' + pt([0.72, 0.46]) + 'Q' + pt([0.9, 0.46]) + ' ' + pt([0.88, 0.62]) + 'Q' + pt([0.86, 0.74]) + ' ' + pt([0.72, 0.74]), cer, Math.max(3, w * 0.05)); L('M' + pt([0.72, 0.46]) + 'Q' + pt([0.9, 0.46]) + ' ' + pt([0.88, 0.62]) + 'Q' + pt([0.86, 0.74]) + ' ' + pt([0.72, 0.74]), cerE, 0.8);
+          el(0.46, 0.36, 0.26, 0.04, nat('#5a3624'));
+          P('M' + pt([0.26, 0.36]) + 'Q' + pt([0.3, 0.2]) + ' ' + pt([0.46, 0.22]) + 'Q' + pt([0.62, 0.18]) + ' ' + pt([0.66, 0.36]) + 'Z', '#ffffff');
+          P('M' + pt([0.36, 0.26]) + 'Q' + pt([0.46, 0.12]) + ' ' + pt([0.56, 0.24]) + 'Z', mockyVisualMix('#ffffff', ink, 0.06));
+          [[0.32, 0.31], [0.55, 0.3]].forEach(function (q) { rr(q[0], q[1], q[0] + 0.08, q[1] + 0.06, nat('#f6c6d4'), { rx: w * 0.01 }); });
+        }
+        return true;
+      }
+      if (m === 'desk') {
+        var top2 = wood, topLt = woodLt, leg = woodSh, scrF = mockyVisualMix(ink, ground, 0.2), scrD = mockyVisualMix(c, '#ffffff', 0.72);
+        el(0.5, 0.99, 0.48, 0.015, shadowC);
+        rr(0.06, 0.55, 0.1, 0.98, leg); rr(0.9, 0.55, 0.94, 0.98, leg);
+        rr(0.08, 0.55, 0.34, 0.9, wood); rr(0.08, 0.55, 0.34, 0.57, woodSh);
+        [0.62, 0.75].forEach(function (y) { rr(0.1, y, 0.32, y + 0.11, woodLt, { stroke: woodSh, strokeWidth: 0.8 }); rr(0.18, y + 0.045, 0.24, y + 0.065, metal, { rx: 1 }); });
+        rr(0.03, 0.5, 0.97, 0.56, top2, { rx: h * 0.01 }); rr(0.03, 0.5, 0.97, 0.515, topLt, { rx: h * 0.01 });
+        rr(0.29, 0.08, 0.71, 0.44, scrF, { rx: h * 0.02 }); rr(0.31, 0.1, 0.69, 0.42, scrD);
+        rr(0.31, 0.1, 0.69, 0.14, c);
+        rr(0.47, 0.44, 0.53, 0.49, scrF); rr(0.41, 0.48, 0.59, 0.5, scrF, { rx: 1 });
+        rr(0.37, 0.465, 0.63, 0.495, mockyVisualMix(pl, ink, 0.12), { rx: 1 });
+        rr(0.68, 0.46, 0.73, 0.495, pl, { rx: 1, stroke: mockyVisualMix(ground, ink, 0.2), strokeWidth: 0.6 });
+        if ((k || 0) % 2 === 0) {
+          rr(0.12, 0.42, 0.2, 0.5, nat('#c9875a'), { rx: w * 0.01 });
+          [[0.14, 0.38], [0.18, 0.36], [0.16, 0.33], [0.12, 0.36], [0.2, 0.39]].forEach(function (q) { el(q[0], q[1], 0.03, 0.035, nat('#6c9f57')); });
+        } else {
+          var mugC = mockyVisualMix(c, '#ffffff', 0.35); rr(0.13, 0.41, 0.2, 0.5, mugC, { rx: w * 0.01 }); L('M' + pt([0.2, 0.43]) + 'q' + F(w * 0.03) + ' 0 ' + F(w * 0.03) + ' ' + F(h * 0.03) + 't' + F(-w * 0.03) + ' ' + F(h * 0.03), mugC, Math.max(1.5, w * 0.01));
+        }
+        L('M' + pt([0.86, 0.5]) + 'L' + pt([0.8, 0.3]) + 'L' + pt([0.9, 0.16]), metal, Math.max(1.5, w * 0.012));
+        el(0.86, 0.495, 0.05, 0.012, metal);
+        pg([[0.86, 0.1], [0.96, 0.16], [0.91, 0.22], [0.83, 0.14]], c); pg([[0.91, 0.22], [0.83, 0.14], [0.86, 0.22]], mockyVisualMix(nat('#f6e7a1'), '#ffffff', 0.3), { fillOpacity: 0.8 });
+        rr(0.64, 0.64, 0.9, 0.69, c, { rx: h * 0.015 }); rr(0.84, 0.4, 0.92, 0.66, c, { rx: w * 0.02 }); rr(0.86, 0.42, 0.9, 0.64, lt, { rx: w * 0.01 });
+        rr(0.755, 0.69, 0.785, 0.88, metal);
+        L('M' + pt([0.66, 0.92]) + 'L' + pt([0.77, 0.88]) + 'L' + pt([0.88, 0.92]) + 'M' + pt([0.77, 0.88]) + 'V' + F(h * 0.93), metal, Math.max(1.5, w * 0.01));
+        [0.66, 0.77, 0.88].forEach(function (x) { C(w * x, h * 0.95, Math.max(1.5, w * 0.014), scrF); });
+        return true;
+      }
+      if (m === 'corkboard') {
+        var cork = mockyVisualMix(nat('#c9a06b'), ground, 0.05), corkD = mockyVisualMix(cork, '#000000', 0.14), corkL = mockyVisualMix(cork, '#ffffff', 0.18), frw = Math.min(w, h) * 0.025;
+        R(frw * 0.6, frw * 0.8, w - frw * 0.6, h - frw * 0.4, shadowC, { rx: frw });
+        R(0, 0, w - frw * 0.6, h - frw * 0.8, wood, { rx: frw * 0.8 });
+        R(frw, frw, w - frw * 2.6, h - frw * 2.8, cork);
+        var spk = '', rnd = mockyVisualRand(17);
+        for (var ks = 0; ks < 260; ks++) spk += 'M' + F(frw + rnd() * (w - frw * 2.6)) + ' ' + F(frw + rnd() * (h - frw * 2.8)) + 'h0.01';
+        kids.push(e('path', { key: 'spk', d: spk, stroke: corkD, strokeWidth: Math.max(1.4, Math.min(w, h) * 0.006), strokeLinecap: 'round' }));
+        var spk2 = ''; for (var ks2 = 0; ks2 < 160; ks2++) spk2 += 'M' + F(frw + rnd() * (w - frw * 2.6)) + ' ' + F(frw + rnd() * (h - frw * 2.8)) + 'h0.01';
+        kids.push(e('path', { key: 'spk2', d: spk2, stroke: corkL, strokeWidth: Math.max(1.2, Math.min(w, h) * 0.005), strokeLinecap: 'round' }));
+        R(0, 0, w - frw * 0.6, frw * 0.5, woodLt, { rx: frw * 0.4 });
+        (nd.notes || []).forEach(function (q, i) {
+          var x0 = w * q[0], y0 = h * q[1], nw2 = w * q[2], nh2 = h * q[3], rot2 = [-1.6, 1.2, -0.8, 1.8, -1.2, 0.9][i % 6], cx3 = x0 + nw2 / 2;
+          var paper2 = [pl, mockyVisualMix(pl, nat('#f6e7a1'), 0.7), mockyVisualMix(pl, tone(i), 0.12)][i % 3];
+          var g2 = [];
+          g2.push(e('rect', { key: 's', x: x0 + nw2 * 0.03, y: y0 + nh2 * 0.05, width: nw2, height: nh2, fill: corkD, fillOpacity: 0.55 }));
+          g2.push(e('rect', { key: 'p', x: x0, y: y0, width: nw2, height: nh2, fill: paper2 }));
+          g2.push(e('path', { key: 'f', d: 'M' + F(x0 + nw2 * 0.86) + ' ' + F(y0 + nh2) + 'L' + F(x0 + nw2) + ' ' + F(y0 + nh2 * 0.86) + 'V' + F(y0 + nh2) + 'Z', fill: mockyVisualMix(paper2, ink, 0.12) }));
+          g2.push(e('rect', { key: 'b', x: x0 + nw2 * 0.08, y: y0 + nh2 * 0.13, width: nw2 * 0.22, height: Math.max(2, nh2 * 0.025), fill: tone(i) }));
+          kids.push(e('g', { key: 'note' + i, transform: 'rotate(' + rot2 + ' ' + F(cx3) + ' ' + F(y0 + nh2 / 2) + ')' }, g2));
+          var pr = Math.max(3, Math.min(nw2, nh2) * 0.045);
+          C(cx3 + pr * 0.4, y0 + nh2 * 0.06 + pr * 0.5, pr, corkD, { fillOpacity: 0.6 });
+          C(cx3, y0 + nh2 * 0.06, pr, tone(i)); C(cx3 - pr * 0.3, y0 + nh2 * 0.06 - pr * 0.3, pr * 0.35, '#ffffff', { fillOpacity: 0.6 });
+        });
+        return true;
+      }
+      if (m === 'fireworks') {
+        var nb = nd.bursts || 3, town = mockyVisualMix(ground, ink, 0.12), townD = mockyVisualMix(ground, ink, 0.2), lit = nat('#f2c95c');
+        for (var fb = 0; fb < nb; fb++) {
+          var fcx = w * (fb + 0.5) / nb, fcy = h * (0.2 + ((fb * 5) % 3) * 0.07), FR = Math.min(w / nb * 0.4, h * 0.2), fcol = tone(fb), fl = mockyVisualMix(fcol, '#ffffff', 0.45);
+          var tx2 = fcx + (fb % 2 ? -1 : 1) * FR * 0.25, trail = '';
+          for (var tq2 = 0; tq2 < 9; tq2++) { var tt = tq2 / 9, txx = tx2 + (fcx - tx2) * tt, tyy = h * 0.82 + (fcy + FR * 0.25 - h * 0.82) * tt; trail += 'M' + F(txx) + ' ' + F(tyy) + 'h0.01'; }
+          kids.push(e('path', { key: 'tr' + fb, d: trail, stroke: mockyVisualMix(fcol, lit, 0.5), strokeWidth: Math.max(1.5, FR * 0.05), strokeLinecap: 'round', strokeOpacity: 0.7 }));
+          C(fcx, fcy, FR * 0.5, fl, { fillOpacity: 0.18 });
+          var rays = '', tips = [], rays2 = '';
+          for (var ra2 = 0; ra2 < 18; ra2++) { var an2 = ra2 * Math.PI * 2 / 18, c2 = Math.cos(an2), s2 = Math.sin(an2); rays += 'M' + F(fcx + c2 * FR * 0.3) + ' ' + F(fcy + s2 * FR * 0.3) + 'L' + F(fcx + c2 * FR * 0.86) + ' ' + F(fcy + s2 * FR * 0.86); tips.push([fcx + c2 * FR, fcy + s2 * FR + FR * 0.06]); }
+          for (var ra3 = 0; ra3 < 10; ra3++) { var an3 = (ra3 + 0.5) * Math.PI * 2 / 10, c3 = Math.cos(an3), s3 = Math.sin(an3); rays2 += 'M' + F(fcx + c3 * FR * 0.12) + ' ' + F(fcy + s3 * FR * 0.12) + 'L' + F(fcx + c3 * FR * 0.5) + ' ' + F(fcy + s3 * FR * 0.5); }
+          stroke(rays, fcol, Math.max(1.5, FR * 0.045), 1);
+          stroke(rays2, mockyVisualMix(fcol, lit, 0.55), Math.max(1.2, FR * 0.035), 1);
+          tips.forEach(function (q, j) { C(q[0], q[1], Math.max(1.4, FR * (j % 2 ? 0.03 : 0.045)), j % 3 ? fcol : lit); });
+          [[0.3, 1.25], [-0.5, 1.35], [0.7, 1.5], [-0.15, 1.6]].forEach(function (q) { C(fcx + q[0] * FR, fcy + q[1] * FR, Math.max(1, FR * 0.025), fcol, { fillOpacity: 0.55 }); });
+          C(fcx, fcy, Math.max(2, FR * 0.07), lit);
+        }
+        var sk = 'M0 ' + F(h), bxs = [[0, 0.86], [0.06, 0.8], [0.12, 0.84], [0.17, 0.74], [0.24, 0.82], [0.3, 0.78], [0.36, 0.86], [0.41, 0.72], [0.47, 0.8], [0.53, 0.76], [0.6, 0.84], [0.66, 0.74], [0.73, 0.82], [0.79, 0.77], [0.86, 0.85], [0.92, 0.79], [1, 0.86]];
+        bxs.forEach(function (q, j) { var nx2 = j < bxs.length - 1 ? bxs[j + 1][0] : 1; sk += 'L' + F(w * q[0]) + ' ' + F(h * q[1]) + 'L' + F(w * nx2) + ' ' + F(h * q[1]); });
+        P(sk + 'L' + F(w) + ' ' + F(h) + 'Z', town);
+        P('M' + F(w * 0.44) + ' ' + F(h * 0.72) + 'L' + F(w * 0.455) + ' ' + F(h * 0.56) + 'L' + F(w * 0.47) + ' ' + F(h * 0.72) + 'Z', town);
+        var wins = '';
+        bxs.forEach(function (q, j) { var nx3 = j < bxs.length - 1 ? bxs[j + 1][0] : 1; for (var wy = q[1] + 0.035; wy < 0.97; wy += 0.05) for (var wx = q[0] + 0.012; wx < nx3 - 0.012; wx += 0.022) if (((j * 13 + Math.round(wy * 100) + Math.round(wx * 300)) % 4) === 0) wins += 'M' + F(w * wx) + ' ' + F(h * wy) + 'h' + F(Math.max(1.5, w * 0.006)); });
+        kids.push(e('path', { key: 'wins', d: wins, stroke: lit, strokeWidth: Math.max(1.5, h * 0.014), strokeOpacity: 0.85 }));
+        R(0, h * 0.97, w, h * 0.03, townD);
+        return true;
+      }
+      if (m === 'stall') {
+        shadow();
+        var wd = wood, aw = c, awL = pl, kk3 = (k || 0) % 4;
+        rr(0.08, 0.3, 0.92, 0.66, mockyVisualMix(pl, c, 0.1));
+        rr(0.06, 0.28, 0.1, 0.99, wd); rr(0.9, 0.28, 0.94, 0.99, wd); rr(0.08, 0.28, 0.1, 0.99, woodSh); rr(0.92, 0.28, 0.94, 0.99, woodSh);
+        var st = 8;
+        for (var sq3 = 0; sq3 < st; sq3++) {
+          var x0 = 0.02 + 0.96 * sq3 / st, x1 = 0.02 + 0.96 * (sq3 + 1) / st;
+          pg([[0.5 + (x0 - 0.5) * 0.82, 0.16], [0.5 + (x1 - 0.5) * 0.82, 0.16], [x1, 0.3], [x0, 0.3]], sq3 % 2 ? awL : aw);
+          P('M' + pt([x0, 0.3]) + 'Q' + pt([(x0 + x1) / 2, 0.37]) + ' ' + pt([x1, 0.3]) + 'Z', sq3 % 2 ? awL : aw);
+        }
+        L('M' + pt([0.11, 0.16]) + 'H' + F(w * 0.89), sh, Math.max(1.5, h * 0.012));
+        for (var lq = 0; lq < 9; lq++) C(w * (0.06 + lq * 0.11), h * (0.33 + (lq % 2) * 0.015), Math.max(1.5, w * 0.012), nat('#f2c95c'));
+        rr(0.28, 0.005, 0.72, 0.165, wd, { rx: h * 0.01 }); rr(0.3, 0.015, 0.7, 0.155, pl, { rx: h * 0.008 });
+        ln([[0.36, 0.165], [0.36, 0.2]], woodSh, 1); ln([[0.64, 0.165], [0.64, 0.2]], woodSh, 1);
+        var goods = [[nat('#e26d4f'), nat('#f2b84b'), nat('#8fbf6a')], [nat('#c99a5b'), nat('#e8d2a8'), nat('#b0784a')], [c, mockyVisualMix(c, '#ffffff', 0.4), accent], [nat('#d65a7a'), nat('#f2c95c'), nat('#7fb7d9')]][kk3];
+        for (var gq2 = 0; gq2 < 7; gq2++) {
+          var gx2 = 0.16 + gq2 * 0.115, gc2 = goods[gq2 % 3];
+          if (kk3 === 1) rr(gx2 - 0.045, 0.52, gx2 + 0.045, 0.62, gc2, { rx: w * 0.02 });
+          else if (kk3 === 2) { rr(gx2 - 0.035, 0.5, gx2 + 0.035, 0.62, gc2, { rx: w * 0.01 }); rr(gx2 - 0.035, 0.5, gx2 + 0.035, 0.52, pl); }
+          else { C(w * gx2, h * 0.59, Math.min(w * 0.045, h * 0.04), gc2); C(w * (gx2 + 0.05), h * 0.55, Math.min(w * 0.04, h * 0.035), goods[(gq2 + 1) % 3]); }
+        }
+        rr(0.04, 0.62, 0.96, 0.99, wd); rr(0.04, 0.62, 0.96, 0.65, woodLt);
+        [0.73, 0.83, 0.92].forEach(function (y) { ln([[0.04, y], [0.96, y]], woodSh, 1); });
+        pg([[0.3, 0.65], [0.7, 0.65], [0.66, 0.86], [0.34, 0.86]], mockyVisualMix(c, '#ffffff', 0.25));
+        return true;
+      }
+      if (m === 'vehicle') {
+        var fit = nd.fit || 1.9, vw = Math.min(w, h * fit), vh = vw / fit, vx0 = (w - vw) / 2, vy0 = h - vh, HH = 100 / fit, tire = mockyVisualMix(ink, ground, 0.12), glass = mockyVisualMix(nat('#bcdbe6'), ground, 0.2), kd = nd.sort;
+        el(0.5, 0.99, Math.min(0.48, vw / w * 0.46), 0.02, shadowC);
+        grp(function () {
+          var V3 = function (d, f, x) { kids.push(e('path', Object.assign({ key: 'k' + kids.length, d: d, fill: f }, x || {}))); };
+          var O3 = function (cx, cy, r, f, x) { kids.push(e('circle', Object.assign({ key: 'k' + kids.length, cx: cx, cy: cy, r: r, fill: f }, x || {}))); };
+          var B3 = function (x, y, ww, hh, f, x2) { kids.push(e('rect', Object.assign({ key: 'k' + kids.length, x: x, y: y, width: ww, height: hh, fill: f }, x2 || {}))); };
+          var S3 = function (d, col, sw) { kids.push(e('path', { key: 'k' + kids.length, d: d, fill: 'none', stroke: col, strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round' })); };
+          var whl = function (x, y, r) { O3(x, y, r, tire); O3(x, y, r * 0.58, metal); O3(x, y, r * 0.22, tire); };
+          if (kd === 'bike') {
+            [[20, 46], [80, 46]].forEach(function (q) { O3(q[0], q[1], 17, 'none', { stroke: tire, strokeWidth: 3.4 }); var sp = ''; for (var a = 0; a < 10; a++) { var an = a * Math.PI / 5; sp += 'M' + q[0] + ' ' + q[1] + 'l' + F(Math.cos(an) * 15) + ' ' + F(Math.sin(an) * 15); } S3(sp, metal, 0.6); O3(q[0], q[1], 2, metal); });
+            S3('M20 46L46 46L38 22L20 46M38 22L70 24L46 46M70 24L80 46', c, 3.4);
+            S3('M38 22L36 15M70 24L67 13Q72 10 77 12', mockyVisualMix(ink, ground, 0.25), 2.6);
+            V3('M29 13Q36 10 43 13L41 16H31Z', tire);
+            O3(46, 46, 4, metal); S3('M46 46L52 54M46 46L40 38', tire, 2.2);
+            V3('M14 30Q20 24 30 28L26 34Z', mockyVisualMix(c, '#000000', 0.2));
+          } else if (kd === 'car') {
+            V3('M6 40V30Q6 26 12 25L24 24L33 11Q35 8 40 8H62Q67 8 70 12L79 24L92 26Q96 27 96 32V40Q96 44 92 44H10Q6 44 6 40Z', c);
+            V3('M6 36H96V40Q96 44 92 44H10Q6 44 6 40Z', sh);
+            V3('M27 24L35 12Q36 11 39 11H48V24Z', glass); V3('M52 11H61Q64 11 66 14L74 24H52Z', glass);
+            S3('M50 11V40M50 28h-6M78 28h-6', sh, 1); B3(88, 28, 7, 4, pl, { rx: 1.5 }); B3(6, 29, 4, 4, accent, { rx: 1 });
+            V3('M8 25H22L22 27H8Z', lt);
+            whl(25, 44, 8.5); whl(77, 44, 8.5);
+          } else if (kd === 'bus') {
+            B3(2, 3, 96, 34, c, { rx: 5 }); B3(2, 29, 96, 8, sh, { rx: 4 }); B3(2, 3, 96, 4, lt, { rx: 3 });
+            for (var bw4 = 0; bw4 < 5; bw4++) B3(6 + bw4 * 15, 9, 13, 11, glass, { rx: 1.5 });
+            B3(84, 7, 12, 17, glass, { rx: 2 }); B3(84, 3.5, 12, 3, pl, { rx: 1 });
+            B3(66, 22, 9, 15, mockyVisualMix(glass, ink, 0.15), { rx: 1 }); S3('M70.5 22V37', sh, 0.8);
+            B3(4, 23, 56, 2.5, pl, { rx: 1 }); B3(93, 26, 4, 3, pl, { rx: 1 });
+            whl(18, 37, 6.4); whl(80, 37, 6.4);
+          } else if (kd === 'tram') {
+            S3('M44 6L38 0L52 -5M38 0L56 0', metal, 1); B3(40, 4, 20, 3, metal);
+            V3('M8 8H90Q98 8 98 18V30Q98 34 94 34H4Q2 34 2 30V14Q2 8 8 8Z', c);
+            B3(2, 27, 96, 7, sh, { rx: 3 }); B3(2, 8, 96, 3, lt, { rx: 2 });
+            for (var tw2 = 0; tw2 < 6; tw2++) B3(6 + tw2 * 13.5, 13, 11, 10, glass, { rx: 1.5 });
+            V3('M87 12H92Q97 13 97 20V24H87Z', glass);
+            S3('M48 8V34', sh, 1);
+            [14, 30, 66, 82].forEach(function (x) { O3(x, 35, 3.6, tire); O3(x, 35, 1.4, metal); });
+            B3(0, 38.5, 100, 1.5, metal);
+          } else if (kd === 'plane') {
+            V3('M30 28L62 28L40 47H32Z', mockyVisualMix(c, '#000000', 0.2));
+            V3('M4 22Q4 18 10 18H84Q96 18 98 26Q96 32 86 32H12Q4 32 4 26Z', mockyVisualMix(pl, '#ffffff', 0.4), { stroke: mockyVisualMix(ground, ink, 0.2), strokeWidth: 0.8 });
+            V3('M4 26H98Q96 32 86 32H12Q4 32 4 26Z', c);
+            V3('M6 18L4 4H11L22 18Z', c); V3('M8 22L2 24L14 24Z', sh);
+            for (var pw2 = 0; pw2 < 11; pw2++) O3(26 + pw2 * 5, 22, 1.2, glass);
+            V3('M88 20Q94 20 96 24H88Z', glass);
+            V3('M34 26L60 26L46 36H38Z', c);
+            S3('M30 32V40M72 32V40', metal, 1.2); O3(30, 42, 2.4, tire); O3(72, 42, 2.4, tire);
+          } else if (kd === 'boat') {
+            B3(0, 48, 100, 7.5, nat('#a9d0e2')); S3('M0 50q5-2 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0', nat('#e6f2f6'), 1);
+            V3('M2 32H98L88 50H12Z', c); V3('M2 32H98L96 36H4Z', lt); V3('M12 46H88L86 50H14Z', sh);
+            B3(26, 18, 46, 14, mockyVisualMix(pl, '#ffffff', 0.4), { rx: 2 }); for (var bw5 = 0; bw5 < 5; bw5++) O3(32 + bw5 * 8.5, 25, 2.2, glass);
+            B3(56, 6, 9, 12, accent, { rx: 1 }); B3(56, 6, 9, 3, ink);
+            S3('M20 32V12L34 18', metal, 1);
+          } else if (kd === 'scooter') {
+            S3('M14 66H66Q72 66 76 58L82 14', mockyVisualMix(ink, ground, 0.25), 4);
+            V3('M12 60H68L64 66H14Z', c);
+            S3('M72 12H90', tire, 3.4); B3(70, 10, 6, 4.5, c, { rx: 2 }); B3(86, 10, 6, 4.5, c, { rx: 2 });
+            O3(14, 68, 7.5, tire); O3(14, 68, 3, metal); O3(82, 68, 7.5, tire); O3(82, 68, 3, metal);
+            S3('M6 64Q4 58 10 58', metal, 2);
+          } else {
+            O3(50, 18, 11, nat('#e3b48c'));
+            V3('M38 16Q38 4 50 4Q62 4 62 14Q56 10 50 12Q42 10 38 16Z', mockyVisualMix(ink, ground, 0.3));
+            V3('M36 36Q36 30 44 30H56Q64 30 64 36L66 92H34Z', c);
+            B3(60, 36, 14, 34, accent, { rx: 4 });
+            S3('M38 40L28 72M62 40L72 70', mockyVisualMix(c, '#000000', 0.2), 7);
+            S3('M44 92L36 150L28 176M56 92L64 148L76 172', mockyVisualMix(ink, ground, 0.35), 9);
+            V3('M18 172H34V180H16Z', tire); V3('M70 170L86 168L88 176L72 178Z', tire);
+          }
+        }, 'translate(' + F(vx0) + ' ' + F(vy0) + ') scale(' + (vw / 100).toFixed(4) + ')');
+        return true;
+      }
+      if (m === 'sailboat') {
+        var hull = mockyVisualMix(ink, c, 0.25), sail = mockyVisualMix(pl, '#ffffff', 0.5), water = nat('#a9d0e2'), foam = nat('#e6f2f6');
+        ln([[0.44, 0.02], [0.44, 0.82]], metal, Math.max(1.5, w * 0.02));
+        P('M' + pt([0.42, 0.05]) + 'Q' + pt([0.2, 0.38]) + ' ' + pt([0.1, 0.78]) + 'L' + pt([0.42, 0.78]) + 'Z', c);
+        P('M' + pt([0.42, 0.05]) + 'Q' + pt([0.3, 0.4]) + ' ' + pt([0.26, 0.78]) + 'L' + pt([0.42, 0.78]) + 'Z', lt, { fillOpacity: 0.35 });
+        [0.3, 0.48, 0.64].forEach(function (y) { ln([[0.42 - (y - 0.05) * 0.42, y], [0.42, y - 0.02]], sh, 0.8); });
+        P('M' + pt([0.47, 0.12]) + 'L' + pt([0.86, 0.76]) + 'L' + pt([0.47, 0.76]) + 'Z', sail, { stroke: mockyVisualMix(ground, ink, 0.18), strokeWidth: 0.8 });
+        ln([[0.1, 0.79], [0.46, 0.79]], metal, Math.max(1.5, w * 0.015));
+        pg([[0.44, 0.02], [0.6, 0.045], [0.44, 0.07]], accent);
+        P('M' + pt([0.02, 0.8]) + 'H' + F(w * 0.98) + 'L' + pt([0.84, 0.95]) + 'H' + F(w * 0.18) + 'Z', hull);
+        rr(0.06, 0.8, 0.95, 0.83, pl);
+        [0.3, 0.42, 0.54].forEach(function (x) { C(w * x, h * 0.875, Math.max(1.2, w * 0.016), pl); });
+        rr(0, 0.9, 1, 1.02, water, { fillOpacity: 0.9 });
+        L('M0 ' + F(h * 0.92) + 'q' + F(w * 0.06) + ' ' + F(-h * 0.02) + ' ' + F(w * 0.12) + ' 0t' + F(w * 0.12) + ' 0 ' + F(w * 0.12) + ' 0 ' + F(w * 0.12) + ' 0 ' + F(w * 0.12) + ' 0 ' + F(w * 0.12) + ' 0 ' + F(w * 0.12) + ' 0 ' + F(w * 0.12) + ' 0 ' + F(w * 0.12) + ' 0', foam, Math.max(1, h * 0.012));
+        return true;
+      }
+      if (m === 'rack') {
+        var cab = mockyVisualMix(ink, ground, 0.22), cabIn = mockyVisualMix(cab, '#000000', 0.25), cabLt = mockyVisualMix(cab, '#ffffff', 0.12);
+        el(0.5, 0.995, 0.48, 0.01, shadowC);
+        rr(0.02, 0, 0.98, 0.955, cab, { rx: w * 0.03 }); rr(0.02, 0, 0.98, 0.012, cabLt, { rx: w * 0.02 });
+        rr(0.06, 0.035, 0.94, 0.93, cabIn);
+        var holes = ''; for (var hq = 0; hq < 40; hq++) { var hy3 = 0.04 + hq * 0.0222; holes += 'M' + F(w * 0.075) + ' ' + F(h * hy3) + 'h0.01M' + F(w * 0.925) + ' ' + F(h * hy3) + 'h0.01'; }
+        kids.push(e('path', { key: 'holes', d: holes, stroke: cabLt, strokeWidth: Math.max(1.2, w * 0.012), strokeLinecap: 'round' }));
+        [0.12, 0.88].forEach(function (x) { rr(x - 0.05, 0.955, x + 0.05, 0.99, cab); C(w * x, h * 0.99, Math.max(1.5, w * 0.025), mockyVisualMix(cab, '#000000', 0.3)); });
+        return true;
+      }
+      if (m === 'rack-unit') {
+        var face2 = mockyVisualMix(ink, ground, 0.12), faceL = mockyVisualMix(face2, '#ffffff', 0.12), led = nat('#5bd18a');
+        rr(0, 0.08, 1, 0.92, face2, { rx: Math.min(w, h) * 0.04 }); rr(0, 0.08, 1, 0.16, faceL, { rx: Math.min(w, h) * 0.03 });
+        rr(0, 0.08, 0.035, 0.92, c);
+        var bays = 6, bayW = 0.5 / bays;
+        for (var bq3 = 0; bq3 < bays; bq3++) { var x2 = 0.08 + bq3 * bayW; rr(x2, 0.26, x2 + bayW * 0.86, 0.78, mockyVisualMix(face2, '#000000', 0.25), { rx: 1 }); rr(x2 + bayW * 0.12, 0.62, x2 + bayW * 0.3, 0.7, bq3 % 3 ? led : c, { rx: 0.5 }); }
+        var vent = ''; for (var vq = 0; vq < 7; vq++) vent += 'M' + F(w * (0.62 + vq * 0.03)) + ' ' + F(h * 0.3) + 'V' + F(h * 0.72);
+        L(vent, mockyVisualMix(face2, '#000000', 0.3), Math.max(1, w * 0.008));
+        C(w * 0.88, h * 0.4, Math.max(1.5, Math.min(w, h) * 0.06), c); C(w * 0.94, h * 0.4, Math.max(1.5, Math.min(w, h) * 0.06), led); C(w * 0.91, h * 0.64, Math.max(1.5, Math.min(w, h) * 0.05), mockyVisualMix(face2, '#ffffff', 0.3));
+        return true;
+      }
+      if (m === 'avatar') {
+        C(w * 0.5, h * 0.5, Math.min(w, h) * 0.48, mockyVisualMix(ground, c, 0.16), { stroke: c, strokeWidth: Math.max(1.5, w * 0.04) });
+        return true;
+      }
+      if (m === 'bubble') {
+        var bub = mockyVisualMix(ground, c, nd.left ? 0.1 : 0.2), bubE = mockyVisualMix(ground, c, nd.left ? 0.28 : 0.4), rad = Math.min(h * 0.3, w * 0.1);
+        R(w * 0.01, h * 0.06, w, h * 0.9, shadowC, { rx: rad });
+        if (nd.left) P('M' + F(rad * 0.4) + ' ' + F(h * 0.7) + 'L' + F(-h * 0.16) + ' ' + F(h * 0.93) + 'L' + F(rad * 1.4) + ' ' + F(h * 0.9) + 'Z', bub, { stroke: bubE, strokeWidth: 1 });
+        else P('M' + F(w - rad * 0.4) + ' ' + F(h * 0.7) + 'L' + F(w + h * 0.16) + ' ' + F(h * 0.93) + 'L' + F(w - rad * 1.4) + ' ' + F(h * 0.9) + 'Z', bub, { stroke: bubE, strokeWidth: 1 });
+        R(0, h * 0.02, w, h * 0.9, bub, { rx: rad, stroke: bubE, strokeWidth: 1 });
+        if (nd.left) P('M' + F(rad * 0.4) + ' ' + F(h * 0.7) + 'L' + F(-h * 0.14) + ' ' + F(h * 0.91) + 'L' + F(rad * 1.4) + ' ' + F(h * 0.88) + 'Z', bub);
+        else {
+          P('M' + F(w - rad * 0.4) + ' ' + F(h * 0.7) + 'L' + F(w + h * 0.14) + ' ' + F(h * 0.91) + 'L' + F(w - rad * 1.4) + ' ' + F(h * 0.88) + 'Z', bub);
+        }
+        return true;
+      }
+      if (m === 'house-cut') {
+        var roofC = mockyVisualMix(nat('#b8553e'), c, 0.1), roofD = mockyVisualMix(roofC, '#000000', 0.2), wallC = mockyVisualMix(pl, nat('#e9dcc8'), 0.6), wallE = mockyVisualMix(wallC, ink, 0.3), Lr = nd.left || 1, kinds2 = nd.kinds || [], nr4 = kinds2.length, rowH2 = 0.64 / Lr;
+        el(0.5, 0.985, 0.46, 0.012, shadowC);
+        rr(0.68, 0.06, 0.76, 0.2, roofD);
+        pg([[0.02, 0.33], [0.5, 0.04], [0.98, 0.33]], roofC);
+        var tiles = ''; for (var tq3 = 1; tq3 < 6; tq3++) { var ty4 = 0.04 + 0.29 * tq3 / 6; tiles += 'M' + F(w * (0.5 - (ty4 - 0.04) / 0.29 * 0.48)) + ' ' + F(h * ty4) + 'H' + F(w * (0.5 + (ty4 - 0.04) / 0.29 * 0.48)); }
+        L(tiles, roofD, 1);
+        rr(0.1, 0.32, 0.9, 0.97, wallE);
+        R(w * 0.47, h * 0.09, w * 0.06, h * 0.1, pl, { rx: w * 0.03 });
+        for (var ri2 = 0; ri2 < Lr * 2; ri2++) {
+          var col2 = ri2 < Lr ? 0 : 1, row2 = ri2 < Lr ? ri2 : ri2 - Lr, item = col2 === 0 ? ri2 : Lr + row2;
+          var rx0 = col2 === 0 ? 0.12 : 0.51, rx1 = col2 === 0 ? 0.49 : 0.88, ry0 = 0.33 + rowH2 * row2 + 0.01, ry1 = 0.33 + rowH2 * (row2 + 1) - 0.005;
+          var has = item < nr4 && (col2 === 0 || Lr + row2 < nr4), tc = has ? tone(item) : metal;
+          rr(rx0, ry0, rx1, ry1, mockyVisualMix(pl, tc, has ? 0.13 : 0.04));
+          rr(rx0, ry1 - rowH2 * 0.1, rx1, ry1, woodLt); ln([[rx0, ry1 - rowH2 * 0.1], [rx1, ry1 - rowH2 * 0.1]], woodSh, 0.8);
+          var fw2 = rx1 - rx0, fh2 = ry1 - ry0, fl2 = ry1 - rowH2 * 0.1, X = function (f) { return rx0 + fw2 * f; }, Y = function (f) { return ry0 + fh2 * f; };
+          if (!has) { var stp = ''; for (var sq4 = 0; sq4 < 5; sq4++) stp += 'M' + pt([X(0.2 + sq4 * 0.14), Y(0.86 - sq4 * 0.16)]) + 'H' + F(w * X(0.34 + sq4 * 0.14)) + 'V' + F(h * Y(0.86 - (sq4 + 1) * 0.16)); L(stp, woodSh, 1.5); continue; }
+          var kd2 = kinds2[item], fc = tc, fcD = mockyVisualMix(fc, '#000000', 0.2);
+          if (kd2 === 'sofa') {
+            rr(X(0.2), Y(0.5), X(0.8), Y(0.74), fc, { rx: h * 0.01 }); rr(X(0.16), Y(0.6), X(0.84), Y(0.86), fcD, { rx: h * 0.01 }); rr(X(0.22), Y(0.62), X(0.78), Y(0.7), fc, { rx: h * 0.01 });
+            rr(X(0.38), Y(0.14), X(0.62), Y(0.38), wood, { rx: 1 }); rr(X(0.41), Y(0.18), X(0.59), Y(0.34), mockyVisualMix(nat('#9cc4d6'), pl, 0.2));
+          } else if (kd2 === 'kitchen') {
+            rr(X(0.1), Y(0.56), X(0.9), Y(0.88), pl, { stroke: wallE, strokeWidth: 0.6 }); rr(X(0.1), Y(0.52), X(0.9), Y(0.58), fc);
+            ln([[X(0.37), Y(0.6)], [X(0.37), Y(0.88)]], wallE, 0.8); ln([[X(0.63), Y(0.6)], [X(0.63), Y(0.88)]], wallE, 0.8);
+            rr(X(0.14), Y(0.12), X(0.86), Y(0.3), pl, { stroke: wallE, strokeWidth: 0.6 }); rr(X(0.6), Y(0.36), X(0.82), Y(0.52), fcD, { rx: 1 }); rr(X(0.56), Y(0.33), X(0.86), Y(0.37), fcD);
+          } else if (kd2 === 'bed') {
+            rr(X(0.14), Y(0.36), X(0.22), Y(0.86), wood); rr(X(0.2), Y(0.58), X(0.86), Y(0.8), fc, { rx: h * 0.008 }); rr(X(0.2), Y(0.76), X(0.86), Y(0.86), fcD);
+            rr(X(0.24), Y(0.5), X(0.4), Y(0.6), pl, { rx: h * 0.01 });
+            rr(X(0.6), Y(0.14), X(0.84), Y(0.36), mockyVisualMix(nat('#9cc4d6'), pl, 0.2), { stroke: wallE, strokeWidth: 0.8 }); ln([[X(0.72), Y(0.14)], [X(0.72), Y(0.36)]], wallE, 0.8);
+          } else if (kd2 === 'bath') {
+            var tile = ''; for (var tl = 1; tl < 6; tl++) tile += 'M' + pt([X(tl / 6), Y(0.05)]) + 'V' + F(h * fl2) + 'M' + pt([X(0), Y(tl / 6)]) + 'H' + F(w * X(1));
+            L(tile, mockyVisualMix(pl, fc, 0.25), 0.6);
+            P('M' + pt([X(0.12), Y(0.56)]) + 'H' + F(w * X(0.88)) + 'V' + F(h * Y(0.66)) + 'Q' + pt([X(0.86), Y(0.84)]) + ' ' + pt([X(0.7), Y(0.84)]) + 'H' + F(w * X(0.3)) + 'Q' + pt([X(0.14), Y(0.84)]) + ' ' + pt([X(0.12), Y(0.66)]) + 'Z', pl, { stroke: wallE, strokeWidth: 0.8 });
+            rr(X(0.12), Y(0.56), X(0.88), Y(0.6), fc);
+            L('M' + pt([X(0.8), Y(0.56)]) + 'V' + F(h * Y(0.2)) + 'H' + F(w * X(0.66)), metal, 1.4); C(w * X(0.66), h * Y(0.24), Math.max(1.5, w * fw2 * 0.05), metal);
+          } else if (kd2 === 'desk') {
+            rr(X(0.12), Y(0.56), X(0.72), Y(0.6), wood); rr(X(0.14), Y(0.6), X(0.17), Y(0.88), woodSh); rr(X(0.67), Y(0.6), X(0.7), Y(0.88), woodSh);
+            rr(X(0.3), Y(0.36), X(0.56), Y(0.54), mockyVisualMix(ink, ground, 0.2), { rx: 1 }); rr(X(0.32), Y(0.38), X(0.54), Y(0.52), mockyVisualMix(fc, '#ffffff', 0.6));
+            rr(X(0.74), Y(0.5), X(0.88), Y(0.6), fc, { rx: 1 }); rr(X(0.84), Y(0.3), X(0.88), Y(0.5), fc);
+            [0.16, 0.22, 0.28, 0.34].forEach(function (x, j) { rr(X(x), Y(0.14 + (j % 2) * 0.03), X(x + 0.05), Y(0.32), [fc, accent, fcD, metal][j]); }); rr(X(0.12), Y(0.32), X(0.5), Y(0.34), wood);
+          } else {
+            el(X(0.5), Y(0.86), fw2 * 0.4, fh2 * 0.06, mockyVisualMix(fc, '#ffffff', 0.5));
+            [[0.22, 0.72, fc], [0.34, 0.72, accent], [0.28, 0.6, fcD]].forEach(function (q) { rr(X(q[0]), Y(q[1]), X(q[0] + 0.11), Y(q[1] + 0.12), q[2], { rx: 1 }); });
+            C(w * X(0.68), h * Y(0.72), Math.min(w * fw2 * 0.12, h * fh2 * 0.14), fc); C(w * X(0.68), h * Y(0.72), Math.min(w * fw2 * 0.05, h * fh2 * 0.06), pl);
+            rr(X(0.6), Y(0.16), X(0.88), Y(0.2), wood); C(w * X(0.66), h * Y(0.12), Math.max(1.5, w * fw2 * 0.04), accent); rr(X(0.74), Y(0.08), X(0.8), Y(0.16), fc);
+          }
+        }
+        ln([[0.5, 0.33], [0.5, 0.97]], wallE, Math.max(1.5, w * 0.012));
+        rr(0.06, 0.96, 0.94, 0.99, mockyVisualMix(wallE, ink, 0.2));
+        return true;
+      }
+      if (m === 'door') {
+        var stone = mockyVisualMix(pl, nat('#d9d2c5'), 0.7), stoneD = mockyVisualMix(stone, ink, 0.18), arched = (k || 0) % 3 === 1, glass2 = mockyVisualMix(nat('#bcdbe6'), ground, 0.15), kk4 = k || 0;
+        el(0.5, 0.995, 0.46, 0.012, shadowC);
+        rr(0.04, 0.93, 0.96, 0.995, stoneD, { rx: h * 0.006 }); rr(0.04, 0.93, 0.96, 0.945, stone);
+        if (arched) P('M' + pt([0.1, 0.93]) + 'V' + F(h * 0.36) + 'Q' + pt([0.1, 0.16]) + ' ' + pt([0.5, 0.16]) + 'Q' + pt([0.9, 0.16]) + ' ' + pt([0.9, 0.36]) + 'V' + F(h * 0.93) + 'Z', stone);
+        else rr(0.1, 0.17, 0.9, 0.93, stone);
+        var dTop = arched ? 0.36 : 0.32;
+        if (arched) P('M' + pt([0.18, 0.93]) + 'V' + F(h * 0.38) + 'Q' + pt([0.18, 0.23]) + ' ' + pt([0.5, 0.23]) + 'Q' + pt([0.82, 0.23]) + ' ' + pt([0.82, 0.38]) + 'V' + F(h * 0.93) + 'Z', c);
+        else { rr(0.18, 0.22, 0.82, 0.3, glass2, { stroke: stoneD, strokeWidth: 1 }); L('M' + pt([0.39, 0.22]) + 'V' + F(h * 0.3) + 'M' + pt([0.61, 0.22]) + 'V' + F(h * 0.3), stoneD, 1); rr(0.18, 0.31, 0.82, 0.93, c); }
+        rr(0.74, dTop, 0.82, 0.93, sh);
+        [[0.26, dTop + 0.06, 0.46, 0.6], [0.54, dTop + 0.06, 0.74, 0.6], [0.26, 0.66, 0.46, 0.88], [0.54, 0.66, 0.74, 0.88]].forEach(function (q) { rr(q[0], q[1], q[2], q[3], 'none', { stroke: sh, strokeWidth: Math.max(1, w * 0.012) }); rr(q[0] + 0.01, q[1] + 0.008, q[2], q[1] + 0.02, lt); });
+        C(w * 0.7, h * 0.62, Math.max(1.5, w * 0.025), gold); C(w * 0.5, h * (dTop + 0.1), Math.max(2, w * 0.04), 'none', { stroke: gold, strokeWidth: Math.max(1.2, w * 0.012) });
+        rr(0.28, 0.9, 0.72, 0.935, mockyVisualMix(nat('#a5794e'), c, 0.1), { rx: h * 0.004 });
+        rr(0.34, 0.02, 0.66, 0.14, pl, { rx: w * 0.02, stroke: stoneD, strokeWidth: 1 });
+        rr(0.9, 0.36, 0.97, 0.46, mockyVisualMix(ink, ground, 0.25), { rx: w * 0.01 }); rr(0.915, 0.38, 0.955, 0.44, nat('#f2c95c'));
+        if (kk4 % 2 === 0) { pg([[0.0, 0.84], [0.1, 0.84], [0.085, 0.93], [0.015, 0.93]], nat('#c9875a')); [[0.02, 0.8], [0.05, 0.76], [0.08, 0.8], [0.05, 0.71]].forEach(function (q) { el(q[0], q[1], 0.035, 0.035, nat('#6c9f57')); }); }
+        return true;
+      }
+      if (m === 'stamp') {
+        var paper3 = mockyVisualMix(pl, '#ffffff', 0.5), inkC = c, pr2 = Math.min(w * 0.17, h * 0.2) * 1.45, pcx = w * 0.66, pcy = h * 0.68;
+        grp(function () { rr(0.32, 0.36, 1.0, 1.0, mockyVisualMix(ground, ink, 0.1)); rr(0.31, 0.34, 0.99, 0.98, paper3, { stroke: mockyVisualMix(ground, ink, 0.18), strokeWidth: 0.8 }); }, 'rotate(-2 ' + F(w * 0.65) + ' ' + F(h * 0.66) + ')');
+        ln([[0.36, 0.42], [0.62, 0.42]], mockyVisualMix(paper3, ink, 0.25), 1); ln([[0.36, 0.46], [0.54, 0.46]], mockyVisualMix(paper3, ink, 0.18), 1);
+        C(pcx, pcy, pr2, 'none', { stroke: inkC, strokeWidth: Math.max(2, pr2 * 0.1), strokeOpacity: 0.85 });
+        C(pcx, pcy, pr2 * 0.8, 'none', { stroke: inkC, strokeWidth: Math.max(1, pr2 * 0.035), strokeOpacity: 0.8, strokeDasharray: '2 2' });
+        [-1, 1].forEach(function (sd) { var sx2 = pcx + sd * pr2 * 0.9, d = ''; for (var sp2 = 0; sp2 < 5; sp2++) { var a4 = -Math.PI / 2 + sp2 * Math.PI * 0.8; d += (sp2 ? 'L' : 'M') + F(sx2 + Math.cos(a4) * pr2 * 0.1) + ' ' + F(pcy + Math.sin(a4) * pr2 * 0.1); } P(d + 'Z', inkC, { fillOpacity: 0.85 }); });
+        var hc = mockyVisualMix(c, nat('#8a5a3a'), 0.55), hcL = mockyVisualMix(hc, '#ffffff', 0.25);
+        el(0.17, 0.995, 0.14, 0.012, shadowC);
+        rr(0.03, 0.86, 0.31, 0.99, mockyVisualMix(c, '#000000', 0.15), { rx: w * 0.01 });
+        rr(0.03, 0.72, 0.31, 0.87, metal, { rx: w * 0.015 }); rr(0.03, 0.72, 0.31, 0.75, mockyVisualMix(metal, '#ffffff', 0.25), { rx: w * 0.01 });
+        P('M' + pt([0.12, 0.72]) + 'Q' + pt([0.14, 0.52]) + ' ' + pt([0.13, 0.4]) + 'H' + F(w * 0.21) + 'Q' + pt([0.2, 0.52]) + ' ' + pt([0.22, 0.72]) + 'Z', hc);
+        el(0.17, 0.32, 0.1, 0.1, hc); el(0.15, 0.29, 0.04, 0.035, hcL);
+        return true;
+      }
+      if (m === 'cabinet') {
+        var cb = mockyVisualMix(nat('#b9c3cc'), c, 0.12), cbD = mockyVisualMix(cb, '#000000', 0.18), cbL = mockyVisualMix(cb, '#ffffff', 0.3), rows3 = nd.rows || 3, rowF = 0.82 / rows3;
+        el(0.5, 0.995, 0.46, 0.01, shadowC);
+        rr(0.04, 0.1, 0.96, 0.97, cb, { rx: w * 0.02 }); rr(0.88, 0.1, 0.96, 0.97, cbD, { rx: w * 0.02 }); rr(0.04, 0.1, 0.96, 0.12, cbL);
+        [[0.12, 0.02, 0.3], [0.32, 0.04, 0.5], [0.52, 0.015, 0.72], [0.7, 0.05, 0.86]].forEach(function (q, j) { rr(q[0], q[1], q[2], 0.13, mockyVisualMix(pl, tone(j), 0.25), { rx: w * 0.01 }); rr(q[0] + 0.02, q[1] + 0.01, q[0] + 0.1, q[1] + 0.03, tone(j)); });
+        rr(0.06, 0.11, 0.86, 0.12, cbD);
+        for (var dq2 = 0; dq2 < rows3; dq2++) {
+          var y0 = 0.12 + rowF * dq2 + 0.01, y1 = 0.12 + rowF * (dq2 + 1) - 0.01, ym = (y0 + y1) / 2, col3 = tone(dq2);
+          rr(0.08, y0, 0.86, y1, cbL, { rx: w * 0.015 }); rr(0.08, y1 - 0.01, 0.86, y1, cbD);
+          rr(0.36, y0 + rowF * 0.14, 0.58, y0 + rowF * 0.38, pl, { stroke: cbD, strokeWidth: 0.8 }); rr(0.36, y0 + rowF * 0.14, 0.58, y0 + rowF * 0.2, col3);
+          rr(0.34, ym + rowF * 0.06, 0.6, ym + rowF * 0.16, metal, { rx: w * 0.02 }); rr(0.36, ym + rowF * 0.1, 0.58, ym + rowF * 0.13, cbD, { rx: w * 0.01 });
+        }
+        C(w * 0.47, h * 0.105, Math.max(1.5, w * 0.025), metal);
+        [0.1, 0.8].forEach(function (x) { rr(x, 0.97, x + 0.1, 0.99, cbD); });
+        return true;
+      }
+      if (m === 'ball') {
+        var br2 = Math.min(w, h) * 0.48, bcx = w * 0.5, bcy2 = h - br2 - h * 0.01, srt = nd.sort, seam = mockyVisualMix(ink, ground, 0.15);
+        kids.push(e('ellipse', { key: 'bs', cx: bcx, cy: h * 0.99, rx: br2 * 0.9, ry: Math.max(2, br2 * 0.1), fill: shadowC }));
+        var ballG = function (draw) { var at = kids.length; draw(); var part = kids.splice(at); kids.push(e('g', { key: 'bg' + kids.length, transform: 'translate(' + F(bcx) + ' ' + F(bcy2) + ') scale(' + (br2 / 50).toFixed(4) + ')' }, part)); };
+        ballG(function () {
+          var D2 = function (d, f, x) { kids.push(e('path', Object.assign({ key: 'k' + kids.length, d: d, fill: f }, x || {}))); };
+          var S4 = function (d, col, sw, x) { kids.push(e('path', Object.assign({ key: 'k' + kids.length, d: d, fill: 'none', stroke: col, strokeWidth: sw, strokeLinecap: 'round' }, x || {}))); };
+          if (srt === 'rugby') {
+            kids.push(e('ellipse', { key: 'rb', cx: 0, cy: 0, rx: 50, ry: 32, fill: mockyVisualMix(pl, '#ffffff', 0.4), transform: 'rotate(-28)', stroke: mockyVisualMix(ground, ink, 0.2), strokeWidth: 1.2 }));
+            S4('M-24 -32Q0 -10 30 -18M-30 18Q0 10 24 32', c, 7, { transform: 'rotate(-28)' });
+            S4('M-12 0H12M-8 -4v8M-2 -4v8M4 -4v8M10 -4v8', seam, 1.6, { transform: 'rotate(-28)' });
+            return;
+          }
+          var base2 = { soccer: mockyVisualMix(pl, '#ffffff', 0.5), basket: mockyVisualMix(nat('#e8843c'), c, 0.12), tennis: nat('#d6e25a'), volley: mockyVisualMix(pl, '#ffffff', 0.5), baseball: mockyVisualMix(pl, '#ffffff', 0.5) }[srt] || c;
+          kids.push(e('circle', { key: 'bb', cx: 0, cy: 0, r: 50, fill: base2, stroke: mockyVisualMix(ground, ink, 0.2), strokeWidth: 1.2 }));
+          if (srt === 'soccer') {
+            var pc = mockyVisualMix(ink, c, 0.25), pent = function (cx, cy, r, rot) { var d = ''; for (var q = 0; q < 5; q++) { var a = rot + q * Math.PI * 2 / 5; d += (q ? 'L' : 'M') + F(cx + Math.cos(a) * r) + ' ' + F(cy + Math.sin(a) * r); } return d + 'Z'; };
+            D2(pent(0, 0, 15, -Math.PI / 2), pc);
+            for (var sp3 = 0; sp3 < 5; sp3++) { var aa = -Math.PI / 2 + sp3 * Math.PI * 2 / 5 + Math.PI / 5; D2(pent(Math.cos(aa) * 44, Math.sin(aa) * 44, 12, aa), pc); S4('M' + F(Math.cos(aa - Math.PI / 5) * 15) + ' ' + F(Math.sin(aa - Math.PI / 5) * 15) + 'L' + F(Math.cos(aa - Math.PI / 5) * 34) + ' ' + F(Math.sin(aa - Math.PI / 5) * 34), seam, 1.2); }
+          } else if (srt === 'basket') {
+            S4('M0 -50V50M-50 0H50M-36 -35Q-12 0 -36 35M36 -35Q12 0 36 35', mockyVisualMix(ink, ground, 0.2), 2.6);
+          } else if (srt === 'tennis') {
+            S4('M-46 -20Q-14 0 -46 20M46 -20Q14 0 46 20', '#ffffff', 4.5);
+          } else if (srt === 'volley') {
+            // three panels turning about the middle, each bounded by a curved seam
+            var rot3 = function (p, k3) { var a = k3 * Math.PI * 2 / 3; return [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)]; };
+            var vp = function (k3) { var c0 = rot3([24, -6], k3), e0 = rot3([30, -40], k3), c1 = rot3([24, -6], k3 + 1), e1 = rot3([30, -40], k3 + 1); return 'M0 0Q' + F(c0[0]) + ' ' + F(c0[1]) + ' ' + F(e0[0]) + ' ' + F(e0[1]) + 'A50 50 0 0 1 ' + F(e1[0]) + ' ' + F(e1[1]) + 'Q' + F(c1[0]) + ' ' + F(c1[1]) + ' 0 0Z'; };
+            D2(vp(0), c); D2(vp(1), mockyVisualMix(c, '#ffffff', 0.5));
+            for (var vs2 = 0; vs2 < 3; vs2++) { var s0 = rot3([24, -6], vs2), s1 = rot3([30, -40], vs2), o0 = rot3([34, -2], vs2), o1 = rot3([44, -24], vs2); S4('M0 0Q' + F(s0[0]) + ' ' + F(s0[1]) + ' ' + F(s1[0]) + ' ' + F(s1[1]) + 'M' + F(rot3([12, 4], vs2)[0]) + ' ' + F(rot3([12, 4], vs2)[1]) + 'Q' + F(o0[0]) + ' ' + F(o0[1]) + ' ' + F(o1[0]) + ' ' + F(o1[1]), seam, 1.3); }
+          } else {
+            S4('M-34 -36Q-10 0 -34 36M34 -36Q10 0 34 36', c, 2);
+            var st2 = ''; for (var ts = 0; ts < 7; ts++) { var tt2 = -0.8 + ts * 0.27; st2 += 'M' + F(-27 + Math.abs(tt2) * 6) + ' ' + F(tt2 * 40) + 'l-4 -2M' + F(27 - Math.abs(tt2) * 6) + ' ' + F(tt2 * 40) + 'l4 -2'; }
+            S4(st2, c, 1.4);
+          }
+          kids.push(e('circle', { key: 'bh', cx: -18, cy: -20, r: 14, fill: '#ffffff', fillOpacity: 0.28 }));
+        });
+        return true;
+      }
+      if (m === 'jersey') {
+        var kk5 = (k || 0) % 3, trim = pl, hook = metal;
+        L('M' + pt([0.5, 0.08]) + 'V' + F(h * 0.04) + 'Q' + pt([0.5, -0.02]) + ' ' + pt([0.56, -0.02]) + 'Q' + pt([0.6, -0.01]) + ' ' + pt([0.6, 0.03]), hook, Math.max(1.5, w * 0.015));
+        var body3 = 'M' + pt([0.38, 0.12]) + 'L' + pt([0.2, 0.15]) + 'L' + pt([0.03, 0.32]) + 'L' + pt([0.13, 0.44]) + 'L' + pt([0.22, 0.38]) + 'L' + pt([0.23, 0.97]) + 'H' + F(w * 0.77) + 'L' + pt([0.78, 0.38]) + 'L' + pt([0.87, 0.44]) + 'L' + pt([0.97, 0.32]) + 'L' + pt([0.8, 0.15]) + 'L' + pt([0.62, 0.12]) + 'Q' + pt([0.5, 0.24]) + ' ' + pt([0.38, 0.12]) + 'Z';
+        P(body3, c);
+        if (kk5 === 1) { for (var vs = 0; vs < 5; vs++) rr(0.28 + vs * 0.1, 0.2, 0.32 + vs * 0.1, 0.97, lt); P(body3, 'none', { stroke: sh, strokeWidth: 1 }); }
+        if (kk5 === 2) [0.66, 0.76, 0.86].forEach(function (y) { rr(0.23, y, 0.77, y + 0.05, pl); });
+        P('M' + pt([0.03, 0.32]) + 'L' + pt([0.13, 0.44]) + 'L' + pt([0.17, 0.4]) + 'L' + pt([0.07, 0.28]) + 'Z', trim);
+        P('M' + pt([0.97, 0.32]) + 'L' + pt([0.87, 0.44]) + 'L' + pt([0.83, 0.4]) + 'L' + pt([0.93, 0.28]) + 'Z', trim);
+        P('M' + pt([0.38, 0.12]) + 'Q' + pt([0.5, 0.24]) + ' ' + pt([0.62, 0.12]) + 'L' + pt([0.58, 0.115]) + 'Q' + pt([0.5, 0.19]) + ' ' + pt([0.42, 0.115]) + 'Z', trim);
+        if (kk5 === 0) { rr(0.22, 0.3, 0.26, 0.97, lt); rr(0.74, 0.3, 0.78, 0.97, sh); }
+        P('M' + pt([0.6, 0.97]) + 'L' + pt([0.66, 0.5]) + 'L' + pt([0.77, 0.4]) + 'L' + pt([0.77, 0.97]) + 'Z', '#000000', { fillOpacity: 0.08 });
+        P('M' + pt([0.2, 0.15]) + 'L' + pt([0.5, 0.06]) + 'L' + pt([0.8, 0.15]), 'none', { stroke: mockyVisualMix(wood, ink, 0.1), strokeWidth: Math.max(2, h * 0.02), strokeLinecap: 'round', strokeLinejoin: 'round' });
+        C(w * 0.5, h * 0.52, Math.min(w * 0.2, h * 0.18) * 0.72, pl);
+        return true;
+      }
+      if (m === 'rail') {
+        R(0, h * 0.35, w, h * 0.3, metal, { rx: h * 0.15 }); R(0, h * 0.35, w, h * 0.1, mockyVisualMix(metal, '#ffffff', 0.35), { rx: h * 0.05 });
+        [0.01, 0.99].forEach(function (x) { R(w * x - h * 0.3, 0, h * 0.6, h, mockyVisualMix(metal, '#000000', 0.2), { rx: h * 0.15 }); });
+        return true;
+      }
+      if (m === 'sky') {
+        var cloud2 = mockyVisualMix(ground, nat('#d9e6ee'), 0.7), cloudE = mockyVisualMix(cloud2, ink, 0.08), grass = nat('#cfe0c4'), grassD = nat('#9fbf8f');
+        C(w * 0.93, h * 0.1, Math.min(w, h) * 0.06, nat('#f6dfa6'), { fillOpacity: 0.6 }); C(w * 0.93, h * 0.1, Math.min(w, h) * 0.04, nat('#f1c85a'));
+        [[0.12, 0.2, 1], [0.48, 0.12, 0.8], [0.74, 0.32, 1.1], [0.3, 0.46, 0.7]].forEach(function (q) {
+          var r = Math.min(w, h) * 0.045 * q[2], x = w * q[0], y = h * q[1];
+          P('M' + F(x - r * 2.2) + ' ' + F(y) + 'a' + F(r * 0.9) + ' ' + F(r * 0.9) + ' 0 0 1 ' + F(r * 1.4) + ' ' + F(-r * 0.6) + 'a' + F(r * 1.1) + ' ' + F(r * 1.1) + ' 0 0 1 ' + F(r * 2) + ' ' + F(-r * 0.2) + 'a' + F(r * 0.8) + ' ' + F(r * 0.8) + ' 0 0 1 ' + F(r * 1.2) + ' ' + F(r * 0.8) + 'Z', cloud2, { stroke: cloudE, strokeWidth: 0.8 });
+        });
+        [[0.62, 0.2], [0.66, 0.24]].forEach(function (q) { var s4 = Math.min(w, h) * 0.012; L('M' + F(w * q[0] - s4) + ' ' + F(h * q[1]) + 'q' + F(s4 * 0.5) + ' ' + F(-s4 * 0.6) + ' ' + F(s4) + ' 0q' + F(s4 * 0.5) + ' ' + F(-s4 * 0.6) + ' ' + F(s4) + ' 0', mockyVisualMix(ink, ground, 0.4), 1); });
+        P('M0 ' + F(h) + 'V' + F(h * 0.93) + 'Q' + F(w * 0.25) + ' ' + F(h * 0.86) + ' ' + F(w * 0.5) + ' ' + F(h * 0.93) + 'T' + F(w) + ' ' + F(h * 0.91) + 'V' + F(h) + 'Z', grass);
+        var tf = ''; for (var tx3 = w * 0.03; tx3 < w; tx3 += w * 0.045) tf += 'M' + F(tx3) + ' ' + F(h * 0.985) + 'l' + F(-w * 0.004) + ' ' + F(-h * 0.03) + 'M' + F(tx3) + ' ' + F(h * 0.985) + 'l' + F(w * 0.005) + ' ' + F(-h * 0.025);
+        L(tf, grassD, 1.2);
+        return true;
+      }
+      if (m === 'kite') {
+        var S5 = w, kc2 = c, kD = sh, kL = lt, kT = [S5 * 0.5, S5 * 0.02], kR = [S5 * 0.96, S5 * 0.4], kB = [S5 * 0.5, S5 * 1.12], kLf = [S5 * 0.04, S5 * 0.4], kM = [S5 * 0.5, S5 * 0.4];
+        var tri = function (a, b, col) { P('M' + F(a[0]) + ' ' + F(a[1]) + 'L' + F(b[0]) + ' ' + F(b[1]) + 'L' + F(kM[0]) + ' ' + F(kM[1]) + 'Z', col); };
+        var sx3 = (nd.dx != null ? nd.dx : S5 * 0.5);
+        L('M' + F(kM[0]) + ' ' + F(kM[1]) + 'Q' + F((kM[0] + sx3) / 2 + S5 * 0.25) + ' ' + F((kM[1] + h) / 2) + ' ' + F(sx3) + ' ' + F(h - h * 0.01), mockyVisualMix(ink, ground, 0.4), 0.9);
+        var tail = 'M' + F(kB[0]) + ' ' + F(kB[1]), tl2 = Math.min(h - kB[1] - S5 * 0.1, S5 * 1.1);
+        for (var tq4 = 1; tq4 <= 6; tq4++) tail += 'Q' + F(kB[0] + (tq4 % 2 ? 1 : -1) * S5 * 0.14) + ' ' + F(kB[1] + tl2 * (tq4 - 0.5) / 6) + ' ' + F(kB[0]) + ' ' + F(kB[1] + tl2 * tq4 / 6);
+        L(tail, mockyVisualMix(ink, ground, 0.35), 0.9);
+        tri(kT, kR, kc2); tri(kR, kB, kD); tri(kB, kLf, kc2); tri(kLf, kT, kL);
+        L('M' + F(kT[0]) + ' ' + F(kT[1]) + 'L' + F(kB[0]) + ' ' + F(kB[1]) + 'M' + F(kLf[0]) + ' ' + F(kLf[1]) + 'L' + F(kR[0]) + ' ' + F(kR[1]), mockyVisualMix(wood, ink, 0.15), Math.max(1, S5 * 0.02));
+        C(kM[0], kM[1] + S5 * 0.1, S5 * 0.17, pl, { fillOpacity: 0.92 });
+        for (var bw6 = 1; bw6 <= 3; bw6++) {
+          var by3 = kB[1] + tl2 * bw6 * 2 / 6, bs2 = S5 * 0.07, bcol = tone((k || 0) + bw6);
+          P('M' + F(kB[0]) + ' ' + F(by3) + 'l' + F(-bs2) + ' ' + F(-bs2 * 0.6) + 'v' + F(bs2 * 1.2) + 'Z', bcol); P('M' + F(kB[0]) + ' ' + F(by3) + 'l' + F(bs2) + ' ' + F(-bs2 * 0.6) + 'v' + F(bs2 * 1.2) + 'Z', bcol);
+        }
+        return true;
+      }
+      if (m === 'ring-pole') {
+        var rpW = wood, t0 = nd.top || 0.12, b0 = nd.bot || 0.9;
+        el(0.5, 0.995, 0.46, 0.012, shadowC);
+        rr(0.46, t0 - 0.05, 0.54, b0, rpW, { rx: w * 0.02 }); rr(0.46, t0 - 0.05, 0.48, b0, woodLt);
+        C(w * 0.5, h * (t0 - 0.06), Math.min(w * 0.12, h * 0.05), accent); C(w * 0.47, h * (t0 - 0.075), Math.min(w * 0.04, h * 0.017), '#ffffff', { fillOpacity: 0.5 });
+        P('M' + pt([0.04, 0.99]) + 'Q' + pt([0.06, b0 - 0.005]) + ' ' + pt([0.3, b0]) + 'H' + F(w * 0.7) + 'Q' + pt([0.94, b0 - 0.005]) + ' ' + pt([0.96, 0.99]) + 'Z', mockyVisualMix(wood, accent, 0.15));
+        rr(0.04, 0.975, 0.96, 0.995, woodSh, { rx: h * 0.006 });
+        return true;
+      }
+      if (m === 'stack-ring') {
+        rr(0, 0.06, 1, 0.98, sh, { rx: h * 0.46 });
+        rr(0, 0.02, 1, 0.92, c, { rx: h * 0.45 });
+        rr(0.08, 0.1, 0.7, 0.34, lt, { rx: h * 0.12, fillOpacity: 0.7 });
+        el(0.5, 0.1, Math.min(0.1, 0.06 * (1 / Math.max(0.3, w / (h * 6)))), 0.06, mockyVisualMix(c, '#000000', 0.35));
+        return true;
+      }
+      if (m === 'tractor') {
+        var tc2 = mockyVisualMix(nat('#c84a3a'), accent, 0.25), tcD = mockyVisualMix(tc2, '#000000', 0.22), tcL = mockyVisualMix(tc2, '#ffffff', 0.25), tire2 = mockyVisualMix(ink, ground, 0.12), glass3 = mockyVisualMix(nat('#bcdbe6'), ground, 0.15);
+        el(0.55, 0.99, 0.44, 0.02, shadowC);
+        rr(0.9, 0.62, 1.02, 0.67, metal);
+        rr(0.06, 0.44, 0.56, 0.74, tc2, { rx: h * 0.04 }); rr(0.06, 0.44, 0.56, 0.5, tcL, { rx: h * 0.03 });
+        var grl = ''; for (var gl = 0; gl < 4; gl++) grl += 'M' + F(w * 0.08) + ' ' + F(h * (0.53 + gl * 0.045)) + 'h' + F(w * 0.06);
+        L(grl, tcD, 1.2);
+        rr(0.16, 0.22, 0.2, 0.44, metal); el(0.18, 0.2, 0.025, 0.012, metal);
+        [[0.14, 0.12, 0.05], [0.09, 0.04, 0.04]].forEach(function (q) { C(w * q[0], h * q[1], Math.min(w, h) * q[2], mockyVisualMix(ground, ink, 0.1)); });
+        rr(0.5, 0.06, 0.92, 0.1, tcD, { rx: h * 0.02 });
+        rr(0.52, 0.1, 0.55, 0.5, tcD); rr(0.87, 0.1, 0.9, 0.5, tcD);
+        rr(0.55, 0.13, 0.87, 0.46, glass3); P('M' + pt([0.56, 0.14]) + 'L' + pt([0.66, 0.14]) + 'L' + pt([0.56, 0.3]) + 'Z', '#ffffff', { fillOpacity: 0.4 });
+        rr(0.5, 0.46, 0.94, 0.62, tc2, { rx: h * 0.03 });
+        var rw = Math.min(w * 0.22, h * 0.34), fwR = rw * 0.56;
+        [[w * 0.72, h - rw, rw], [w * 0.2, h - fwR, fwR]].forEach(function (q) {
+          C(q[0], q[1], q[2], tire2);
+          var tr = ''; for (var tq5 = 0; tq5 < 16; tq5++) { var a5 = tq5 * Math.PI / 8; tr += 'M' + F(q[0] + Math.cos(a5) * q[2] * 0.82) + ' ' + F(q[1] + Math.sin(a5) * q[2] * 0.82) + 'L' + F(q[0] + Math.cos(a5) * q[2]) + ' ' + F(q[1] + Math.sin(a5) * q[2]); }
+          L(tr, mockyVisualMix(tire2, '#ffffff', 0.15), Math.max(1.5, q[2] * 0.1));
+          C(q[0], q[1], q[2] * 0.58, nat('#e8c25a')); C(q[0], q[1], q[2] * 0.22, mockyVisualMix(nat('#e8c25a'), '#000000', 0.25));
+        });
+        P('M' + F(w * 0.72 - rw * 1.08) + ' ' + F(h - rw * 1.02) + 'Q' + F(w * 0.72) + ' ' + F(h - rw * 2.3) + ' ' + F(w * 0.72 + rw * 1.08) + ' ' + F(h - rw * 1.02) + 'Z', tcD);
+        return true;
+      }
+      if (m === 'trailer') {
+        var kk6 = (k || 0) % 4, tire3 = mockyVisualMix(ink, ground, 0.12), bodyC = c, bodyD = sh;
+        rr(-0.02, 0.7, 0.12, 0.74, metal);
+        if (kk6 === 0) {
+          var hay = nat('#e2c06a'), hayD = mockyVisualMix(hay, '#000000', 0.18);
+          [[0.2, 0.36], [0.46, 0.36], [0.72, 0.36], [0.33, 0.06], [0.59, 0.06]].forEach(function (q) { rr(q[0] - 0.12, q[1], q[0] + 0.12, q[1] + 0.3, hay, { rx: h * 0.04 }); ln([[q[0] - 0.12, q[1] + 0.1], [q[0] + 0.12, q[1] + 0.1]], hayD, 1); ln([[q[0] - 0.12, q[1] + 0.2], [q[0] + 0.12, q[1] + 0.2]], hayD, 1); });
+        } else if (kk6 === 1) {
+          [[0.1, 0.4], [0.37, 0.4], [0.64, 0.4], [0.24, 0.12], [0.51, 0.12]].forEach(function (q) { rr(q[0], q[1], q[0] + 0.25, q[1] + 0.27, wood, { stroke: woodSh, strokeWidth: 0.8 }); ln([[q[0], q[1] + 0.13], [q[0] + 0.25, q[1] + 0.13]], woodSh, 1); C(w * (q[0] + 0.08), h * (q[1] - 0.01), Math.min(w, h) * 0.04, nat('#d9534f')); C(w * (q[0] + 0.17), h * (q[1] - 0.01), Math.min(w, h) * 0.04, nat('#8fbf6a')); });
+        } else if (kk6 === 2) {
+          P('M' + pt([0.08, 0.4]) + 'Q' + pt([0.46, 0.0]) + ' ' + pt([0.92, 0.4]) + 'Z', nat('#e3bf6a'));
+          var gr2 = ''; for (var gq3 = 0; gq3 < 40; gq3++) gr2 += 'M' + F(w * (0.16 + ((gq3 * 37) % 70) / 100)) + ' ' + F(h * (0.3 + ((gq3 * 23) % 10) / 100)) + 'h0.01';
+          kids.push(e('path', { key: 'grain', d: gr2, stroke: nat('#b8913f'), strokeWidth: Math.max(1.5, h * 0.025), strokeLinecap: 'round' }));
+        } else {
+          [[0.2, 0.3, 0.13], [0.46, 0.3, 0.14], [0.74, 0.3, 0.12], [0.33, 0.1, 0.11], [0.6, 0.1, 0.12]].forEach(function (q) { var pc2 = nat('#e8843c'); el(q[0], q[1] + 0.06, q[2] * 1.1, q[2] * w / h * 0.9, pc2); L('M' + pt([q[0], q[1] - q[2] * w / h * 0.6]) + 'V' + F(h * (q[1] + 0.12)), mockyVisualMix(pc2, '#000000', 0.2), 0.8); rr(q[0] - 0.01, q[1] - q[2] * w / h * 0.9 + 0.04, q[0] + 0.01, q[1] - q[2] * w / h * 0.4, nat('#6c7d3a')); });
+        }
+        rr(0.06, 0.42, 0.96, 0.74, bodyC, { rx: h * 0.03 }); rr(0.06, 0.42, 0.96, 0.48, lt, { rx: h * 0.02 }); rr(0.06, 0.68, 0.96, 0.74, bodyD);
+        var sl3 = ''; for (var sq5 = 1; sq5 < 6; sq5++) sl3 += 'M' + F(w * (0.06 + 0.9 * sq5 / 6)) + ' ' + F(h * 0.5) + 'V' + F(h * 0.67);
+        L(sl3, bodyD, 1);
+        var trR = Math.min(h * 0.2, w * 0.12);
+        [0.3, 0.72].forEach(function (x) { C(w * x, h - trR, trR, tire3); C(w * x, h - trR, trR * 0.5, metal); C(w * x, h - trR, trR * 0.18, tire3); });
+        return true;
+      }
+      if (m === 'silo') {
+        var sil = mockyVisualMix(pl, metal, 0.35), silD = mockyVisualMix(sil, '#000000', 0.14), silL = mockyVisualMix(sil, '#ffffff', 0.35), roofH = Math.min(0.16, w * 0.4 / h);
+        el(0.5, 0.995, 0.48, 0.01, shadowC);
+        rr(0.1, roofH, 0.9, 0.995, sil); rr(0.7, roofH, 0.9, 0.995, silD); rr(0.14, roofH, 0.22, 0.995, silL);
+        var cor = ''; for (var cq2 = roofH + 0.04; cq2 < 0.99; cq2 += 0.045) cor += 'M' + F(w * 0.1) + ' ' + F(h * cq2) + 'H' + F(w * 0.9);
+        L(cor, mockyVisualMix(sil, ink, 0.18), 0.8);
+        rr(0.1, roofH + 0.03, 0.9, roofH + 0.05, c);
+        P('M' + pt([0.06, roofH + 0.01]) + 'L' + pt([0.5, 0.005]) + 'L' + pt([0.94, roofH + 0.01]) + 'Z', c); P('M' + pt([0.5, 0.005]) + 'L' + pt([0.94, roofH + 0.01]) + 'L' + pt([0.5, roofH + 0.01]) + 'Z', sh);
+        rr(0.46, 0, 0.54, 0.02, sh);
+        L('M' + pt([0.78, roofH + 0.03]) + 'V' + F(h * 0.99) + 'M' + pt([0.86, roofH + 0.03]) + 'V' + F(h * 0.99), mockyVisualMix(metal, '#000000', 0.25), Math.max(1, w * 0.015));
+        var rung = ''; for (var rq2 = roofH + 0.06; rq2 < 0.98; rq2 += 0.035) rung += 'M' + F(w * 0.78) + ' ' + F(h * rq2) + 'H' + F(w * 0.86);
+        L(rung, mockyVisualMix(metal, '#000000', 0.25), 0.8);
+        rr(0.32, 0.84, 0.54, 0.995, silD, { stroke: mockyVisualMix(sil, ink, 0.3), strokeWidth: 0.8 });
+        return true;
+      }
+      if (m === 'pegboard') {
+        var tools = nd.tools || [], nt = tools.length || 1, pb = mockyVisualMix(nat('#cfae84'), ground, 0.1), pbD = mockyVisualMix(pb, '#000000', 0.22), paint = mockyVisualMix(pb, '#ffffff', 0.55), steel = mockyVisualMix(metal, '#ffffff', 0.2);
+        R(w * 0.006, h * 0.012, w, h * 0.92, shadowC, { rx: h * 0.02 });
+        R(0, 0, w * 0.994, h * 0.9, pb, { rx: h * 0.02 });
+        var hl2 = '', hs = Math.min(w, h) * 0.045;
+        for (var hx3 = hs * 0.8; hx3 < w * 0.99; hx3 += hs) for (var hy4 = hs * 0.8; hy4 < h * 0.89; hy4 += hs) hl2 += 'M' + F(hx3) + ' ' + F(hy4) + 'h0.01';
+        kids.push(e('path', { key: 'pbh', d: hl2, stroke: pbD, strokeWidth: Math.max(1.4, hs * 0.18), strokeLinecap: 'round' }));
+        R(0, h * 0.885, w * 0.994, h * 0.015, pbD);
+        var slotW = w / nt;
+        tools.forEach(function (tk, j) {
+          var s6 = Math.min(slotW * 0.9, h * 0.8) / 100, ox = slotW * (j + 0.5) - 50 * s6, oy = h * 0.05, col4 = tone(j), colD = mockyVisualMix(col4, '#000000', 0.2);
+          var parts = [];
+          var A = function (tag, a) { parts.push([tag, a]); };
+          if (tk === 'wrench') { A('path', { d: 'M38 4L44 16H56L62 4Q76 10 73 24Q69 33 58 34L56 90Q56 98 50 98Q44 98 44 90L42 34Q31 33 27 24Q24 10 38 4Z', fill: steel }); A('rect', { x: 44, y: 56, width: 12, height: 38, rx: 5, fill: col4 }); }
+          else if (tk === 'hammer') { A('path', { d: 'M20 6H66Q74 6 78 14L82 22L70 20Q66 18 64 22H20Z', fill: steel }); A('rect', { x: 44, y: 20, width: 12, height: 78, rx: 5, fill: col4 }); A('rect', { x: 44, y: 70, width: 12, height: 28, rx: 5, fill: colD }); }
+          else if (tk === 'screwdriver') { A('rect', { x: 47, y: 4, width: 6, height: 50, fill: steel }); A('path', { d: 'M47 4L50 0L53 4Z', fill: steel }); A('rect', { x: 40, y: 50, width: 20, height: 48, rx: 9, fill: col4 }); A('path', { d: 'M45 56V92M50 56V92M55 56V92', fill: 'none', stroke: colD, strokeWidth: 1.6 }); }
+          else if (tk === 'pliers') { A('path', { d: 'M46 4L50 40L54 4Q58 20 56 40Z', fill: steel }); A('path', { d: 'M46 4Q42 20 44 40L50 40Z', fill: steel }); A('path', { d: 'M48 40Q40 70 32 96L40 98Q48 72 52 44Z', fill: col4 }); A('path', { d: 'M52 40Q60 70 68 96L60 98Q52 72 48 44Z', fill: colD }); A('circle', { cx: 50, cy: 41, r: 4, fill: steel }); }
+          else if (tk === 'saw') { A('path', { d: 'M38 4H60L62 70H36Z', fill: steel }); var tz2 = 'M36 70'; for (var tq6 = 0; tq6 < 11; tq6++) tz2 += 'L' + (36 - (tq6 % 2 ? 3 : 0)) + ' ' + (70 - tq6 * 6.2); A('path', { d: tz2 + 'L38 4Z', fill: steel }); A('path', { d: 'M32 66H66Q70 66 70 70V96Q70 98 66 98H34Q30 98 30 94V70Q30 66 32 66ZM40 76V88H60V76Z', fill: col4, fillRule: 'evenodd' }); }
+          else { A('rect', { x: 24, y: 30, width: 52, height: 52, rx: 14, fill: col4 }); A('circle', { cx: 50, cy: 56, r: 12, fill: colD }); A('circle', { cx: 50, cy: 56, r: 5, fill: steel }); A('rect', { x: 22, y: 82, width: 30, height: 8, rx: 2, fill: nat('#e8c25a') }); A('rect', { x: 20, y: 80, width: 4, height: 12, fill: steel }); A('rect', { x: 62, y: 24, width: 8, height: 14, rx: 2, fill: steel }); }
+          var out2 = parts.map(function (q, z) { return e(q[0], Object.assign({ key: 'o' + z }, q[1], { fill: paint, stroke: paint, strokeWidth: 7, strokeLinejoin: 'round' })); });
+          var real = parts.map(function (q, z) { return e(q[0], Object.assign({ key: 'r' + z }, q[1])); });
+          kids.push(e('g', { key: 'tool' + j, transform: 'translate(' + F(ox) + ' ' + F(oy) + ') scale(' + s6.toFixed(4) + ')' }, out2.concat(real)));
+          C(slotW * (j + 0.5), oy - h * 0.005, Math.max(2, hs * 0.22), metal);
+        });
+        return true;
+      }
+      if (m === 'pipeline') {
+        var nv = nd.valves || 3, tkF = nd.tank || 0.14, pipeC = mockyVisualMix(metal, '#ffffff', 0.3), pipeD = mockyVisualMix(pipeC, '#000000', 0.22), pipeL = mockyVisualMix(pipeC, '#ffffff', 0.45), py0 = 0.58, py1 = 0.72, slotP = (1 - tkF) / nv;
+        el(0.5, 0.995, 0.5, 0.01, shadowC);
+        rr(0.0, 0.72, 0.035, 0.99, pipeC); rr(0.0, 0.72, 0.012, 0.99, pipeL);
+        rr(0, py0, 1 - tkF + 0.01, py1, pipeC); rr(0, py0, 1 - tkF + 0.01, py0 + 0.03, pipeL); rr(0, py1 - 0.03, 1 - tkF + 0.01, py1, pipeD);
+        for (var fq3 = 0; fq3 <= nv; fq3++) { var fx3 = slotP * fq3; if (fq3 > 0 && fq3 < nv) { rr(fx3 - 0.008, py0 - 0.025, fx3 + 0.008, py1 + 0.025, pipeD, { rx: 1 }); } }
+        for (var cv = 0; cv < nv; cv++) {
+          var vx = slotP * (cv + 0.5), vc = tone(cv), vcD = mockyVisualMix(vc, '#000000', 0.2), wr = Math.min(w * slotP * 0.22, h * 0.13);
+          rr(vx - 0.035, py0 - 0.04, vx + 0.035, py1 + 0.04, pipeD, { rx: h * 0.02 }); rr(vx - 0.03, py0 - 0.03, vx + 0.03, py1 + 0.03, mockyVisualMix(pipeC, vc, 0.2), { rx: h * 0.02 });
+          rr(vx - 0.006, 0.3, vx + 0.006, py0 - 0.04, pipeD);
+          var wcy = h * 0.26, wcx = w * vx;
+          C(wcx, wcy, wr, 'none', { stroke: vc, strokeWidth: Math.max(2, wr * 0.22) });
+          var spk3 = ''; for (var sk2 = 0; sk2 < 4; sk2++) { var a6 = sk2 * Math.PI / 4 + Math.PI / 8; spk3 += 'M' + F(wcx - Math.cos(a6) * wr) + ' ' + F(wcy - Math.sin(a6) * wr) + 'L' + F(wcx + Math.cos(a6) * wr) + ' ' + F(wcy + Math.sin(a6) * wr); }
+          L(spk3, vcD, Math.max(1.5, wr * 0.12)); C(wcx, wcy, wr * 0.22, vcD);
+          var gx3 = w * (vx + slotP * 0.3), gy2 = h * 0.42, gr3 = Math.min(w * slotP * 0.1, h * 0.07);
+          rr(vx + slotP * 0.3 - 0.004, 0.42, vx + slotP * 0.3 + 0.004, py0, pipeD);
+          C(gx3, gy2, gr3, pl, { stroke: pipeD, strokeWidth: 1.2 }); L('M' + F(gx3) + ' ' + F(gy2) + 'L' + F(gx3 + gr3 * 0.6) + ' ' + F(gy2 - gr3 * 0.5), vc, 1.2);
+          if (cv < nv - 1) { var ax = w * (vx + slotP * 0.55), ay = h * (py0 + py1) / 2, as = h * 0.03; L('M' + F(ax - as) + ' ' + F(ay - as) + 'L' + F(ax) + ' ' + F(ay) + 'L' + F(ax - as) + ' ' + F(ay + as), pipeL, Math.max(1.5, h * 0.012)); }
+        }
+        var tx4 = 1 - tkF;
+        rr(tx4 + 0.01, 0.2, 0.995, 0.99, pipeC, { rx: w * 0.012 }); P('M' + pt([tx4 + 0.01, 0.22]) + 'Q' + pt([(tx4 + 1) / 2, 0.06]) + ' ' + pt([0.995, 0.22]) + 'Z', pipeC);
+        rr(0.96, 0.2, 0.995, 0.99, pipeD); rr(tx4 + 0.02, 0.2, tx4 + 0.035, 0.99, pipeL);
+        rr(tx4 + tkF * 0.35, 0.34, tx4 + tkF * 0.55, 0.9, mockyVisualMix(pl, ink, 0.08), { rx: w * 0.006 }); rr(tx4 + tkF * 0.37, 0.56, tx4 + tkF * 0.53, 0.88, nat('#7fb7d9'));
+        [0.4, 0.6, 0.8].forEach(function (y) { ln([[tx4 + 0.012, y], [0.994, y]], pipeD, 0.8); });
+        return true;
+      }
+      if (m === 'ppe') {
+        var srt2 = nd.sort, fitP = { helmet: 1.3, goggles: 2, ears: 1, gloves: 0.8, vest: 0.86, boots: 1.1, mask: 1.2 }[srt2] || 1, pw3 = Math.min(w, h * fitP), ph3 = pw3 / fitP, px3 = (w - pw3) / 2, py3 = h - ph3;
+        el(0.5, 0.995, Math.min(0.46, pw3 / w * 0.44), 0.015, shadowC);
+        grp(function () {
+          var Q = function (d, f, x) { kids.push(e('path', Object.assign({ key: 'k' + kids.length, d: d, fill: f }, x || {}))); };
+          var Rr = function (x, y, ww, hh, f, x2) { kids.push(e('rect', Object.assign({ key: 'k' + kids.length, x: x, y: y, width: ww, height: hh, fill: f }, x2 || {}))); };
+          var Cc = function (x, y, r, f, x2) { kids.push(e('circle', Object.assign({ key: 'k' + kids.length, cx: x, cy: y, r: r, fill: f }, x2 || {}))); };
+          var Ll = function (d, col, sw) { kids.push(e('path', { key: 'k' + kids.length, d: d, fill: 'none', stroke: col, strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round' })); };
+          var H2 = 100 / fitP;
+          if (srt2 === 'helmet') {
+            Q('M12 ' + F(H2 * 0.78) + 'Q12 ' + F(H2 * 0.08) + ' 50 ' + F(H2 * 0.08) + 'Q88 ' + F(H2 * 0.08) + ' 88 ' + F(H2 * 0.78) + 'Z', c);
+            Q('M42 ' + F(H2 * 0.09) + 'Q50 ' + F(H2 * 0.06) + ' 58 ' + F(H2 * 0.09) + 'L60 ' + F(H2 * 0.78) + 'H40Z', lt);
+            Q('M18 ' + F(H2 * 0.5) + 'Q20 ' + F(H2 * 0.22) + ' 38 ' + F(H2 * 0.14), 'none', { stroke: '#ffffff', strokeOpacity: 0.45, strokeWidth: 3, strokeLinecap: 'round' });
+            Rr(2, H2 * 0.74, 96, H2 * 0.14, sh, { rx: H2 * 0.07 }); Rr(2, H2 * 0.74, 96, H2 * 0.05, c, { rx: H2 * 0.03 });
+            Rr(36, H2 * 0.46, 28, H2 * 0.14, pl, { rx: 2 });
+          } else if (srt2 === 'goggles') {
+            Rr(0, H2 * 0.4, 100, H2 * 0.18, mockyVisualMix(ink, ground, 0.3), { rx: 4 });
+            Q('M8 ' + F(H2 * 0.2) + 'H92Q98 ' + F(H2 * 0.2) + ' 98 ' + F(H2 * 0.35) + 'V' + F(H2 * 0.7) + 'Q98 ' + F(H2 * 0.92) + ' 80 ' + F(H2 * 0.92) + 'Q62 ' + F(H2 * 0.92) + ' 56 ' + F(H2 * 0.72) + 'Q50 ' + F(H2 * 0.62) + ' 44 ' + F(H2 * 0.72) + 'Q38 ' + F(H2 * 0.92) + ' 20 ' + F(H2 * 0.92) + 'Q2 ' + F(H2 * 0.92) + ' 2 ' + F(H2 * 0.7) + 'V' + F(H2 * 0.35) + 'Q2 ' + F(H2 * 0.2) + ' 8 ' + F(H2 * 0.2) + 'Z', c);
+            [[8, 44], [56, 44]].forEach(function (q) { Rr(q[0], H2 * 0.3, 36, H2 * 0.48, mockyVisualMix(nat('#bcdbe6'), ground, 0.1), { rx: H2 * 0.16 }); Q('M' + (q[0] + 6) + ' ' + F(H2 * 0.36) + 'l10 0l-10 ' + F(H2 * 0.24) + 'Z', '#ffffff', { fillOpacity: 0.5 }); });
+          } else if (srt2 === 'ears') {
+            Ll('M22 60Q22 8 50 8Q78 8 78 60', c, 9); Ll('M22 60Q22 8 50 8Q78 8 78 60', lt, 3);
+            [[8, 22], [70, 22]].forEach(function (q) { Rr(q[0], 46, q[1], 46, c, { rx: 9 }); Rr(q[0] + (q[0] < 50 ? q[1] - 6 : 0), 50, 6, 38, mockyVisualMix(ink, ground, 0.25), { rx: 3 }); Rr(q[0] + 3, 50, 5, 20, lt, { rx: 2 }); });
+          } else if (srt2 === 'gloves') {
+            var glv = mockyVisualMix(nat('#e2b45c'), pl, 0.2), glvD = mockyVisualMix(glv, '#000000', 0.18);
+            Q('M22 120V60Q14 50 8 40Q4 32 12 30Q18 30 24 42L28 48V18Q28 12 34 12Q40 12 40 18V42V10Q40 4 46 4Q52 4 52 10V42V14Q52 8 58 8Q64 8 64 14V46V24Q64 18 70 18Q76 18 76 24V76Q76 96 70 106V120Z', glv);
+            Ll('M40 42V30M52 42V30M64 46V36', glvD, 1.6);
+            Rr(20, 104, 52, 18, c, { rx: 3 }); Ll('M20 112H72', lt, 2);
+          } else if (srt2 === 'vest') {
+            var vst = mockyVisualMix(nat('#e9e14a'), c, 0.22), vstD = mockyVisualMix(vst, '#000000', 0.15), refl = mockyVisualMix(pl, metal, 0.4);
+            Q('M10 26L30 4H40Q42 30 50 40Q58 30 60 4H70L90 26L86 50V112H14V50Z', vst);
+            Q('M50 40V112H86V50L90 26L70 4H60Q58 30 50 40Z', vstD, { fillOpacity: 0.4 });
+            [[0, 66], [0, 86]].forEach(function (q) { Rr(14, q[1], 72, 8, refl); });
+            Rr(30, 4, 8, 62, refl); Rr(62, 4, 8, 62, refl);
+            Ll('M50 40V112', mockyVisualMix(ink, ground, 0.3), 1.4);
+          } else if (srt2 === 'boots') {
+            var bt = mockyVisualMix(nat('#8a5a3a'), c, 0.25), btD = mockyVisualMix(bt, '#000000', 0.25), sole = mockyVisualMix(ink, ground, 0.15);
+            Q('M14 6H50L54 52Q60 58 80 62Q96 66 96 80V84H6L10 40Z', bt);
+            Q('M56 60Q72 62 84 66Q96 70 96 82H58Z', mockyVisualMix(metal, bt, 0.3));
+            Rr(2, 82, 96, 9, sole, { rx: 3 }); Ll('M8 91H94', mockyVisualMix(sole, '#ffffff', 0.15), 1.6);
+            Rr(12, 4, 40, 8, btD, { rx: 2 });
+            Ll('M30 18L44 22M30 28L45 32M30 38L46 42', pl, 2);
+            Rr(10, 46, 46, 6, c);
+          } else {
+            var msk = mockyVisualMix(pl, '#ffffff', 0.4);
+            Ll('M10 30Q50 -4 90 30M10 56Q50 80 90 56', mockyVisualMix(ink, ground, 0.3), 2.4);
+            Q('M30 20Q50 10 70 20Q80 40 70 64Q50 80 30 64Q20 40 30 20Z', msk, { stroke: mockyVisualMix(ground, ink, 0.25), strokeWidth: 1 });
+            [[16, 50], [84, 50]].forEach(function (q) { Cc(q[0], q[1], 14, c); Cc(q[0], q[1], 9, sh); Cc(q[0], q[1], 4, lt); });
+            Rr(42, 52, 16, 10, mockyVisualMix(ink, ground, 0.25), { rx: 3 });
+          }
+        }, 'translate(' + F(px3) + ' ' + F(py3) + ') scale(' + (pw3 / 100).toFixed(4) + ')');
+        return true;
+      }
+      if (m === 'padlock') {
+        var kk7 = k || 0, shk = metal, shkL = mockyVisualMix(metal, '#ffffff', 0.35), sw3 = Math.max(3, w * 0.12);
+        el(0.5, 0.995, 0.4, 0.012, shadowC);
+        P('M' + pt([0.24, 0.44]) + 'V' + F(h * 0.24) + 'A' + F(w * 0.26) + ' ' + F(w * 0.26) + ' 0 0 1 ' + pt([0.76, 0.24]) + 'V' + F(h * (kk7 === 1 ? 0.36 : 0.44)), 'none', { stroke: shk, strokeWidth: sw3, strokeLinecap: 'butt' });
+        P('M' + pt([0.22, 0.42]) + 'V' + F(h * 0.24) + 'A' + F(w * 0.28) + ' ' + F(w * 0.28) + ' 0 0 1 ' + pt([0.4, 0.03]), 'none', { stroke: shkL, strokeWidth: Math.max(1, sw3 * 0.25), strokeLinecap: 'round' });
+        rr(0.06, 0.4, 0.94, 0.98, c, { rx: w * 0.1 }); rr(0.74, 0.42, 0.94, 0.96, sh, { rx: w * 0.08 }); rr(0.1, 0.42, 0.9, 0.48, lt, { rx: w * 0.04 });
+        var ir = Math.min(w * 0.3, h * 0.2);
+        if (kk7 === 1) {
+          C(w * 0.5, h * 0.62, ir * 0.78, pl);
+          var tk2 = ''; for (var tq7 = 0; tq7 < 24; tq7++) { var a7 = tq7 * Math.PI / 12; tk2 += 'M' + F(w * 0.5 + Math.cos(a7) * ir * 0.78) + ' ' + F(h * 0.62 + Math.sin(a7) * ir * 0.78) + 'L' + F(w * 0.5 + Math.cos(a7) * ir * (tq7 % 2 ? 0.7 : 0.64)) + ' ' + F(h * 0.62 + Math.sin(a7) * ir * (tq7 % 2 ? 0.7 : 0.64)); }
+          L(tk2, mockyVisualMix(pl, ink, 0.4), 0.8);
+          pg([[0.47, 0.43], [0.53, 0.43], [0.5, 0.47]], accent);
+        } else {
+          C(w * 0.5, h * 0.62, ir * 0.68, pl);
+        }
+        if (kk7 === 0) { C(w * 0.5, h * 0.86, Math.min(w, h) * 0.035, mockyVisualMix(c, '#000000', 0.45)); rr(0.485, 0.86, 0.515, 0.92, mockyVisualMix(c, '#000000', 0.45)); }
+        if (kk7 === 2) for (var wq = 0; wq < 4; wq++) { rr(0.2 + wq * 0.155, 0.83, 0.33 + wq * 0.155, 0.94, mockyVisualMix(metal, '#ffffff', 0.25), { rx: w * 0.015 }); L('M' + pt([0.215 + wq * 0.155, 0.86]) + 'H' + F(w * (0.315 + wq * 0.155)) + 'M' + pt([0.215 + wq * 0.155, 0.91]) + 'H' + F(w * (0.315 + wq * 0.155)), metal, 0.8); }
+        return true;
+      }
+      if (m === 'instrument') {
+        var srt3 = nd.sort, fitI = { guitar: 0.42, violin: 0.4, trumpet: 2, drum: 1.05, piano: 1.9, sax: 0.5 }[srt3] || 1, iw = Math.min(w, h * fitI), ih = iw / fitI, ix = (w - iw) / 2, iy = h - ih;
+        var wd2 = mockyVisualMix(nat('#c98a4b'), c, 0.3), wdD = mockyVisualMix(wd2, '#000000', 0.3), wdL = mockyVisualMix(wd2, '#ffffff', 0.25), brass = mockyVisualMix(gold, c, 0.15), brassD = mockyVisualMix(brass, '#000000', 0.25), brassL = mockyVisualMix(brass, '#ffffff', 0.4);
+        el(0.5, 0.995, Math.min(0.46, iw / w * 0.46), 0.012, shadowC);
+        grp(function () {
+          var Q2 = function (d, f, x) { kids.push(e('path', Object.assign({ key: 'k' + kids.length, d: d, fill: f }, x || {}))); };
+          var R2 = function (x, y, ww, hh, f, x2) { kids.push(e('rect', Object.assign({ key: 'k' + kids.length, x: x, y: y, width: ww, height: hh, fill: f }, x2 || {}))); };
+          var C2 = function (x, y, r, f, x2) { kids.push(e('circle', Object.assign({ key: 'k' + kids.length, cx: x, cy: y, r: r, fill: f }, x2 || {}))); };
+          var L2 = function (d, col, sw) { kids.push(e('path', { key: 'k' + kids.length, d: d, fill: 'none', stroke: col, strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round' })); };
+          if (srt3 === 'guitar') {
+            R2(40, 0, 20, 22, wdD, { rx: 4 }); [6, 12, 18].forEach(function (y) { C2(37, y, 2.6, metal); C2(63, y, 2.6, metal); });
+            R2(44, 20, 12, 100, mockyVisualMix(wd2, ink, 0.45));
+            var fr = ''; for (var f2 = 0; f2 < 9; f2++) fr += 'M44 ' + (28 + f2 * 10) + 'H56'; L2(fr, metal, 0.8);
+            Q2('M50 112C30 108 14 116 16 136C17 150 26 154 22 166C14 184 18 230 50 234C82 230 86 184 78 166C74 154 83 150 84 136C86 116 70 108 50 112Z', c);
+            Q2('M50 116C34 113 20 120 22 136C23 150 31 154 28 166C21 182 26 224 50 228C74 224 79 182 72 166C69 154 77 150 78 136C80 120 66 113 50 116Z', wd2);
+            C2(50, 150, 12, wdD); C2(50, 150, 14.5, 'none', { stroke: wdL, strokeWidth: 1.5 });
+            R2(36, 188, 28, 6, wdD, { rx: 2 });
+            L2('M46.5 20V190M49 20V190M51 20V190M53.5 20V190', mockyVisualMix(pl, metal, 0.3), 0.6);
+          } else if (srt3 === 'violin') {
+            Q2('M50 0C42 0 42 10 48 12V24H52V12C58 10 58 0 50 0Z', wdD);
+            R2(46, 22, 8, 78, mockyVisualMix(wd2, ink, 0.5), { rx: 2 });
+            Q2('M50 92C30 90 16 98 18 120C19 132 30 136 30 146C30 156 14 162 14 190C14 222 34 236 50 236C66 236 86 222 86 190C86 162 70 156 70 146C70 136 81 132 82 120C84 98 70 90 50 92Z', wd2);
+            Q2('M50 92C70 90 84 98 82 120C81 132 70 136 70 146C70 156 86 162 86 190C86 222 66 236 50 236Z', wdD, { fillOpacity: 0.35 });
+            L2('M36 146Q32 160 38 174M64 146Q68 160 62 174', ink, 1.6);
+            R2(40, 176, 20, 4, wdD, { rx: 1 }); Q2('M42 214H58L56 232H44Z', mockyVisualMix(ink, ground, 0.2));
+            L2('M48 24V214M50 24V214M52 24V214', mockyVisualMix(pl, metal, 0.3), 0.5);
+          } else if (srt3 === 'trumpet') {
+            Q2('M62 20Q80 16 98 4V46Q80 34 62 30Z', brass); Q2('M98 4V46', 'none', { stroke: brassD, strokeWidth: 2 });
+            kids.push(e('ellipse', { key: 'k' + kids.length, cx: 97, cy: 25, rx: 3, ry: 21, fill: brassD }));
+            R2(10, 21, 56, 8, brass, { rx: 4 }); R2(10, 21, 56, 2.5, brassL, { rx: 1 });
+            L2('M22 29Q22 44 40 44H58Q66 44 66 36', brass, 6);
+            [32, 42, 52].forEach(function (x) { R2(x - 3.5, 8, 7, 34, brass, { rx: 2 }); R2(x - 4.5, 4, 9, 6, brassD, { rx: 2 }); C2(x, 3, 3.5, pl, { stroke: brassD, strokeWidth: 1 }); });
+            Q2('M2 22L12 23V27L2 28Z', brassD);
+            R2(30, 30, 26, 4, c, { rx: 2 });
+          } else if (srt3 === 'drum') {
+            L2('M18 4L52 30M84 6L50 30', wdD, 3); C2(18, 4, 3, wdD); C2(84, 6, 3, wdD);
+            R2(4, 26, 92, 56, c); R2(4, 26, 92, 56, 'none', { stroke: sh, strokeWidth: 0.8 });
+            for (var dr2 = 0; dr2 < 8; dr2++) R2(8 + dr2 * 11.6, 28, 2.4, 52, metal);
+            R2(2, 24, 96, 7, metal, { rx: 2 }); R2(2, 78, 96, 7, metal, { rx: 2 });
+            kids.push(e('ellipse', { key: 'k' + kids.length, cx: 50, cy: 26, rx: 48, ry: 10, fill: mockyVisualMix(pl, '#ffffff', 0.4), stroke: metal, strokeWidth: 3 }));
+            R2(8, 40, 22, 30, lt, { fillOpacity: 0.5 });
+          } else if (srt3 === 'piano') {
+            L2('M26 40L46 52M74 40L54 52M26 52L46 40M74 52L54 40', metal, 2.5);
+            R2(0, 4, 100, 34, mockyVisualMix(ink, c, 0.25), { rx: 3 });
+            R2(4, 8, 92, 6, mockyVisualMix(ink, ground, 0.3), { rx: 1 }); [12, 20, 28].forEach(function (x) { C2(x, 11, 1.8, c); }); R2(62, 9, 28, 4, mockyVisualMix(c, '#ffffff', 0.5), { rx: 1 });
+            R2(4, 16, 92, 20, pl); var wk = ''; for (var kq = 1; kq < 15; kq++) wk += 'M' + F(4 + kq * 92 / 15) + ' 16V36'; L2(wk, mockyVisualMix(pl, ink, 0.3), 0.6);
+            [1, 2, 4, 5, 6, 8, 9, 11, 12, 13].forEach(function (q) { R2(4 + q * 92 / 15 - 2.2, 16, 4.4, 12, mockyVisualMix(ink, ground, 0.1), { rx: 0.6 }); });
+          } else {
+            Q2('M58 2L64 4L60 20L54 18Z', mockyVisualMix(ink, ground, 0.2));
+            L2('M58 18Q50 30 48 50V150Q48 186 70 186Q88 186 88 156V128', brass, 16);
+            L2('M52 40V150Q52 178 70 178', brassL, 3);
+            Q2('M80 130Q76 108 92 100Q102 116 96 130Z', brass); kids.push(e('ellipse', { key: 'k' + kids.length, cx: 86, cy: 114, rx: 9, ry: 14, fill: brassD, transform: 'rotate(30 86 114)' }));
+            [60, 76, 92, 108, 124, 140].forEach(function (y, j) { C2(j % 2 ? 40 : 58, y, 4, pl, { stroke: brassD, strokeWidth: 1 }); });
+            R2(44, 96, 10, 6, c, { rx: 2 });
+          }
+        }, 'translate(' + F(ix) + ' ' + F(iy) + ') scale(' + (iw / 100).toFixed(4) + ')');
+        return true;
+      }
+      if (m === 'pedestal') {
+        var mar = mockyVisualMix(pl, '#ffffff', 0.5), marD = mockyVisualMix(mar, ink, 0.1), kk8 = (k || 0) % 4;
+        pg([[0.4, 0], [0.6, 0], [0.98, 0.52], [0.02, 0.52]], nat('#f6e7a1'), { fillOpacity: 0.22 });
+        el(0.5, 0.995, 0.46, 0.012, shadowC);
+        rr(0.12, 0.54, 0.88, 0.995, mar, { stroke: marD, strokeWidth: 0.8 }); rr(0.7, 0.55, 0.88, 0.995, marD);
+        rr(0.07, 0.505, 0.93, 0.55, mar, { stroke: marD, strokeWidth: 0.8 });
+        rr(0.3, 0.7, 0.7, 0.75, gold, { rx: 1 });
+        var sc2 = c, scD = sh, scL = lt;
+        if (kk8 === 0) {
+          P('M' + pt([0.42, 0.14]) + 'H' + F(w * 0.58) + 'Q' + pt([0.56, 0.2]) + ' ' + pt([0.66, 0.28]) + 'Q' + pt([0.8, 0.38]) + ' ' + pt([0.62, 0.48]) + 'L' + pt([0.6, 0.505]) + 'H' + F(w * 0.4) + 'L' + pt([0.38, 0.48]) + 'Q' + pt([0.2, 0.38]) + ' ' + pt([0.34, 0.28]) + 'Q' + pt([0.44, 0.2]) + ' ' + pt([0.42, 0.14]) + 'Z', sc2);
+            L('M' + pt([0.42, 0.18]) + 'Q' + pt([0.24, 0.18]) + ' ' + pt([0.3, 0.3]) + 'M' + pt([0.58, 0.18]) + 'Q' + pt([0.76, 0.18]) + ' ' + pt([0.7, 0.3]), sc2, Math.max(1.5, w * 0.03));
+          rr(0.27, 0.32, 0.73, 0.37, pl, { fillOpacity: 0.8 }); L('M' + pt([0.3, 0.345]) + 'h' + F(w * 0.05) + 'm' + F(w * 0.04) + ' 0h' + F(w * 0.05) + 'm' + F(w * 0.04) + ' 0h' + F(w * 0.05) + 'm' + F(w * 0.04) + ' 0h' + F(w * 0.05), sc2, 1.2);
+        } else if (kk8 === 1) {
+          var mb = mockyVisualMix(pl, c, 0.3), mbD = mockyVisualMix(mb, '#000000', 0.15);
+          P('M' + pt([0.2, 0.505]) + 'Q' + pt([0.2, 0.36]) + ' ' + pt([0.4, 0.34]) + 'H' + F(w * 0.6) + 'Q' + pt([0.8, 0.36]) + ' ' + pt([0.8, 0.505]) + 'Z', mb);
+          rr(0.44, 0.28, 0.56, 0.36, mb);
+          el(0.5, 0.2, 0.16, 0.1, mb); P('M' + pt([0.34, 0.18]) + 'Q' + pt([0.38, 0.08]) + ' ' + pt([0.5, 0.09]) + 'Q' + pt([0.64, 0.08]) + ' ' + pt([0.66, 0.2]) + 'Q' + pt([0.58, 0.14]) + ' ' + pt([0.5, 0.15]) + 'Q' + pt([0.4, 0.14]) + ' ' + pt([0.34, 0.18]) + 'Z', mbD);
+          P('M' + pt([0.5, 0.1]) + 'L' + pt([0.66, 0.2]) + 'L' + pt([0.6, 0.3]) + 'L' + pt([0.5, 0.3]) + 'Z', mbD, { fillOpacity: 0.4 });
+        } else if (kk8 === 2) {
+          pg([[0.36, 0.505], [0.64, 0.505], [0.56, 0.34], [0.44, 0.34]], scD);
+          C(w * 0.5, h * 0.24, Math.min(w * 0.22, h * 0.1), 'none', { stroke: sc2, strokeWidth: Math.max(3, Math.min(w * 0.12, h * 0.05)) });
+          C(w * 0.44, h * 0.18, Math.min(w * 0.04, h * 0.015), scL);
+        } else {
+          L('M' + pt([0.5, 0.505]) + 'Q' + pt([0.36, 0.4]) + ' ' + pt([0.5, 0.34]) + 'T' + pt([0.5, 0.24]), scD, Math.max(2, w * 0.05));
+          C(w * 0.5, h * 0.19, Math.min(w * 0.18, h * 0.075), sc2); C(w * 0.45, h * 0.17, Math.min(w * 0.06, h * 0.025), scL);
+        }
+        return true;
+      }
+      if (m === 'donation') {
+        var srt4 = nd.sort, box3 = mockyVisualMix(nat('#c9a06b'), ground, 0.05), boxD = mockyVisualMix(box3, '#000000', 0.18), boxL = mockyVisualMix(box3, '#ffffff', 0.2);
+        el(0.5, 0.995, 0.44, 0.012, shadowC);
+        pg([[0.16, 0.42], [0.22, 0.2], [0.78, 0.2], [0.84, 0.42]], boxD);
+        var cy5 = 0.42;
+        if (srt4 === 'clothes') { [[0.2, 0.3, tone(1)], [0.36, 0.26, tone(2)], [0.54, 0.29, tone(3)]].forEach(function (q) { rr(q[0], q[1], q[0] + 0.24, cy5 + 0.02, q[2], { rx: h * 0.02 }); rr(q[0], q[1], q[0] + 0.24, q[1] + 0.03, mockyVisualMix(q[2], '#ffffff', 0.3), { rx: h * 0.01 }); }); }
+        else if (srt4 === 'tins') { [0.22, 0.38, 0.54, 0.7].forEach(function (x, j) { rr(x - 0.01, 0.24 + (j % 2) * 0.04, x + 0.13, cy5 + 0.02, metal, { rx: w * 0.01 }); rr(x - 0.01, 0.3 + (j % 2) * 0.04, x + 0.13, 0.38 + (j % 2) * 0.02, tone(j + 1)); }); }
+        else if (srt4 === 'books') { [[0.22, 0.2], [0.3, 0.24], [0.38, 0.18], [0.47, 0.26], [0.55, 0.22], [0.63, 0.2], [0.71, 0.27]].forEach(function (q, j) { rr(q[0], q[1], q[0] + 0.075, cy5 + 0.02, tone(j), { rx: 1 }); ln([[q[0] + 0.015, q[1] + 0.04], [q[0] + 0.06, q[1] + 0.04]], pl, 1); }); }
+        else if (srt4 === 'toys') { C(w * 0.32, h * 0.3, Math.min(w, h) * 0.1, tone(1)); C(w * 0.32, h * 0.3, Math.min(w, h) * 0.04, pl); rr(0.46, 0.22, 0.62, cy5 + 0.02, tone(2), { rx: w * 0.02 }); rr(0.62, 0.28, 0.76, cy5 + 0.02, tone(3), { rx: w * 0.02 }); C(w * 0.36, h * 0.2, Math.min(w, h) * 0.035, tone(1)); C(w * 0.28, h * 0.2, Math.min(w, h) * 0.035, tone(1)); }
+        else if (srt4 === 'bread') { [[0.3, -14], [0.46, -4], [0.62, 10]].forEach(function (q) { grp(function () { rr(q[0] - 0.05, 0.06, q[0] + 0.05, cy5 + 0.02, nat('#d9a35a'), { rx: w * 0.05 }); L('M' + pt([q[0] - 0.02, 0.12]) + 'l' + F(w * 0.04) + ' ' + F(-h * 0.02) + 'M' + pt([q[0] - 0.02, 0.2]) + 'l' + F(w * 0.04) + ' ' + F(-h * 0.02) + 'M' + pt([q[0] - 0.02, 0.28]) + 'l' + F(w * 0.04) + ' ' + F(-h * 0.02), nat('#a8743a'), 1.2); }, 'rotate(' + q[1] + ' ' + F(w * q[0]) + ' ' + F(h * cy5) + ')'); }); }
+        else { [[0.24, 0.22, 0.12, tone(1)], [0.4, 0.26, 0.1, tone(2)], [0.54, 0.18, 0.1, pl], [0.68, 0.28, 0.1, tone(3)]].forEach(function (q) { rr(q[0], q[1], q[0] + q[2], cy5 + 0.02, q[3], { rx: w * 0.02 }); rr(q[0] + q[2] * 0.3, q[1] - 0.05, q[0] + q[2] * 0.7, q[1], metal, { rx: 1 }); }); }
+        rr(0.1, 0.42, 0.9, 0.995, box3); rr(0.76, 0.42, 0.9, 0.995, boxD); rr(0.1, 0.42, 0.9, 0.46, boxL);
+        pg([[0.1, 0.42], [0.0, 0.3], [0.2, 0.26], [0.32, 0.42]], boxL); pg([[0.9, 0.42], [1.0, 0.3], [0.8, 0.26], [0.68, 0.42]], box3);
+        rr(0.44, 0.42, 0.56, 0.58, mockyVisualMix(box3, '#ffffff', 0.4), { fillOpacity: 0.7 });
+        var hr2 = Math.min(w * 0.15, h * 0.15) * 1.05, hcx = w * 0.5, hcy = h * 0.68;
+        P('M' + F(hcx) + ' ' + F(hcy + hr2 * 0.95) + 'C' + F(hcx - hr2 * 1.6) + ' ' + F(hcy - hr2 * 0.1) + ' ' + F(hcx - hr2 * 0.9) + ' ' + F(hcy - hr2 * 1.3) + ' ' + F(hcx) + ' ' + F(hcy - hr2 * 0.55) + 'C' + F(hcx + hr2 * 0.9) + ' ' + F(hcy - hr2 * 1.3) + ' ' + F(hcx + hr2 * 1.6) + ' ' + F(hcy - hr2 * 0.1) + ' ' + F(hcx) + ' ' + F(hcy + hr2 * 0.95) + 'Z', pl, { stroke: c, strokeWidth: Math.max(1.5, hr2 * 0.12) });
+        return true;
+      }
+      if (m === 'round-table') {
+        var tb = wood, tbD = woodSh, tbL = woodLt, seats = nd.seats || [];
+        C(w * 0.51, h * 0.52, w * 0.31, shadowC);
+        seats.forEach(function (q, i) {
+          var a8 = q[2], col5 = tone(i), sx4 = w * q[0], sy4 = h * q[1], sr3 = w * 0.072;
+          var bx5 = w * (0.5 + Math.cos(a8) * 0.465), by5 = h * (0.5 + Math.sin(a8) * 0.465), perp = a8 + Math.PI / 2;
+          kids.push(e('path', { key: 'bk' + i, d: 'M' + F(bx5 + Math.cos(perp) * sr3) + ' ' + F(by5 + Math.sin(perp) * sr3) + 'Q' + F(bx5 + Math.cos(a8) * sr3 * 0.4) + ' ' + F(by5 + Math.sin(a8) * sr3 * 0.4) + ' ' + F(bx5 - Math.cos(perp) * sr3) + ' ' + F(by5 - Math.sin(perp) * sr3), fill: 'none', stroke: col5, strokeWidth: Math.max(3, sr3 * 0.42), strokeLinecap: 'round' }));
+          C(sx4, sy4, sr3, mockyVisualMix(pl, col5, 0.22), { stroke: col5, strokeWidth: Math.max(1.2, sr3 * 0.1) });
+        });
+        C(w * 0.5, h * 0.5, w * 0.3, tb); C(w * 0.5, h * 0.5, w * 0.3, 'none', { stroke: tbD, strokeWidth: Math.max(1.5, w * 0.008) });
+        C(w * 0.5, h * 0.5, w * 0.22, 'none', { stroke: tbL, strokeWidth: 0.8 }); C(w * 0.5, h * 0.5, w * 0.12, 'none', { stroke: tbL, strokeWidth: 0.8 });
+        P('M' + F(w * 0.26) + ' ' + F(h * 0.36) + 'A' + F(w * 0.28) + ' ' + F(w * 0.28) + ' 0 0 1 ' + F(w * 0.5) + ' ' + F(h * 0.22), 'none', { stroke: '#ffffff', strokeOpacity: 0.3, strokeWidth: Math.max(2, w * 0.012), strokeLinecap: 'round' });
+        seats.forEach(function (q, i) {
+          var a9 = q[2], px4 = w * (0.5 + Math.cos(a9) * 0.215), py4 = h * (0.5 + Math.sin(a9) * 0.215), deg = a9 * 180 / Math.PI + 90;
+          kids.push(e('g', { key: 'pp' + i, transform: 'translate(' + F(px4) + ' ' + F(py4) + ') rotate(' + deg.toFixed(1) + ')' },
+            e('rect', { x: -w * 0.03, y: -w * 0.04, width: w * 0.06, height: w * 0.08, fill: pl, stroke: mockyVisualMix(ground, ink, 0.2), strokeWidth: 0.6 }),
+            e('path', { d: 'M' + F(-w * 0.018) + ' ' + F(-w * 0.02) + 'H' + F(w * 0.018) + 'M' + F(-w * 0.018) + ' 0H' + F(w * 0.012) + 'M' + F(-w * 0.018) + ' ' + F(w * 0.02) + 'H' + F(w * 0.016), stroke: mockyVisualMix(pl, ink, 0.3), strokeWidth: 0.7 }),
+            e('circle', { cx: w * 0.05, cy: w * 0.01, r: w * 0.018, fill: tone(i), stroke: mockyVisualMix(ground, ink, 0.2), strokeWidth: 0.6 })));
+        });
+        C(w * 0.5, h * 0.5, w * 0.05, mockyVisualMix(pl, ink, 0.05)); [[0.49, 0.47], [0.52, 0.48], [0.5, 0.51], [0.47, 0.5], [0.53, 0.51]].forEach(function (q, j) { C(w * q[0], h * q[1], w * 0.018, [nat('#6c9f57'), nat('#e26d4f'), nat('#f2c95c'), nat('#8fbf6a'), accent][j]); });
+        return true;
+      }
       if (m === 'pillcell') {
         shadow();
         rr(0.04, 0.44, 0.96, 0.99, c, { rx: h * 0.05 });

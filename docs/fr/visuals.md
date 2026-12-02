@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 55cf78f6f789
+source_hash: 9b875b7f68ec
 ---
 
 # Visuels
@@ -99,7 +99,7 @@ Quatre-vingt-quatre familles, rangées par ce que fait le texte, puis par thème
 | Nuage de mots | Les mots auxquels un texte revient, les plus lourds plus grands, tous à plat et modifiables |
 | Sur mesure | Quand les éléments sont des personnes, des lieux ou des objets qu’aucune famille ne dessine : la génération dessine chacun, et le sujet autour duquel ils tournent (voir *Ses propres dessins*) |
 
-Cinquante-quatre autres sont dessinées pour un THÈME, trois par sujet — chacune un objet illustré par élément, au niveau de détail des planches :
+Quatre-vingt-dix autres sont dessinées pour un THÈME, cinq par sujet — chacune un objet illustré par élément, au niveau de détail des planches :
 
 | Famille | Thème, et ce qu’elle dessine |
 |---|---|
@@ -157,6 +157,42 @@ Cinquante-quatre autres sont dessinées pour un THÈME, trois par sujet — chac
 | Galerie de tableaux | Culture : un cadre par élément accroché au mur, chacun de sa taille avec sa peinture |
 | Parapluie | Solidarité : un grand parapluie sous la pluie, les éléments à l’abri dessous, un pan chacun |
 | Pont | Solidarité : un pont de pierre dans son paysage, une pile par élément avec son médaillon et son lampadaire, son reflet dans la rivière, les mots sous chaque pile |
+| Thermomètre | Santé : un thermomètre gradué, un palier par élément du bas vers le haut, ses mots à côté |
+| Flacons | Santé : un flacon de pharmacie par élément — compte-gouttes, pilulier, sirop, spray —, son étiquette avec l’icône |
+| Tableau noir | Éducation : un tableau noir de classe, une colonne à la craie par élément, numérotée et croquée, ses mots sous le tableau |
+| Cahiers | Éducation : un cahier à spirale par élément, dans sa couleur, son étiquette avec l’icône, un crayon posé sur l’un d’eux |
+| Cartes bancaires | Argent : une carte bancaire par élément dans sa couleur, sa puce, le logo sans contact et l’icône |
+| Ticket de caisse | Argent : un ticket de caisse, une ligne par élément avec son montant, le total en bas, ses mots à côté de chaque ligne |
+| Éoliennes | Écologie : une éolienne par élément sur les collines, aussi haute que son chiffre quand chacun en a un |
+| Herbier | Écologie : une planche d’herbier par élément, sa feuille séchée scotchée — chêne, érable, ginkgo, fougère, bouleau, lavande —, son étiquette |
+| Gâteau à étages | Cuisine : un gâteau à étages sur son présentoir, un étage par élément du bas vers le haut, une cerise au sommet, ses mots à côté |
+| Tasses | Cuisine : une tasse fumante par élément — expresso, mug, tasse de thé, verre de latte, chocolat chaud —, sur sa soucoupe |
+| Bureaux | Emploi : un bureau par élément avec son écran, sa lampe et sa chaise, l’icône sur l’écran |
+| Tableau d’affichage | Emploi : un tableau en liège, une note épinglée par élément, sa punaise dans la couleur de l’élément, les mots sur la note |
+| Feu d’artifice | Événementiel : un feu d’artifice au-dessus de la ville, une gerbe par élément dans sa couleur, sa traînée montant des toits, ses mots sous la ville |
+| Stands | Événementiel : un stand par élément sous son auvent rayé dans sa couleur, son enseigne avec l’icône, les étals garnis |
+| Véhicules | Transport : un véhicule par élément choisi d’après son icône — vélo, voiture, bus, tram, trottinette, avion, bateau, piéton — sur la route |
+| Voiliers | Transport : un voilier par élément sur la mer, sa voile dans sa couleur avec l’icône, ses mots sous les vagues |
+| Baie de serveurs | Numérique : une baie de serveurs, une unité par élément du bas vers le haut, ses voyants et ses disques, ses mots à côté |
+| Conversation | Numérique : une conversation sur un écran de téléphone, une bulle par élément, à gauche puis à droite, son avatar avec l’icône |
+| Pièces | Habitat : une maison ouverte en coupe, une pièce meublée par élément — salon, cuisine, chambre, salle de bains, bureau, salle de jeux —, sa légende à côté |
+| Portes d’entrée | Habitat : une porte d’entrée par élément dans sa couleur, son encadrement, son heurtoir, sa marche et son paillasson, l’icône au-dessus |
+| Tampons | Administratif : un tampon encreur par élément debout à côté de son empreinte, l’empreinte dans sa couleur autour de l’icône |
+| Classeur à tiroirs | Administratif : un classeur à tiroirs, un tiroir par élément avec son porte-étiquette, celui du haut ouvert sur ses dossiers, ses mots à côté |
+| Ballons de sport | Sport : un ballon par élément choisi d’après son icône — football, basket, tennis, volley, rugby, baseball — sur la pelouse |
+| Maillots | Sport : un maillot par élément sur son cintre le long de la tringle, dans sa couleur avec ses bandes, l’icône sur la poitrine |
+| Cerfs-volants | Petite enfance : un cerf-volant par élément dans le ciel, sa voile dans sa couleur avec l’icône, sa queue à nœuds, sa ficelle jusqu’à ses mots |
+| Anneaux à empiler | Petite enfance : une pyramide d’anneaux à empiler, un anneau par élément du plus large en bas au plus petit en haut, ses mots à côté |
+| Tracteur | Agriculture : un tracteur tirant une remorque par élément — bottes de foin, cagettes, grain, citrouilles —, ses mots sous chacune |
+| Silos | Agriculture : un silo à grain par élément, ses parois ondulées et son échelle, aussi haut que son chiffre quand chacun en a un |
+| Panneau à outils | Industrie : un panneau perforé, un outil par élément accroché dans sa silhouette peinte — clé, marteau, tournevis, pince, scie, mètre —, ses mots sous le panneau |
+| Canalisations | Industrie : une canalisation avec une vanne par élément dans sa couleur et son manomètre, le flux allant jusqu’à la cuve, ses mots sous chaque vanne |
+| Équipements de protection | Sécurité : un équipement de protection par élément choisi d’après son icône — casque, lunettes, casque antibruit, gants, gilet haute visibilité, chaussures de sécurité —, ses mots dessous |
+| Cadenas | Sécurité : un cadenas par élément, son corps dans sa couleur avec l’icône, à clé, à molette ou à code |
+| Instruments | Culture : un instrument par élément choisi d’après son icône — guitare, violon, trompette, tambour, clavier, saxophone —, ses mots dessous |
+| Socles de musée | Culture : un socle blanc par élément sous son projecteur, une œuvre posée dessus dans sa couleur — vase, buste, sculpture —, ses mots dessous |
+| Cartons de dons | Solidarité : un carton ouvert par élément, rempli de ce qu’il collecte — vêtements, conserves, livres, jouets, pain, hygiène —, un autocollant cœur dans sa couleur avec l’icône |
+| Table ronde | Solidarité : une table ronde vue d’en haut, une chaise par élément dans sa couleur avec l’icône, sa légende à côté |
 
 :::why
 Mocky dessinait soixante-trois familles, choisies parmi ce que dessinent les

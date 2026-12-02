@@ -3445,5 +3445,943 @@
         "icon": "users-three"
       }
     ]
+  },
+  "thermometer": {
+    "title": "Quand s’inquiéter d’une fièvre",
+    "items": [
+      {
+        "label": "Moins de 37,5 °C",
+        "detail": "Température normale",
+        "icon": "smiley"
+      },
+      {
+        "label": "37,5 à 38,5 °C",
+        "detail": "Fébricule : boire et se reposer",
+        "icon": "drop"
+      },
+      {
+        "label": "38,5 à 40 °C",
+        "detail": "Fièvre : surveiller, paracétamol",
+        "icon": "pill"
+      },
+      {
+        "label": "Plus de 40 °C",
+        "detail": "Appeler le 15",
+        "icon": "phone-call"
+      }
+    ]
+  },
+  "medicine-bottles": {
+    "title": "L’armoire à pharmacie",
+    "items": [
+      {
+        "label": "Antiseptique",
+        "detail": "Pour nettoyer une plaie",
+        "icon": "drop"
+      },
+      {
+        "label": "Antidouleur",
+        "detail": "Paracétamol, en comprimés",
+        "icon": "pill"
+      },
+      {
+        "label": "Sirop",
+        "detail": "Contre la toux sèche",
+        "icon": "flask"
+      },
+      {
+        "label": "Spray nasal",
+        "detail": "Eau de mer, pour le nez",
+        "icon": "wind"
+      }
+    ]
+  },
+  "blackboard": {
+    "title": "Apprendre à résoudre un problème",
+    "items": [
+      {
+        "label": "Lire l’énoncé",
+        "detail": "Souligner ce qu’on cherche",
+        "icon": "book-open"
+      },
+      {
+        "label": "Faire un schéma",
+        "detail": "Dessiner la situation",
+        "icon": "pencil-simple"
+      },
+      {
+        "label": "Calculer",
+        "detail": "Poser les opérations",
+        "icon": "calculator"
+      },
+      {
+        "label": "Vérifier",
+        "detail": "Le résultat a-t-il du sens ?",
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "notebooks": {
+    "title": "Les matières de la sixième",
+    "items": [
+      {
+        "label": "Français",
+        "detail": "Lire, écrire, s’exprimer",
+        "icon": "book-open-text"
+      },
+      {
+        "label": "Mathématiques",
+        "detail": "Nombres et géométrie",
+        "icon": "math-operations"
+      },
+      {
+        "label": "Sciences",
+        "detail": "Observer et expérimenter",
+        "icon": "flask"
+      },
+      {
+        "label": "Histoire-géo",
+        "detail": "Le temps et les lieux",
+        "icon": "globe-hemisphere-west"
+      },
+      {
+        "label": "Anglais",
+        "detail": "Première langue vivante",
+        "icon": "translate"
+      }
+    ]
+  },
+  "bank-cards": {
+    "title": "Comment payer à la boutique",
+    "items": [
+      {
+        "label": "Carte bancaire",
+        "detail": "Dès 1 €, sans contact jusqu’à 50 €",
+        "icon": "credit-card"
+      },
+      {
+        "label": "Téléphone",
+        "detail": "Paiement mobile accepté",
+        "icon": "device-mobile"
+      },
+      {
+        "label": "Espèces",
+        "detail": "Monnaie rendue",
+        "icon": "money"
+      },
+      {
+        "label": "Chèque",
+        "detail": "Avec une pièce d’identité",
+        "icon": "note-pencil"
+      }
+    ]
+  },
+  "receipt": {
+    "title": "Le budget d’un mois étudiant",
+    "items": [
+      {
+        "label": "Loyer",
+        "detail": "En résidence universitaire",
+        "icon": "house",
+        "value": 420
+      },
+      {
+        "label": "Courses",
+        "detail": "Alimentation et hygiène",
+        "icon": "shopping-cart",
+        "value": 180
+      },
+      {
+        "label": "Transports",
+        "detail": "Abonnement mensuel",
+        "icon": "bus",
+        "value": 30
+      },
+      {
+        "label": "Téléphone",
+        "detail": "Forfait et internet",
+        "icon": "device-mobile",
+        "value": 15
+      },
+      {
+        "label": "Loisirs",
+        "detail": "Sorties, sport",
+        "icon": "ticket",
+        "value": 60
+      }
+    ]
+  },
+  "wind-turbines": {
+    "title": "L’électricité verte de la région",
+    "items": [
+      {
+        "label": "Éolien",
+        "detail": "1 200 GWh par an",
+        "icon": "wind",
+        "value": 1200
+      },
+      {
+        "label": "Solaire",
+        "detail": "800 GWh par an",
+        "icon": "sun",
+        "value": 800
+      },
+      {
+        "label": "Hydraulique",
+        "detail": "1 500 GWh par an",
+        "icon": "waves",
+        "value": 1500
+      },
+      {
+        "label": "Biomasse",
+        "detail": "400 GWh par an",
+        "icon": "leaf",
+        "value": 400
+      }
+    ]
+  },
+  "herbarium": {
+    "title": "Les arbres du parc",
+    "items": [
+      {
+        "label": "Chêne pédonculé",
+        "detail": "Le plus ancien, 200 ans",
+        "icon": "tree"
+      },
+      {
+        "label": "Érable",
+        "detail": "Rouge vif en octobre",
+        "icon": "leaf"
+      },
+      {
+        "label": "Ginkgo",
+        "detail": "Une espèce venue de Chine",
+        "icon": "plant"
+      },
+      {
+        "label": "Fougère",
+        "detail": "Au pied des grands arbres",
+        "icon": "flower-tulip"
+      }
+    ]
+  },
+  "layer-cake": {
+    "title": "Le fraisier, étage par étage",
+    "items": [
+      {
+        "label": "La génoise",
+        "detail": "Imbibée de sirop",
+        "icon": "bread"
+      },
+      {
+        "label": "La crème",
+        "detail": "Mousseline à la vanille",
+        "icon": "bowl-food"
+      },
+      {
+        "label": "Les fraises",
+        "detail": "Coupées en deux",
+        "icon": "heart"
+      },
+      {
+        "label": "Le glaçage",
+        "detail": "Pâte d’amande rose",
+        "icon": "sparkle"
+      }
+    ]
+  },
+  "mugs": {
+    "title": "Une journée au café",
+    "items": [
+      {
+        "label": "L’expresso du matin",
+        "detail": "Serré, avant 9 h",
+        "icon": "coffee"
+      },
+      {
+        "label": "Le thé de 11 h",
+        "detail": "Infusion ou thé vert",
+        "icon": "leaf"
+      },
+      {
+        "label": "Le latte du midi",
+        "detail": "Avec lait d’avoine",
+        "icon": "drop"
+      },
+      {
+        "label": "Le chocolat du goûter",
+        "detail": "Chantilly maison",
+        "icon": "cookie"
+      }
+    ]
+  },
+  "desks": {
+    "title": "Qui fait quoi à l’agence",
+    "items": [
+      {
+        "label": "Accueil",
+        "detail": "Répond et oriente",
+        "icon": "phone"
+      },
+      {
+        "label": "Conseil",
+        "detail": "Suit chaque dossier",
+        "icon": "chats"
+      },
+      {
+        "label": "Comptabilité",
+        "detail": "Factures et paiements",
+        "icon": "calculator"
+      },
+      {
+        "label": "Direction",
+        "detail": "Organise l’équipe",
+        "icon": "briefcase"
+      }
+    ]
+  },
+  "corkboard": {
+    "title": "Les offres du forum",
+    "items": [
+      {
+        "label": "Cuisinier",
+        "detail": "CDI, 35 h, restaurant du port",
+        "icon": "cooking-pot"
+      },
+      {
+        "label": "Aide à domicile",
+        "detail": "Temps partiel, permis B",
+        "icon": "heart"
+      },
+      {
+        "label": "Magasinier",
+        "detail": "CDD de six mois",
+        "icon": "package"
+      },
+      {
+        "label": "Apprenti boulanger",
+        "detail": "Alternance, dès septembre",
+        "icon": "bread"
+      },
+      {
+        "label": "Animateur",
+        "detail": "Vacances d’été, BAFA",
+        "icon": "users-three"
+      }
+    ]
+  },
+  "fireworks": {
+    "title": "La soirée du 14 juillet",
+    "items": [
+      {
+        "label": "21 h — Bal populaire",
+        "detail": "Place de la mairie",
+        "icon": "music-notes"
+      },
+      {
+        "label": "22 h — Retraite aux flambeaux",
+        "detail": "Départ de l’école",
+        "icon": "fire"
+      },
+      {
+        "label": "23 h — Feu d’artifice",
+        "detail": "Tiré depuis le port",
+        "icon": "sparkle"
+      },
+      {
+        "label": "Minuit — Concert",
+        "detail": "Sur le quai",
+        "icon": "microphone-stage"
+      }
+    ]
+  },
+  "market-stalls": {
+    "title": "Le marché de Noël",
+    "items": [
+      {
+        "label": "Artisans",
+        "detail": "Bijoux et céramique",
+        "icon": "paint-brush"
+      },
+      {
+        "label": "Produits du terroir",
+        "detail": "Fromages, miel, vin chaud",
+        "icon": "wine"
+      },
+      {
+        "label": "Jouets en bois",
+        "detail": "Fabriqués dans le Jura",
+        "icon": "puzzle-piece"
+      },
+      {
+        "label": "Gourmandises",
+        "detail": "Crêpes et marrons chauds",
+        "icon": "cookie"
+      }
+    ]
+  },
+  "vehicles": {
+    "title": "Venir au festival",
+    "items": [
+      {
+        "label": "À vélo",
+        "detail": "Parking gardé à l’entrée",
+        "icon": "bicycle"
+      },
+      {
+        "label": "En navette",
+        "detail": "Depuis la gare, toutes les 15 min",
+        "icon": "bus"
+      },
+      {
+        "label": "En tram",
+        "detail": "Ligne T2, arrêt Parc",
+        "icon": "train"
+      },
+      {
+        "label": "En covoiturage",
+        "detail": "Places réservées",
+        "icon": "car"
+      }
+    ]
+  },
+  "sailboats": {
+    "title": "La traversée en quatre escales",
+    "items": [
+      {
+        "label": "Brest",
+        "detail": "Départ le 2 juin",
+        "icon": "anchor"
+      },
+      {
+        "label": "La Corogne",
+        "detail": "Trois jours de mer",
+        "icon": "compass"
+      },
+      {
+        "label": "Lisbonne",
+        "detail": "Escale de deux jours",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Madère",
+        "detail": "Arrivée le 16 juin",
+        "icon": "flag-checkered"
+      }
+    ]
+  },
+  "server-rack": {
+    "title": "Les couches de notre application",
+    "items": [
+      {
+        "label": "Base de données",
+        "detail": "Les comptes et les commandes",
+        "icon": "database"
+      },
+      {
+        "label": "Serveur d’application",
+        "detail": "Les règles métier",
+        "icon": "gear"
+      },
+      {
+        "label": "API",
+        "detail": "Ce que les écrans appellent",
+        "icon": "plugs-connected"
+      },
+      {
+        "label": "Interface",
+        "detail": "Le site et l’appli mobile",
+        "icon": "browser"
+      }
+    ]
+  },
+  "chat-bubbles": {
+    "title": "Votre colis, en quatre messages",
+    "items": [
+      {
+        "label": "Où est mon colis ?",
+        "detail": "Commande du 3 mars",
+        "icon": "user"
+      },
+      {
+        "label": "Il est au dépôt",
+        "detail": "Livraison demain matin",
+        "icon": "package"
+      },
+      {
+        "label": "Je ne serai pas là",
+        "detail": "Puis-je changer d’adresse ?",
+        "icon": "user"
+      },
+      {
+        "label": "C’est noté",
+        "detail": "Point relais choisi",
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "rooms": {
+    "title": "La maison des associations",
+    "items": [
+      {
+        "label": "Salle commune",
+        "detail": "Réunions et assemblées",
+        "icon": "couch"
+      },
+      {
+        "label": "Cuisine partagée",
+        "detail": "Ateliers et repas",
+        "icon": "cooking-pot"
+      },
+      {
+        "label": "Bureau",
+        "detail": "Permanences le mardi",
+        "icon": "desktop"
+      },
+      {
+        "label": "Salle de jeux",
+        "detail": "Pour les enfants",
+        "icon": "puzzle-piece"
+      }
+    ]
+  },
+  "doors": {
+    "title": "Les logements de la résidence",
+    "items": [
+      {
+        "label": "Studio",
+        "detail": "22 m², pour une personne",
+        "icon": "user"
+      },
+      {
+        "label": "T2",
+        "detail": "40 m², avec balcon",
+        "icon": "users"
+      },
+      {
+        "label": "T3",
+        "detail": "62 m², pour une famille",
+        "icon": "users-three"
+      },
+      {
+        "label": "Logement adapté",
+        "detail": "Plain-pied, accès fauteuil",
+        "icon": "wheelchair"
+      }
+    ]
+  },
+  "rubber-stamps": {
+    "title": "Le parcours de votre demande",
+    "items": [
+      {
+        "label": "Reçue",
+        "detail": "Dossier enregistré",
+        "icon": "tray"
+      },
+      {
+        "label": "Complète",
+        "detail": "Toutes les pièces sont là",
+        "icon": "files"
+      },
+      {
+        "label": "Instruite",
+        "detail": "Examinée par le service",
+        "icon": "magnifying-glass"
+      },
+      {
+        "label": "Accordée",
+        "detail": "Courrier envoyé",
+        "icon": "seal-check"
+      }
+    ]
+  },
+  "filing-cabinet": {
+    "title": "Quels papiers garder, et où",
+    "items": [
+      {
+        "label": "Identité",
+        "detail": "Livret de famille, à vie",
+        "icon": "identification-card"
+      },
+      {
+        "label": "Impôts",
+        "detail": "Avis d’imposition, trois ans",
+        "icon": "bank"
+      },
+      {
+        "label": "Logement",
+        "detail": "Bail et quittances",
+        "icon": "house"
+      },
+      {
+        "label": "Santé",
+        "detail": "Ordonnances et remboursements",
+        "icon": "first-aid-kit"
+      }
+    ]
+  },
+  "balls": {
+    "title": "Les sections du club",
+    "items": [
+      {
+        "label": "Football",
+        "detail": "Dès 6 ans, le mercredi",
+        "icon": "soccer-ball"
+      },
+      {
+        "label": "Basket",
+        "detail": "Gymnase Jean-Moulin",
+        "icon": "basketball"
+      },
+      {
+        "label": "Tennis",
+        "detail": "Quatre courts couverts",
+        "icon": "tennis-ball"
+      },
+      {
+        "label": "Volley",
+        "detail": "Loisir et compétition",
+        "icon": "volleyball"
+      }
+    ]
+  },
+  "jerseys": {
+    "title": "Les bénévoles du tournoi",
+    "items": [
+      {
+        "label": "Arbitres",
+        "detail": "Un par terrain",
+        "icon": "flag"
+      },
+      {
+        "label": "Secouristes",
+        "detail": "Au poste près des vestiaires",
+        "icon": "first-aid"
+      },
+      {
+        "label": "Buvette",
+        "detail": "Boissons et sandwichs",
+        "icon": "coffee"
+      },
+      {
+        "label": "Accueil",
+        "detail": "Inscriptions des équipes",
+        "icon": "clipboard-text"
+      }
+    ]
+  },
+  "kites": {
+    "title": "Le centre de loisirs cet été",
+    "items": [
+      {
+        "label": "Baignade",
+        "detail": "Au lac, le mardi",
+        "icon": "swimming-pool"
+      },
+      {
+        "label": "Cabanes",
+        "detail": "Construire dans les bois",
+        "icon": "tree"
+      },
+      {
+        "label": "Peinture",
+        "detail": "Fresque du préau",
+        "icon": "palette"
+      },
+      {
+        "label": "Grand jeu",
+        "detail": "Chasse au trésor",
+        "icon": "map-trifold"
+      }
+    ]
+  },
+  "stacking-rings": {
+    "title": "Bébé grandit",
+    "items": [
+      {
+        "label": "0–3 mois",
+        "detail": "Tenir sa tête",
+        "icon": "baby"
+      },
+      {
+        "label": "4–6 mois",
+        "detail": "Saisir un objet",
+        "icon": "hand-grabbing"
+      },
+      {
+        "label": "6–9 mois",
+        "detail": "S’asseoir seul",
+        "icon": "person-simple"
+      },
+      {
+        "label": "10–12 mois",
+        "detail": "Premiers pas",
+        "icon": "footprints"
+      }
+    ]
+  },
+  "tractor": {
+    "title": "Du champ à l’assiette",
+    "items": [
+      {
+        "label": "La récolte",
+        "detail": "Au petit matin",
+        "icon": "grains"
+      },
+      {
+        "label": "Le tri",
+        "detail": "À la ferme",
+        "icon": "funnel"
+      },
+      {
+        "label": "La livraison",
+        "detail": "Au marché du samedi",
+        "icon": "storefront"
+      }
+    ]
+  },
+  "silos": {
+    "title": "Les récoltes de la coopérative",
+    "items": [
+      {
+        "label": "Blé",
+        "detail": "4 200 tonnes",
+        "icon": "grains",
+        "value": 4200
+      },
+      {
+        "label": "Orge",
+        "detail": "2 600 tonnes",
+        "icon": "grains",
+        "value": 2600
+      },
+      {
+        "label": "Maïs",
+        "detail": "3 400 tonnes",
+        "icon": "plant",
+        "value": 3400
+      },
+      {
+        "label": "Colza",
+        "detail": "1 300 tonnes",
+        "icon": "flower",
+        "value": 1300
+      }
+    ]
+  },
+  "pegboard": {
+    "title": "Les métiers de l’atelier",
+    "items": [
+      {
+        "label": "Mécanique",
+        "detail": "Moteurs et transmissions",
+        "icon": "wrench"
+      },
+      {
+        "label": "Menuiserie",
+        "detail": "Bois et assemblages",
+        "icon": "hammer"
+      },
+      {
+        "label": "Électricité",
+        "detail": "Câblage et armoires",
+        "icon": "lightning"
+      },
+      {
+        "label": "Métrologie",
+        "detail": "Contrôle des cotes",
+        "icon": "ruler"
+      }
+    ]
+  },
+  "pipeline": {
+    "title": "Le traitement de l’eau potable",
+    "items": [
+      {
+        "label": "Captage",
+        "detail": "Dans la rivière",
+        "icon": "drop"
+      },
+      {
+        "label": "Filtration",
+        "detail": "Sable et charbon",
+        "icon": "funnel"
+      },
+      {
+        "label": "Désinfection",
+        "detail": "Ultraviolets",
+        "icon": "sun"
+      },
+      {
+        "label": "Stockage",
+        "detail": "Au château d’eau",
+        "icon": "cylinder"
+      }
+    ]
+  },
+  "safety-gear": {
+    "title": "Sur le chantier, je porte",
+    "items": [
+      {
+        "label": "Le casque",
+        "detail": "Partout sur le site",
+        "icon": "hard-hat"
+      },
+      {
+        "label": "Les lunettes",
+        "detail": "Pour couper et meuler",
+        "icon": "eyeglasses"
+      },
+      {
+        "label": "Les gants",
+        "detail": "Pour manipuler",
+        "icon": "hand"
+      },
+      {
+        "label": "Le gilet",
+        "detail": "Près des engins",
+        "icon": "t-shirt"
+      },
+      {
+        "label": "Les chaussures",
+        "detail": "À coque, toujours",
+        "icon": "sneaker"
+      }
+    ]
+  },
+  "padlocks": {
+    "title": "Protéger son compte en ligne",
+    "items": [
+      {
+        "label": "Un mot de passe long",
+        "detail": "Douze caractères au moins",
+        "icon": "password"
+      },
+      {
+        "label": "La double authentification",
+        "detail": "Un code par SMS ou appli",
+        "icon": "device-mobile"
+      },
+      {
+        "label": "Les mises à jour",
+        "detail": "Installées sans attendre",
+        "icon": "arrows-clockwise"
+      },
+      {
+        "label": "Les sauvegardes",
+        "detail": "Une copie hors ligne",
+        "icon": "hard-drives"
+      }
+    ]
+  },
+  "instruments": {
+    "title": "Les cours de l’école de musique",
+    "items": [
+      {
+        "label": "Guitare",
+        "detail": "Classique et électrique",
+        "icon": "guitar"
+      },
+      {
+        "label": "Violon",
+        "detail": "Dès 5 ans",
+        "icon": "music-note"
+      },
+      {
+        "label": "Trompette",
+        "detail": "Avec l’harmonie",
+        "icon": "megaphone"
+      },
+      {
+        "label": "Piano",
+        "detail": "Tous niveaux",
+        "icon": "piano-keys"
+      }
+    ]
+  },
+  "pedestals": {
+    "title": "Les chefs-d’œuvre du musée",
+    "items": [
+      {
+        "label": "Amphore grecque",
+        "detail": "Ve siècle av. J.-C.",
+        "icon": "vignette"
+      },
+      {
+        "label": "Buste romain",
+        "detail": "Marbre, Ier siècle",
+        "icon": "user"
+      },
+      {
+        "label": "Bronze de Rodin",
+        "detail": "Fonte de 1902",
+        "icon": "hand"
+      },
+      {
+        "label": "Mobile de Calder",
+        "detail": "Acier peint, 1958",
+        "icon": "shapes"
+      }
+    ]
+  },
+  "donation-boxes": {
+    "title": "La grande collecte d’hiver",
+    "items": [
+      {
+        "label": "Vêtements chauds",
+        "detail": "Manteaux, bonnets, gants",
+        "icon": "t-shirt"
+      },
+      {
+        "label": "Conserves",
+        "detail": "Légumes, poisson, plats",
+        "icon": "bowl-food"
+      },
+      {
+        "label": "Livres",
+        "detail": "Pour enfants surtout",
+        "icon": "book-open"
+      },
+      {
+        "label": "Hygiène",
+        "detail": "Savon, dentifrice",
+        "icon": "drop"
+      }
+    ]
+  },
+  "round-table": {
+    "title": "Autour du projet de jardin partagé",
+    "items": [
+      {
+        "label": "La mairie",
+        "detail": "Prête le terrain",
+        "icon": "bank"
+      },
+      {
+        "label": "Les habitants",
+        "detail": "Cultivent et entretiennent",
+        "icon": "users-three"
+      },
+      {
+        "label": "L’école",
+        "detail": "Un carré pour les élèves",
+        "icon": "student"
+      },
+      {
+        "label": "Le centre social",
+        "detail": "Anime les ateliers",
+        "icon": "handshake"
+      },
+      {
+        "label": "La jardinerie",
+        "detail": "Offre graines et outils",
+        "icon": "plant"
+      },
+      {
+        "label": "L’EHPAD",
+        "detail": "Visites du jeudi",
+        "icon": "heart"
+      }
+    ]
   }
 }

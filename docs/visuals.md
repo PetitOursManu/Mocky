@@ -92,7 +92,7 @@ Eighty-four families, grouped by what the text does, then by theme:
 | Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
 | Made to measure | When the items are people, places or objects no family draws: the generation draws each one, and the subject they turn on (see *Drawings of its own*) |
 
-Fifty-four more are drawn for a THEME, three for each subject — each an illustrated object per item, at the level of detail of the plates:
+Ninety more are drawn for a THEME, five for each subject — each an illustrated object per item, at the level of detail of the plates:
 
 | Family | Theme, and what it draws |
 |---|---|
@@ -150,6 +150,42 @@ Fifty-four more are drawn for a THEME, three for each subject — each an illust
 | Picture gallery | Culture: a picture frame per item hung on the wall, each its own size and its painting |
 | Umbrella | Solidarity: a large umbrella in the rain, the items sheltered underneath, a panel each |
 | Bridge | Solidarity: a stone bridge in its landscape, a pier per item with its medallion and its lamp, its reflection in the river, the words under each pier |
+| Thermometer | Health: a graduated thermometer, a mark per item from the bulb up, its words beside it |
+| Medicine bottles | Health: a pharmacy bottle per item — a dropper, a pill bottle, a syrup, a spray — its label with the icon |
+| Blackboard | Education: a classroom blackboard, a chalk column per item, numbered and sketched, its words under the board |
+| Notebooks | Education: a spiral notebook per item in its colour, its label with the icon, a pencil lying on one of them |
+| Bank cards | Money: a bank card per item in its colour, its chip, the contactless sign and the icon |
+| Receipt | Money: a shop receipt, a line per item with its amount, the total at the bottom, its words beside each line |
+| Wind turbines | Ecology: a wind turbine per item on the hills, as tall as its figure when every item has one |
+| Herbarium | Ecology: an herbarium sheet per item, its pressed leaf taped on — oak, maple, ginkgo, fern, birch, lavender — and its label |
+| Layer cake | Cooking: a layer cake on its stand, a tier per item from the bottom up, a cherry on top, its words beside it |
+| Cups | Cooking: a steaming cup per item — an espresso, a mug, a teacup, a latte glass, a hot chocolate — on its saucer |
+| Desks | Work: a desk per item with its screen, its lamp and its chair, the icon on the screen |
+| Cork board | Work: a cork board, a paper note pinned per item, its pin in the item colour, the words on the note |
+| Fireworks | Events: a firework over the town, a burst per item in its colour, its trail rising from the roofs, its words under the town |
+| Market stalls | Events: a stall per item under its striped awning in its colour, its sign with the icon, the counter full |
+| Vehicles | Transport: a vehicle per item chosen from its icon — a bicycle, a car, a bus, a tram, a scooter, a plane, a boat, a walker — on the road |
+| Sailboats | Transport: a sailboat per item on the sea, its sail in its colour with the icon, its words under the waves |
+| Server rack | Digital: a server rack, a unit per item from the bottom up, its lights and its drives, its words beside it |
+| Chat | Digital: a chat on a phone screen, a bubble per item, left then right, its avatar with the icon |
+| Rooms | Housing: a house cut open, a furnished room per item — living room, kitchen, bedroom, bathroom, office, playroom — its caption beside it |
+| Front doors | Housing: a front door per item in its colour, its frame, its knocker, its step and its doormat, the icon above |
+| Rubber stamps | Administration: a rubber stamp per item standing beside its print, the print in its colour around the icon |
+| Filing cabinet | Administration: a filing cabinet, a drawer per item with its label holder, the top one open on its folders, its words beside it |
+| Sports balls | Sport: a ball per item chosen from its icon — football, basketball, tennis, volleyball, rugby, baseball — on the grass |
+| Jerseys | Sport: a jersey per item on its hanger along the rail, in its colour with its stripes, the icon on the chest |
+| Kites | Early childhood: a kite per item in the sky, its sail in its colour with the icon, its bow tail, its string down to its words |
+| Stacking rings | Early childhood: a stacking-ring toy, a ring per item from the widest at the bottom to the smallest on top, its words beside it |
+| Tractor | Farming: a tractor pulling a trailer per item — hay bales, crates, grain, pumpkins — its words under each |
+| Silos | Farming: a grain silo per item, its corrugated walls and its ladder, as tall as its figure when every item has one |
+| Tool wall | Industry: a pegboard, a tool per item hanging in its painted outline — a wrench, a hammer, a screwdriver, pliers, a saw, a tape measure — its words under the board |
+| Pipeline | Industry: a pipeline with a valve per item in its colour and its gauge, the flow running to the tank, its words under each valve |
+| Safety gear | Safety: a piece of protective gear per item chosen from its icon — a hard hat, goggles, ear defenders, gloves, a high-visibility vest, safety boots — its words under it |
+| Padlocks | Safety: a padlock per item, its body in its colour with the icon, keyed, with a dial or with code wheels |
+| Instruments | Culture: an instrument per item chosen from its icon — a guitar, a violin, a trumpet, a drum, a keyboard, a saxophone — its words under it |
+| Museum plinths | Culture: a white plinth per item under its spotlight, a work on it in its colour — a vase, a bust, a sculpture — its words under it |
+| Donation boxes | Solidarity: an open cardboard box per item, filled with what it collects — clothes, tins, books, toys, bread, hygiene products — a heart sticker in its colour with the icon |
+| Round table | Solidarity: a round table seen from above, a chair per item in its colour with the icon, its caption beside it |
 
 :::why
 Mocky drew sixty-three families, chosen from what the tools of this kind draw —
