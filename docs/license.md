@@ -111,9 +111,11 @@ so the next dependency is checked against it rather than assumed.
 |---|---|---|
 | Mocky's npm dependencies (382 packages in `package-lock.json`) | MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, CC0-1.0, MIT AND Zlib; CC-BY-4.0 for one data package; MPL-2.0 for `lightningcss`, a build-time tool | Yes |
 | Browser bundles in `public/vendor/` | React, ReactDOM, Babel standalone, html2canvas, Tailwind, daisyUI, Motion, three.js — all MIT | Yes |
+| Libraries a Libre screen imports by name ([Libre mode](libre.md)) | three, Motion, lottie-web, rough.js, Lenis: MIT; d3: ISC (and BSD-3-Clause inside); OGL: Unlicense. Built into `public/vendor/` by `npm run vendor:update`, which reads the licence of every package that goes into a bundle and refuses anything outside a permissive list before writing a file | Yes |
 | Quality detection | `impeccable`, Apache-2.0 | Yes: Apache-2.0 code may be included in a GPLv3 work |
 | Reading an imported PDF | `pdfjs-dist` (Mozilla pdf.js), Apache-2.0, bundled into the app and loaded on the first import | Yes, for the same reason |
 | Handwriting (`<Handwriting>`, the loader) | `tegaki`, MIT: vendored in `public/vendor/tegaki*.js` with its notice, and a dependency of an exported project that writes by hand. Its fonts: SIL OFL 1.1, and the Hershey fonts' terms for Hershey Script | Yes |
+| Icons of visuals (`<Visual>`, [Visuals](visuals.md#icons)) | `@phosphor-icons/core`, MIT: generated into `public/icons/` at build time, and written into an exported project's `visuals.jsx` for the icons its screens use | Yes |
 | Typefaces served to generated screens (`public/fonts/`, [Fonts](fonts.md)) | About 200 families from `@fontsource`: OFL-1.1, a few Apache-2.0, one under the Ubuntu Font Licence — read from each package, anything else refused. Shipped as separate font files, unmodified, with every licence in `fonts/LICENSES.txt` | Yes: a font is not combined with the program, and all three licences allow bundling it with software |
 | Video worker | `three`, `@react-three/fiber`, `express`, `lottie-web`, `react-useanimations`, `esbuild`: MIT. Typefaces from `@fontsource`: OFL-1.1, shipped as separate font files | Yes |
 | Video worker | `@hyperframes/producer` and its `@hyperframes/*` packages (HeyGen's HyperFrames), Apache-2.0 | Yes: Apache-2.0 code may be included in a GPLv3 work |

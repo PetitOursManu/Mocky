@@ -1,22 +1,25 @@
 ---
-description: Paste a text, get a diagram of it — steps, a cycle, a timeline, a comparison, key figures or a chart — in your project's look, editable and exportable.
+description: Paste a text, get a diagram of it — a winding road, a mountain, an iceberg, a pyramid, a Venn, a radar — in your project's look, editable and exportable.
 badge: New
 ---
 
 # Visuals
 
 A **visual** is a text turned into one diagram that shows its structure at a
-glance: the steps of a method, a cycle, the dates of a history, two options side
-by side, a few key figures, a chart. You write or paste the text; Mocky picks
-the shape and draws it in your project's colours and fonts.
+glance: the stages of a project on a road, a climb to a goal, what lies beneath
+the surface, levels around a core, parts that fit together, a profile on axes. You write or paste the text; Mocky proposes
+the shapes that fit it, you pick one, and Mocky draws it in your project's colours and fonts.
 
 ## Making one
 
 1. In the composer, choose the screen type **Visual** (in the documents).
 2. Paste or write your text. Nothing else is needed: no instruction on how to
-   draw it. You may still say "as a timeline" or "as a chart".
+   draw it. You may still say "as a pyramid" or "as an iceberg".
 3. Pick a size: 16:9 slide (the default), a square, portrait or landscape post,
    or an A4 page.
+4. Generate. Mocky first proposes the diagrams that fit your text, drawn, the
+   most relevant first: pick one, or keep the first (see
+   [Choosing the diagram](#choosing-the-diagram)).
 
 The generation reads the text for its structure, chooses a family, and writes
 the content once: a title, a subtitle, and one item per idea, with a short label
@@ -24,64 +27,183 @@ and a sentence of detail. Muse does not run for a visual, even when it is on: a
 visual is drawn in the project's direction and needs no pictures, so the dossier
 would be a call for nothing.
 
+## Choosing the diagram
+
+:::why
+Left to choose alone, the model often took a shape that did not suit the
+subject, or drew one from scratch that did not reach the plates' level. The
+choice is now yours: Mocky proposes, you decide, and the diagram you pick is the
+one drawn.
+:::
+
+When a generation is going to draw a diagram — the **Visual** type, or a
+document with **Diagrams** switched on (by you, or by Auto) — Mocky reads your
+request first and **ranks the catalogue**: the decision model (Jev) where the
+instance has one, the text model otherwise. A window then shows the first six,
+each drawn with sample content, the most relevant first and already selected.
+**Generate** takes the one selected; **See every diagram** opens the whole
+catalogue; **Cancel** gives you the composer back with your request in it.
+
+The generation is then told which family to draw, and Mocky checks the result:
+a diagram drawn with another family, or one the model drew from scratch, is set
+back to your choice without a new call — the content stays as written.
+
+The model may still **adapt** the diagram to the subject, never replace it: it
+can redraw the object an item is drawn as (the piece on a production line, a
+car of the train, a crate's produce) and add a few ornaments, but the
+arrangement, the scene and the way each item is put forward are the family's. A
+conveyor stays a conveyor; its boxes and its arms may take on your subject. New
+diagrams arrive by being drawn into the catalogue, one family at a time.
+
 ## The families
+
+Eighty-four families, grouped by what the text does, then by theme:
 
 | Family | For |
 |---|---|
-| Steps | A process done in order |
-| Cycle | A process that comes back to its start |
-| Timeline | Dates or phases |
-| Funnel | What narrows from stage to stage |
-| Pyramid | A hierarchy, top first |
-| Comparison | Two or three options, point by point |
-| Pros and cons | Advantages and drawbacks |
-| Matrix | A 2 × 2 grid and its two axes |
-| Hub | One central idea and what surrounds it |
-| Mind map | A topic, its branches and their points |
 | Flowchart | Paths, choices, loops |
-| Key figures | A few figures and what they measure |
-| Bars | Quantities to compare |
-| Donut | The shares of a whole |
-| Checklist | Things to do or to have |
-| Venn | Two or three sets and what they share |
-| SWOT | Strengths, weaknesses, opportunities, threats |
-| Before / after | A change from one state to another |
-| Tree | A hierarchy that branches (an org chart, a breakdown) |
-| Onion | Layers around a core |
-| Snake | A long process (six to twelve steps), in rows that turn back |
-| Staircase | A progression that climbs |
-| Converging | Several causes or inputs, one result |
-| Diverging | One source, several outcomes |
-| Equation | A few ingredients adding up to a result |
-| Decision tree | Yes/no questions down to their outcomes |
-| Customer journey | The stages, and how each one feels |
-| Fishbone | The causes of one problem (Ishikawa) |
-| Treemap | The parts of a whole, drawn to scale |
-| Layer stack | An architecture or a stack, layer by layer |
-| Concept map | Notions and their named links |
-| Force field | The forces for and against a change |
-| Positioning | Things placed on two axes (impact / effort…) |
-| Comparison table | Options × criteria, with ticks |
-| Radar | A profile scored on several axes |
-| Column chart | Quantities as columns |
-| Line chart | A trend over time |
-| Gauges | Rates of completion |
-| Pictogram | "7 out of 10" in icons |
-| Card grid | Equal points (benefits, features), with icons |
-| Gantt | A schedule with durations |
-| Roadmap | Milestones along a road |
-| Kanban | Work by status |
-| Zigzag list | Key points, left then right of a line |
-| Winding road | Milestones on a road that winds, every turn rounded |
+| Decision tree | Questions answered yes or no that lead to outcomes, the answers as chips on the branches |
+| Cycle | A process that loops back to its start, on a worn track around its title |
+| Mountain | A climb towards a goal, stage by stage, the last at the summit |
+| Spiral | A progression that comes back to the same ground, higher |
+| Chevrons | Dated or ordered stages on a strip of arrows, their words above and below in turn |
+| Diamonds | Stages as lit diamonds along a line that zigzags, an icon in each |
+| Trend arrow | One big zigzag arrow that rises (or falls): a stage at each bend, its ups and downs |
 | Switchback road | A mountain road in wide bends, from the top of the frame to the bottom, the texts in the pockets it leaves |
+| Winding road | Milestones on a road that winds, every turn rounded |
+| Metamorphosis | A transformation through stages: a caterpillar on a branch, chrysalises, the wings coming out, a butterfly in flight |
+| Growth | What grows stage by stage: a pot per item, the plant bigger in each, the item's icon on its pot |
+| Iceberg | What shows above the water, and what lies beneath |
+| Target | A goal at the centre and the circles around it, with an arrow in its heart |
+| Onion | Layers around a core |
+| Pyramid | A hierarchy, top first |
+| Hub | One central idea and the parts around it, as a constellation |
+| Converging | Several causes or contributions that flow together into one result |
+| Equation | A few ingredients adding up to a result |
+| Puzzle | The pieces that only together make a whole |
+| Venn | Two or three sets and what they share |
+| Segmented ring | Stages or parts around a whole, an icon on each segment, the words outside |
+| Wheel | A whole in equal, named slices, the words inside them, the title at the centre |
+| Tiles | Two to six ideas of equal weight as large coloured tiles, each with its icon |
+| Train | Factors that pull one outcome along together: an engine and a car per item, each car's words held up to it by an arrow |
+| Drop | One subject at the centre and what feeds it: a drop falling into rings of water, the parts on either side led down to it |
+| Positioning | Things placed on two axes (impact / effort…) |
+| Radar | A profile scored on several axes |
+| Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
+| Made to measure | When the items are people, places or objects no family draws: the generation draws each one, and the subject they turn on (see *Drawings of its own*) |
+
+Ninety more are drawn for a THEME, five for each subject — each an illustrated object per item, at the level of detail of the plates:
+
+| Family | Theme, and what it draws |
+|---|---|
+| First-aid kit | Health and care: an open first-aid case, one object per tip (a bandage, pills, a thermometer, a plaster, hand gel, scissors) |
+| Pile of books | Education: knowledge piling up, the basics at the bottom, an apple and a pencil on top |
+| Coin stacks | Money: an amount that grows, a stack of coins per step, taller each time (or by its figure) |
+| Sorting bins | Ecology: a bin per kind of thing to sort, its icon on the bin |
+| Jars | Cooking: ingredients or supplies in jars on a pantry's shelves, the words on each jar's label |
+| Ladder | Employment: a career climbed rung by rung, a pennant at the top |
+| Tickets | Events: tear-off tickets, one per formula, the words on the ticket |
+| Bus line | Transport: a route and its stops, the bus at the start, a pale city behind |
+| Rocket | Digital: a launch in stages, the booster first, the nose last, flame and stars |
+| House | Housing: built from the foundations to the roof, a floor per item |
+| Folders | Paperwork: the papers of a file, a folder each, its words on the folder |
+| Podium | Sport: a ranking, the first on the highest step with a cup, medals on the others |
+| Toy blocks | Childhood: wooden blocks that grow, the item's icon carved on each |
+| Beehive | Agriculture and cooperation: a comb, a cell per role, bees about it |
+| Gears | Industry: gears that drive each other, the item's icon on each hub |
+| Road signs | Safety: rules as road signs on their posts along a road |
+| Film strip | Culture: the scenes of a story, a frame of film each, off its reel |
+| Chain | Solidarity: links that hold together, each through the next |
+| Pill organiser | Health: a pill organiser on a table, a compartment per item, its lid open on the pills |
+| Heart monitor | Health: a patient monitor, the trace of a heartbeat across its screen, a beat per item |
+| Abacus | Education: an abacus, a rod per item, its beads counted from the figure when every item has one |
+| Diplomas | Education: diplomas unrolled between their rods, a seal and its ribbons on each, rising to the last |
+| Banknotes | Money: bundles of banknotes in their paper bands, a pile per item, as high as its figure |
+| Piggy bank | Money: a piggy bank, each item a coin whose dotted way leads into the slot |
+| Fruit tree | Ecology: a tree in the middle, each item a fruit of its crown, its caption beside it |
+| Planet | Ecology: the Earth on its orbit, a pin per item, its caption beside it |
+| Cooking pot | Cooking: each item an ingredient in its bowl, an arrow from each into the steaming pot below |
+| Plates | Cooking: a place set per item, a mat in its colour, a napkin and cutlery, the plate holding a real dish in turn — soup, main course, tart, salad, pasta, fish |
+| Badges | Work: a name badge hanging from its lanyard per item, its icon in the photo |
+| Signpost | Work: a signpost planted in the grass, a board per item pointing left or right, the words on it |
+| Concert stage | Events: a stage under its lighting rig, a spotlight per item, its words under the boards |
+| Calendar pages | Events: a calendar page per item, its rings and its coloured band, its day circled |
+| Map pins | Transport: a street map as a phone shows one, a marker per item and the route drawn along the streets, the zoom buttons and the scale |
+| Suitcases | Transport: a suitcase per item, each its own size and its stickers, standing on its wheels |
+| Laptop | Digital: a laptop in the middle, a window on its screen per item, its caption beside it |
+| Smartphones | Digital: a smartphone per item, its screen in the item colour with its icon and its interface |
+| Apartment building | Housing: an apartment building, a storey per item from the ground floor up, its words beside it |
+| Bunch of keys | Housing: a bunch of keys on their ring, a key per item, its icon on the key’s head |
+| Clipboard | Administration: a clipboard, a box ticked per item, its words beside it |
+| Envelopes | Administration: an envelope per item, its stamp in the item colour and its seal |
+| Medals | Sport: a medal hanging on its ribbon per item, gold, silver and bronze first |
+| Running track | Sport: a running track, a lane per item numbered at the start, the relay zone marked, its runner placed by its figure, the finish line checkered |
+| Balloons | Early childhood: a party under bunting and confetti, a balloon per item on its ribbon, tied to a present, its icon on it |
+| Wax crayons | Early childhood: a wax crayon per item standing on its end, as tall as its figure or its rank |
+| Crates | Farming: a wooden crate of produce per item, its paper label in front with the icon |
+| Field rows | Farming: a kitchen garden behind its fence, a raised bed per item growing its own crop, a marker in its colour, its words beside it |
+| Conveyor belt | Industry: a production line under its gantry, a tool per item over the piece it works on, from a rough plank to a packed box, the words under each |
+| Factories | Industry: a factory hall per item, its sawtooth roof and its smoking chimney, its icon on the wall |
+| Traffic light | Safety: a traffic light, exactly three items — stop, take care, go — a lamp each, its words beside it |
+| Traffic cones | Safety: a traffic cone per item on the road, its reflective bands and its icon |
+| Theatre | Culture: a theatre stage between its red curtains, its pelmet and its footlights, an act per item on the stage |
+| Picture gallery | Culture: a picture frame per item hung on the wall, each its own size and its painting |
+| Umbrella | Solidarity: a large umbrella in the rain, the items sheltered underneath, a panel each |
+| Bridge | Solidarity: a stone bridge in its landscape, a pier per item with its medallion and its lamp, its reflection in the river, the words under each pier |
+| Thermometer | Health: a graduated thermometer, a mark per item from the bulb up, its words beside it |
+| Medicine bottles | Health: a pharmacy bottle per item — a dropper, a pill bottle, a syrup, a spray — its label with the icon |
+| Blackboard | Education: a classroom blackboard, a chalk column per item, numbered and sketched, its words under the board |
+| Notebooks | Education: a spiral notebook per item in its colour, its label with the icon, a pencil lying on one of them |
+| Bank cards | Money: a bank card per item in its colour, its chip, the contactless sign and the icon |
+| Receipt | Money: a shop receipt, a line per item with its amount, the total at the bottom, its words beside each line |
+| Wind turbines | Ecology: a wind turbine per item on the hills, as tall as its figure when every item has one |
+| Herbarium | Ecology: an herbarium sheet per item, its pressed leaf taped on — oak, maple, ginkgo, fern, birch, lavender — and its label |
+| Layer cake | Cooking: a layer cake on its stand, a tier per item from the bottom up, a cherry on top, its words beside it |
+| Cups | Cooking: a steaming cup per item — an espresso, a mug, a teacup, a latte glass, a hot chocolate — on its saucer |
+| Desks | Work: a desk per item with its screen, its lamp and its chair, the icon on the screen |
+| Cork board | Work: a cork board, a paper note pinned per item, its pin in the item colour, the words on the note |
+| Fireworks | Events: a firework over the town, a burst per item in its colour, its trail rising from the roofs, its words under the town |
+| Market stalls | Events: a stall per item under its striped awning in its colour, its sign with the icon, the counter full |
+| Vehicles | Transport: a vehicle per item chosen from its icon — a bicycle, a car, a bus, a tram, a scooter, a plane, a boat, a walker — on the road |
+| Sailboats | Transport: a sailboat per item on the sea, its sail in its colour with the icon, its words under the waves |
+| Server rack | Digital: a server rack, a unit per item from the bottom up, its lights and its drives, its words beside it |
+| Chat | Digital: a chat on a phone screen, a bubble per item, left then right, its avatar with the icon |
+| Rooms | Housing: a house cut open, a furnished room per item — living room, kitchen, bedroom, bathroom, office, playroom — its caption beside it |
+| Front doors | Housing: a front door per item in its colour, its frame, its knocker, its step and its doormat, the icon above |
+| Rubber stamps | Administration: a rubber stamp per item standing beside its print, the print in its colour around the icon |
+| Filing cabinet | Administration: a filing cabinet, a drawer per item with its label holder, the top one open on its folders, its words beside it |
+| Sports balls | Sport: a ball per item chosen from its icon — football, basketball, tennis, volleyball, rugby, baseball — on the grass |
+| Jerseys | Sport: a jersey per item on its hanger along the rail, in its colour with its stripes, the icon on the chest |
+| Kites | Early childhood: a kite per item in the sky, its sail in its colour with the icon, its bow tail, its string down to its words |
+| Stacking rings | Early childhood: a stacking-ring toy, a ring per item from the widest at the bottom to the smallest on top, its words beside it |
+| Tractor | Farming: a tractor pulling a trailer per item — hay bales, crates, grain, pumpkins — its words under each |
+| Silos | Farming: a grain silo per item, its corrugated walls and its ladder, as tall as its figure when every item has one |
+| Tool wall | Industry: a pegboard, a tool per item hanging in its painted outline — a wrench, a hammer, a screwdriver, pliers, a saw, a tape measure — its words under the board |
+| Pipeline | Industry: a pipeline with a valve per item in its colour and its gauge, the flow running to the tank, its words under each valve |
+| Safety gear | Safety: a piece of protective gear per item chosen from its icon — a hard hat, goggles, ear defenders, gloves, a high-visibility vest, safety boots — its words under it |
+| Padlocks | Safety: a padlock per item, its body in its colour with the icon, keyed, with a dial or with code wheels |
+| Instruments | Culture: an instrument per item chosen from its icon — a guitar, a violin, a trumpet, a drum, a keyboard, a saxophone — its words under it |
+| Museum plinths | Culture: a white plinth per item under its spotlight, a work on it in its colour — a vase, a bust, a sculpture — its words under it |
+| Donation boxes | Solidarity: an open cardboard box per item, filled with what it collects — clothes, tins, books, toys, bread, hygiene products — a heart sticker in its colour with the icon |
+| Round table | Solidarity: a round table seen from above, a chair per item in its colour with the icon, its caption beside it |
 
 :::why
-The forty-six families were chosen from what the tools of this kind draw —
+Mocky drew sixty-three families, chosen from what the tools of this kind draw —
 Napkin, PowerPoint's SmartArt, the open-source AntV Infographic and Mermaid, the
-template galleries of draw.io and Miro — and kept where a business or teaching
-text actually takes that shape. Each is drawn by Mocky's own layout; none of
-their code is used.
+template galleries of draw.io and Miro. On 2026-11-29 they were sorted one by
+one on a page of the whole gallery, and the rows of boxes and the spreadsheet
+charts went: a diagram that a slide tool draws the same way says nothing a
+bulleted list would not. Each family is drawn by Mocky's own layout; none of
+those tools' code is used.
 :::
+
+The forty-five others — steps, timeline, key figures, bars, donut, SWOT, Gantt
+and the rest — are **no longer offered**: the generation, an
+assistant (MCP) and **Visual…** no longer propose them. A screen made with one
+before keeps drawing exactly as it did, and keeps its compositions; switching it
+to one of the offered families is still one click. A structure no family fits is laid
+out by the page itself. Four of the sorted-out families (hub, cycle, decision tree
+and converging) came back on 2026-11-30, redrawn as atlas plates.
 
 ## Illustrating a long text
 
@@ -120,7 +242,9 @@ that count are *schéma*, *diagramme*, *infographie*, *graphique* (as a noun —
 "des graphiques", not "un style graphique"), *frise*, *organigramme*,
 *feuille de route*, and their English equivalents. Without them the brief stays
 as it was — or switch on **Diagrams** in the composer, which asks for them
-whatever the words; in Auto the decision model decides it.
+whatever the words; in Auto the decision model decides it. With **Diagrams**
+on, Mocky asks you which diagram before generating
+([Choosing the diagram](#choosing-the-diagram)).
 
 When you ask for diagrams, the information you give **becomes** the diagrams:
 the programme, the dates, the steps, the figures go into the visual instead of
@@ -148,9 +272,149 @@ the reason: a chart needs a figure on every item, a matrix exactly four items, a
 comparison sub-points under each option. The same dialog switches the boxes
 between **Tinted**, **Filled** and **Outline**. **Undo** takes any change back.
 
+**Propose other diagrams** asks the model for two or three other ways to draw
+the same content — another family, or a made-to-measure diagram drawn for it —
+and shows each one as the page it would make. **Use this one** writes it on the
+screen; the words stay exactly as they were. It is one model call, made only
+when you click, and a drawing that breaks the decor's rules is not offered.
+
 To change the words, edit the screen as usual: a sentence in the composer ("add a
-step after testing", "make it a timeline") rewrites the content like any other
+step after testing", "make it a pyramid") rewrites the content like any other
 edit, or **Fill…** changes a value without a model.
+
+## Compositions
+
+:::why
+A family drawn one way only is the same picture every time. The same content
+arranged another way — one big figure beside the others, steps as discs, a
+bento — changes what the page looks like without changing a word.
+:::
+
+Six of the offered families have several **compositions**, the first being
+the one they always had:
+
+| Family | Compositions |
+|---|---|
+| Mountain | One summit, A range (a summit per stage, rising to the last, the stages numbered under them) |
+| Pyramid | Bands, Labels beside (a triangle cut in slices, an icon on each, the words beside its slice) |
+| Winding road | Waves, S-bend (the road runs right, turns back in one bend, runs left) |
+| Switchback road | Horizontal, Vertical (down the page in hairpins, the words outside each turn) |
+| Segmented ring | Segments, Arrows (the segments chase each other: a cycle) |
+| Trend arrow | Rising, Falling |
+
+Seven families no longer offered (see above) keep theirs for the screens that
+use them:
+
+| Family | Compositions |
+|---|---|
+| Steps | Cards, Discs, Staggered (above and below a line), Column |
+| Timeline | By format, Vertical |
+| Key figures | Grid, One big figure, No boxes |
+| Bars | Bars, Lollipops |
+| Cycle | Boxes, Discs |
+| Card grid | Grid, Bento |
+| Checklist | List, Two columns |
+
+The generation picks one when the page gains from it; in **Visual…**, the
+**Composition** row switches it, with no new generation. "One big figure" and
+"Bento" enlarge the highlighted item, or the first.
+
+## Decor
+
+:::why
+A diagram laid out by Mocky is measured and readable, and it can still look
+bare. The decor is where the generation is free to draw — a glow behind the
+highlighted item, a hand-drawn underline, scattered dots, a wave — without ever
+touching what is measured.
+:::
+
+The generation may add a **decor** under a visual: a few ornaments of its own,
+in the visual's colours. Mocky keeps only shapes, lines and gradients — never
+text, a picture, a link or an animation; a decor that carries any of them is
+removed whole, and a notice says so. The decor is drawn **under** the diagram
+and cut away around every box and every word, so it never lowers the contrast
+of a line of text. It is allowed on every screen, printed documents included.
+
+In **Visual…**, **Remove the decor** takes it off. In the PowerPoint export it
+comes out as one picture under the shapes.
+
+## Drawings of its own
+
+:::why
+No catalogue covers every subject, and a train of wagons says little to a space
+agency. The generation may redraw the objects a diagram is made of in the
+subject's terms — held to the decor's rules and to the plates' level of detail —
+but never the diagram itself.
+:::
+
+**`motifs`** holds one drawing per item: it replaces the OBJECT that item is
+drawn as, wherever the family draws one per item — a car of the **train**, a
+stage of the **metamorphosis**, a pot of the **growth**, a crate, a jar, the piece
+on the **conveyor** — which gives the family a theme of the project's: a caravan
+instead of a train, trees instead of potted plants. The family's arrangement and
+its landscape stay.
+
+It goes through the decor's allow-list (shapes, lines and gradients, no text, no
+picture) with a larger budget, and its colours are snapped to the plate's inks:
+your palette, softened, and the tints of an illustrated map. A drawing that
+carries anything refused is removed whole, like a decor. A drawing too thin for
+the plates — fewer than six shapes — is not drawn: the family's own drawing is
+used instead.
+
+The **made-to-measure** diagram (`custom`: a drawing of the subject, the items
+arranged around it) and a **`scene`** of the model's own under a family are no
+longer offered since 2026-12-02: the model adapts a diagram, it does not invent
+one. Screens made before still draw them.
+
+## Icons
+
+:::why
+An icon per idea is what lets a diagram be read at a glance, and a set drawn by
+one hand in several weights lets the icons follow the page — a bold poster, a
+fine editorial page — without three different drawings side by side.
+:::
+
+A visual's icons are [Phosphor](https://phosphoricons.com)'s (MIT): about 1,500
+of them, in five styles — **Line**, **Thin**, **Bold**, **Filled** and
+**Duotone**. The generation gives each item an icon, and Mocky picks the style
+from your project's direction: a heavy display face or square corners give
+**Bold** or **Filled**, a light or serif face **Thin**, anything else
+**Duotone**.
+
+In **Visual…**, the **Icons** row switches the style, and **Change the icons**
+lists the items: click one, search Phosphor's names (in English: *heart*,
+*calendar*, *bus*) and pick. Nothing is generated again.
+
+A style is loaded the first time a visual draws it, then kept by the browser.
+A visual made before Phosphor keeps its old icons until you choose a style. A
+code export carries the icons its screens use.
+
+## The highlighted item and the notes
+
+:::why
+A diagram where every box weighs the same says nothing in particular, and a
+chart with one colour per bar reads as a spreadsheet. A visual has a point to
+make: one item stands out, a few words explain why.
+:::
+
+The generation marks the item the text puts first — the step that matters
+most, the figure the point is about. Where the family gives that item a place
+(the centre of a hub, the root of a tree, the overlap of a Venn) it takes it;
+anywhere else its box **grows** into the room around it, never over a
+neighbour, and is **filled** with your first colour. On a chart (bars,
+columns, line, donut, treemap, gauges, key figures…) the other items turn
+**grey**, as the press does. In **Visual…**, **Highlight** picks another item,
+or none.
+
+An item may carry a **note**: a few words from your text laid beside it with a
+hairline, in the free room of the drawing — never over another box or over a
+line. When there is no room, the note is written in the item's own box.
+
+A bar, column or line chart may draw a **reference line**: a target or an
+average your text gives, dashed across the chart with its label. Its value is a
+figure like the others and is checked the same way (below). And on a chart the
+title states the conclusion ("The audience almost quadrupled in two years")
+rather than the topic.
 
 ## Figures
 
@@ -163,7 +427,10 @@ A visual shows only the figures your text gives. After the generation of a
 **Visual** screen, every
 figure in the visual is looked for in your text, under the forms a writer uses
 for it (1 200 and 1,2 k, 12 % and 0.12). One that cannot be found is taken out of
-the visual, its item kept, and a notice names it. Figures written in words
+the visual, its item kept, and a notice names it; a reference line whose value
+the text never gave goes whole, and so does the flow of a Sankey link (the link
+stays). A fall the text gives as a size ("a fall of 80") counts for the -80 of
+a waterfall. Figures written in words
 ("twelve") are not recognised: write them in digits.
 
 Positions are not figures: the score of a thing on a positioning chart, how a
@@ -187,6 +454,15 @@ same for every visual of a family:
 - every text is measured against the colour it sits on and kept readable, with
   your palette's colours tried first.
 
+## Straight on the page
+
+A visual has no frame: no sheet of paper, no border, no card of its own. It is
+drawn on the page's own background, and its landscapes (a garden, a bridge over
+its river, a running track) fade into the page at their edges instead of
+stopping on a rectangle. The generation is told not to put it in a card, a
+panel or a shadow either: a diagram in a box reads as a picture pasted on the
+page.
+
 ## Exporting
 
 A visual is a document: it downloads as PNG, PDF, SVG or PowerPoint like any
@@ -201,29 +477,48 @@ pictures.
 
 :::why
 A diagram for a playful brand, a dark slide and a sober report should not look
-alike. The family says the structure; the colours and the rendering say the
-tone, and both are separate from it, so neither costs the content anything.
+alike. The family says the structure; the colours say the tone, and they are
+separate from it, so neither costs the content anything. The rendering is one,
+drawn in detail, rather than fifteen drawn thinly.
 :::
 
 The colours are your project's, or the ones your request names ("in blue and
 orange", "on a dark background"): the generation passes them to the visual, and
 every text is then measured against its surface and kept readable.
 
-The **rendering** is chosen the same way, from the request and the project's
-direction, and can be switched in **Visual…** → **Rendering** at no cost:
+Every visual is drawn as an **atlas plate**: a warm paper, your colours muted,
+labels in a serif, one deep colour for what the diagram turns on, a warm accent
+for the numbers and the markers. Fourteen other renderings (flat, raised, 3D,
+glass, gradient, neon, editorial, sketch, brutal, riso, blueprint, paper cut,
+chalkboard, illustrated) were removed on 2026-11-30: a visual that still names
+one is drawn as an atlas plate, its family, words and colours unchanged.
 
-| Rendering | What it draws |
+Every family gets a plate under it, and none of it carries a word:
+
+| Family | Its plate |
 |---|---|
-| Flat | Plain boxes — sober, the default |
-| Raised | Boxes lifted on a solid edge, like keys |
-| 3D | Fake 3D in CSS: boxes with a top and a side face, columns as cylinders, dots as spheres, a roadmap as a road with pins |
-| Glass | Glassmorphism: translucent panes lit from their edges, the background blurred through them, a soft glow of the colour |
-| Gradient | Soft gradients, always running away from the text's colour |
-| Neon | A neon sign: outlines and words glowing in saturated colours, connectors as tubes of light — on a dark background |
+| Winding road, switchback, chevrons, diamonds, trend arrow | A landscape: a far range with its snow, hills, trees, the sun; the words stand on paper cards |
+| Mountain | A peak lit on one side, its snow, a range behind, foothills and trees, birds |
+| Iceberg | A faceted berg in a sea of three depths |
+| Pyramid | Dunes at its foot, the wind's lines on them, the sun |
+| Hub, ring, wheel, target, spiral, radar | Orbits and a pale halo around what is round |
+| Train | A pale wood behind it, rails and sleepers, the engine's smoke |
+| Drop | The rings of still water, the splash and the drop |
+| Metamorphosis | The branch, its bark lit along the top, a few leaves |
+| Growth | A wooden shelf and a watering can |
+| Cycle | A worn track around its title |
+| Flow, equation, Venn, tiles, quadrant chart, word cloud and the round ones | A map's furniture: a neat line with a graduated border, a compass rose, a scale bar, relief lines in the free corners |
 
-A rendering moves nothing: the boxes keep their places and their text, which
-stays flat, readable and editable in PowerPoint. The faces of the 3D and the
-glass come out as pictures there.
+The plate is decoration in the sense of the rule on decor: drawn in the tints of
+an illustrated map rather than your palette, under every box, and the lines that
+could pass behind a word are cut away around it. The words on the sea are
+measured on the sea. In PowerPoint the plate is one picture under the boxes,
+which stay editable.
+
+Some families are laid out again for the plate, because a plate is a
+composition: the captions of an iceberg, an onion or a target leave the boxes
+for the margin, each with a leader from a dot at its own depth; a road's words
+stand on paper cards held by a stake; a hub's parts become pills in the corners.
 
 A visual also follows your direction's **corners** and **display typeface**:
 square boxes and bars under a direction that says `rounded-none`, its title,
@@ -231,14 +526,26 @@ labels and figures in the direction's heading face. Mocky writes both on the
 visual after the generation (`radius`, `headingFont`) rather than asking the
 model to, and leaves alone a value already written there.
 
+Its **colours** too, when the model's cannot be seen. The plate mutes every
+colour and warms the ground into paper, so a palette of pastels and whites comes
+out grey: a poster's diagram once came back drawn in the page's ivory, sand and
+clay pink, without the direction's brick red. When none of a visual's colours is
+saturated and dark enough, Mocky writes the direction's strong colours instead
+(accents first, with a mid-tone grey beside a lone one); a palette with one
+colour that shows is left as it is.
+
+The family follows the **subject** as well as the structure: when a family is
+drawn for what the text is about (a first-aid kit for health, coins for money, a
+bus line for transport…) and the content has its number of items, the model is
+asked to take it before an abstract shape such as a hub or tiles, which goes
+among the alternatives.
+
 In a project set to **Creative**, a diagram is asked not to look like an
 office-software chart: the most expressive family the content allows (a road for
-a plan, a staircase or a snake for steps, a funnel or a pyramid for levels, a hub
-for parts around a centre) rather than a row of boxes, a rendering that is not
-flat, strong colour fields and a real share of the page. A diagram the
-generation still leaves flat is given **3D** by Mocky — or **Glass** on a dark
-background. The palette, the typefaces and the figures do not change, and a
-rendering switched in **Visual…** afterwards stays yours.
+a plan, a mountain for a climb, an iceberg, a target or a pyramid for levels, a
+puzzle or a Venn for parts) rather than a row of boxes, strong colour fields and
+a real share of the page. The palette, the typefaces and the figures do not
+change.
 
 ## Animation
 
@@ -258,7 +565,7 @@ switched in **Visual…** → **Animation** at no cost:
 | Reveal | When the visual scrolls into view, the boxes arrive in the order of the content and each connector draws itself out of the box it leaves; bars grow out of their baseline |
 | Flow | The same entrance, then a short pulse keeps running along the connectors, to show which way a process, a cycle or a flowchart goes |
 
-The generation chooses it the same way as the rendering, and only on a web page:
+The generation chooses it from the request, and only on a web page:
 a document, a post or a slide is printed or exported, so it stays still. An
 entrance takes about a second and a half whatever the number of boxes.
 
@@ -284,12 +591,19 @@ copy is an ordinary screen, to switch, edit or export on its own.
 With Mocky connected to Claude, ChatGPT or another assistant ([Mocky in your
 assistant](mcp.md)), `create_visual` makes a visual of a text in a new project,
 and `add_screen` with the type `visual` adds one to an existing project.
-`list_visual_families` tells the assistant what each family is for.
+The choice is the person's there too: `suggest_visual_families` gives the
+assistant the ranked proposals, which it shows you and asks which one; it then
+passes your answer (`family`, or `diagram_family` on `add_screen` and
+`create_design`). With no answer, the first. `list_visual_families` lists the
+whole catalogue.
 
 ## Limits
 
-- One visual per screen is the intended use; a screen may hold several, and the
-  dialog lists them.
+- How many visuals a page holds depends on how it is read: **one** on a post, a
+  story, a slide, a card or a **Visual** screen, which are seen at a glance;
+  **up to three** on an A4 or larger page, a report, an article or a user
+  guide (two on an A5), never two of the same family side by side. The dialog
+  lists every visual of a screen.
 - The figures check reads the request you typed. A figure that came only from a
   picture or a PDF you attached is not in that text, and is taken out.
 - A family draws at most a fixed number of items (twenty on a line chart, ten or

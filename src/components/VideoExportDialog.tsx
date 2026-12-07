@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import FreeScenePanel from './FreeScenePanel'
 import { confirmImage, generateImage, imageUrl } from '../lib/imageLibrary'
 import {
   IMAGE_CAP,
@@ -406,6 +407,8 @@ export default function VideoExportDialog({
   // different numbers to a French reader.
   const [lang] = useLang()
   const [access, setAccess] = useState<VideoAccess | null>(null)
+  /** The composed film, or a free scene (ADR 002 D6) where the account may write one. */
+  const [mode, setMode] = useState<'composed' | 'free'>('composed')
   const [accessFailed, setAccessFailed] = useState(false)
   const [draft, setDraft] = useState<VideoDraft>(emptyDraft)
   const [job, setJob] = useState<VideoJob | null>(null)
@@ -1342,9 +1345,25 @@ export default function VideoExportDialog({
     </div>
   ) : undefined
 
+  /*
+   * A free scene is not a film the composer below can express — it is the
+   * model's own page (ADR 002 D6) — so it gets a panel of its own, behind a
+   * switch that exists only for an account the server says may use it.
+   */
+  const free = access?.freeScene === true && mode === 'free'
   return (
-    <Modal title={t('video.exportTitle')} onClose={onClose} footer={footer} size="lg">
-      {body}
+    <Modal title={t('video.exportTitle')} onClose={onClose} footer={free ? undefined : footer} size="lg">
+      {access?.freeScene === true && (
+        <div className="mb-4 flex gap-2" role="tablist">
+          <Button role="tab" aria-selected={!free} variant={free ? 'ghost' : 'primary'} size="sm" onClick={() => setMode('composed')}>
+            {t('video.free.tabComposed')}
+          </Button>
+          <Button role="tab" aria-selected={free} variant={free ? 'primary' : 'ghost'} size="sm" onClick={() => setMode('free')}>
+            {t('video.free.tab')}
+          </Button>
+        </div>
+      )}
+      {free ? <FreeScenePanel projectId={projectId} direction={direction} /> : body}
     </Modal>
   )
 }

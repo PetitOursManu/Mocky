@@ -8,7 +8,7 @@ They were referenced by number in code comments — `invariant 1/2/3/5/8` — wi
 being collected anywhere. [ADR 001](../adr/001-muse.md) wrote them down; this page
 explains them.
 
-There are thirteen series:
+There are fourteen series:
 
 - **I1 to I10**, the original invariants, reconstructed from the code, the
   privacy of a screen's notes, and whose copy a browser holds.
@@ -23,7 +23,8 @@ There are thirteen series:
 - **P1 to P3**, introduced by folded leaflets and publications.
 - **A1 to A4**, introduced by what a model makes for itself.
 - **S1 to S5**, introduced by interactive sites.
-- **G1 to G4**, introduced by visuals.
+- **G1 to G6**, introduced by visuals.
+- **L1 to L5**, introduced by Libre mode.
 
 Plus two unnumbered rules that carry just as much weight: the SSRF guard, and the
 "no database, no native dependencies" posture.
@@ -340,6 +341,32 @@ and writes nothing else, and who owns a copy is for a person to decide.
 
 ---
 
+### I11. The projects live on the server, within the room an administrator gives
+
+**The rule.** The browser writes no project to `localStorage`: the running store
+holds them in memory and hands each change to the push (`setProjectsForSync`,
+`src/lib/sync.ts`), which sends what the store holds — never what storage holds.
+A copy an older Mocky left in a browser is read once at sign-in, merged, sent,
+and removed only once the server has it. The server refuses a write that would
+take an account past its allowance (`server/account-storage.js`, Admin →
+Accounts → Room for projects) with `413 account-storage-full`, and always lets
+a write that SHRINKS an account through. While a change has not reached the
+server, closing the tab asks first.
+
+**What it protects.** The projects used to be written to the browser first, and
+its five megabytes per origin had become the size of an account: past them a new
+project was refused locally, never sent, and gone at the next reload — the
+reported symptom was "the project stays until I reload the page". A ceiling
+nobody chose is the bug; the administrator's figure is the fix. The shrink rule
+is what keeps an account over a lowered figure from being locked out of its own
+deletions.
+
+**How it is held.** `src/lib/sync.test.ts` (`reconcileOnLogin`, `pushNow`),
+`server/account-storage.test.js` and `tests/data-merge-e2e.test.js` ("the room an
+account is allowed", a body past the general 25 MB parser included).
+
+---
+
 ## Series M — Muse
 
 These eight came with Muse, because Muse introduced three things Mocky did not
@@ -396,6 +423,12 @@ while reading, the type read off the bytes — and hands it back with `no-store`
 Nothing writes it: not the library, not `MuseCache`, not a disk. The browser
 keeps it in the run's memory, measures its palette and sends a downscaled copy
 to the dossier call and the generation, and nothing displays it.
+
+A **screenshot of an inspiration page** (`server/muse/fetch/site-reader.js`) is
+held to the same rule: it lives in the memory of one run, goes to the distiller's
+model and nowhere else. `MuseCache` keeps the card written from it, as text, and
+`distill.test.js` checks that no picture reaches it. `robots.txt` is asked before
+the visit, so a screenshot is never a way around a site's refusal (M7).
 
 ### M3. Every failure degrades; a Muse run can never fail a generation
 
@@ -1437,6 +1470,10 @@ Everything else in Mocky's kit is a closed catalogue. These rules exist because
 
 **The rule.** A review that errors, times out or answers something unreadable is
 a refusal. The creation is not kept, and the screen is generated without it.
+One exception, and it concerns the screen, never the library: on a Libre screen
+(ADR 002, phase 5) a creation the review could not answer for, or judged
+unsound, still serves the screen it was made for — whose own code could have
+been the same — and is never saved. "Malicious" is never overridden.
 
 **What it protects.** "Degrade, never fail" is right for a check on a screen the
 person is looking at. Here the failure would be keeping model code for reuse on
@@ -1543,7 +1580,7 @@ A text turned into a diagram by `<Visual>`. User doc: [Visuals](../visuals.md).
 of `lib/visuals/families.ts` and the content as plain data. The boxes, the
 connectors and the type sizes are computed by the hand-written layout in
 `snippets/Visual.ts`; the model's card tells it never to draw a diagram of its
-own.
+own. The one drawing it may write is the `decor` under the diagram, held by G5.
 
 **What it protects.** A diagram the model improvises in SVG is right on one text
 and broken on the next, and nothing can measure it. The same reason the films
@@ -1563,7 +1600,10 @@ A switch that regenerated would cost a call and could change the words.
 
 **The rule.** After the generation of a **Visual** screen, every `value` is looked
 for in the request (`lib/visuals/numbers.ts`); one that is not there is taken out of the code,
-its item kept, and a notice names it. No model is asked.
+its item kept, and a notice names it. A `reference` line (a target on a chart) is a
+figure too, and goes whole when the text never gave it; so are a slope's `from`, a
+target's `total` and a Sankey link's flow. A sign is the family's reading: "a fall
+of 80" gives the -80. No model is asked.
 
 **What it protects.** A visual reads as a fact. A plausible number the text never
 gave is the defect this kind of tool is known for. Not on a report or a post that
@@ -1581,6 +1621,117 @@ colours tried before black or white.
 **What it protects.** Sized per box, a short label came back twice the size of
 its neighbour and the visual read as noise; a palette colour used as text on its
 own tint is the illegible headline the films already met.
+
+### G5. The decor is a layer, never a content
+
+**The rule.** A visual's `decor` — the one drawing the model writes itself — is
+SVG markup cleaned by an allow-list (`lib/visuals/decor.ts`, `cleanVisualDecor`):
+shapes, groups and gradients, a closed set of attributes, hex colours snapped to
+the visual's own, at most eighty elements. After a generation, a decor that
+carried anything refused (a word, a picture, a script, an event, a link, an
+animation) is taken off whole, with a notice — never repaired. The frame runs
+the same function again when it draws it (its source is injected), lays the
+decor UNDER the diagram and masks it away around every box holding words, the
+header and the footer.
+
+**What it protects.** The model is free to ornament (decided with the user)
+without reopening what G1 and G4 hold: a decor cannot carry a word, a link or
+code, cannot bring a colour the page does not have, and cannot sit under a word
+whose contrast was measured. A decor half kept would be a drawing nobody chose.
+
+### G6. The person chooses the diagram; the model adapts it, never invents one
+
+**The rule.** When a new screen draws a diagram (the Visual type, or a document
+with "Diagrams" on), the family is chosen by the PERSON before the generation:
+the request is ranked against the catalogue by the decision model
+(`server/decision/diagrams.js`, the text model when there is none), the composer
+shows the first ones drawn (`DiagramPicker.tsx`) with the most relevant
+selected, and the run carries `visualFamily`. After the generation,
+`enforceChosenFamily` (`lib/visuals/check.ts`) writes that family back on the
+page's diagram if the model wrote another or drew one from scratch (`custom`),
+and takes a `scene` of the model's own off — at parser offsets, no model. The
+model may adapt an item's OBJECT (`motifs`) and add a `decor`; the made-to-measure
+family is retired from every offer (card, ideas, assistant). An assistant gets
+the same ranking (`suggest_visual_families`) and is told to ask its person.
+
+**What it protects.** A diagram the person did not choose, or one drawn from
+nothing below the plates' level — the two defects that made a generated diagram
+unreliable. The catalogue grows by hand, so every diagram a person can be shown
+is one somebody drew and checked.
+
+## Series L — Libre mode
+
+The model writing its own styles, keyframes, SVG and canvas instead of naming a
+preset. Decision record: [ADR 002](../adr/002-liberte-creative.md). User doc:
+[Libre mode](../libre.md). L3 to L5 belong to later phases and are written in
+the ADR; all five are implemented.
+
+### L1. Libre off is byte-identical
+
+**The rule.** An account off the administrator's list (`server/libre.js`, read
+closed), or a project whose switch is off, builds the request, the frame and the
+checks it built before Libre existed. Libre reaches a screen through ONE door,
+`LIBRE_CAP` in its capabilities, added by the pipeline only when the request
+asks (`req.libre`), never inferred from code (`forcedOnly`).
+`tests/libre-off.test.js` pins the door.
+
+**What it protects.** A mode that trades consistency for variety must not change
+a single screen of an account that did not make the trade.
+
+**Since 2026-11-29 every account makes it** (`libreAllowed` answers yes to any
+signed-in account, and a project's old switch is no longer read): the user chose
+that a model may always go beyond the kits. The door is unchanged — `LIBRE_CAP`,
+asked by the request — so the rule still holds for any screen made without it.
+
+### L2. The still contract is Mocky's
+
+**The rule.** Every Libre frame — the preview and the capture shell — runs
+`mockyLibreStill` (`src/lib/libre.ts`) before the prelude: on the capture
+shell, with "Sans animation" or under `prefers-reduced-motion`, `<html>` gets
+`data-mocky-still`, every CSS animation and transition runs to its END (never
+`animation: none`), `requestAnimationFrame` stops after `STILL_FRAMES`
+callbacks, and media are paused. The model is told the contract exists; it is
+never asked to write it.
+
+**What it protects.** U2 forbade a free `<style>` because a hand-written loop
+honours none of the three still paths. The guarantee moves from the source to
+the frame, where it does not depend on the model remembering a media query.
+
+### L3. Every library is local, pinned and licence-checked
+
+**The rule.** A Libre screen imports only what `src/lib/libreLibraries.json`
+lists. Each is an IIFE under `/vendor`, built by `npm run vendor:update` from an
+exactly pinned package, its SHA-256 in `public/vendor/VENDOR.md`
+(`check:vendor`), and every package esbuild put into it read for its licence —
+anything outside the permissive list stops the script before a file is written.
+The weekly workflow only opens a pull request. `tests/libre-libraries.test.js`
+holds the manifest, the registry, VENDOR.md and package.json together.
+
+**What it protects.** I3's integrity half, unchanged: the sandbox runs no byte
+that was not chosen, pinned and reviewed. What changed is who does the work —
+a script and a scheduled job instead of a person remembering to.
+
+### L4. No WebGL context outside the arbiter
+
+**The rule.** On a Libre frame `HTMLCanvasElement.prototype.getContext` is
+wrapped (`mockyLibreGL`, `src/lib/libre.ts`): every WebGL context the page's own
+code asks for is given with `preserveDrawingBuffer`, joins the page's scene hub
+(the one `<Scene3D>` joins, same ranking), and is frozen — its picture as the
+canvas's background, the context lost on purpose — whenever it does not hold the
+one live slot, its screen lost the canvas's grant (`__mockyGL`), or animations
+are off. A context the browser killed is asked for again by the holder once the
+load settles. `<Scene3D>`'s own renderer passes through (`__mockySceneMaking`).
+
+**What it protects.** The context budget (I, "3D in a generated page"): a scene
+nobody rations kills the oldest context on the canvas, which is a scene somebody
+is looking at. Measured in Edge with twelve Libre screens of two three.js scenes
+each and four grants: four live contexts, every other scene a still.
+
+### L5. Model code never runs with the server's rights
+
+**The rule.** A free film scene (`worker/video/freeScene.js`) is the only model-written code the render worker runs, and it runs only in an `<iframe sandbox="allow-scripts">` of a page that holds nothing else, under `connect-src 'none'` and no address but `data:`, drawn by HyperFrames alone, frame by frame under a time budget. The page's pictures it may draw (since 2026-11-29) reach it the same way: as bytes the server read from the library and the worker wrote into the sandbox as `data:` images — never as an address. Mocky's server never evaluates it: it hands it back as data. `tests/free-scene-isolation-e2e.test.js` and `worker/video/freeScene.render.test.js` run a scene that tries every way out against a canary; the canary must hear nothing.
+
+**What it protects.** The founding rule of films was a security rule: the render runs on a server. Reopening films to the model's code was the user's choice, and this is the condition it came with — the same wall as the preview, rebuilt where the code runs.
 
 ---
 

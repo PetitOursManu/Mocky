@@ -1,5 +1,5 @@
 ---
-source_hash: ed3cacfdd8a0
+source_hash: fdf7bcd3087f
 ---
 
 # Déploiement
@@ -66,6 +66,10 @@ Trois décisions y sont inscrites :
   navigateur laissé dans `/root/.cache` serait illisible à l'exécution.
 - **L'échec laisse une trace.** `/app/.no-chromium` est un marqueur que le
   serveur peut signaler, au lieu d'une ligne de journal que personne ne lit.
+
+Muse lit ses sites d'inspiration directement avec ce Chromium
+([comment](muse/inspiration-engine.md#chaque-site-a-t-il-été-lu)) ; `fetcher-mcp`
+n'est que son repli.
 
 La dégradation à l'exécution reste en place dans tous les cas (M3 et M5). Sans
 Chromium, Muse retombe sur `fetch` plus Readability, puis sur la bibliothèque de
@@ -252,6 +256,7 @@ l'interface.
 | `MOCKY_ORIGIN` | *(détectée)* | L'origine publique de Mocky. **À définir explicitement dès que le SSO (Dashy ou Kosmy Board) est activé**, et en `https://` pour les [assistants (MCP)](mcp.md) |
 | `MOCKY_MCP_INSECURE_LOOPBACK` | *(non définie)* | `1` accepte une origine `http://localhost` pour le serveur MCP — développement et tests uniquement ([MCP](mcp.md)) |
 | `MOCKY_RUNNER_CHROMIUM` | *(auto)* | Chemin du Chromium que pilote l’exécuteur MCP. L’image Docker en installe un ; à définir ailleurs ([MCP](mcp.md)) |
+| `MOCKY_RUNNER_SWIFTSHADER` | *(activé)* | `0` empêche le Chromium de l’exécuteur de se rabattre sur le WebGL logiciel (SwiftShader) sur une machine sans GPU. Activé, la scène 3D d’un écran Libre apparaît dans sa vignette native ; coupé, non. SwiftShader élargit la surface exposée au code écrit par un modèle que ce navigateur exécute ([mode Libre](libre.md)) |
 
 ### Le lecteur de `.env` intégré
 

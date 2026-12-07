@@ -59,11 +59,14 @@ export const fr = {
   'sync.failed': 'Non enregistré',
   'sync.retrying': 'Nouvel essai…',
   'sync.failedHelp':
-    'Vos modifications n’ont pas pu être enregistrées sur le serveur. Elles sont toujours dans ce navigateur. Cliquez pour réessayer.',
+    'Vos modifications n’ont pas pu être enregistrées sur le serveur. Elles ne sont que dans cet onglet : ne le fermez pas. Cliquez pour réessayer.',
   'sync.quotaFull':
     'Le stockage de votre navigateur est plein — les modifications récentes n’ont pas pu être enregistrées localement.',
 
   'sync.storageFailed': 'Impossible d’enregistrer dans le navigateur : {detail}',
+  'sync.full': 'Espace plein',
+  'sync.accountFull':
+    'L’espace de vos projets est plein ({detail} Mo) : les dernières modifications ne sont que dans cet onglet. Supprimez des projets ou des écrans, ou demandez plus d’espace à un administrateur.',
   // ---- projects ----
   'projects.title': 'Projets',
   'projects.new': 'Nouveau projet',
@@ -289,6 +292,12 @@ export const fr = {
 
   // ---- admin: usage report ----
   'admin.usage': 'Utilisation',
+  'admin.usageRoom': 'Projets {used} / {limit}',
+  'admin.storageHeading': 'Espace des projets',
+  'admin.storageBlurb':
+    'Les projets sont enregistrés sur le serveur, plus dans le navigateur. Choisissez combien chaque compte peut en garder (écrans, dossiers et DESIGN.md compris — les images et les films ont leur propre budget, celui du disque). Un compte plein ne peut plus grandir, mais peut toujours supprimer.',
+  'admin.storagePerAccount': 'Par compte (Mo)',
+  'admin.storageHelp': '0 pour aucune limite. Au plus {max} Mo : un compte part en un seul envoi à chaque enregistrement.',
   'admin.usageBlurb':
     'Ce que chaque compte a produit et ce qu’il occupe sur le disque. Les médias sont dédupliqués : une image identique déposée par deux personnes est un seul fichier, dont la taille est partagée entre elles.',
   'admin.usageProjects': 'Projets',

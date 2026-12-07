@@ -27,6 +27,7 @@ export const GUIDED_TOOLS = [
   'create_publication',
   'create_visual',
   'list_visual_families',
+  'suggest_visual_families',
   'get_design',
   'get_screenshot',
   'export_screen',
@@ -117,6 +118,7 @@ write access. Talk to the person in THEIR language.
 | \`check_document\` | The check of a document before printing or posting: picture sharpness, margins, bleed, cut text, QR codes. Changes nothing. |
 | \`get_design\` | The answer of work still running for this account — an audit, or a design started elsewhere. |
 | \`list_visual_families\` | The shapes a Mocky visual can take, and what each is for. |
+| \`suggest_visual_families\` | The diagrams a text could be drawn as, ranked, most relevant first — to put to the person. Changes nothing. |
 | \`search_free_images\` | Free photos (Pexels, Pixabay) as thumbnails to look at — to suggest, not to add. |
 | \`search_sprixy_assets\` | Game assets (pixel-art sprites, icons, tiles) from the person's own Sprixy, as thumbnails to look at — to suggest, not to add. |
 
@@ -226,6 +228,13 @@ language, except free-photo searches, which work best in English.
   default). Mocky reads the key facts (dates, place, price, URL) out of the
   brief and writes them verbatim on every piece; one art direction, one key
   visual. Put every fact in \`brief\`.
+- **A diagram — a visual, or a document asked for diagrams** → the PERSON
+  chooses it. Call \`suggest_visual_families\` with their text, show them the
+  proposals (the name and what each draws; the first is the most relevant),
+  ASK which one, and pass it as \`family\` (\`create_visual\`) or
+  \`diagram_family\` (\`add_screen\`, \`create_design\`). If they do not
+  choose, the first. Mocky never draws a diagram of its own: the chosen one is
+  drawn, its objects at most adapted to the subject.
 - **A magazine or a book** → \`create_publication\` with \`publication\`:
   ${list(PUBLICATION_KINDS)}. It starts with FOUR one-page sheets — front
   cover, two inside pages, back cover — under ONE art direction of its own.
@@ -373,8 +382,9 @@ a rule.
 | \`update_template\` | Write that project back into its template. |
 | \`create_campaign\` | One brief made into several formats (poster, flyer, posts, story), in a new project. |
 | \`create_publication\` | A magazine or a book: four pages (covers and two inside pages) under one art direction, in a new project; \`add_screen\` then adds pages one at a time. |
-| \`create_visual\` | A text made into ONE visual (a diagram: steps, timeline, comparison, key figures, chart…), in a new project. Pass the text itself. |
-| \`list_visual_families\` | The shapes a visual can take, to pass \`family\` when the person asked for one. |
+| \`create_visual\` | A text made into ONE visual (a diagram: a winding road, a mountain, a pyramid, an iceberg, a Venn, a radar…), in a new project. Pass the text itself, and the family the PERSON chose. |
+| \`suggest_visual_families\` | Before any diagram: the families that could draw the text, ranked. Show them to the person and ASK which one; pass it as \`family\` (create_visual) or \`diagram_family\` (add_screen, create_design). Unanswered: the first. |
+| \`list_visual_families\` | Every shape a visual can take, when the person wants to see the whole catalogue. |
 | \`get_design\` | To wait for a design that is still running. |
 | \`get_screenshot\` | A picture of a screen that already exists. |
 | \`export_screen\` | A screen as a file to download: \`png\`, \`pptx\`, \`pptx-edit\` (Canva, taken apart) or \`pdf\`. |

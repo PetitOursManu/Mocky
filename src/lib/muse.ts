@@ -56,7 +56,96 @@ export interface MuseDossier {
    */
   film?: { wanted: boolean; kind?: string; section?: string; why?: string }
 }
+/**
+ * What became of ONE inspiration site during a run (server/muse/fetch/fetcher.js):
+ * being read, read (its words and measured colours), seen (its screenshot only),
+ * or not read — and why.
+ */
+export interface MuseRead {
+  url: string
+  state: 'reading' | 'read' | 'seen' | 'failed'
+  reason?: MuseReadFailure
+  /** The person's own link, rather than one of Muse's galleries. */
+  own?: boolean
+  /** Read earlier this week; the site was not visited again. */
+  cached?: boolean
+}
+/** Mirrors READ_FAILURES on the server; `museReads.test.ts` holds the two together. */
+export const MUSE_READ_FAILURES = ['refused', 'robots', 'blocked', 'empty', 'unreachable', 'picture', 'no-reader', 'no-vision', 'not-understood', 'model-cut', 'model-slow', 'model-refused'] as const
+export type MuseReadFailure = (typeof MUSE_READ_FAILURES)[number]
+
+/** The site's name for a line of text: its host, without the www. */
+export function siteName(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+/** A read made safe to show: an unknown reason is no reason, an unknown state is dropped. */
+export function cleanRead(raw: unknown): MuseRead | null {
+  const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null
+  if (!r || typeof r.url !== 'string' || !['reading', 'read', 'seen', 'failed'].includes(String(r.state))) return null
+  return {
+    url: r.url,
+    state: r.state as MuseRead['state'],
+    ...((MUSE_READ_FAILURES as readonly unknown[]).includes(r.reason) ? { reason: r.reason as MuseReadFailure } : {}),
+    ...(r.own === true ? { own: true } : {}),
+    ...(r.cached === true ? { cached: true } : {}),
+  }
+}
+
+/** The list with one read put in its place — by address, in the order they were first read. */
+export function withRead(list: MuseRead[], read: MuseRead): MuseRead[] {
+  return list.some((r) => r.url === read.url) ? list.map((r) => (r.url === read.url ? read : r)) : [...list, read]
+}
+
+/** What a run reports while the dossier is being made. */
+export type MuseEvent = { type: 'stage'; stage: string } | { type: 'read'; read: MuseRead }
+
+/**
+ * A dossier answer, whichever way the server gave it: newline-delimited events
+ * ending in the result, or — an older server — the plain object.
+ */
+export async function readMuseAnswer(res: Response, onEvent?: (e: MuseEvent) => void): Promise<MuseResult> {
+  if (!onEvent || !/ndjson/.test(res.headers.get('content-type') || '') || !res.body) return (await res.json()) as MuseResult
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let result: MuseResult | null = null
+  const take = (line: string) => {
+    if (!line.trim()) return
+    let e: Record<string, unknown>
+    try {
+      e = JSON.parse(line)
+    } catch {
+      return
+    }
+    if (e.type === 'error') throw new Error(`Muse failed: ${String(e.error).slice(0, 200)}`)
+    if (e.type === 'result') result = e.result as MuseResult
+    if (e.type === 'stage' && typeof e.stage === 'string') onEvent?.({ type: 'stage', stage: e.stage })
+    if (e.type === 'read') {
+      const read = cleanRead(e.read)
+      if (read) onEvent?.({ type: 'read', read })
+    }
+  }
+  for (;;) {
+    const { value, done } = await reader.read()
+    buffer += decoder.decode(value, { stream: !done })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+    lines.forEach(take)
+    if (done) break
+  }
+  take(buffer)
+  if (!result) throw new Error('Muse failed: the answer stopped before the dossier.')
+  return result
+}
+
 export interface MuseResult {
+  /** What became of each site. Absent from a server that does not say. */
+  reads?: MuseRead[]
   dossier: MuseDossier
   markdown: string
   cards: unknown[]
@@ -249,6 +338,9 @@ export interface GeneratedVideo {
    * Muse generates is shot for a hero, and stays a scroll sequence.
    */
   drive?: VideoDrive
+  /** A film of the page's own pictures (lib/video/cinema.ts): what its first and last frames show. */
+  opensOn?: string | null
+  endsOn?: string | null
 }
 
 /**
@@ -552,6 +644,8 @@ export async function runMuseDossier(
     pictureSubject?: string
     /** The project is in Créatif (lib/creative.ts): a bolder dossier. */
     creative?: boolean
+    /** Told what is happening while it happens: the stage, and each site as it is read. */
+    onEvent?: (e: MuseEvent) => void
     signal?: AbortSignal
   } = {},
 ): Promise<MuseResult> {
@@ -562,7 +656,7 @@ export async function runMuseDossier(
   const headers = proxyHeaders(s)
   const res = await fetch('/api/muse/dossier', {
     method: 'POST',
-    headers,
+    headers: opts.onEvent ? { ...headers, accept: 'application/x-ndjson' } : headers,
     body: JSON.stringify({
       prompt,
       urls: opts.urls || [],
@@ -584,7 +678,7 @@ export async function runMuseDossier(
     const detail = await res.text().catch(() => '')
     throw new Error(`Muse failed (HTTP ${res.status})${detail ? `: ${detail.slice(0, 200)}` : ''}`)
   }
-  return (await res.json()) as MuseResult
+  return readMuseAnswer(res, opts.onEvent)
 }
 
 export interface GeneratedSlotImage {
@@ -839,6 +933,11 @@ export function buildMusePreamble(
       'The overlaid children are centred and do not receive pointer events, so put the CTA button after the component if it must be clickable.',
       'Everything else on the page follows the sequence, as normal sections.',
     )
+    if (video.opensOn) {
+      lines.push(
+        `It is filmed from this page's own photographs: the first frame is "${video.opensOn}" filling the screen${video.endsOn ? `, the last is "${video.endsOn}"` : ''}. Set the headline for a photograph — one side or the bottom, over a soft gradient of the page's darkest colour — and do NOT show "${video.opensOn}" again right below it.`,
+      )
+    }
   }
 
   /*

@@ -9,6 +9,7 @@
  *                inherits the DESIGN.md brand via globals.css.
  *  - 'daisyui' : Tailwind + the daisyUI plugin.
  */
+import { iconsFor } from '../visuals/iconData'
 import type { Screen } from '../project'
 import type { ZipEntry } from '../zip'
 import { pascalCase } from '../export'
@@ -511,7 +512,9 @@ export async function buildProjectFiles(
    * tailwind-merge), so it ships as `utils.ts` and the JS pair goes: two
    * modules answering to `@/lib/utils` is one of them being resolved at random.
    */
-  for (const f of uiFiles({ three: usesThree, tegaki: usesTegaki })) {
+  // The Phosphor icons the visuals name, carried in the file (lib/visuals/iconData.ts).
+  const icons = await iconsFor(screens.map((screen) => screen.code || '')).catch(() => ({}))
+  for (const f of uiFiles({ three: usesThree, tegaki: usesTegaki, icons })) {
     if (opts.stack === 'shadcn' && (f.path === 'src/lib/utils.js' || f.path === 'src/lib/utils.d.ts')) continue
     files.push({ name: f.path, content: f.content })
   }

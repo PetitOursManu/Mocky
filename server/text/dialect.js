@@ -188,6 +188,8 @@ const EFFORT_ROWS = [
   // `minimal`; the o-series stops at `low`.
   { hosts: ['api.openai.com'], models: /^gpt-5/i, off: 'minimal' },
   { hosts: ['api.openai.com'], models: /^o\d/i, off: 'low' },
+  // GPT-6.1 and 6.2 refuse both `none` and `minimal`: "use `low` instead".
+  { hosts: ['api.openai.com'], models: /^gpt-(?:[6-9]|[1-9]\d)/i, off: 'low' },
   // Gemini: "cannot be turned off for Gemini 2.5 Pro or 3 models" — so `none`
   // only on a Flash, the least otherwise.
   { hosts: ['generativelanguage.googleapis.com'], models: /^(?:models\/)?gemini-[\w.-]*flash/i, off: 'none' },
@@ -285,7 +287,8 @@ function hostOf(baseUrl) {
  *    the 16 384 a generation asks for — but a provider that caps lower answers
  *    400 rather than a shorter screen, and Cohere, reachable through
  *    "Compatible OpenAI", is exactly that case on its older models.
- *  - `maxTokensField` — the name the vendor now documents instead of `max_tokens`.
+ *  - `maxTokensField` — the name the vendor now documents instead of `max_tokens`:
+ *    a name, or `{ name, models }` when only some of its models require it.
  *  - `jsonSchema: 'json_object'` — structured output is not implemented there;
  *    the caller gets plain JSON mode and validates the shape itself, which the
  *    planner already does for every answer (a wrong shape resolves to null).
@@ -328,7 +331,21 @@ export const CLAUDE_TEMPERATURE_MODELS = /^claude-(?:3[-.]|(?:opus|sonnet|haiku)
  */
 const CLAUDE_THINKING_ROOM = { value: 48_000, ceiling: 128_000, unless: CLAUDE_TEMPERATURE_MODELS }
 
+/**
+ * OpenAI's models that think: the o-series, and the GPT family from 5 on. They
+ * refuse `max_tokens` (renamed `max_completion_tokens`) and `temperature` —
+ * https://developers.openai.com/api/docs/guides/latest-model, "omit
+ * `temperature`" — and count their thinking against the budget.
+ */
+const OPENAI_THINKING_MODELS = /^(?:o\d|gpt-(?:[5-9]|[1-9]\d))/i
+
 export const PROVIDER_QUIRKS = [
+  {
+    hosts: ['api.openai.com'],
+    drop: [{ key: 'temperature', models: OPENAI_THINKING_MODELS }],
+    maxTokensField: { name: 'max_completion_tokens', models: OPENAI_THINKING_MODELS },
+    thinkingRoom: { value: 32_000, ceiling: 64_000, models: OPENAI_THINKING_MODELS },
+  },
   {
     // See CLAUDE_TEMPERATURE_MODELS: the older models keep the temperature each
     // call chose; the rest get the model's own default instead of a 400.
@@ -411,22 +428,29 @@ export function quirksFor(baseUrl) {
   return PROVIDER_QUIRKS.find((q) => q.hosts.some((h) => host === h || host.endsWith(`.${h}`))) || null
 }
 
+/** Whether a per-model rule is for this model: `models` names it in, `unless` names it out. */
+function applies({ models, unless }, model) {
+  const id = String(model || '')
+  return models ? models.test(id) : !unless.test(id)
+}
+
 /** One quirks row applied to a translated chat body. Pure: returns a new object. */
 export function applyQuirks(body, quirk) {
   if (!quirk) return body
   const out = { ...body }
   for (const entry of quirk.drop || []) {
     if (typeof entry === 'string') delete out[entry]
-    else if (!entry.unless.test(String(out.model || ''))) delete out[entry.key]
+    else if (applies(entry, out.model)) delete out[entry.key]
   }
   const room = quirk.thinkingRoom
-  if (room && Number(out.max_tokens) > 0 && !room.unless.test(String(out.model || ''))) {
+  if (room && Number(out.max_tokens) > 0 && applies(room, out.model)) {
     out.max_tokens = Math.min(Number(out.max_tokens) + room.value, room.ceiling)
   }
   const ceiling = ceilingFor(quirk, out.model)
   if (ceiling && Number(out.max_tokens) > ceiling) out.max_tokens = ceiling
-  if (quirk.maxTokensField && out.max_tokens != null) {
-    out[quirk.maxTokensField] = out.max_tokens
+  const field = quirk.maxTokensField
+  if (field && out.max_tokens != null && (typeof field === 'string' || applies(field, out.model))) {
+    out[typeof field === 'string' ? field : field.name] = out.max_tokens
     delete out.max_tokens
   }
   if (quirk.jsonSchema === 'json_object' && out.response_format?.type === 'json_schema') {

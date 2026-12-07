@@ -40,6 +40,8 @@ export const muse = {
     // failures & availability
     'muse.imageFailed': 'Image non générée — {error}',
     'muse.imageFailedHelp': 'L’écran a quand même été généré. Vérifiez le fournisseur d’images dans Admin.',
+    'muse.stockMissed': 'Photo libre non trouvée — {error}',
+    'muse.stockMissedHelp': 'Rien n’est en panne : aucune photo des banques libres ne montrait ce sujet, l’écran a été fait sans. Choisissez-en une dans la bibliothèque, ou passez les images en IA.',
     'muse.needsBackendPre': 'Muse a besoin du backend Mocky (lancez',
     'muse.needsBackendPost': 'ou l’app Docker). Indisponible en mode navigateur seul.',
 
@@ -67,7 +69,7 @@ export const muse = {
     'muse.videoSourceFreeHint': 'Une vidéo libre de droits (Pexels, Pixabay) ou l’une des vôtres, choisie dans Média — gratuit',
     'muse.videoSourceMotion': 'Motion',
     'muse.videoSourceMotionHint': 'Un film Motion fabriqué par votre machine à partir des images de l’écran, joué au défilement — gratuit',
-    'muse.videoMotionCost': 'Un film de plusieurs scènes, composé à partir des images de l’écran (en 3D quand votre compte y a droit) et rendu par votre propre machine : aucune vidéo facturée, une à trois minutes de plus.',
+    'muse.videoMotionCost': 'Un film fait des images de l’écran, à ses couleurs, avec une vraie caméra, et rendu par votre propre machine : aucune vidéo facturée, une à trois minutes de plus.',
     'muse.videoSourceMine': 'Mes vidéos',
     'muse.videoSourceMineHint': 'Une vidéo que vous avez importée dans Média — gratuit',
     'muse.videoFreePick': 'Cherchez une vidéo gratuite (Pexels, Pixabay) dans Média, importez-la, puis cliquez sur « Utiliser ». Vous pouvez aussi prendre l’une des vôtres.',
@@ -115,6 +117,22 @@ export const muse = {
 
     // dossier
     'muse.offlinePatterns': 'patterns (hors-ligne)',
+    'muse.readState.reading': 'lecture en cours…',
+    'muse.readState.read': 'lu',
+    'muse.readState.seen': 'lu par capture d’écran',
+    'muse.readState.cached': 'lu cette semaine',
+    'muse.readFailure.refused': 'adresse refusée',
+    'muse.readFailure.robots': 'le site interdit la lecture automatique',
+    'muse.readFailure.blocked': 'le site bloque les visites automatiques',
+    'muse.readFailure.empty': 'page vide',
+    'muse.readFailure.unreachable': 'site injoignable',
+    'muse.readFailure.picture': 'image illisible',
+    'muse.readFailure.no-reader': 'aucun navigateur sur le serveur',
+    'muse.readFailure.no-vision': 'le modèle ne voit pas les images',
+    'muse.readFailure.not-understood': 'page lue, mais le modèle n’a pas su l’analyser',
+    'muse.readFailure.model-cut': 'page lue, mais la réponse du modèle a été coupée',
+    'muse.readFailure.model-slow': 'page lue, mais le modèle n’a pas répondu à temps',
+    'muse.readFailure.model-refused': 'page lue, mais le fournisseur du modèle a refusé la demande',
     'muse.downloadImage': 'Télécharger l’image {slot}',
 
     // format presets
@@ -155,6 +173,8 @@ export const muse = {
     // failures & availability
     'muse.imageFailed': 'Image not generated — {error}',
     'muse.imageFailedHelp': 'The screen was generated anyway. Check the image provider in Admin.',
+    'muse.stockMissed': 'No free photo found — {error}',
+    'muse.stockMissedHelp': 'Nothing is broken: no photo in the free libraries showed this subject, so the screen was made without it. Pick one from the library, or switch pictures to AI.',
     'muse.needsBackendPre': 'Muse needs the Mocky backend (run',
     'muse.needsBackendPost': 'or the Docker app). Unavailable in browser-only mode.',
 
@@ -180,7 +200,7 @@ export const muse = {
     'muse.videoSourceFreeHint': 'A free stock video (Pexels, Pixabay) or one of your own, chosen in Media — no cost',
     'muse.videoSourceMotion': 'Motion',
     'muse.videoSourceMotionHint': 'A Motion film made by your own machine from the screen’s pictures, played as you scroll — no cost',
-    'muse.videoMotionCost': 'A film of several scenes, composed from the screen’s pictures (in 3D when your account may use it) and rendered by your own machine: no video is billed, one to three minutes more.',
+    'muse.videoMotionCost': 'A film of the screen’s own pictures, in its colours, with a real camera, rendered by your own machine: no video is billed, one to three minutes more.',
     'muse.videoSourceMine': 'My videos',
     'muse.videoSourceMineHint': 'A video you imported into Media — no cost',
     'muse.videoFreePick': 'Search for a free video (Pexels, Pixabay) in Media, import it, then click “Use”. You can also take one of your own.',
@@ -228,6 +248,22 @@ export const muse = {
 
     // dossier
     'muse.offlinePatterns': 'patterns (offline)',
+    'muse.readState.reading': 'reading…',
+    'muse.readState.read': 'read',
+    'muse.readState.seen': 'read by screenshot',
+    'muse.readState.cached': 'read this week',
+    'muse.readFailure.refused': 'address refused',
+    'muse.readFailure.robots': 'the site forbids automated reading',
+    'muse.readFailure.blocked': 'the site blocks automated visits',
+    'muse.readFailure.empty': 'empty page',
+    'muse.readFailure.unreachable': 'site unreachable',
+    'muse.readFailure.picture': 'unreadable picture',
+    'muse.readFailure.no-reader': 'no browser on the server',
+    'muse.readFailure.no-vision': 'the model cannot see pictures',
+    'muse.readFailure.not-understood': 'page read, but the model could not analyse it',
+    'muse.readFailure.model-cut': 'page read, but the model’s answer was cut',
+    'muse.readFailure.model-slow': 'page read, but the model did not answer in time',
+    'muse.readFailure.model-refused': 'page read, but the model’s provider refused the request',
     'muse.downloadImage': 'Download the {slot} image',
 
     // format presets

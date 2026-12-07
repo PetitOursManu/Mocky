@@ -6,7 +6,10 @@
 //
 // `express.json()` is applied at the /api level in server/index.js, so req.body
 // is parsed here.
+import fs from 'node:fs'
 import express from 'express'
+import { cleanFreeScene, composeFreeScene } from './free.js'
+import { composeCinema } from './cinema.js'
 import {
   VideoTimelineSchema,
   attachTheme,
@@ -134,6 +137,8 @@ const MAX_COMPOSE_IMAGES = 100
  * writing a megabyte back to disk on every export from then on.
  */
 const MAX_PROJECT_ID = 100
+/** A picture of the library heavier than this is not sent to the model that directs a film. */
+const MAX_LOOK_BYTES = 1_500_000
 
 /**
  * Refuse a set of image ids that still contains something nobody has looked at.
@@ -206,8 +211,22 @@ export function createVideoRouter({
   resolveTarget,
   imageRegistryFor,
   meter,
+  libreFor = null,
 }) {
   const router = express.Router()
+  /**
+   * May this account write a free film scene (ADR 002 D6)? Films AND the Libre
+   * list, both: the scene is model code on the worker, which is exactly what the
+   * list was made to keep to the accounts an administrator chose. Closed when
+   * the dependency is missing, like every gate here.
+   */
+  /*
+   * Every account that may make films, since 2026-11-29 (the user's decision):
+   * the free scene was a Libre account's, and it is now how the opening film of
+   * a page and a Motion Ultra video background are written. `libreFor` stays in
+   * the signature for callers that still pass it; nothing reads it.
+   */
+  const mayFree = (user) => Boolean(config.enabledFor(user))
 
   /**
    * May this account put a 3D block in a film?
@@ -263,6 +282,8 @@ export function createVideoRouter({
       threeD: enabled && mayThreeD(req.user),
       // Presentation only, like `threeD`: /compose and /render are the gates.
       fullThreeD: enabled && mayFull(req.user),
+      // Presentation only: /free/compose and /free/render are the gates.
+      freeScene: enabled && mayFree(req.user),
       /*
        * The Motion Ultra series this account may ask for, ×3 and/or ×6. Not
        * gated by `enabled`: a page series needs the image provider, not the
@@ -871,6 +892,104 @@ export function createVideoRouter({
    * safety rests on declaration order is one reordering away from serving a
    * literal path as a hash.
    */
+  /*
+   * A FREE SCENE, written by the model (ADR 002 D6, invariant L5). The answer is
+   * the scene as DATA: the server never runs it. The browser previews it in a
+   * sandboxed frame, and the worker renders it in its own sandbox once
+   * `/free/render` queues it.
+   */
+  router.post('/free/compose', async (req, res) => {
+    if (!mayFree(req.user)) return res.status(403).json({ error: 'Free film scenes are not enabled for this account.' })
+    const brief = typeof req.body?.brief === 'string' ? req.body.brief.trim() : ''
+    if (!brief) return res.status(400).json({ error: 'Describe the scene you want: a "brief" is required.' })
+    let admin = null
+    try {
+      admin = resolveTarget ? resolveTarget('inspiration', req) : null
+    } catch {
+      admin = null
+    }
+    const creds = admin ? { ...admin, trusted: true } : credsFromReq(req)
+    if (creds && meter) creds.onUsage = meter(req, 'inspiration')
+    const abort = new AbortController()
+    res.on('close', () => {
+      if (!res.writableFinished) abort.abort()
+    })
+    const out = await composeFreeScene(creds ? makeLlm(creds) : null, {
+      brief,
+      direction: typeof req.body?.direction === 'string' ? req.body.direction : null,
+      durationMs: req.body?.durationMs,
+      aspectRatio: req.body?.aspectRatio,
+      outputFormat: req.body?.outputFormat,
+      pictures: req.body?.pictures,
+      signal: abort.signal,
+    })
+    res.json({ scene: out.scene, notices: out.notice ? [out.notice] : [] })
+  })
+
+  /*
+   * A page's own film (`cinema.js`): Mocky's scene, the model's direction. The
+   * answer is a scene like `/free/compose`'s, queued by the same `/free/render`.
+   * The pictures are shown to the model at their real size, so only those small
+   * enough to be worth it are: the server cannot shrink one.
+   */
+  router.post('/cinema/compose', async (req, res) => {
+    if (!mayFree(req.user)) return res.status(403).json({ error: 'Films are not enabled for this account.' })
+    const body = req.body || {}
+    let admin = null
+    try {
+      admin = resolveTarget ? resolveTarget('inspiration', req) : null
+    } catch {
+      admin = null
+    }
+    const creds = admin ? { ...admin, trusted: true } : credsFromReq(req)
+    if (creds && meter) creds.onUsage = meter(req, 'inspiration')
+    const abort = new AbortController()
+    res.on('close', () => {
+      if (!res.writableFinished) abort.abort()
+    })
+    const look = (id) => {
+      try {
+        const file = imageLibrary?.fileExists?.(id) ? imageLibrary.filePath(id) : null
+        if (!file || fs.statSync(file).size > MAX_LOOK_BYTES) return null
+        return `data:${imageLibrary.mimeFor(id)};base64,${fs.readFileSync(file).toString('base64')}`
+      } catch {
+        return null
+      }
+    }
+    const pictures = (Array.isArray(body.pictures) ? body.pictures : []).filter((p) => imageLibrary?.fileExists?.(p?.id))
+    res.json(
+      await composeCinema(creds ? makeLlm(creds) : null, {
+        use: body.use,
+        brief: body.brief,
+        direction: typeof body.direction === 'string' ? body.direction : null,
+        pictures,
+        palette: body.palette,
+        radius: body.radius,
+        look,
+        signal: abort.signal,
+      }),
+    )
+  })
+
+  router.post('/free/render', (req, res) => {
+    if (!mayFree(req.user)) return res.status(403).json({ error: 'Free film scenes are not enabled for this account.' })
+    const cleaned = cleanFreeScene(req.body?.scene)
+    if (!cleaned.ok) return res.status(400).json({ error: cleaned.message })
+    // The pictures it names are on disk and finished, checked now rather than
+    // minutes later in the queue — the timeline's rule (`/render`).
+    const pictureIds = cleaned.scene.pictures || []
+    const missing = pictureIds.filter((id) => !imageLibrary?.fileExists?.(id))
+    if (missing.length) {
+      return res.status(404).json({ error: `${missing.length} picture(s) of the scene are not in the image library. Nothing was queued.`, missingImageIds: missing })
+    }
+    if (pictureIds.length && imageLibrary && refusedForPending(res, imageLibrary, pictureIds)) return
+    if (budget?.wouldExceed(0)) return res.status(507).json({ error: quotaError(budget.usage()) })
+    const projectId = typeof req.body?.projectId === 'string' && req.body.projectId ? req.body.projectId.slice(0, MAX_PROJECT_ID) : null
+    const brief = typeof req.body?.brief === 'string' ? req.body.brief.trim().slice(0, MAX_JOB_BRIEF_CHARS) || null : null
+    const job = queue.enqueue({ userId: req.user.id, free: cleaned.scene, projectId, brief })
+    res.status(202).json({ ...publicJob(job), notices: [] })
+  })
+
   router.get('/exports', (req, res) => {
     if (!store?.list) return res.json({ videos: [] })
     const userId = req.user?.id

@@ -15,6 +15,7 @@ import ReasoningSelect from './ReasoningSelect'
 import { readReasoning } from '../lib/reasoning'
 import ChimeSetting from './ChimeSetting'
 import BrandSection from './BrandSection'
+import type { TextModelChoice } from '../lib/textModels'
 import KosmyBoardLink from './KosmyBoardLink'
 import SprixyLink from './SprixyLink'
 import CreditsSection from './CreditsSection'
@@ -76,6 +77,8 @@ export default function SettingsPanel() {
     allowed: boolean
     instance: { model: string; provider: string }
   } | null>(null)
+  /** The models the administrator offers this account beside the instance's own (lib/textModels.ts). */
+  const [choices, setChoices] = useState<{ list: TextModelChoice[]; picked: string | null }>({ list: [], picked: null })
   const [sourceBusy, setSourceBusy] = useState(false)
   const [sourceError, setSourceError] = useState<string | null>(null)
   function loadSource() {
@@ -88,6 +91,7 @@ export default function SettingsPanel() {
             ? { model: tp.model, provider: tp.provider, inspirationModel: tp.inspirationModel ?? null }
             : null,
         )
+        setChoices({ list: tp?.choices ?? [], picked: tp?.own ? null : (tp?.choice ?? null) })
         setSource(tp?.instance ? { own: Boolean(tp.own), allowed: tp.ownAllowed !== false, instance: tp.instance } : null)
       })
       .catch(() => {
@@ -105,6 +109,20 @@ export default function SettingsPanel() {
     try {
       const s = settingsRef.current
       await api.setTextSource(own ? { own: true, provider: s.provider, model: s.model } : { own: false })
+      await loadSource()
+      setTest({ status: 'idle' })
+    } catch (e) {
+      setSourceError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setSourceBusy(false)
+    }
+  }
+
+  async function chooseModel(id: string | null) {
+    setSourceBusy(true)
+    setSourceError(null)
+    try {
+      await api.setTextModel(id)
       await loadSource()
       setTest({ status: 'idle' })
     } catch (e) {
@@ -220,28 +238,53 @@ export default function SettingsPanel() {
         </Banner>
       )}
 
-      {source && (
+      {(source || choices.list.length > 0) && (
         <section className="mt-6">
           <div className="section-head">
             <span className="kicker">{t('settings.textSource')}</span>
           </div>
           <div role="radiogroup" aria-label={t('settings.textSource')} className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <SourceChoice
-              checked={!source.own}
-              disabled={sourceBusy}
-              onChoose={() => chooseSource(false)}
-              title={t('settings.textSourceInstance')}
-              detail={`${source.instance.model} · ${source.instance.provider}`}
-            />
-            <SourceChoice
-              checked={source.own}
-              disabled={sourceBusy || (!source.allowed && !source.own)}
-              onChoose={() => chooseSource(true)}
-              title={t('settings.textSourceOwn')}
-              detail={source.allowed ? t('settings.textSourceOwnDetail') : t('settings.textSourceOwnClosed')}
-            />
+            {source && (
+              <SourceChoice
+                checked={!source.own && !choices.picked}
+                disabled={sourceBusy}
+                onChoose={() => (choices.list.length ? chooseModel(null) : chooseSource(false))}
+                title={t('settings.textSourceInstance')}
+                detail={`${source.instance.model} · ${source.instance.provider}`}
+              />
+            )}
+            {choices.list.map((c) => (
+              <SourceChoice
+                key={c.id}
+                checked={choices.picked === c.id}
+                disabled={sourceBusy}
+                onChoose={() => chooseModel(c.id)}
+                title={c.label}
+                detail={`${c.model} · ${c.provider}`}
+              />
+            ))}
+            {source && (
+              <SourceChoice
+                checked={source.own}
+                disabled={sourceBusy || (!source.allowed && !source.own)}
+                onChoose={() => chooseSource(true)}
+                title={t('settings.textSourceOwn')}
+                detail={source.allowed ? t('settings.textSourceOwnDetail') : t('settings.textSourceOwnClosed')}
+              />
+            )}
+            {/* The instance has no model of its own: the way back from a picked
+                one is the form below, with the person's own key. */}
+            {!source && (
+              <SourceChoice
+                checked={!choices.picked}
+                disabled={sourceBusy}
+                onChoose={() => chooseModel(null)}
+                title={t('settings.textSourceOwn')}
+                detail={t('settings.textSourceOwnDetail')}
+              />
+            )}
           </div>
-          {source.own && (
+          {source?.own && (
             <p className="measure mt-3 flex items-start gap-2 text-body-sm text-ink-muted">
               <Icon name="key" size={16} />
               <span>{t('settings.textSourceOwnNote')}</span>

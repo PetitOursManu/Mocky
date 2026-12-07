@@ -10,6 +10,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { DEFAULT_CF_MODEL, DEFAULT_CF_EDIT_MODEL } from './providers/cloudflare.js'
 import { DEFAULT_FAL_MODEL, DEFAULT_FAL_EDIT_MODEL, DEFAULT_FAL_VIDEO_MODEL } from './providers/fal.js'
+import { CUTOUT_PROVIDER_IDS, defaultCutout } from './cutout.js'
 import { onList } from '../access.js'
 import { planOf } from '../plan.js'
 import { createProvider } from './providers/index.js'
@@ -183,6 +184,7 @@ export function defaultImagesConfig() {
     content: defaultImageProfile('pollinations'),
     inspiration: defaultImageProfile(''),
     edit: defaultImageProfile('', 'edit'),
+    cutout: defaultCutout(),
     video: defaultVideoProfile(),
     stockImages: defaultStockImages(),
     generatedImages: defaultGeneratedImages(),
@@ -356,6 +358,22 @@ function mergeVideo(current, patch) {
   }
 }
 
+/** Merge the background remover's settings (server/images/cutout.js). Same secret rules as everywhere here. */
+function mergeCutout(current, patch) {
+  const fallback = defaultCutout()
+  const base = { ...fallback, ...(current || {}) }
+  const p = patch && typeof patch === 'object' ? patch : {}
+  return {
+    provider: p.provider === '' || CUTOUT_PROVIDER_IDS.includes(p.provider) ? p.provider : base.provider,
+    fal: {
+      model: str(p.fal?.model, base.fal?.model) || fallback.fal.model,
+      apiKey: secret(p.fal?.apiKey, base.fal?.apiKey || ''),
+      timeoutSec: Number(p.fal?.timeoutSec) > 0 ? Math.min(900, Math.round(Number(p.fal.timeoutSec))) : base.fal?.timeoutSec || fallback.fal.timeoutSec,
+    },
+    rembg: { baseUrl: str(p.rembg?.baseUrl, base.rembg?.baseUrl) || fallback.rembg.baseUrl },
+  }
+}
+
 /**
  * Apply a partial update. A patch may target one or both profiles; a legacy
  * flat patch is treated as a 'content' patch.
@@ -367,6 +385,7 @@ export function mergeImagesConfig(current, patch) {
     content: mergeProfile(base.content, p.content),
     inspiration: mergeProfile(base.inspiration, p.inspiration, { allowEmpty: true }),
     edit: mergeProfile(base.edit, p.edit, { allowEmpty: true, ids: EDIT_PROVIDER_IDS, kind: 'edit' }),
+    cutout: mergeCutout(base.cutout, p.cutout),
     video: mergeVideo(base.video, p.video),
     stockImages: { access: mergeScope(p.stockImages?.access, base.stockImages?.access) },
     generatedImages: { access: mergeScope(p.generatedImages?.access, base.generatedImages?.access) },
@@ -403,6 +422,21 @@ export function publicImagesConfig(cfg) {
     // answer in the interface rather than an error after the fact.
     editProviders: EDIT_PROVIDER_IDS,
     edit: publicProfile(c.edit, '', 'edit'),
+    cutoutProviders: CUTOUT_PROVIDER_IDS,
+    cutout: (() => {
+      const k = mergeCutout(c.cutout)
+      return {
+        provider: k.provider,
+        fal: {
+          model: k.fal.model,
+          hasApiKey: Boolean(k.fal.apiKey),
+          // fal has one key per account: the one an image profile holds serves here too.
+          borrowsKey: !k.fal.apiKey && ['edit', 'content', 'inspiration'].some((p) => c[p]?.fal?.apiKey),
+          timeoutSec: k.fal.timeoutSec,
+        },
+        rembg: k.rembg,
+      }
+    })(),
     videoProviders: VIDEO_PROVIDER_IDS,
     video: {
       provider: v.provider || '',

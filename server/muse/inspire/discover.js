@@ -10,7 +10,7 @@ import { selectSources } from './sources.js'
  * @param {string[]} [args.urls]  user-pasted inspiration URLs
  * @param {number} [args.maxSources]  registry sources to add (default 3)
  * @param {Array} [args.sources]  the administrator's list (source-store.js); the shipped one otherwise
- * @param {object} deps  { fetcher, onNotice? }
+ * @param {object} deps  { fetcher, onNotice?, onRead?, signal? }
  * @returns {Promise<{fetched: Array<{url,markdown,fromCache}>, sources: Array}>}
  */
 export async function discover(args, deps) {
@@ -23,6 +23,6 @@ export async function discover(args, deps) {
   if (!urls.length || !deps.fetcher) {
     return { fetched: [], sources }
   }
-  const fetched = await deps.fetcher.fetch(urls, { onNotice })
+  const fetched = await deps.fetcher.fetch(urls, { onNotice, onRead: deps.onRead, signal: deps.signal })
   return { fetched, sources }
 }

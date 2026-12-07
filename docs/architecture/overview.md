@@ -18,7 +18,7 @@ The single most structural fact about the project:
 | A direction read as a specification sheet, and edited as one | Browser | `src/lib/designSpec.ts`, `src/components/DesignSpecSheet.tsx` |
 | Which direction governs a generation | Browser | `src/lib/direction.ts` |
 | Sandboxed render | Browser | `src/components/Preview.tsx`, `lib/capabilities/prelude.ts` |
-| Persistence | `localStorage`, mirrored to the server when signed in | `src/lib/project.ts`, `sync.ts`, `merge.ts` |
+| Persistence | On the server (`PUT /api/data`, merged); the browser holds the projects in memory only, within the allowance an administrator sets per account (I11) | `src/lib/project.ts`, `sync.ts`, `merge.ts`, `server/account-storage.js` |
 | Accounts, SSO, JSON sync, model proxy | Server | `server/index.js`, `server/provider-proxy.js` |
 | Per-account usage: projects, screens, disk | Server | `server/usage.js` |
 | Framing the infinite canvas (fit, focus, latest) | Browser | `src/lib/framing.ts` |

@@ -191,6 +191,46 @@ describe('the stage', () => {
     expect(d.save).not.toHaveBeenCalled()
   })
 
+  describe('on a Libre screen (ADR 002, phase 5)', () => {
+    it.each([
+      ['an unsound verdict', '{"malicious":false,"sound":false,"findings":[]}'],
+      ['an unreadable verdict', 'sure, seems fine'],
+      ['a failed review', new Error('503')],
+    ])('keeps %s for the screen it was made for, and out of the library', async (_l, verdict) => {
+      const d = deps({ verdict: verdict as string | Error })
+      const r = await runCreationStage('b', d, { libre: true })
+      expect(r.screenOnly).toEqual(['CustomThing'])
+      expect(r.offered[0].name).toBe('CustomThing')
+      expect(r.made).toEqual([])
+      expect(r.refused).toEqual([])
+      // Reuse keeps A1: nothing the review did not approve is saved.
+      expect(d.save).not.toHaveBeenCalled()
+    })
+
+    it('never overrides a malicious verdict', async () => {
+      const d = deps({ verdict: '{"malicious":true,"sound":true,"findings":[]}' })
+      const r = await runCreationStage('b', d, { libre: true })
+      expect(r.refused[0].reason).toBe('review-malicious')
+      expect(r.offered).toEqual([])
+      expect(d.save).not.toHaveBeenCalled()
+    })
+
+    it('still runs the rules and the render first', async () => {
+      const bad = deps({ proposal: [{ ...element, source: 'function CustomThing(){fetch("/x");return <div />}' }], verdict: new Error('503') })
+      expect((await runCreationStage('b', bad, { libre: true })).offered).toEqual([])
+      const broken = deps({ render: vi.fn(async () => 'boom'), verdict: new Error('503') })
+      expect((await runCreationStage('b', broken, { libre: true })).refused[0].reason).toBe('render')
+    })
+
+    it('saves an approved creation for reuse, exactly as elsewhere', async () => {
+      const d = deps()
+      const r = await runCreationStage('b', d, { libre: true })
+      expect(r.made).toEqual(['CustomThing'])
+      expect(r.screenOnly).toBeUndefined()
+      expect(d.save).toHaveBeenCalledOnce()
+    })
+  })
+
   it('still offers a creation the server could not store', async () => {
     const d = deps({ save: vi.fn(async () => null) })
     expect((await runCreationStage('b', d)).offered[0].name).toBe('CustomThing')

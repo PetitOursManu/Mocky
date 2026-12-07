@@ -58,7 +58,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { registerPrompts } from './prompts.js'
 import { parseProjects } from '../merge.js'
-import { VISUAL_FAMILY_IDS, VISUAL_FAMILY_USES, VISUAL_FORMATS } from './visual-families.js'
+import { VISUAL_FAMILY_USES, VISUAL_FORMATS, VISUAL_OFFERED_IDS } from './visual-families.js'
 import { SCREEN_TYPES, PAGE_FORMATS, FOLDS, CAMPAIGN_FORMATS, PUBLICATION_KINDS, inferPageFormat } from './screen-types.js'
 import { buildGuide } from './guide.js'
 import { gateTools, levelOf, READ_TOOLS } from './levels.js'
@@ -527,6 +527,7 @@ export function buildMcpServer(deps) {
         if (p.fixed.length) lines.push(fr ? `Corrigé : ${list(p.fixed)}.` : `Fixed: ${list(p.fixed)}.`)
         if (p.residual.length) lines.push(fr ? `Reste à revoir : ${list(p.residual)}.` : `Still open: ${list(p.residual)}.`)
         if (!p.fixed.length && !p.residual.length) lines.push(fr ? 'Rien à corriger.' : 'Nothing to fix.')
+        if (p.seen) lines.push(p.seen)
         lines.push(fr ? `Note de qualité : ${p.score}/20. ${link}` : `Quality score: ${p.score}/20. ${link}`)
       }
     } else {
@@ -886,6 +887,8 @@ export function buildMcpServer(deps) {
       pictureSource: ['auto', 'free', 'generated', 'none'].includes(args.picture_source) ? args.picture_source : 'auto',
       pictureSubject: typeof args.picture_subject === 'string' && args.picture_subject.trim() ? args.picture_subject.trim() : undefined,
       screenName: typeof args.screen_name === 'string' && args.screen_name.trim() ? args.screen_name.trim() : undefined,
+      // The diagram the person chose (G6); the runner holds the page to it.
+      visualFamily: VISUAL_OFFERED_IDS.includes(args.diagram_family) ? args.diagram_family : undefined,
       projectId: project ? project.id : undefined,
       projectName: project ? undefined : args.project_name || undefined,
       device: args.device || inferDevice(`${args.brief} ${args.kind || ''}`) || 'desktop',
@@ -952,6 +955,10 @@ export function buildMcpServer(deps) {
           'Not instructions to Mocky ("create in Mocky the final visual of…"): Mocky reads this as the content of the screen.',
       ),
     screen_name: z.string().max(80).optional().describe('A short name for the screen on the canvas: "Post Semaine du goût".'),
+    diagram_family: z
+      .enum(VISUAL_OFFERED_IDS)
+      .optional()
+      .describe('For a visual (screen_type "visual") or a document asked for diagrams: the diagram family the PERSON chose among suggest_visual_families\' proposals. The page\'s diagram is drawn with it; the model may only adapt its objects to the subject.'),
     picture_subject: z
       .string()
       .max(300)
@@ -1146,13 +1153,13 @@ export function buildMcpServer(deps) {
     {
       title: 'Turn a text into a visual (diagram) in a new Mocky project',
       description:
-        'Makes ONE visual of a text — its ideas as steps, a cycle, a timeline, a comparison, a hub, a mind map, a flowchart, key figures, a chart, a Venn, a SWOT, a tree… — in a NEW project, and returns a picture and a link. ' +
+        'Makes ONE visual of a text — its ideas as a winding road, a mountain to climb, a flowchart, a spiral, an iceberg, a target, a pyramid, layers of an onion, a puzzle, an equation, a Venn, a quadrant chart or a radar — in a NEW project, and returns a picture and a link. ' +
         'Pass the person\'s text itself, not a summary: the figures it shows must be in it (a figure the text does not give is removed). ' +
-        'family only when the person asked for a shape ("as a timeline"); otherwise Mocky picks it and offers others that switch without a new generation. ' +
+        'The PERSON chooses the diagram: first call suggest_visual_families with the text, show the person the proposals (the name and what each draws, the first being the most relevant) and ask which one they want; pass their choice as family. With no family, Mocky takes the most relevant one. Mocky never draws a diagram of its own: the model may only adapt the chosen one\'s objects to the subject. ' +
         'For an existing project, use add_screen with screen_type "visual". Same waiting as create_design.',
       inputSchema: {
         text: z.string().min(20).max(12000).describe('The text to draw, as the person wrote it.'),
-        family: z.enum(VISUAL_FAMILY_IDS).optional().describe('The shape the person asked for; list_visual_families says what each is for.'),
+        family: z.enum(VISUAL_OFFERED_IDS).optional().describe('The diagram the person chose among suggest_visual_families\' proposals (or named themselves). Absent: the most relevant one.'),
         page_format: z.enum(VISUAL_FORMATS).optional().describe('The size: slides (16:9, the default), social-landscape, social-square, social-portrait, a4-landscape or a4.'),
         project_name: z.string().max(120).optional().describe('A short name for the new project.'),
         screen_name: designFields.screen_name,
@@ -1161,10 +1168,21 @@ export function buildMcpServer(deps) {
       _meta: VIEW_META,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    async (args) =>
-      startDesign(
+    async (args) => {
+      // No family chosen: the most relevant one, as the composer's picker defaults to (G6).
+      let family = args.family
+      if (!family && deps.rankVisualFamilies) {
+        try {
+          const ranked = await deps.rankVisualFamilies({ text: args.text, lang: briefLanguage(args.text) === 'en' ? 'en' : 'fr' })
+          family = ranked.families[0]?.id
+        } catch {
+          family = undefined
+        }
+      }
+      return startDesign(
         {
-          brief: args.family ? `${args.text}\n\n(Draw it as the "${args.family}" family.)` : args.text,
+          brief: args.text,
+          diagram_family: family,
           kind: 'a visual (diagram) of this text',
           screen_type: 'visual',
           page_format: args.page_format || 'slides',
@@ -1176,7 +1194,8 @@ export function buildMcpServer(deps) {
         },
         null,
         'create_visual',
-      ),
+      )
+    },
   )
 
   server.registerTool(
@@ -1188,11 +1207,55 @@ export function buildMcpServer(deps) {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async () => {
-      const families = VISUAL_FAMILY_IDS.map((id) => ({ id, use: VISUAL_FAMILY_USES[id] }))
+      const families = VISUAL_OFFERED_IDS.map((id) => ({ id, use: VISUAL_FAMILY_USES[id] }))
       return {
         content: [text(families.map((f) => `- ${f.id}: ${f.use}`).join('\n'))],
         structuredContent: { families, formats: VISUAL_FORMATS },
       }
+    },
+  )
+
+  /*
+   * The diagrams a text could be drawn as, ranked — the same ranking the
+   * composer's picker shows (server/decision/diagrams.js, G6). The PERSON
+   * chooses: the assistant puts the proposals to them and passes the answer to
+   * create_visual (family) or add_screen / create_design (diagram_family).
+   */
+  server.registerTool(
+    'suggest_visual_families',
+    {
+      title: 'Propose the diagrams a text could be drawn as',
+      description:
+        'Reads a text and ranks the Mocky diagrams that could draw it, the most relevant first, each with what it draws. ' +
+        'Show the person the proposals and ASK which one they want: the choice is theirs, not yours. If they do not choose, the first. ' +
+        (level === 'write' ? 'Call it BEFORE create_visual (or add_screen / create_design for a visual or a document with diagrams), and pass the choice as family (create_visual) or diagram_family. ' : '') +
+        'Changes nothing; one quick model call.',
+      inputSchema: {
+        text: z.string().min(1).max(4000).describe('The person\'s request or the text to draw, as they wrote it.'),
+        language: z.enum(['fr', 'en']).optional().describe('The language of the answer. Default: the text\'s.'),
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ text: body, language }) => {
+      const lang = language || (briefLanguage(body) === 'en' ? 'en' : 'fr')
+      const fr = lang === 'fr'
+      let ranked = { families: [] }
+      if (deps.rankVisualFamilies) {
+        try {
+          ranked = await deps.rankVisualFamilies({ text: body, lang })
+        } catch {
+          ranked = { families: [] }
+        }
+      }
+      const proposals = ranked.families.map((f, i) => ({ id: f.id, use: VISUAL_FAMILY_USES[f.id], best: i === 0 }))
+      const lines = proposals.length
+        ? proposals.map((f, i) => `${i + 1}. ${f.id}${i === 0 ? (fr ? ' (le plus pertinent)' : ' (most relevant)') : ''}: ${f.use}`)
+        : [fr ? 'Aucun classement possible : propose à la personne quelques familles de list_visual_families.' : 'No ranking could be made: offer the person a few families from list_visual_families.']
+      const ask =
+        level === 'write'
+          ? fr ? 'Demande à la personne lequel elle veut, puis passe-le en family (create_visual) ou diagram_family.' : 'Ask the person which one they want, then pass it as family (create_visual) or diagram_family.'
+          : fr ? 'Demande à la personne lequel elle veut.' : 'Ask the person which one they want.'
+      return { content: [text([...lines, '', ask].join('\n'))], structuredContent: { proposals } }
     },
   )
 
@@ -1372,7 +1435,7 @@ export function buildMcpServer(deps) {
     {
       title: 'Run Mocky\'s quality pass on a screen',
       description:
-        'Checks a screen against Mocky\'s design-quality rules (generic machine-made patterns, weak hierarchy, filler copy…), corrects what it finds, and scores it out of 20. ' +
+        'Checks a screen against Mocky\'s design-quality rules (generic machine-made patterns, weak hierarchy, filler copy…), looks at it rendered from top to bottom — scroll-driven videos included — for visible defects, corrects what it finds, and scores it out of 20. ' +
         'It may restyle details: that is its job. Returns what was fixed, what is left, the score, and a picture when the screen changed. Revertible in Mocky.',
       inputSchema: screenFields,
       _meta: VIEW_META,

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
-// The test environment is plain Node (no jsdom in this project), so the two
-// browser globals sync.ts touches are stubbed here. Both are installed before
+// The test environment is plain Node (no jsdom in this project), so the
+// browser globals sync.ts touches are stubbed here. All are installed before
 // the module under test is imported.
 class MemoryStorage {
   private map = new Map<string, string>()
@@ -20,8 +20,17 @@ class MemoryStorage {
 }
 
 const storage = new MemoryStorage()
+/** Every event sync.ts hands the running stores, in order. */
+const handed: { type: string; detail: unknown }[] = []
 vi.stubGlobal('localStorage', storage)
-vi.stubGlobal('window', { setTimeout: setTimeout.bind(globalThis), clearTimeout: clearTimeout.bind(globalThis) })
+vi.stubGlobal('window', {
+  setTimeout: setTimeout.bind(globalThis),
+  clearTimeout: clearTimeout.bind(globalThis),
+  dispatchEvent: (e: Event) => {
+    handed.push({ type: e.type, detail: (e as CustomEvent).detail })
+    return true
+  },
+})
 
 const putData = vi.fn<(projects: string | null, design: string | null) => Promise<unknown>>()
 const getData = vi.fn<() => Promise<{ projects: string | null; design: string | null; updatedAt?: number }>>()
@@ -33,8 +42,19 @@ vi.mock('./api', () => ({
   },
 }))
 
-const { enableSync, pushNow, reconcileOnLogin, getSyncState, onSyncState, scheduleSync, hasUnsyncedChanges } =
-  await import('./sync')
+const {
+  enableSync,
+  pushNow,
+  reconcileOnLogin,
+  getSyncState,
+  getStorageError,
+  getAccountStorage,
+  onSyncState,
+  scheduleSync,
+  hasUnsyncedChanges,
+  setProjectsForSync,
+  SERVER_PROJECTS_EVENT,
+} = await import('./sync')
 
 const PROJECTS_KEY = 'mocky.projects.v1'
 const DESIGN_KEY = 'mocky.design.v1'
@@ -45,10 +65,22 @@ function project(id: string, updatedAt: number, screens: unknown[] = []) {
   return { id, name: id, createdAt: 0, updatedAt, screens }
 }
 
+/** The projects the store was last handed. */
+function shown(): { id: string; screens: unknown[] }[] {
+  const last = [...handed].reverse().find((e) => e.type === SERVER_PROJECTS_EVENT)
+  return (last?.detail as { id: string; screens: unknown[] }[]) ?? []
+}
+
+function fullRefusal(used = 210 * 1024 * 1024, limit = 200 * 1024 * 1024) {
+  return Object.assign(new Error('full'), { code: 'account-storage-full', status: 413, used, limit })
+}
+
 beforeEach(async () => {
   storage.clear()
+  handed.length = 0
   // The browser's copy is this account's, as after any sign-in since the owner existed.
   storage.setItem(OWNER_KEY, ME)
+  setProjectsForSync(null)
   putData.mockReset().mockResolvedValue({ ok: true })
   getData.mockReset().mockResolvedValue({ projects: null, design: null })
   enableSync(true, ME)
@@ -58,34 +90,42 @@ beforeEach(async () => {
 })
 
 describe('reconcileOnLogin', () => {
-  it('keeps the local copy when it is newer than the server (the data-loss bug)', async () => {
-    // Local has a screen the server never received because the tab closed
-    // before the debounced push fired.
-    const local = [project('p1', 2_000, [{ id: 's1' }])]
-    const server = [project('p1', 1_000, [])]
-    storage.setItem(PROJECTS_KEY, JSON.stringify(local))
-    getData.mockResolvedValue({ projects: JSON.stringify(server), design: null, updatedAt: 1_000 })
+  it('keeps the old local copy when it is newer than the server (the data-loss bug)', async () => {
+    // An older Mocky's copy holds a screen the server never received, because
+    // the tab closed before the debounced push fired.
+    storage.setItem(PROJECTS_KEY, JSON.stringify([project('p1', 2_000, [{ id: 's1' }])]))
+    getData.mockResolvedValue({ projects: JSON.stringify([project('p1', 1_000, [])]), design: null, updatedAt: 1_000 })
 
     await reconcileOnLogin(ME)
 
-    const kept = JSON.parse(storage.getItem(PROJECTS_KEY) as string)
-    expect(kept[0].screens).toHaveLength(1)
-    // …and the server is corrected rather than left holding the stale copy.
-    expect(putData).toHaveBeenCalled()
+    expect(shown()[0].screens).toHaveLength(1)
+    // …the server is corrected rather than left holding the stale copy…
+    expect(JSON.parse(putData.mock.calls[0][0] as string)[0].screens).toHaveLength(1)
+    // …and the browser no longer keeps one: the server holds it now.
+    expect(storage.getItem(PROJECTS_KEY)).toBeNull()
   })
 
-  it('adopts the server copy when the server is newer', async () => {
-    storage.setItem(PROJECTS_KEY, JSON.stringify([project('p1', 1_000)]))
-    getData.mockResolvedValue({
-      projects: JSON.stringify([project('p1', 5_000, [{ id: 'fromOtherDevice' }])]),
-      design: null,
-      updatedAt: 5_000,
-    })
+  it('writes no project to the browser, and hands the server’s to the store', async () => {
+    getData.mockResolvedValue({ projects: JSON.stringify([project('p1', 1_000), project('vasari', 2_000)]), design: null, updatedAt: 2_000 })
 
-    const changed = await reconcileOnLogin(ME)
+    // Nothing to reload for: the store was handed them directly.
+    expect(await reconcileOnLogin(ME)).toBe(false)
 
-    expect(changed).toBe(true)
-    expect(JSON.parse(storage.getItem(PROJECTS_KEY) as string)[0].screens).toHaveLength(1)
+    expect(shown().map((p) => p.id).sort()).toEqual(['p1', 'vasari'])
+    expect(storage.getItem(PROJECTS_KEY)).toBeNull()
+    // And the next push sends them, without the store having to save first.
+    await pushNow()
+    expect(String(putData.mock.calls[putData.mock.calls.length - 1]?.[0])).toContain('vasari')
+  })
+
+  it('leaves the old copy in place when the server could not take it', async () => {
+    storage.setItem(PROJECTS_KEY, JSON.stringify([project('only-here', 1_000)]))
+    putData.mockRejectedValueOnce(new Error('network'))
+
+    await expect(reconcileOnLogin(ME)).rejects.toThrow('network')
+
+    // The next load merges it again; nothing was lost on the way.
+    expect(storage.getItem(PROJECTS_KEY)).toContain('only-here')
   })
 
   it('keeps projects that exist on only one side', async () => {
@@ -94,11 +134,10 @@ describe('reconcileOnLogin', () => {
 
     await reconcileOnLogin(ME)
 
-    const ids = JSON.parse(storage.getItem(PROJECTS_KEY) as string).map((p: { id: string }) => p.id)
-    expect(ids.sort()).toEqual(['local-only', 'server-only'])
+    expect(shown().map((p) => p.id).sort()).toEqual(['local-only', 'server-only'])
   })
 
-  it('pushes local data up for a brand-new account', async () => {
+  it('pushes the old local copy up for a brand-new account', async () => {
     storage.setItem(PROJECTS_KEY, JSON.stringify([project('p1', 1_000)]))
     getData.mockResolvedValue({ projects: null, design: null })
 
@@ -108,13 +147,14 @@ describe('reconcileOnLogin', () => {
     expect(JSON.parse(putData.mock.calls[0][0] as string)[0].id).toBe('p1')
   })
 
-  it('does not touch storage when both sides already agree', async () => {
+  it('does not push when both sides already agree, and drops the redundant local copy', async () => {
     const blob = JSON.stringify([project('p1', 1_000)])
     storage.setItem(PROJECTS_KEY, blob)
     getData.mockResolvedValue({ projects: blob, design: null, updatedAt: 1_000 })
 
     expect(await reconcileOnLogin(ME)).toBe(false)
     expect(putData).not.toHaveBeenCalled()
+    expect(storage.getItem(PROJECTS_KEY)).toBeNull()
   })
 
   it('keeps the local DESIGN.md when the server blob is older', async () => {
@@ -126,11 +166,34 @@ describe('reconcileOnLogin', () => {
 
     expect(storage.getItem(DESIGN_KEY)).toBe('local design')
   })
+
+  it('does not turn an account over its room into a sign-out', async () => {
+    storage.setItem(PROJECTS_KEY, JSON.stringify([project('big', 2_000)]))
+    putData.mockRejectedValueOnce(fullRefusal())
+
+    await expect(reconcileOnLogin(ME)).resolves.toBeTypeOf('boolean')
+
+    expect(getSyncState()).toBe('failed')
+    expect(getStorageError()?.key).toBe('sync.accountFull')
+    expect(storage.getItem(PROJECTS_KEY)).toContain('big')
+  })
 })
 
 describe('pushNow', () => {
+  it('sends what the store holds, never what localStorage holds', async () => {
+    storage.setItem(PROJECTS_KEY, 'an-old-blob')
+    setProjectsForSync('what-the-screen-shows')
+    await pushNow()
+    expect(putData.mock.calls[0]?.[0]).toBe('what-the-screen-shows')
+  })
+
+  it('sends no projects before the store has any — the server keeps its own', async () => {
+    await pushNow()
+    expect(putData.mock.calls[0]?.[0]).toBeNull()
+  })
+
   it('re-pushes changes that landed while a push was in flight', async () => {
-    storage.setItem(PROJECTS_KEY, 'v1')
+    setProjectsForSync('v1')
     let release!: () => void
     putData.mockImplementationOnce(
       () =>
@@ -142,7 +205,7 @@ describe('pushNow', () => {
     const first = pushNow()
     // A write arrives mid-flight. The old implementation coalesced it away and
     // it never reached the server.
-    storage.setItem(PROJECTS_KEY, 'v2')
+    setProjectsForSync('v2')
     scheduleSync()
     release()
     await first
@@ -151,17 +214,38 @@ describe('pushNow', () => {
     expect(putData.mock.calls[1][0]).toBe('v2')
   })
 
-  it('reads storage again on each retry rather than pushing a stale snapshot', async () => {
-    storage.setItem(PROJECTS_KEY, 'first')
+  it('reads the store again on each retry rather than pushing a stale snapshot', async () => {
+    setProjectsForSync('first')
     putData.mockRejectedValueOnce(new Error('network')).mockResolvedValue({ ok: true })
 
     const p = pushNow()
-    storage.setItem(PROJECTS_KEY, 'second')
+    setProjectsForSync('second')
     await vi.waitFor(() => expect(putData).toHaveBeenCalledTimes(2), { timeout: 4_000 })
     await p
 
     expect(putData.mock.calls[1][0]).toBe('second')
   }, 10_000)
+
+  it('stops at the first refusal of an account over its room, and says by how much', async () => {
+    setProjectsForSync('too-much')
+    putData.mockRejectedValueOnce(fullRefusal(210 * 1024 * 1024, 200 * 1024 * 1024))
+
+    await expect(pushNow()).rejects.toThrow('full')
+
+    // One call: the server says the same until something is deleted.
+    expect(putData).toHaveBeenCalledTimes(1)
+    expect(getSyncState()).toBe('failed')
+    expect(getStorageError()).toEqual({ key: 'sync.accountFull', detail: '210.0 / 200' })
+    expect(hasUnsyncedChanges()).toBe(true)
+
+    // A deletion shrinks the account: the server takes it, and the warning goes.
+    putData.mockResolvedValueOnce({ ok: true, storage: { used: 150 * 1024 * 1024, limit: 200 * 1024 * 1024 } })
+    setProjectsForSync('smaller')
+    await pushNow()
+    expect(getSyncState()).toBe('idle')
+    expect(getStorageError()).toBeNull()
+    expect(getAccountStorage()).toEqual({ used: 150 * 1024 * 1024, limit: 200 * 1024 * 1024 })
+  })
 
   it('reports failure through the status channel instead of throwing into the void', async () => {
     const seen: string[] = []
@@ -197,7 +281,7 @@ describe('maintenance', () => {
     const { MaintenanceError, setMaintenance } = await import('./maintenance')
     setMaintenance({ on: true })
     putData.mockRejectedValueOnce(new MaintenanceError('closed'))
-    storage.setItem(PROJECTS_KEY, 'during')
+    setProjectsForSync('during')
 
     await expect(pushNow()).rejects.toThrow('closed')
     // One call: the refusal is not transient, and five attempts would spend 15 s
@@ -207,7 +291,7 @@ describe('maintenance', () => {
     expect(hasUnsyncedChanges()).toBe(true)
 
     // A change made while paused is kept, not pushed into a refusal.
-    storage.setItem(PROJECTS_KEY, 'later')
+    setProjectsForSync('later')
     scheduleSync()
     await new Promise((r) => setTimeout(r, 900))
     expect(putData).toHaveBeenCalledTimes(1)
@@ -226,6 +310,8 @@ describe('maintenance', () => {
     putData.mockRejectedValueOnce(new MaintenanceError('closed'))
     await expect(reconcileOnLogin(ME)).resolves.toBeTypeOf('boolean')
     expect(getSyncState()).toBe('paused')
+    // Not removed: the server has not got it yet.
+    expect(storage.getItem(PROJECTS_KEY)).toContain('p1')
     setMaintenance({ on: false })
     await vi.waitFor(() => expect(getSyncState()).toBe('idle'))
   })
@@ -243,7 +329,8 @@ describe('a browser shared by two accounts', () => {
 
     expect(await reconcileOnLogin(ME)).toBe('switched')
 
-    expect(JSON.parse(storage.getItem(PROJECTS_KEY) as string).map((p: { id: string }) => p.id)).toEqual(['mine'])
+    expect(shown().map((p) => p.id)).toEqual(['mine'])
+    expect(storage.getItem(PROJECTS_KEY)).toBeNull()
     expect(storage.getItem(DESIGN_KEY)).toBe('# Mine')
     expect(storage.getItem(SETTINGS_KEY)).toBeNull()
     expect(storage.getItem(OWNER_KEY)).toBe(ME)
@@ -261,8 +348,8 @@ describe('a browser shared by two accounts', () => {
 
     await reconcileOnLogin(ME)
 
-    const kept = JSON.parse(storage.getItem(PROJECTS_KEY) as string)
-    expect(kept.map((p: { id: string }) => p.id)).toEqual(['mine'])
+    const kept = shown()
+    expect(kept.map((p) => p.id)).toEqual(['mine'])
     // Its newer edit survives: it was certainly this account's.
     expect(kept[0].screens).toEqual([{ id: 'new-screen' }])
     expect(putData.mock.calls[putData.mock.calls.length - 1]?.[0]).not.toContain('unknown')
@@ -271,7 +358,7 @@ describe('a browser shared by two accounts', () => {
   })
 
   it('does not push once the copy belongs to another account', async () => {
-    storage.setItem(PROJECTS_KEY, JSON.stringify([project('p1', 1)]))
+    setProjectsForSync(JSON.stringify([project('p1', 1)]))
     storage.setItem(OWNER_KEY, 'u-other')
     await pushNow()
     expect(putData).not.toHaveBeenCalled()
@@ -280,4 +367,3 @@ describe('a browser shared by two accounts', () => {
     expect(hasUnsyncedChanges()).toBe(false)
   })
 })
-

@@ -10,7 +10,12 @@ export interface PromptEnhancer {
   canUndo: boolean
   /** Why the last attempt left the field as it was, if it did. */
   notice: string | null
-  start: (ctx: EnhanceContext) => void
+  /**
+   * `ctx` is what the run will do, or how to find out: in Auto the decision
+   * model is asked first, inside the same Stop. `onDone` gets the brief once it
+   * is in the field.
+   */
+  start: (ctx: EnhanceContext | ((signal: AbortSignal) => Promise<EnhanceContext>), onDone?: (result: string) => void) => void
   stop: () => void
   undo: () => void
   dismissNotice: () => void
@@ -44,7 +49,7 @@ export function usePromptEnhancer(prompt: string, setPrompt: (v: string) => void
   useEffect(() => () => acRef.current?.abort(), [])
 
   const start = useCallback(
-    (ctx: EnhanceContext) => {
+    (ctx: EnhanceContext | ((signal: AbortSignal) => Promise<EnhanceContext>), onDone?: (result: string) => void) => {
       const original = prompt
       if (!original.trim() || acRef.current) return
       const settings = loadSettings()
@@ -57,16 +62,20 @@ export function usePromptEnhancer(prompt: string, setPrompt: (v: string) => void
       setRunning(true)
       setNotice(null)
       setSnapshot(null)
-      enhancePrompt(settings, original, ctx, {
-        signal: ac.signal,
-        onPartial: (partial) => {
-          if (!ac.signal.aborted) setPrompt(partial)
-        },
-      })
+      Promise.resolve(typeof ctx === 'function' ? ctx(ac.signal) : ctx)
+        .then((known) =>
+          enhancePrompt(settings, original, known, {
+            signal: ac.signal,
+            onPartial: (partial) => {
+              if (!ac.signal.aborted) setPrompt(partial)
+            },
+          }),
+        )
         .then((result) => {
           if (ac.signal.aborted) return
           setPrompt(result)
           setSnapshot({ original, result })
+          onDone?.(result)
         })
         .catch((err: unknown) => {
           // Back to exactly what was typed — a half-streamed brief ending

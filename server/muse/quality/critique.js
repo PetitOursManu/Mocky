@@ -117,6 +117,7 @@ export async function critiqueScreen(llm, code, opts = {}) {
   const onNotice = opts.onNotice || (() => {})
   const hasDirection = opts.hasDirection === true
   const ultra = opts.ultra === true
+  const libre = opts.libre === true
   const empty = { findings: [], verdicts: [], available: false }
   // The administrator's decision model (server/decision/), when this account
   // may use it: it gives the verdicts, the text model only names what failed.
@@ -134,7 +135,7 @@ export async function critiqueScreen(llm, code, opts = {}) {
   // makes a taste call like "glass is decoration here" tunable: these rules are
   // opinionated by nature, and a project whose direction genuinely wants a
   // glass treatment should not have to argue with the correction loop.
-  const asked = JUDGED_RULES.filter((r) => dispositionFor(r.id, { hasDirection, ultra }) !== 'ignore')
+  const asked = JUDGED_RULES.filter((r) => dispositionFor(r.id, { hasDirection, ultra, libre }) !== 'ignore')
   if (!asked.length) return { ...empty, available: true }
 
   const truncated = code.length > MAX_CODE_CHARS
@@ -148,7 +149,7 @@ export async function critiqueScreen(llm, code, opts = {}) {
       const verdicts = decided.map((v) => ({ rule: v.rule, pass: v.pass, note: notes.get(v.rule) || '', confidence: v.confidence }))
       const findings = verdicts
         .filter((v) => !v.pass)
-        .map((v) => toFinding(v, dispositionFor(v.rule, { hasDirection, ultra })))
+        .map((v) => toFinding(v, dispositionFor(v.rule, { hasDirection, ultra, libre })))
       return { findings, verdicts, available: true, judgedBy: 'decision' }
     } catch (err) {
       if (opts.signal?.aborted) return empty
@@ -194,6 +195,6 @@ export async function critiqueScreen(llm, code, opts = {}) {
 
   const findings = verdicts
     .filter((v) => !v.pass)
-    .map((v) => toFinding(v, dispositionFor(v.rule, { hasDirection, ultra })))
+    .map((v) => toFinding(v, dispositionFor(v.rule, { hasDirection, ultra, libre })))
   return { findings, verdicts, available: true, judgedBy: 'text' }
 }

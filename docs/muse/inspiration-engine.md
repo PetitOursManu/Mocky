@@ -187,6 +187,31 @@ Each source carries a `parser` field, currently always `"generic"`.
 Readability path. Awwwards markup churns, and a bespoke parser would be brittle.
 The field exists so more can be added later without changing the file shape.
 
+### Was each site read?
+
+Every address of a run answers for itself, live in Muse's panel and in the line
+under the screen: **being read**, **read**, **read by screenshot**, or **not read**
+and why — the site forbids or blocks automated visits, it did not answer, its page
+is empty. An administrator asks the same thing of the whole list with **Check
+reading** in Admin → Providers → Inspiration sources: each gallery is visited once,
+with no model call.
+
+Pages are visited by **Mocky's own Chromium** (`fetch/site-reader.js`), the one the
+Docker image installs. One visit brings back the page's text, its colours and
+typefaces **measured** on the page, and a screenshot of its first 1,800 pixels. The
+screenshot goes to the Muse model when it can see — three per run at most — and it
+is what makes a gallery useful: its text says almost nothing about design. It is
+never kept (M2); what is kept for a week is the card written from it.
+
+The `fetcher-mcp` server described above is now the **fallback**, used when there
+is no Chromium to visit with. It used to be the only reader, and it looks for the
+Chromium of the newest Playwright rather than the one installed: on such a server
+every page failed, and nothing said so.
+
+The browser goes out through a proxy of Mocky's (`fetch/guard-proxy.js`) that
+checks every connection — redirects, frames, pictures — and connects to the address
+it checked: a public page cannot lead it to a private one.
+
 ### Fetching
 
 For each URL, in order — **the user's URLs first**, then the registry:

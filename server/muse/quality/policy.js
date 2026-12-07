@@ -113,6 +113,28 @@ export const ULTRA_TREATMENTS = {
   'clipped-overflow-container': 'A <Backdrop> is clipped by its section on purpose.',
 }
 
+/**
+ * What a LIBRE screen wrote on purpose (src/lib/libre.ts, ADR 002 D7).
+ *
+ * In Libre the model writes its own CSS: an easing with an overshoot, a frosted
+ * pane, a gradient headline, a glow are the expression the mode was switched on
+ * for, not a reflex to correct. Enforced, Polish would turn the page's own
+ * stylesheet back into the ordinary screen — the fight ULTRA_TREATMENTS settles
+ * for the kit, one level out. Reported, never fed to the loop.
+ *
+ * Only the treatments. `layout-transition` (animating width or top, which
+ * janks), contrast, placeholder copy and the rest stay enforced: writing one's
+ * own CSS makes none of them right.
+ */
+export const LIBRE_TREATMENTS = {
+  'bounce-easing': 'A Libre screen writes its own easing; an overshoot is a choice, not a default.',
+  'glassmorphism-everywhere': 'Frosted panes written in the page’s own CSS are its design.',
+  'gradient-text': 'Gradient display type is part of the page’s own stylesheet.',
+  'dark-glow': 'A glow the page drew itself is its look.',
+  'radial-halo': 'A halo the page drew itself is its look.',
+  'radial-spotlight-glow': 'A spotlight the page drew itself is its look.',
+}
+
 /** Disposition for any rule the table above does not mention. */
 export const DEFAULT_DISPOSITION = 'enforce'
 
@@ -123,7 +145,7 @@ export const DEFAULT_DISPOSITION = 'enforce'
  * `ultra` demotes the treatments a Motion Ultra screen is built from (see
  * ULTRA_TREATMENTS). Everything else is static.
  */
-export function dispositionFor(ruleId, { hasDirection = false, ultra = false } = {}) {
+export function dispositionFor(ruleId, { hasDirection = false, ultra = false, libre = false } = {}) {
   const entry = RULE_POLICY[ruleId]
   const base = !entry
     ? DEFAULT_DISPOSITION
@@ -132,12 +154,14 @@ export function dispositionFor(ruleId, { hasDirection = false, ultra = false } =
       : entry.disposition
   // Demote, never promote: a rule the table ignores stays ignored.
   if (ultra && ULTRA_TREATMENTS[ruleId] && base === 'enforce') return 'advise'
+  if (libre && LIBRE_TREATMENTS[ruleId] && base === 'enforce') return 'advise'
   return base
 }
 
 /** The human-readable justification, or null when the rule takes the default. */
-export function reasonFor(ruleId, { ultra = false } = {}) {
+export function reasonFor(ruleId, { ultra = false, libre = false } = {}) {
   if (ultra && ULTRA_TREATMENTS[ruleId]) return ULTRA_TREATMENTS[ruleId]
+  if (libre && LIBRE_TREATMENTS[ruleId]) return LIBRE_TREATMENTS[ruleId]
   return RULE_POLICY[ruleId]?.reason ?? null
 }
 
@@ -149,11 +173,11 @@ export function reasonFor(ruleId, { ultra = false } = {}) {
  * shrinking the list. Nothing here throws: a quality run can never fail a
  * generation (invariant Q1).
  */
-export function applyPolicy(findings, { hasDirection = false, ultra = false } = {}) {
+export function applyPolicy(findings, { hasDirection = false, ultra = false, libre = false } = {}) {
   const kept = []
   const ignored = []
   for (const f of findings) {
-    const disposition = dispositionFor(f.rule, { hasDirection, ultra })
+    const disposition = dispositionFor(f.rule, { hasDirection, ultra, libre })
     if (disposition === 'ignore') {
       ignored.push(f.rule)
       continue

@@ -9,6 +9,7 @@ import { ImagesConfigStore, IMAGE_PROFILES, resolveImageProfile } from './config
 import { ImageLibrary } from './library.js'
 import { createImagesRouter } from './routes.js'
 import { createStockPhotos } from './stock.js'
+import { createCutout } from './cutout.js'
 
 // Pollinations' anonymous tier is ≈ 1 req / 15 s and must be paced. Every other
 // provider (paid API or the user's own GPU) has no such constraint.
@@ -119,12 +120,15 @@ export function createImages({ dataDir, intervalMs, budget } = {}) {
   // photos and videos alike (see defaultStockImages in config.js).
   const stock = createStockPhotos({ keys: () => configStore.videoProfile().stock || {} })
 
+  const cutout = createCutout({ config: () => configStore.get(), registryFor })
+
   const router = createImagesRouter({
+    cutout,
     library,
     registryFor,
     budget,
     stock,
     stockAccessFor: (user) => configStore.stockImagesAccessFor(user),
   })
-  return { queue, registries, registryFor, library, router, configStore, reload, testProvider, stock }
+  return { queue, registries, registryFor, library, router, configStore, reload, testProvider, stock, cutout }
 }

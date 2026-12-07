@@ -1,5 +1,5 @@
 ---
-source_hash: 8c6e226348ef
+source_hash: "330735122089"
 ---
 
 # Vue d'ensemble de Muse
@@ -70,8 +70,11 @@ et les URL collées par l'utilisateur s'y ajoutent. **Les URL de
 l'utilisateur passent en premier** : ses propres références obtiennent toujours
 une place dans le quota.
 
-Les pages sont récupérées par un **serveur MCP local et gratuit** :
-`fetcher-mcp`, qui est du Playwright plus Readability.
+Les pages sont visitées par **le Chromium de Mocky**, qui rapporte leur texte, leurs
+couleurs et leurs polices mesurées, et une capture pour un modèle qui sait voir. Le
+panneau dit de chaque site s'il a été lu, et sinon pourquoi
+([détails](inspiration-engine.md#chaque-site-a-t-il-été-lu)). `fetcher-mcp`, un
+serveur MCP local, prend le relais là où il n'y a pas de Chromium.
 
 Cette étape **n'est plus un choix** : elle tourne chaque fois que Muse tourne.
 Elle attendait une case « inspiration live », désactivée par défaut, si bien
@@ -429,7 +432,7 @@ La ligne **Vidéo** du panneau Muse dit d'où vient le clip :
 | Aucune | Pas de clip : le visuel principal est une image fixe | — |
 | Générée par IA | Un clip fait pour cet écran par le fournisseur vidéo configuré | payant, 30 s à 3 min |
 | Gratuite | Un clip libre de droits (Pexels, Pixabay) ou l'un des vôtres, choisi dans Média | gratuit |
-| Motion | Un film fait par le moteur de Mocky à partir des images de l'écran — plusieurs scènes avec de la profondeur, des mouvements de caméra, une pièce maîtresse et des transitions, en 3D quand votre compte y a droit, et sans aucun mot (le titre de la page passe par-dessus) — rendu par votre machine (le module Motion Ultra) et découpé en 180 images au plus pour le défilement | gratuit, 1 à 3 min |
+| Motion | Un film fait des images de l'écran, aux couleurs de l'écran : une vraie caméra qui les traverse comme des tirages sur une table ou des cadres sur un mur, sans aucun mot (le titre de la page passe par-dessus) — [comment il est fait](../video-export.md#page-films). Rendu par votre machine (le module Motion Ultra) et découpé en images pour le défilement | gratuit, 1 à 3 min |
 
 En **Auto**, le modèle de décision choisit entre Aucune, Gratuite et Motion. Un
 clip gratuit est alors trouvé par Mocky lui-même : cherché d'après les mots du

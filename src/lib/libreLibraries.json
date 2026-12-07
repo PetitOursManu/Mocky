@@ -1,0 +1,70 @@
+[
+  {
+    "package": "three",
+    "file": "three-full.js",
+    "entry": "export * from 'three'",
+    "global": "THREE",
+    "modules": ["three"],
+    "cap": "three-full",
+    "supersedes": ["three-lib"],
+    "withKit": true,
+    "hint": "three (r185 core, no addons: no OrbitControls, no loaders, no EffectComposer): import * as THREE from \"three\""
+  },
+  {
+    "package": "motion",
+    "file": "motion-full.js",
+    "entry": "export * from 'motion/react'",
+    "global": "Motion",
+    "modules": ["motion", "motion/react", "framer-motion"],
+    "cap": "motion-full",
+    "supersedes": ["motion-lib"],
+    "react": true,
+    "withKit": true,
+    "hint": "Motion: import { motion, AnimatePresence, useScroll, useTransform, useSpring, animate } from \"motion/react\""
+  },
+  {
+    "package": "d3",
+    "file": "d3.js",
+    "entry": "export * from 'd3'",
+    "global": "d3",
+    "modules": ["d3"],
+    "cap": "lib-d3",
+    "hint": "d3 (scales, shapes, force and hierarchy layouts, geo projections), drawn into an <svg> you render or select through a ref; data inline, never d3.csv or d3.json: import * as d3 from \"d3\""
+  },
+  {
+    "package": "lottie-web",
+    "file": "lottie.js",
+    "entry": "import lottie from 'lottie-web'; export default lottie",
+    "global": "__mockyLottie",
+    "modules": ["lottie-web"],
+    "cap": "lib-lottie",
+    "hint": "lottie-web, with animationData written INLINE as an object (a path or URL cannot be fetched), renderer \"svg\": import lottie from \"lottie-web\""
+  },
+  {
+    "package": "roughjs",
+    "file": "rough.js",
+    "entry": "import rough from 'roughjs'; export default rough",
+    "global": "__mockyRough",
+    "modules": ["roughjs", "roughjs/bundled/rough.esm", "roughjs/bin/rough"],
+    "cap": "lib-rough",
+    "hint": "rough.js, hand-drawn shapes on an <svg> or a 2D <canvas> through a ref: import rough from \"roughjs\""
+  },
+  {
+    "package": "ogl",
+    "file": "ogl.js",
+    "entry": "export * from 'ogl'",
+    "global": "OGL",
+    "modules": ["ogl"],
+    "cap": "lib-ogl",
+    "hint": "OGL, a small WebGL library for shaders and particles (the same one-canvas WebGL rule applies): import { Renderer, Camera, Program, Mesh, Triangle } from \"ogl\""
+  },
+  {
+    "package": "lenis",
+    "file": "lenis.js",
+    "entry": "import Lenis from 'lenis'; export default Lenis",
+    "global": "__mockyLenis",
+    "modules": ["lenis"],
+    "cap": "lib-lenis",
+    "hint": "Lenis, smooth scrolling for a long page, started in an effect and destroyed in its cleanup: import Lenis from \"lenis\""
+  }
+]

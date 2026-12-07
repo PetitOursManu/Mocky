@@ -90,12 +90,15 @@ export function roleForLabel(label: string): TokenRole {
  * are allowed on BOTH sides of it because the value gets emphasised as often as
  * the label does.
  *
+ * And brackets belong to the label: `- Terracotta (accent): #e0301e` is how a
+ * dossier names the one colour a page turns on, and it came back unlabelled.
+ *
  * The ASCII hyphen is deliberately NOT a separator. These documents are bullet
  * lists: `- ` opens every line, and accepting it would let one item's label bind
  * to the next item's colour.
  */
 const COLOR_LINE_RE =
-  /(?:(\p{L}[\p{L}\p{N} /_'’-]*?)[*_`\s]*[:=|—–]\s*[`*_]*)?(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))\b/gu
+  /(?:(\p{L}[\p{L}\p{N} /_'’()-]*?)[*_`\s]*[:=|—–]\s*[`*_]*)?(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))\b/gu
 
 /**
  * A role stated outright, right after the hex.
@@ -292,7 +295,7 @@ function inferAccent(colors: DesignToken[], bg: string): string | undefined {
 }
 
 /** How far a colour is from grey, 0…1. Saturation is what makes an accent one. */
-function chroma(hex: string): number {
+export function chroma(hex: string): number {
   const h = hex.replace('#', '')
   const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
   const n = parseInt(full.slice(0, 6), 16)

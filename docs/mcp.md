@@ -35,15 +35,16 @@ account makes for itself, read-only or read and write.
 | `search_sprixy_assets` | The person's own game assets from their [Sprixy](sprixy.md) — pixel-art sprites, icons, tiles of the projects they share — as thumbnails the assistant looks at. Only once the account connected its Sprixy. |
 | `add_image` | Puts one picture in the account's library for a design: a free photo chosen above, a [Sprixy asset](sprixy.md) (`sprixy_asset_id`, shown whole with crisp pixels), a picture from the conversation (one ChatGPT generated, or one the person attached), or a public address. |
 | `edit_design` | Changes an existing screen as the person asks — "make the header dark" — keeping the rest. Returns a picture and the link. |
-| `polish_design` | Mocky's [quality pass](quality.md) on a screen: corrects what it finds and scores it out of 20. Says what it fixed and what is left. |
+| `polish_design` | Mocky's [quality pass](quality.md) on a screen: reads its code, looks at it rendered from top to bottom, corrects what it finds and scores it out of 20. Says what it fixed and what is left. |
 | `audit_design` | The [SEO and accessibility report](seo-accessibility.md) of a screen: two scores and the named findings. Changes nothing; `deep` adds the model-judged questions. |
 | `audit_project` | The [audit of a whole project](decision-model.md) against a grid drawn from its goal: strengths, observed problems, priority improvements, expected elements found or not. Reuses the project's grid, so it compares with the last audit. Changes nothing. |
 | `fix_accessibility` | That report's own correction: fixes the markup, the screen looking the same. |
 | `translate_screen` | A [translated copy](interface.md#the-screen-context-menu) of a screen in `language` (fr, en, es, de, it, pt, nl, pl, sv, da, ca), placed right of it; the original does not change and only the words do. |
 | `fill_fields` | New values in a screen's [fields to fill](templates.md#screens-to-fill-in), by field name, in `rows`: one row is one filled copy beside the screen (`into: "here"` fills the screen itself, revertible), several rows a [series](templates.md#a-series-from-a-table), one copy each. No model is called; a picture field takes an `image_id` from `add_image`. A screen without fields is refused, with how to choose them. |
 | `write_publication_pack` | For a campaign project: the [publication pack](campaign.md#publication-pack) — a caption with hashtags for Instagram, Facebook and LinkedIn and a text alternative per piece, in one model call — kept in the campaign and handed back to the assistant. |
-| `create_visual` | A [visual](visuals.md) of a text — its ideas as steps, a timeline, a comparison, key figures, a chart… — in a new project. The text is passed as written; a figure it does not give is taken out. |
+| `create_visual` | A [visual](visuals.md) of a text — its ideas as a winding road, a mountain, an iceberg, a pyramid, a Venn, a radar… — in a new project. The text is passed as written; a figure it does not give is taken out. |
 | `list_visual_families` | The shapes a visual can take and what each is for. Changes nothing. |
+| `suggest_visual_families` | The diagrams a text could be drawn as, ranked, the most relevant first — the assistant shows them to you and asks which one. Changes nothing. |
 | `check_document` | The [pre-export check](documents.md#checking-before-you-export) of a document: picture sharpness, margins and safe zones, bleed, cut text, QR codes, what Canva flattens. Changes nothing, calls no model. |
 
 And seven prompts (the "/" menu in Claude), each a starting message that already
@@ -399,7 +400,7 @@ maintenance.
 
 | Level | What it reaches |
 |---|---|
-| **Read-only** | `mocky_guide`, `list_projects`, `get_project`, `get_design`, `get_screenshot`, `export_screen`, `check_document`, `list_templates`, `list_visual_families`, `audit_design`, `audit_project`, `search_free_images`, `search_sprixy_assets` — the tools that change nothing in the account. Every other tool is neither listed nor callable, `search_free_images`, `search_sprixy_assets` — the tools that change nothing in the account. Every other tool is neither listed nor callable, and no prompt is offered. |
+| **Read-only** | `mocky_guide`, `list_projects`, `get_project`, `get_design`, `get_screenshot`, `export_screen`, `check_document`, `list_templates`, `list_visual_families`, `suggest_visual_families`, `audit_design`, `audit_project`, `search_free_images`, `search_sprixy_assets` — the tools that change nothing in the account. Every other tool is neither listed nor callable, and no prompt is offered. |
 | **Read and write** | Every tool the account may use, as with an OAuth connection. |
 
 The read-only list is **closed**, in code (`server/mcp/levels.js`): a tool

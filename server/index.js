@@ -10,12 +10,16 @@ import { fileURLToPath } from 'node:url'
 import { handleProviderProxy, profileFromRequest, assertSafeTargetResolved, readRawBody } from './provider-proxy.js'
 import { createMuse } from './muse/index.js'
 import { createMuseRouter } from './muse/routes.js'
+import { createSiteReader } from './muse/fetch/site-reader.js'
+import { BROWSER_USER_AGENT } from './muse/fetch/fetcher.js'
 import { createImages } from './images/index.js'
+import { sampleSourceImage } from './images/providers/init.js'
 import { createVideos } from './videos/index.js'
 import { PUBLIC_VIDEO_PATH } from './videos/routes.js'
 import { VideoConfigStore, ultraSeriesRefusal } from './video/config.js'
 import { VideoQueue } from './video/queue.js'
-import { createVideoWorker, collectImages } from './video/worker.js'
+import { createVideoWorker, collectImages, collectImageIds } from './video/worker.js'
+import { sceneForWorker } from './video/free.js'
 import { VideoExportStore } from './video/store.js'
 import { totalDurationMs } from './video/timeline.js'
 import { createVideoRouter, createVideoAdminRouter } from './video/routes.js'
@@ -23,6 +27,7 @@ import { TextConfigStore, TEXT_PROFILES, looksLikeImageModel, configuredProvider
 import { DecisionConfigStore } from './decision/config.js'
 import { askSystemOne } from './decision/jev.js'
 import { createDecisionRouter } from './decision/routes.js'
+import { diagramInputFrom, rankDiagrams } from './decision/diagrams.js'
 import { makeDecider } from './decision/decide.js'
 import { makeLlm } from './muse/llm.js'
 import { runProjectAudit } from './decision/audit.js'
@@ -37,7 +42,10 @@ import {
   paidRefusal,
 } from './plan.js'
 import { cleanOwnText, ownKeysAllowed, ownTextView, usesOwnText } from './own-text.js'
+import { cleanLibreAccess, libreAccess, libreAllowed } from './libre.js'
+import { accountStorage, allowanceBytes, bodyLimitBytes, checkAccountWrite, cleanAccountStorage, fullMessage } from './account-storage.js'
 import { CalendyStore, calendyRouter } from './calendy.js'
+import { DestinationStore, destinationsRouter } from './destinations.js'
 import { SprixyStore, sprixyRouter, createSprixyClient } from './sprixy.js'
 import { cleanProjectId, costOf, createSpendLedger, dayOf, priceKey } from './admin/spend.js'
 import { fetchPrices } from './admin/prices.js'
@@ -206,6 +214,27 @@ const videoQueue = new VideoQueue({
     // the request that queued it answered in milliseconds long before.
     const tracked = activity.begin({ userId: job.userId, kind: 'film', action: 'render', provider: 'worker' })
     try {
+      /*
+       * A FREE SCENE (ADR 002 D6): the model's own page, rendered in the
+       * worker's sandbox by HyperFrames alone, through its own route. The
+       * pictures it names travel as bytes beside it, like a timeline's — it
+       * still reaches no address — and it lands in the same store, owned the
+       * same way, as any film.
+       */
+      if (job.free) {
+        const pictures = collectImageIds(images.library, job.free.pictures || [])
+        const out = await videoWorker.renderFree(sceneForWorker(job.free), { images: pictures, signal })
+        const stored = videoExports.put(out.buffer, {
+          owner: job.userId,
+          project: job.projectId || undefined,
+          format: job.free.outputFormat,
+          aspectRatio: job.free.aspectRatio,
+          scenes: 1,
+          durationMs: job.free.durationMs,
+        })
+        activity.end(tracked, { status: 200 })
+        return { videoHash: stored.hash, checks: out.checks ?? null }
+      }
       const payload = collectImages(images.library, job.timeline)
       const out = await videoWorker.render(job.timeline, payload, { signal })
       /*
@@ -274,13 +303,30 @@ function textTargetFor(user, profile = 'generation') {
 }
 
 /**
- * What the instance would answer `user` with, whatever the account chose —
- * what Settings offers to go back to, and what an account on its own key
- * (server/own-text.js) is NOT using. Never a route's answer: those go through
- * `textTargetFor`, which honours the choice.
+ * What the instance answers `user` with: the free model, the one the account
+ * picked among those it is offered, or the profile's. What an account on its
+ * own key (server/own-text.js) is NOT using. Never a route's answer: those go
+ * through `textTargetFor`, which honours that choice too.
  */
 function instanceTextTarget(user, profile = 'generation') {
-  return planOf(user) === 'free' ? textConfig.target('free') : textConfig.target(profile)
+  if (planOf(user) === 'free') return textConfig.target('free')
+  return chosenTextTarget(user, profile) || textConfig.target(profile)
+}
+
+/**
+ * The model this account PICKED among those an administrator offers it
+ * (server/text/config.js, `choices`) — read at every call, so an account taken
+ * off a model's list is back on the instance's at its next one.
+ *
+ * It writes the screens. Muse keeps the inspiration profile when the instance
+ * has one — chosen for its eyes, not for its code — and follows the pick where
+ * Muse would have borrowed the generation model anyway. Never on the free plan
+ * (F1): whatever a list says, a free account reaches the free model.
+ */
+function chosenTextTarget(user, profile = 'generation') {
+  if (!user || planOf(user) === 'free') return null
+  if (profile === 'inspiration' && textConfig.hasOwnInspiration()) return null
+  return textConfig.choiceFor(user, user.textModel)
 }
 
 // ---- share links ----
@@ -294,6 +340,8 @@ const blocks = createBlockStore(DATA_DIR, { budget: diskBudget })
 const reviews = createReviewStore(DATA_DIR)
 // Each account's link to its Calendy (server/calendy.js): the token stays here.
 const calendy = new CalendyStore(DATA_DIR)
+// The applications each account sends its exports to (server/destinations.js).
+const destinations = new DestinationStore(DATA_DIR)
 // Each account's link to its own Sprixy (server/sprixy.js): a read-only catalog token, kept here.
 const sprixy = new SprixyStore(DATA_DIR)
 const sprixyClient = createSprixyClient()
@@ -550,6 +598,9 @@ const publicUser = (u) => ({
    */
   kosmyBoard: Boolean(u.kosmySub),
   hasPassword: Boolean(u.salt && u.hash),
+  // Whether Libre mode is offered to this account (server/libre.js). Read on
+  // every call, so taking someone off the list reaches them on their next load.
+  libre: libreAllowed(loadConfig(), u),
 })
 function verifyPw(user, password) {
   // SSO-only accounts have no password and cannot log in this way.
@@ -758,7 +809,7 @@ function providerFor({ kind, action }, req) {
     case 'mocky':
       return textProviderFor(req, profileFromRequest(req))
     case 'muse':
-      return textProviderFor(req, action === 'dossier' || action === 'project-audit' || action === 'composer-auto' ? 'inspiration' : 'generation')
+      return textProviderFor(req, action === 'dossier' || action === 'project-audit' || action === 'composer-auto' || action === 'visual-families' ? 'inspiration' : 'generation')
     case 'image': {
       const p = req.body?.profile === 'inspiration' || req.body?.profile === 'edit' ? req.body.profile : 'content'
       return { provider: images.configStore.profile(p)?.provider || images.configStore.profile('content')?.provider }
@@ -840,6 +891,18 @@ app.use('/__provider', (req, res) => {
   )
 })
 
+/*
+ * PUT /api/data has its own ceiling: the account's allowance plus a margin
+ * (server/account-storage.js). Under the general 25 MB one, an allowance above
+ * it would be a wall nobody set, refused as a bare 413 the tab read as a
+ * network error. One parser per figure, kept, since the figure rarely moves.
+ */
+const dataParsers = new Map()
+app.put('/api/data', (req, res, next) => {
+  const limit = bodyLimitBytes(loadConfig())
+  if (!dataParsers.has(limit)) dataParsers.set(limit, express.json({ limit }))
+  dataParsers.get(limit)(req, res, next)
+})
 app.use('/api', express.json({ limit: '25mb' }))
 
 /*
@@ -854,7 +917,7 @@ app.use('/api', express.json({ limit: '25mb' }))
  * Mounted here, before the routers, for the reason the Ultra gate below gives:
  * one place, so a new route under the same path cannot forget it.
  */
-app.post(['/api/images/generate', '/api/videos/generate', '/api/video/variants'], requireUser, (req, res, next) => {
+app.post(['/api/images/generate', '/api/images/cutout', '/api/videos/generate', '/api/video/variants'], requireUser, (req, res, next) => {
   if (planOf(req.user) !== 'free') return next()
   res.status(403).json(paidRefusal(req))
 })
@@ -878,7 +941,7 @@ app.get('/api/images/providers', requireUser, (req, res, next) => {
  * whether any exists, so the composer offers the free libraries instead of a
  * button whose only outcome is a 403.
  */
-app.post(['/api/images/generate', '/api/video/variants'], requireUser, (req, res, next) => {
+app.post(['/api/images/generate', '/api/images/cutout', '/api/video/variants'], requireUser, (req, res, next) => {
   if (images.configStore.generatedImagesAccessFor(req.user)) return next()
   res.status(403).json({
     code: 'no-access',
@@ -896,7 +959,7 @@ app.get('/api/images/providers', requireUser, (req, res, next) => {
  * proxy, as calls rather than generations: they serve a screen, they are not one.
  * Only when the free model is configured, for the reason the proxy gives.
  */
-app.post(['/api/muse/dossier', '/api/muse/directions', '/api/muse/quality', '/api/muse/audit', '/api/video/compose'], requireUser, (req, res, next) => {
+app.post(['/api/muse/dossier', '/api/muse/directions', '/api/muse/quality', '/api/muse/audit', '/api/video/compose', '/api/video/free/compose'], requireUser, (req, res, next) => {
   if (planOf(req.user) !== 'free' || !textTargetFor(req.user)) return next()
   const verdict = freeQuota.take(req.user.id, freePlanSettings(loadConfig()).dailyLimit)
   if (verdict.ok) return next()
@@ -1156,7 +1219,8 @@ app.get('/api/config', (req, res) => {
       const user = sessionUser(req)
       const t = textTargetFor(user)
       const insp = textTargetFor(user, 'inspiration')
-      const instance = instanceTextTarget(user)
+      // Without the account's pick: this is what "the instance's model" means.
+      const instance = textConfig.target(planOf(user) === 'free' ? 'free' : 'generation')
       const cfg = loadConfig()
       return {
         configured: Boolean(t),
@@ -1174,6 +1238,12 @@ app.get('/api/config', (req, res) => {
         own: usesOwnText(user, cfg),
         ownAllowed: ownKeysAllowed(cfg),
         instance: instance ? { model: instance.model, provider: instance.id } : null,
+        // The models an administrator offers this account, and the one it
+        // picked (null: the instance's own).
+        ...(() => {
+          const choices = user && planOf(user) !== 'free' ? textConfig.choicesFor(user) : []
+          return { choices, choice: choices.some((c) => c.id === user?.textModel) ? user.textModel : null }
+        })(),
       }
     })(),
   })
@@ -1550,6 +1620,8 @@ const adminConfigView = (cfg, admin) => ({
   freePlan: { ...freePlanSettings(cfg), modelConfigured: Boolean(textConfig.target('free')) },
   testPlan: planOf(admin),
   ownKeys: ownKeysAllowed(cfg),
+  libre: { access: libreAccess(cfg) },
+  storage: accountStorage(cfg),
 })
 
 app.get('/api/admin/config', requireAdmin, (req, res) => {
@@ -1596,6 +1668,30 @@ function updateAdminConfig(by, body) {
       action: 'config.freePlan',
       actor: auditActor(by.user),
       detail: auditDetail(by, { newAccounts: cfg.freePlan.newAccounts, dailyLimit: cfg.freePlan.dailyLimit }),
+      ip: by.ip,
+    })
+  }
+  const libre = cleanLibreAccess(body?.libre?.access)
+  if (libre) {
+    cfg.libre = { ...(cfg.libre || {}), access: libre }
+    audit.record({
+      action: 'config.libre',
+      actor: auditActor(by.user),
+      // How many, never who: the list is the admin's to read in the page.
+      detail: auditDetail(by, { mode: libre.mode, accounts: libre.userIds.length }),
+      ip: by.ip,
+    })
+  }
+  const storage = body?.storage === undefined ? null : cleanAccountStorage(body.storage)
+  if (body?.storage !== undefined && !storage) {
+    return { status: 400, body: { error: 'The allowance is a whole number of megabytes, 0 for no limit.' }, code: 'storage.invalid' }
+  }
+  if (storage) {
+    cfg.storage = { ...(cfg.storage || {}), ...storage }
+    audit.record({
+      action: 'config.storage',
+      actor: auditActor(by.user),
+      detail: auditDetail(by, { perAccountMb: storage.perAccountMb }),
       ip: by.ip,
     })
   }
@@ -1675,6 +1771,16 @@ app.put('/api/admin/muse/sources', requireAdmin, (req, res) => {
   }
 })
 
+/*
+ * Can Mocky read this site? One address, past the cache, no model call: what
+ * the panel's "Check" button asks of each gallery (fetcher.js, `probe`).
+ */
+app.post('/api/admin/muse/sources/check', requireAdmin, async (req, res) => {
+  const url = typeof req.body?.url === 'string' ? req.body.url.trim().slice(0, 2048) : ''
+  if (!/^https?:\/\//i.test(url)) return res.status(400).json({ error: 'An http(s) address is required.' })
+  res.json(await muse.fetcher.probe(url))
+})
+
 app.delete('/api/admin/muse/sources', requireAdmin, (req, res) => {
   const view = muse.sources.reset()
   audit.record({ action: 'config.museSources', actor: auditActor(req.user), detail: { reset: true }, ip: clientIp(req) })
@@ -1729,6 +1835,27 @@ app.put('/api/account/text-source', requireUser, (req, res) => {
   }
   saveUsers(users)
   res.json({ own: Boolean(me.ownText) })
+})
+
+/**
+ * The model this account picks among those it is offered, or null for the
+ * instance's own. Picking one leaves the account's own key behind: the three
+ * are one choice, drawn as one list in Settings.
+ */
+app.put('/api/account/text-model', requireUser, (req, res) => {
+  const id = req.body?.id
+  if (id !== null && typeof id !== 'string') return res.status(400).json({ error: 'Expected a model id, or null.' })
+  const users = loadUsers()
+  const me = users.find((u) => u.id === req.user.id)
+  if (!me) return res.status(404).json({ error: 'No such account.' })
+  if (id !== null && (planOf(me) === 'free' || !textConfig.choiceFor(me, id))) {
+    return res.status(403).json({ code: 'no-access', error: 'This model is not offered to your account.' })
+  }
+  if (id === null) delete me.textModel
+  else me.textModel = id
+  delete me.ownText
+  saveUsers(users)
+  res.json({ choice: id })
 })
 
 /** Admin's account list — never a password, a hash or a key. */
@@ -1889,8 +2016,8 @@ app.post('/api/admin/spend/prices/import', requireAdmin, async (req, res) => {
 
 app.get('/api/admin/usage', requireAdmin, (req, res) => {
   try {
-    res.json(
-      collectUsage({
+    res.json({
+      ...collectUsage({
         dataDir: DATA_DIR,
         users: loadUsers(),
         images: images.library,
@@ -1898,7 +2025,9 @@ app.get('/api/admin/usage', requireAdmin, (req, res) => {
         videoExports,
         instance: diskBudget.usage(),
       }),
-    )
+      // The figure each account's projects are held to (server/account-storage.js).
+      allowance: allowanceBytes(loadConfig()),
+    })
   } catch (err) {
     // A report is not worth a 500 on the Admin screen: the account list beside
     // it still works, and the panel degrades to "usage unavailable".
@@ -2064,6 +2193,19 @@ app.post('/api/admin/images/test', requireAdmin, async (req, res) => {
   res.json(await images.testProvider(id, profile))
 })
 
+// Cuts a small throwaway picture out, so an administrator knows the background
+// remover answers before anybody counts on it.
+app.post('/api/admin/images/cutout-test', requireAdmin, async (req, res) => {
+  try {
+    const status = await images.cutout.status()
+    if (!status.dedicated) return res.json({ ok: false, error: 'Aucun modèle de détourage enregistré.' })
+    const out = await images.cutout.run(sampleSourceImage())
+    res.json({ ok: true, bytes: out.buffer.length })
+  } catch (err) {
+    res.json({ ok: false, error: err instanceof Error ? err.message : String(err) })
+  }
+})
+
 // Proves a stock-footage key works with one real search. Nothing is stored —
 // and the answer is the count, so the admin sees the key is not merely
 // accepted but actually returning footage.
@@ -2121,11 +2263,14 @@ app.put('/api/admin/text/config', requireAdmin, (req, res) => {
   res.json(textConfig.publicView())
 })
 
+/** What the administrator's Test and model list are about: a profile, or one of the models on offer. */
+const adminTextTarget = (body, profile) => (typeof body?.choice === 'string' ? textConfig.choice(body.choice) : textConfig.target(profile))
+
 // Sends a tiny real prompt through the configured provider (via the same
 // dialect translation the app uses) so an admin knows it truly works.
 app.post('/api/admin/text/test', requireAdmin, async (req, res) => {
   const profile = TEXT_PROFILES.includes(req.body?.profile) ? req.body.profile : 'generation'
-  const target = textConfig.target(profile)
+  const target = adminTextTarget(req.body, profile)
   if (!target) return res.json({ ok: false, error: 'Aucun fournisseur configuré.' })
   try {
     const { buildUpstream, fromOpenAiResponse } = await import('./text/dialect.js')
@@ -2194,7 +2339,7 @@ app.post('/api/admin/text/test', requireAdmin, async (req, res) => {
  */
 app.post('/api/admin/text/models', requireAdmin, authRateLimit(20, 60_000, 'text-models'), async (req, res) => {
   const profile = TEXT_PROFILES.includes(req.body?.profile) ? req.body.profile : 'generation'
-  const target = textConfig.target(profile)
+  const target = adminTextTarget(req.body, profile)
   // The listing runs against the SAVED configuration — the key never travels in
   // this request. Say so, or "no provider configured" reads as a bug when the
   // admin has just typed a key and not pressed Save.
@@ -2294,6 +2439,7 @@ function deleteUserAccount(by, id) {
   saveSessions(sessions)
   presence.forget(id)
   calendy.forget(id)
+  destinations.forget(id)
   sprixy.forget(id)
   const gone = users.find((u) => u.id === id)
   audit.record({ action: 'user.delete', actor: auditActor(by.user), target: auditActor(gone), detail: auditDetail(by, null), ip: by.ip })
@@ -2713,8 +2859,15 @@ app.get('/api/data', (req, res) => {
   // `account`: which account answered — a tab checks it against the one whose
   // copy it holds, because the session cookie is shared by every tab and may be
   // somebody else's by now (src/lib/localOwner.ts).
-  res.json({ ...readJson(userDataFile(user.id), { projects: null, design: null }), account: user.id })
+  const data = readJson(userDataFile(user.id), { projects: null, design: null })
+  res.json({ ...data, account: user.id, storage: storageOf(data) })
 })
+
+/** How full an account is: what its data weighs, and what it may (server/account-storage.js). */
+function storageOf(data) {
+  const { used, limit } = checkAccountWrite({ before: data, after: data, limit: allowanceBytes(loadConfig()) })
+  return { used, limit }
+}
 
 /*
  * Merged, not overwritten. The browser used to be the only writer, so its copy
@@ -2745,13 +2898,21 @@ app.put('/api/data', (req, res) => {
   // "absent" meaning "clear it" would wipe it on every generation. A browser
   // always sends the field — null included, which still clears.
   const design = 'design' in body ? (body.design ?? null) : (stored.design ?? null)
-  writeJson(file, { projects: next.projects, design, folders, updatedAt: Date.now() })
+  const written = { projects: next.projects, design, folders, updatedAt: Date.now() }
+  // The account's allowance (server/account-storage.js): the server is where
+  // projects live now, so this is the only ceiling they meet. Refused whole and
+  // said with a code — the tab keeps its copy and tells the person why.
+  const room = checkAccountWrite({ before: stored, after: written, limit: allowanceBytes(loadConfig()) })
+  if (!room.ok) {
+    return res.status(413).json({ error: fullMessage(room), code: 'account-storage-full', used: room.used, limit: room.limit })
+  }
+  writeJson(file, written)
   // Only a write that changed something is news: a tab re-pushing what the
   // server already holds would otherwise send every other tab to read it again.
   if (next.projects !== (stored.projects ?? null) || design !== (stored.design ?? null) || folders !== (stored.folders ?? null)) {
     dataEvents.notify(user.id, req.get('x-mocky-tab'))
   }
-  res.json({ ok: true, merged: next.merged || (typeof body.folders === 'string' && folderMerge.merged) })
+  res.json({ ok: true, merged: next.merged || (typeof body.folders === 'string' && folderMerge.merged), storage: { used: room.used, limit: room.limit } })
 })
 
 /**
@@ -2764,7 +2925,11 @@ function writeOneProject(userId, project) {
   const file = userDataFile(userId)
   const stored = readJson(file, { projects: null, design: null })
   const next = mergeStoredProjects(JSON.stringify([project]), stored.projects ?? null)
-  writeJson(file, { ...stored, projects: next.projects, updatedAt: Date.now() })
+  const written = { ...stored, projects: next.projects, updatedAt: Date.now() }
+  // An assistant's screen counts against the same allowance as a tab's.
+  const room = checkAccountWrite({ before: stored, after: written, limit: allowanceBytes(loadConfig()) })
+  if (!room.ok) throw Object.assign(new Error(fullMessage(room)), { code: 'account-storage-full', statusCode: 413 })
+  writeJson(file, written)
   if (next.projects !== (stored.projects ?? null)) dataEvents.notify(userId)
 }
 
@@ -2789,6 +2954,9 @@ app.get('/api/data/events', (req, res) => {
 // Campaign pieces sent to Calendy as ideas (server/calendy.js). Server-side
 // because Calendy refuses a browser's foreign Origin, and the token stays here.
 app.use('/api/calendy', calendyRouter({ store: calendy, requireUser }))
+// Exports sent to a folder or a webhook. Throttled: each is up to 80 MB out of this server.
+app.use('/api/destinations', (req, res, next) => (req.method === 'POST' ? authRateLimit(20, 60_000, 'destinations')(req, res, next) : next()))
+app.use('/api/destinations', destinationsRouter({ store: destinations, requireUser }))
 // The person's Sprixy game assets (server/sprixy.js): connected in Settings, used by the MCP tools.
 app.use('/api/sprixy', sprixyRouter({ store: sprixy, requireUser, client: sprixyClient }))
 app.use('/api/mcp', requireUser)
@@ -2822,6 +2990,8 @@ app.use(
 app.use('/api/muse/project-audit', authRateLimit(10, 60_000, 'muse-project-audit'))
 // The composer's Auto mode: one decision before each new screen, typed by hand.
 app.use('/api/muse/composer-auto', authRateLimit(30, 60_000, 'muse-composer-auto'))
+// The diagrams a request could be drawn as, ranked for the person to pick (G6).
+app.use('/api/muse/visual-families', authRateLimit(30, 60_000, 'muse-visual-families'))
 app.use(
   '/api',
   createDecisionRouter({
@@ -2863,7 +3033,7 @@ app.use(
     // (Pexels: 200 requests an hour), so it is throttled with them.
     if (
       req.method === 'POST' &&
-      (req.path.startsWith('/generate') || req.path.startsWith('/upload') || req.path.startsWith('/stock/'))
+      (req.path.startsWith('/generate') || req.path === '/cutout' || req.path.startsWith('/upload') || req.path.startsWith('/stock/'))
     ) {
       return authRateLimit(30, 60_000, 'images')(req, res, next)
     }
@@ -3024,6 +3194,8 @@ app.use(
     // and reload() would appear to do nothing.
     imageRegistryFor: images.registryFor,
     meter: meterFor,
+    // Free film scenes (ADR 002 D6) ride on the Libre list: read on every call.
+    libreFor: (user) => libreAllowed(loadConfig(), user),
   }),
 )
 
@@ -3375,13 +3547,113 @@ const mcpRunner = createRunner({
   // Anything the page asks for beyond Mocky itself goes through the SSRF guard.
   guard: assertSafeTargetResolved,
   config: () => ({ concurrency: 1 }),
+  filmFile: (hash) => videoExports.filePath(hash),
 })
+// Muse reads its sites with the runner's Chromium (server/muse/fetch/site-reader.js).
+muse.fetcher.reader = createSiteReader({ browser: mcpRunner.browser, done: mcpRunner.browserDone, userAgent: BROWSER_USER_AGENT })
+/*
+ * The picture of a LIBRE screen, taken by a real browser (ADR 002, D4).
+ *
+ * html2canvas cannot paint what a Libre page may use — WebGL, filters, blend
+ * modes — so its thumbnail came out approximate. The runner's Chromium already
+ * renders model-written code on this server, under its own network rule (X6),
+ * for `get_screenshot`; this asks it for the same photograph of a screen the
+ * person is looking at. Bounded three ways, because each call is a page of a
+ * browser on the server: an account on the Libre list only, a screen that IS
+ * Libre only (the capability says so), and one capture per account at a time.
+ * No runner (no HTTPS origin, no Chromium, no build): 503 with the reason, and
+ * the browser falls back to html2canvas, as it always did.
+ */
+const nativeCaptures = new Set()
+app.post('/api/capture/native', requireUser, async (req, res) => {
+  if (!libreAllowed(loadConfig(), req.user)) return res.status(403).json({ error: 'Libre mode is not enabled for this account.' })
+  const { code, caps, w, h } = req.body || {}
+  if (typeof code !== 'string' || !code.trim() || code.length > 2_000_000) return res.status(400).json({ error: 'No code.' })
+  if (!Array.isArray(caps) || !caps.includes('libre') || caps.some((c) => typeof c !== 'string')) {
+    return res.status(400).json({ error: 'Only a Libre screen is captured natively.' })
+  }
+  const width = Math.round(Number(w))
+  const height = Math.round(Number(h))
+  if (!(width >= 200 && width <= 2400) || !(height >= 200 && height <= 6000)) return res.status(400).json({ error: 'Bad size.' })
+  const why = mcpRunner.availability()
+  if (!why.available) return res.status(503).json({ error: 'No runner.', reason: why.reason })
+  if (nativeCaptures.has(req.user.id)) return res.status(429).json({ error: 'A capture is already running.' })
+  nativeCaptures.add(req.user.id)
+  try {
+    const hash = await mcpRunner.photographCode({ code, w: width, h: height, caps: caps.slice(0, 40) })
+    const jpeg = mcpRunner.readShot(hash, 'jpg')
+    if (!jpeg) return res.status(500).json({ error: 'The capture produced no picture.' })
+    res.set('content-type', 'image/jpeg').set('cache-control', 'no-store').send(jpeg)
+  } catch (err) {
+    res.status(err?.code === 'no-chromium' ? 503 : 500).json({ error: 'The capture failed.', reason: err?.code || null })
+  } finally {
+    nativeCaptures.delete(req.user.id)
+  }
+})
+
+/*
+ * A screen visited from top to bottom, for Polish to look at (server/mcp/visit.js,
+ * src/lib/visit.ts): its pictures at each stop of the scroll, so a clip that
+ * advances with the wheel is seen advancing.
+ *
+ * One visit per account at a time — each is half a minute of a browser on the
+ * server. Leaving the request ends it. No runner: 503, and the browser looks at
+ * a still render instead. The MCP runner's page calls it too, with its job's
+ * token (runner-auth.js).
+ */
+const visits = new Set()
+app.post('/api/capture/visit', requireUser, async (req, res) => {
+  const { code, caps, w, h, page, animations } = req.body || {}
+  if (typeof code !== 'string' || !code.trim() || code.length > 2_000_000) return res.status(400).json({ error: 'No code.' })
+  if (caps !== undefined && (!Array.isArray(caps) || caps.some((c) => typeof c !== 'string'))) return res.status(400).json({ error: 'Bad capabilities.' })
+  const width = Math.round(Number(w))
+  const height = Math.round(Number(h))
+  if (!(width >= 200 && width <= 2400) || !(height >= 200 && height <= 20_000)) return res.status(400).json({ error: 'Bad size.' })
+  const why = mcpRunner.availability()
+  if (!why.available) return res.status(503).json({ error: 'No runner.', reason: why.reason })
+  if (visits.has(req.user.id)) return res.status(429).json({ error: 'A visit is already running.' })
+  visits.add(req.user.id)
+  const gone = new AbortController()
+  res.on('close', () => gone.abort())
+  try {
+    const out = await mcpRunner.visitCode(
+      { code, caps: (caps || []).slice(0, 40), w: width, h: height, page: page === true, animations: animations !== false },
+      { signal: gone.signal },
+    )
+    if (gone.signal.aborted) return
+    res.set('cache-control', 'no-store').json({
+      height: out.height,
+      viewport: out.viewport,
+      shots: out.shots.map((s) => ({ ...s, jpeg: s.jpeg.toString('base64') })),
+    })
+  } catch (err) {
+    if (!gone.signal.aborted) res.status(err?.code === 'no-chromium' ? 503 : 500).json({ error: 'The visit failed.', reason: err?.code || null })
+  } finally {
+    visits.delete(req.user.id)
+  }
+})
+
 /**
  * A project audit for an assistant (audit_project): the Audit panel's engine,
  * run on the project as the server stores it. It reuses the grid and the last
  * run the project keeps, so the answer compares with the person's own history,
  * and writes nothing back — the history is the panel's.
  */
+/*
+ * The diagrams an assistant's request could be drawn as, ranked, so the
+ * assistant can ASK its person which one (G6, the same ranking the composer
+ * shows). Charged like the audit: the decision model where the account may use
+ * it, the text model else.
+ */
+async function rankVisualFamiliesFor(user, { text, lang }) {
+  const textTarget = textTargetFor(user, 'inspiration')
+  const charge = (provider) => (u) => spend.record({ userId: user.id, projectId: null, provider, source: 'instance', ...u })
+  const llm = textTarget ? makeLlm({ ...textTarget, trusted: true, onUsage: charge(textTarget.id) }) : null
+  const target = decisionTargetFor(user)
+  const decider = makeDecider({ target, llm, onUsage: target ? charge(target.id) : undefined })
+  return rankDiagrams(diagramInputFrom({ text, lang }), { decider })
+}
+
 async function auditStoredProject(user, project, { lang, goal, expected, newGrid } = {}) {
   const text = textTargetFor(user, 'inspiration')
   const charge = (provider) => (u) => spend.record({ userId: user.id, projectId: cleanProjectId(project.id), provider, source: 'instance', ...u })
@@ -3458,6 +3730,7 @@ const mcpServer = createMcpServerRoutes({
   writeProject: (userId, project) => writeOneProject(userId, project),
   // audit_project (server/decision/): the Audit panel's engine, on the stored project.
   auditProject: (user, project, opts) => auditStoredProject(user, project, opts),
+  rankVisualFamilies: (user, opts) => rankVisualFamiliesFor(user, opts),
   maintenance: () => maintenance.on,
   audit,
   auditActor,

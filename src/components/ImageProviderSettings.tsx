@@ -621,6 +621,98 @@ function VideoForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: ImagesC
 }
 
 /**
+ * The model that cuts a picture out of its background (server/images/cutout.js).
+ *
+ * Optional, and empty is a real answer: the image model then stands in, as the
+ * hint says. Set up, it is a model made for this — it returns the picture's own
+ * pixels where an image model repaints them.
+ */
+function CutoutForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: ImagesConfig) => void }) {
+  const t = useT()
+  const section = cfg.cutout
+  const [provider, setProvider] = useState(section?.provider ?? '')
+  const [model, setModel] = useState(section?.fal.model ?? '')
+  const [apiKey, setApiKey] = useState('')
+  const [baseUrl, setBaseUrl] = useState(section?.rembg.baseUrl ?? '')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+  if (!section) return null
+
+  async function run(op: () => Promise<{ ok: boolean; text: string }>) {
+    setBusy(true)
+    setMessage(null)
+    try {
+      setMessage(await op())
+    } catch (e) {
+      setMessage({ ok: false, text: e instanceof Error ? e.message : String(e) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const save = () =>
+    run(async () => {
+      onConfig(
+        await api.admin.setImagesConfig({
+          cutout: { provider, fal: { model, ...(apiKey ? { apiKey } : {}) }, rembg: { baseUrl } },
+        }),
+      )
+      setApiKey('')
+      return { ok: true, text: t('settings.saved') }
+    })
+  const test = () =>
+    run(async () => {
+      const r = await api.admin.testCutout()
+      return { ok: r.ok, text: r.ok ? t('settings.cutoutTestOk') : (r.error ?? '') }
+    })
+
+  return (
+    <div className="border border-line-soft bg-ink/5 p-4" data-admin-setting="cutout">
+      <h4 className="kicker text-ink">{t('settings.cutoutTitle')}</h4>
+      <p className="measure mb-3 mt-1.5 text-caption leading-relaxed text-ink-muted">{t('settings.cutoutBlurb')}</p>
+      <Field label={t('settings.provider')} hint={t(provider === 'fal' ? 'settings.cutoutHintFal' : provider === 'rembg' ? 'settings.cutoutHintRembg' : 'settings.cutoutHintNone')}>
+        {(p) => (
+          <Select {...p} value={provider} onChange={(e) => setProvider(e.currentTarget.value)}>
+            <option value="">{t('settings.cutoutNone')}</option>
+            <option value="fal">fal.ai (BiRefNet, Bria RMBG…)</option>
+            <option value="rembg">{t('settings.cutoutRembg')}</option>
+          </Select>
+        )}
+      </Field>
+      {provider === 'fal' && (
+        <div className="mt-3 space-y-3">
+          <Field label={t('settings.model')}>
+            {(p) => <Input {...p} value={model} spellCheck={false} placeholder="fal-ai/birefnet/v2" onChange={(e) => setModel(e.currentTarget.value)} />}
+          </Field>
+          <Field label={t('settings.apiKey')} hint={section.fal.hasApiKey ? t('settings.keyStored') : section.fal.borrowsKey ? t('settings.cutoutKeyBorrowed') : undefined}>
+            {(p) => (
+              <Input {...p} type="password" autoComplete="off" value={apiKey} placeholder={section.fal.hasApiKey ? '••••••••' : ''} onChange={(e) => setApiKey(e.currentTarget.value)} />
+            )}
+          </Field>
+        </div>
+      )}
+      {provider === 'rembg' && (
+        <div className="mt-3">
+          <Field label={t('settings.baseUrl')}>
+            {(p) => <Input {...p} value={baseUrl} spellCheck={false} placeholder="http://127.0.0.1:7000" onChange={(e) => setBaseUrl(e.currentTarget.value)} />}
+          </Field>
+        </div>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Button variant="primary" size="sm" disabled={busy} onClick={() => void save()}>
+          {busy ? t('settings.saving') : t('common.save')}
+        </Button>
+        {section.provider && section.provider === provider && (
+          <Button variant="ghost" size="sm" disabled={busy} onClick={() => void test()}>
+            {t('settings.testShort')}
+          </Button>
+        )}
+        {message && <span className={`text-body-sm ${message.ok ? 'text-ok' : 'text-danger'}`}>{message.text}</span>}
+      </div>
+    </div>
+  )
+}
+
+/**
  * Free stock footage: one API key per library, and nothing else to choose.
  *
  * A key is the whole switch — with one, the library appears in Media's search;
@@ -1101,6 +1193,7 @@ export default function ImageProviderSettings() {
           cfg={cfg}
           onConfig={setCfg}
         />
+        <CutoutForm cfg={cfg} onConfig={setCfg} />
         {/* Found rather than made: the free alternative to the three profiles
             above, which is why it sits beside them and not under Videos. */}
         <GeneratedImagesForm cfg={cfg} onConfig={setCfg} />

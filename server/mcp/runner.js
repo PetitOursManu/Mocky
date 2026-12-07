@@ -39,6 +39,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { visitPage } from './visit.js'
 
 /** A generation (Muse included) plus its picture. Past this the page is closed. */
 export const JOB_TIMEOUT_MS = 10 * 60 * 1000
@@ -52,6 +53,8 @@ export function jobBudgetFactor(request) {
   if (request?.kind === 'publication') return 4
   if (request?.kind === 'campaign') return 4
   if (request?.flows) return 3
+  // Up to two corrections, and three visits of the page to look at them.
+  if (request?.kind === 'polish') return 2
   return 1
 }
 /**
@@ -142,6 +145,28 @@ export function findChromium({ env = process.env, exists = fs.existsSync, readdi
 }
 
 /**
+ * WebGL for a runner with no GPU — a server, the Docker image (ADR 002, phase 4).
+ *
+ * Chrome no longer falls back to its software renderer for WebGL on its own:
+ * with no GPU, `getContext('webgl')` returns null, three throws, and the native
+ * capture of a Libre screen with a 3D scene came out without it. SwiftShader is
+ * that renderer, and `--enable-unsafe-swiftshader` lets Chrome use it when no
+ * GPU is there; it is not forced where one is.
+ *
+ * "Unsafe" is Chrome's word, and it is meant: SwiftShader compiles shaders on
+ * the CPU, a larger surface for code that reaches it — and this browser runs
+ * code written by a model. Decided with the user (2026-11-29) to switch it on,
+ * because what holds that code is still the runner's network rule
+ * (`openPage`: no address but Mocky's and what the SSRF guard allows), the
+ * fresh context per job, and no token outside Mocky's own origin.
+ * `MOCKY_RUNNER_SWIFTSHADER=0` turns it off; a screen with WebGL is then
+ * photographed without its scene, or by html2canvas.
+ */
+export function runnerWebglArgs(env = process.env) {
+  return env.MOCKY_RUNNER_SWIFTSHADER === '0' ? [] : ['--enable-unsafe-swiftshader']
+}
+
+/**
  * @param {object} d
  * @param {string} d.dataDir
  * @param {string} d.distDir               the built frontend (runner.html lives there)
@@ -152,6 +177,7 @@ export function findChromium({ env = process.env, exists = fs.existsSync, readdi
  * @param {(url: string) => Promise<unknown>} d.guard   throws for an address the server must not reach
  * @param {() => Promise<any>} [d.loadPlaywright]   injectable for tests
  * @param {string} [d.appDir]              where `.no-chromium` would be
+ * @param {(hash: string) => string|null} [d.filmFile]   a stored film's path (visit.js)
  */
 export function createRunner(d) {
   const journalFile = path.join(d.dataDir, 'mcp-jobs.json')
@@ -222,6 +248,7 @@ export function createRunner(d) {
           '--disable-dev-shm-usage',
           // Replaced by the stricter rule in openPage(), which sees every request.
           '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults',
+          ...runnerWebglArgs(),
         ],
       })
       browser.on('disconnected', () => {
@@ -342,18 +369,23 @@ export function createRunner(d) {
   const checks = new Map()
   /** One photograph of an existing screen at a time: they share the warm browser. */
   let photoQueue = Promise.resolve()
+  /** Visits (Polish looking at its screen) wait for each other, not for a photograph: one lasts half a minute. */
+  let visitQueue = Promise.resolve()
 
   // ---- a page at the public origin --------------------------------------------------
   /**
    * A fresh context (empty storage, nothing shared with another job) whose
    * requests to the public origin are answered by this process over loopback,
    * carrying `token` when there is one. Nothing else ever gets the token.
+   *
+   * `opts.scale`: device pixels per CSS pixel. `opts.answer`: a chance to answer
+   * a request to the origin with other bytes (a visit's films, visit.js).
    */
-  async function openPage(token, locale = 'fr-FR') {
+  async function openPage(token, locale = 'fr-FR', opts = {}) {
     const origin = d.publicOrigin
     const local = d.localBase()
     const b = await ensureBrowser()
-    const context = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale })
+    const context = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: opts.scale || 1, locale })
     /*
      * The network policy of a browser that runs MODEL-WRITTEN code on the server.
      *
@@ -378,6 +410,8 @@ export function createRunner(d) {
       if (raw.startsWith(`${origin}/`) || raw === origin) {
         const url = new URL(raw)
         try {
+          const other = opts.answer ? await opts.answer(url) : null
+          if (other) return await route.fulfill(other)
           const response = await route.fetch({
             url: `${local}${url.pathname}${url.search}`,
             headers: token ? { ...req.headers(), 'x-mocky-runner': token } : req.headers(),
@@ -706,6 +740,29 @@ export function createRunner(d) {
       return run
     },
 
+    /**
+     * Visit a screen that exists, from top to bottom (visit.js), for Polish to
+     * look at. Like `photographCode`: no token, no model, the network rule on
+     * everything — and nothing kept.
+     */
+    async visitCode(spec, opts = {}) {
+      const why = availability()
+      if (!why.available) throw Object.assign(new Error(why.reason), { code: why.reason })
+      const run = visitQueue.then(async () => {
+        try {
+          return await visitPage(
+            { open: (o) => openPage(null, 'fr-FR', o), ready, filmFile: d.filmFile, tmpDir: path.join(d.dataDir, 'mcp-visits') },
+            spec,
+            opts,
+          )
+        } finally {
+          armIdle()
+        }
+      })
+      visitQueue = run.catch(() => {})
+      return run
+    },
+
     readExport,
 
     /**
@@ -795,6 +852,15 @@ export function createRunner(d) {
       for (const j of jobs.values()) if (j.userId === userId && LIVE.has(j.status)) return true
       return false
     },
+
+    /**
+     * The browser itself, for the one caller that is not a job: Muse's site
+     * reader (server/muse/fetch/site-reader.js), which opens pages of the WEB
+     * through a proxy of its own and never Mocky's. Unlike a job it needs no
+     * HTTPS origin and no build — only a Chromium.
+     */
+    browser: ensureBrowser,
+    browserDone: armIdle,
 
     status: () => ({ ...availability(), running, queued: queue.length, browser: Boolean(browser?.isConnected()) }),
     async shutdown() {

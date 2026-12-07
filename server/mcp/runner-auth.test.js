@@ -5,7 +5,7 @@ import { findChromium } from './runner.js'
 
 describe('the runner token opens the routes a generation needs, and nothing else', () => {
   it('opens the pipeline routes', () => {
-    for (const p of ['/__provider/api/chat', '/api/data', '/api/muse/dossier', '/api/images/generate', '/api/images/abc', '/api/text/vision', '/api/videos/generate', '/api/config', '/api/mcp/status']) {
+    for (const p of ['/__provider/api/chat', '/api/data', '/api/muse/dossier', '/api/images/generate', '/api/images/abc', '/api/text/vision', '/api/videos/generate', '/api/config', '/api/mcp/status', '/api/capture/visit']) {
       expect(runnerRouteAllowed(p), p).toBe(true)
     }
   })
@@ -25,6 +25,7 @@ describe('the runner token opens the routes a generation needs, and nothing else
       '/api/dataX',
       '/__providerX',
       '/api/video/exports',
+      '/api/capture/native',
     ]) {
       expect(runnerRouteAllowed(p), p).toBe(false)
     }

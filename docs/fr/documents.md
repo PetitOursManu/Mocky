@@ -1,7 +1,7 @@
 ---
 description: Flyers, rapports, CV et posts pour les réseaux — des pages fixes que l’on télécharge en PDF, en présentation ou en images.
 badge: Nouveau
-source_hash: 7c6b47a6b252
+source_hash: b26160697272
 ---
 
 # Documents et posts pour les réseaux sociaux
@@ -286,6 +286,22 @@ voyagent jamais : un export n’emporte que les images de Mocky ; ajoutez-les à
 bibliothèque et placez-les dans le document. Une image dans une forme qui n’a pas
 pu être relue est signalée aussi : elle reste dans l’image de la page, juste, mais
 pas en cadre à part.
+
+### Envoyer vers une application
+
+`Envoyer vers une application…` — dans cette fenêtre, dans le sous-menu Exporter d’un
+écran et dans le menu Exporter de la barre — remet le fichier à un autre outil au lieu
+de le télécharger. Une application se connecte une fois, dans cette fenêtre :
+
+| Application | Ce qui arrive | Ce qu’elle demande |
+|---|---|---|
+| **Calendy** | Une publication avec son titre, sa date et une image par page, comme **idée à valider**. Rien n’est publié. | L’adresse de votre Calendy et un jeton — le même lien que [le calendrier de campagne](campaign.md#calendrier-éditorial). |
+| **Dossier en ligne** (Nextcloud, ownCloud, kDrive, Synology…) | Le fichier choisi. Un fichier du même nom n’est jamais remplacé : le nouveau s’appelle `flyer (2).pdf`. | L’adresse WebDAV du dossier, un identifiant et un mot de passe d’application. |
+| **Automatisation** (n8n, Make, Zapier, tout webhook) | Le fichier, dans le champ `file`, avec `filename`, `type`, `title`, `project` et `sentAt`. | L’adresse du webhook, et un jeton s’il en veut un. |
+
+Les mots de passe et les jetons restent sur le serveur et ne sont plus jamais
+montrés. L’adresse doit être joignable sur Internet : Mocky n’envoie pas vers une
+adresse privée.
 
 ### Contrôler avant d’exporter
 

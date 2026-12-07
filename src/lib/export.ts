@@ -48,8 +48,8 @@ function triggerDownload(blob: Blob, filename: string): void {
 
 /** Download a single screen as `<Component>.tsx`. */
 export function downloadTsx(screen: Screen): void {
-  const blob = new Blob([tsxFor(screen)], { type: 'text/plain;charset=utf-8' })
-  triggerDownload(blob, `${fileBaseFor(screen)}.tsx`)
+  const { blob, filename } = tsxFile(screen)
+  triggerDownload(blob, filename)
 }
 
 /**
@@ -62,7 +62,18 @@ export async function downloadZip(
   opts: ExportOptions,
   zipName?: string,
 ): Promise<void> {
+  const { blob, filename } = await buildZip(screens, opts)
+  triggerDownload(blob, zipName ?? filename)
+}
+
+/** The same archive, as a file to do something else with than save it (SendDialog). */
+export async function buildZip(screens: Screen[], opts: ExportOptions): Promise<{ blob: Blob; filename: string }> {
   const files = await buildProjectFiles(screens, opts)
   const name = (opts.projectName || 'mocky-app').replace(/[^a-zA-Z0-9-_]+/g, '-').toLowerCase() || 'mocky-app'
-  triggerDownload(makeZip(files), zipName ?? `${name}.zip`)
+  return { blob: makeZip(files), filename: `${name}.zip` }
+}
+
+/** One screen's source, as a file. */
+export function tsxFile(screen: Screen): { blob: Blob; filename: string } {
+  return { blob: new Blob([tsxFor(screen)], { type: 'text/plain;charset=utf-8' }), filename: `${fileBaseFor(screen)}.tsx` }
 }

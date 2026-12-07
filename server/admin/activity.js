@@ -49,6 +49,10 @@ export const PURPOSES = new Set([
   'translate',
   'responsive',
   'publication-pack',
+  // Other diagrams for a visual, asked from its dialog (lib/visuals/ideas.ts).
+  'visual-ideas',
+  // Polish looking at the screen as it renders (src/lib/visualCheck.ts).
+  'visual-check',
 ])
 
 /** POST routes that are work, mapped to what they are. Everything else is not tracked. */
@@ -58,7 +62,9 @@ const POST_ROUTES = new Map([
   ['/api/muse/audit', ['muse', 'audit']],
   ['/api/muse/project-audit', ['muse', 'project-audit']],
   ['/api/muse/composer-auto', ['muse', 'composer-auto']],
+  ['/api/muse/visual-families', ['muse', 'visual-families']],
   ['/api/images/generate', ['image', 'generate']],
+  ['/api/images/cutout', ['image', 'cutout']],
   ['/api/images/stock/pick', ['stock', 'pick']],
   ['/api/images/stock/candidates', ['stock', 'candidates']],
   ['/api/images/stock/import', ['stock', 'import']],

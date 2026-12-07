@@ -25,7 +25,9 @@
  * scenarios before and after the move: identical.
  */
 import { projectRulesSection, rulesMuseLine } from '../rules'
+import { characterSection } from '../characters'
 import { CREATIVE_SECTION, CREATIVE_TEMPERATURE } from '../creative'
+import { LIBRE_CAP } from '../libre'
 import { askModel, creationsSection, inlineCreations, runCreationStage, type Creation } from '../creations/stage'
 import { listCreations, renderInSandbox, saveCreation } from '../creations/browser'
 import type { Settings } from '../settings'
@@ -69,6 +71,10 @@ import {
   buildMusePreamble,
   parseUrls,
   MUSE_LOOK_FAILED,
+  cleanRead,
+  siteName,
+  withRead,
+  type MuseRead,
   absoluteUrl,
   checkVision,
   filmToScrollSequence,
@@ -91,11 +97,9 @@ import {
 import { buildDesignPreamble, extractDesignColors } from '../design'
 import { imageUrl, listLibrary, pinInserts, pinInspires, type LibraryImage, type PinnedImage } from '../imageLibrary'
 import { importStock, stockVideoCandidates, videoBase, type PinnedVideo } from '../videoLibrary'
-import { awaitVideoJob, motionNotices, proposeVideoTimeline, startVideoRender, type MotionKindOffer } from '../video/client'
-import { toRenderInputFrom } from '../video/draft'
-import { themeFromDesign } from '../video/theme'
-import { readPage3D } from '../video/pageScenes'
-import { directionBriefFrom } from '../video/directionBrief'
+import type { MotionKindOffer } from '../video/client'
+import type { FreePicture } from '../video/free'
+import { makePageFilm } from '../video/cinema'
 import { withAnimations } from '../animations'
 import { readLinkedReferences } from '../linkedImage'
 import { lintSlop } from '../lint'
@@ -104,11 +108,35 @@ import { buildBriefMediaSection, extractBriefMedia } from '../briefMedia'
 import { currentUsageRun, setUsageRun } from '../proxy'
 import { briefFixInstruction, briefImageCount, interactUnused, missingBriefImages } from '../briefCheck'
 import type { TranslationKey } from '../../i18n'
-import { VISUAL_THEME, VISUALS_CAP, VISUAL_ASKED_SECTION, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals } from '../visuals/families'
-import { checkVisualFigures } from '../visuals/check'
-import { setVisualDirection } from '../visuals/read'
-import { readRadius } from '../designTokens'
+import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
+import { checkVisualDecor, checkVisualFigures, enforceChosenFamily } from '../visuals/check'
+import { chosenFamilySection } from '../visuals/choose'
+import { setVisualDirection, visualPaletteOf } from '../visuals/read'
+import { parseColors, readRadius } from '../designTokens'
 import { parseDesignSpec } from '../designSpec'
+
+/** One sentence on the inspiration sites of a run: which were read, and why the others were not. */
+export function museReadsNotice(reads: MuseRead[], t: NewScreenHooks['t']): string {
+  if (!reads.length) return ''
+  // Two pages of one gallery are one name, and a site one of whose pages was read was read.
+  const bySite = new Map<string, MuseRead>()
+  for (const r of reads) {
+    const seen = bySite.get(siteName(r.url))
+    if (!seen || seen.state === 'failed') bySite.set(siteName(r.url), r)
+  }
+  const ok = [...bySite.values()].filter((r) => r.state === 'read' || r.state === 'seen')
+  const failed = [...bySite.values()].filter((r) => r.state === 'failed')
+  return [
+    ok.length
+      ? t('project.museReadOk', { list: ok.map((r) => (r.state === 'seen' ? t('project.museReadSeen', { site: siteName(r.url) }) : siteName(r.url))).join(', ') })
+      : '',
+    failed.length
+      ? t('project.museReadFailed', { list: failed.map((r) => `${siteName(r.url)} (${t(`muse.readFailure.${r.reason ?? 'unreachable'}`)})`).join(', ') })
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
 
 /** What the run is busy with, for the composer's progress line. */
 export type NewScreenPhase = 'planning' | 'generating' | 'muse' | 'design' | 'ultra' | 'site' | 'sitePictures' | 'docPicture'
@@ -172,8 +200,11 @@ export interface NewScreenRequest {
   pinnedImages: PinnedImage[]
   pinnedVideo: PinnedVideo | null | undefined
   videoAvail: MuseVideoAvailability | null
-  /** `threeD`: this account may spend a 3D render (GET /api/video/status). */
-  motionAvail: { available: boolean; kinds: MotionKindOffer[]; threeD?: boolean } | null
+  /**
+   * `freeScene`: this account may have films of its pages made — the opening and
+   * the video background (`lib/video/cinema.ts`), which are free scenes.
+   */
+  motionAvail: { available: boolean; kinds: MotionKindOffer[]; threeD?: boolean; freeScene?: boolean } | null
   /** The project's Motion Ultra setting, unpaused and allowed for this account. */
   ultraActive: boolean
   ultraCount: number
@@ -220,6 +251,12 @@ export interface NewScreenRequest {
    * says "schéma" in so many words; absent, the words alone decide, as before.
    */
   diagrams?: boolean
+  /**
+   * The diagram family the PERSON chose before the run (G6, lib/visuals/choose.ts):
+   * the page's diagram is drawn with it, and `enforceChosenFamily` puts it back
+   * if the model wrote another. Absent, the model picks as before.
+   */
+  visualFamily?: VisualFamily
   /** A companion screen's place in the flow (`companionSection`), appended to the plan. */
   flowContext?: string
   /** The route this screen answers to, for a companion screen. */
@@ -262,8 +299,18 @@ export interface NewScreenRequest {
    * Absent — every project left on Normal — builds the request it always built.
    */
   creative?: boolean
-  /** The project may make what the kit lacks (`Project.creations`, lib/creations). */
+  /**
+   * Make what the kit lacks first (lib/creations). On by default — the user's
+   * decision of 2026-11-29 removed the switch; `false` is the one way out.
+   */
   creations?: boolean
+  /**
+   * Libre mode (lib/libre.ts, ADR 002): the model may write its own styles,
+   * keyframes, SVG and canvas. The caller decides it (`libreActive`: the
+   * account's access and the project's switch); absent — every account off the
+   * administrator's list — builds the request it always built (L1).
+   */
+  libre?: boolean
 }
 
 /** Everything `generateComponent` would have been given, for a writer that is not Mocky's model. */
@@ -297,8 +344,11 @@ export interface NewScreenHooks {
   /** A sentence added after what was already said. */
   notice(line: string): void
   setMuseResult(result: MuseResult | null): void
+  /** What becomes of each inspiration site, as it is read. Optional: only a caller with somewhere to draw it needs it. */
+  setMuseReads?(reads: MuseRead[]): void
   setMuseImages(update: ListUpdate<GeneratedSlotImage>): void
-  setMuseImageError(message: string | null): void
+  /** `stock`: no free photo suited — not a provider failure, so the panel says so. */
+  setMuseImageError(message: string | null, kind?: 'stock'): void
   setImageGenOk(ok: boolean): void
   /** Placed by the canvas, which is why it carries no position. */
   addScreen(screen: Omit<Screen, 'x' | 'y'>): void
@@ -582,6 +632,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     let museImageHash: string | undefined
     /** The scroll sequence, when one was asked for and produced. */
     let museVideo: GeneratedVideo | null = null
+    /** Muse's Vidéo · Motion was asked for: the film is made once the page's pictures are. */
+    let motionFilm = false
     // A clip pinned before the administrator closed video to this account
     // is not used: the pin lives in the browser, the permission on the
     // server, and the server's answer is the one that holds. Nor on a
@@ -641,6 +693,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     if (museConfig.enabled && museAvail !== false && !reproducing && !museBlind && museForVisual) {
       try {
         hooks.setMuseResult(null)
+        hooks.setMuseReads?.([])
         hooks.setMuseImages([])
         hooks.setMuseImageError(null)
         hooks.setPhase('muse')
@@ -696,6 +749,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           else museLinkRef = linked.picture.dataUrl
         }
 
+        let reads: MuseRead[] = []
         hooks.setMuseStage(t('project.museStageDossier'))
         const res = await runMuseDossier(museBrief, {
           language: siteLang,
@@ -709,9 +763,23 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           ...(creative ? { creative: true } : {}),
           // No question about films: none is made on its own any more (see
           // the note where the screen's 3D is read, after generation).
+          onEvent: (e) => {
+            if (e.type === 'read') {
+              reads = withRead(reads, e.read)
+              hooks.setMuseReads?.(reads)
+              if (e.read.state === 'reading') hooks.setMuseStage(t('project.museStageReading', { site: siteName(e.read.url) }))
+            } else if (e.stage === 'distilling') hooks.setMuseStage(t('project.museStageDistilling'))
+            else if (e.stage === 'dossier' || e.stage === 'refining') hooks.setMuseStage(t('project.museStageDossier'))
+          },
           signal: signal,
         })
         hooks.setMuseResult(res)
+        // Said where the run is followed, not only in Muse's panel: whether the
+        // sites were read is the first thing to know about a page "inspired" by them.
+        reads = (res.reads ?? reads).map(cleanRead).filter((r): r is MuseRead => !!r)
+        hooks.setMuseReads?.(reads)
+        const readLine = museReadsNotice(reads, t)
+        if (readLine) hooks.notice(readLine)
         museLinkUsed = !!linkReference
         // Only when the generation will see the picture: the sentences say it
         // follows the picture, and without vision `museLinkNoVision` already
@@ -820,7 +888,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
               max: count,
               signal: signal,
               onImage: (im) => hooks.setMuseImages((a) => [...a, im]),
-              onError: (msg) => hooks.setMuseImageError(msg),
+              onError: (msg) => hooks.setMuseImageError(msg, 'stock'),
             })
             // Shown to the model unless a reference already takes that place.
             if (!inspirePins.length && !museLinkRef && !plate) photoRefs = finder.chosen().slice(0, PHOTO_REFERENCES_MAX)
@@ -896,43 +964,12 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           }
         } else if (museConfig.videoMotion && pipe.scrollVideo && motionAvail?.available) {
           /*
-           * Vidéo · Motion: a film made by Mocky's own engine on the local
-           * worker — no clip is billed — then cut for the scroll like any clip.
-           *
-           * Composed from the WHOLE catalogue, not the `background` kind: that
-           * kind is one scene of surfaces and no words, made to sit under a
-           * section's own text, and as the opening of a page it came back as a
-           * near-blank pale field. The opening of a page is a showpiece —
-           * several scenes, depth, the page's pictures, 3D where this account
-           * may have it. Same failure rule as a generated clip: the screen is
-           * built without the sequence, and the reason is said.
+           * Vidéo · Motion: a film of the page's own pictures, so it is made once
+           * they exist — after Motion Ultra's series, below. Made here it had
+           * none: Ultra runs on every new screen and makes the pictures, and the
+           * film of a photographic page came back as a chart and a cube.
            */
-          hooks.setMuseStage(t('project.museStageMotion'))
-          try {
-            const theme = themeFromDesign(res.markdown)
-            const proposal = await proposeVideoTimeline(text, imgs.map((i) => i.id), {
-              settings,
-              theme,
-              // A kind of its own (server/video/kinds.js): rich, and WORDLESS — a
-              // free composition burnt a giant title behind the page's headline.
-              motionKind: 'opening',
-              placement: {
-                section: 'hero',
-                why: 'The opening of the page, scrubbed by the visitor\'s scroll: a cinematic film of several scenes with depth and real camera movement, built from the page\'s pictures, with a set piece and varied transitions — the most striking film this subject allows. Not one word in it: the page sets its own headline over it.',
-              },
-              ...(motionAvail.threeD ? { forceThreeD: true } : {}),
-              signal,
-            })
-            if (!proposal.timeline) throw new Error(motionNotices(proposal.notices) || '—')
-            const renderable = toRenderInputFrom(proposal.timeline, proposal.timeline.outputFormat, proposal.timeline.aspectRatio)
-            const job = await startVideoRender(renderable, { project: project.id, theme, brief: text, signal })
-            const finished = await awaitVideoJob(job.id, signal)
-            if (finished.status !== 'done' || !finished.videoHash) throw new Error(finished.error || '—')
-            museVideo = await filmToScrollSequence(finished.videoHash, project.id, signal)
-          } catch (err) {
-            if (err instanceof Error && err.name === 'AbortError') throw err
-            hooks.setMuseImageError(t('project.museMotionFailed', { detail: err instanceof Error ? err.message : String(err) }))
-          }
+          motionFilm = true
         } else if (museConfig.videoFind && pipe.scrollVideo) {
           /*
            * Auto chose a FREE clip: found here rather than in Media. Searched
@@ -1062,7 +1099,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      * Radius is dropped along with them. It is still stated inside the
      * document itself; only the emphatic repetition goes.
      */
-    if (museRan && dir.markdown) {
+    const writeMusePreamble = () => {
+      if (!museRan || !dir.markdown) return
       const tokens = dir.establish
         ? museDossier?.tokens
         : { colors: extractDesignColors(dir.markdown).slice(0, 12) }
@@ -1077,6 +1115,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         { userReference: museRefIsLink && !!museVisionRef },
       )
     }
+    writeMusePreamble()
 
     // Muse's preamble supersedes DESIGN.md's when present; otherwise the
     // exact pre-Muse composition (M1). Both now carry the same direction.
@@ -1087,9 +1126,10 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // Créatif's section goes LAST: it asks for bolder layout inside the
     // direction above it, never for another direction (lib/creative.ts).
     const creativePreamble = creative ? CREATIVE_SECTION : undefined
-    const extraSystem = musePreamble
+    const systemNow = () => musePreamble
       ? joinSystem([musePreamble, brandPreamble, rulesPreamble, referencePreamble, formHint, creativePreamble])
       : joinSystem([dirPreamble, brandPreamble, rulesPreamble, referencePreamble, formHint, creativePreamble])
+    let extraSystem = systemNow()
 
     // Deterministic shortlist first — this is the guaranteed fallback.
     const shortlist = selectCapabilities(text, dir.markdown)
@@ -1116,6 +1156,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      * short of a cancel leaves an ordinary generation.
      */
     let ultraRecord: ScreenUltra | undefined
+    /** The series with what each picture shows — what a free film is told about them. */
+    let ultraPictures: FreePicture[] = []
     let ultraImageHash: string | undefined
     /** The one section whose background becomes a rendered film (v2), if any. */
     let ultraFilmSection: string | null = null
@@ -1157,10 +1199,12 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         if (finder) photoRefs = finder.chosen().slice(0, PHOTO_REFERENCES_MAX)
         if (!briefImposesPictures && made.length < total) {
           hooks.setMuseImageError(
-            t('project.ultraImagesMissing', { made: made.length, total, reason: failures[0] || '—' }),
+            t(finder ? 'project.ultraPhotosMissing' : 'project.ultraImagesMissing', { made: made.length, total, reason: failures[0] || '—' }),
+            finder ? 'stock' : undefined,
           )
         }
         ultraFilmSection = ultraVideo ? filmSectionOf(board.sections, board.mode) : null
+        ultraPictures = made.map((im) => ({ id: im.hash, label: im.subject }))
         planSection = [
           buildUltraPreamble(briefImposesPictures ? { ...board, images: [] } : board, made, { filmSection: ultraFilmSection }),
           modeToPromptSection(mode),
@@ -1176,6 +1220,44 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         if (signal.aborted) throw err
       } finally {
         hooks.setUltraStage(null)
+      }
+    }
+
+    /*
+     * The opening film (Muse's Vidéo · Motion): the page's pictures, its colours,
+     * a real camera (lib/video/cinema.ts), cut for the scroll like any clip. A
+     * failure leaves the hero its picture, and is said — it took minutes.
+     */
+    if (motionFilm && museRan && pipe.scrollVideo) {
+      hooks.setPhase('muse')
+      hooks.setMuseStage(t('project.museStageMotion'))
+      try {
+        const slots = museDossier?.imageryPlan || []
+        const ofMuse: FreePicture[] =
+          museImageUse === 'inspiration'
+            ? []
+            : museImgs.map((im) => ({
+                id: im.url.split('/').pop() || '',
+                label: slots.find((p) => (p.slot || p.id) === im.slot)?.subject || im.slot,
+              }))
+        const film = await makePageFilm('opening', {
+          brief: text,
+          direction: dir.markdown,
+          pictures: [...ofMuse, ...ultraPictures],
+          project: project.id,
+          signal,
+        })
+        museVideo = await filmToScrollSequence(film.hash, project.id, signal)
+        museVideo.opensOn = film.opensOn
+        museVideo.endsOn = film.endsOn
+        // The page is told about the film it has: the preamble was written without it.
+        writeMusePreamble()
+        extraSystem = systemNow()
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') throw err
+        hooks.setMuseImageError(t('project.museMotionFailed', { detail: err instanceof Error ? err.message : String(err) }))
+      } finally {
+        hooks.setMuseStage(null)
       }
     }
 
@@ -1343,18 +1425,25 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     capIds = pipe.caps(capIds)
     // A visual: the component that draws it, whatever the shortlist said (the
     // pack is never a guess — `forcedOnly`, see the registry).
-    const diagramsAsked = req.diagrams === true || requestAsksForVisual(text)
-    if (screenDrawsVisuals(runTheme, pipe.document, text, diagramsAsked) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+    const diagramsAsked = req.diagrams === true || !!req.visualFamily || requestAsksForVisual(text)
+    if ((screenDrawsVisuals(runTheme, pipe.document, text, diagramsAsked) || req.visualFamily) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
     // A flyer, a poster, a post… asked for a diagram: its brief does not say
     // when to use the kit, so the request's own wish is said here.
     if (!themeDrawsVisuals(runTheme) && pipe.document && diagramsAsked) {
-      planSection = [planSection, VISUAL_ASKED_SECTION].filter(Boolean).join('\n\n')
+      planSection = [planSection, visualAskedSection(runPage)].filter(Boolean).join('\n\n')
     }
     // Créatif and a diagram to draw: an expressive family, a look that is not
     // flat (lib/visuals/families.ts). Normal mode's request is unchanged.
     if (creative && capIds.includes(VISUALS_CAP)) {
       planSection = [planSection, VISUAL_CREATIVE_SECTION].filter(Boolean).join('\n\n')
     }
+    // A character to draw: how to (lib/characters.ts). Not on a reproduction,
+    // where the figure is in the screenshot and is copied, not invented.
+    const characters = reproducing ? '' : characterSection(text)
+    if (characters) planSection = [planSection, characters].filter(Boolean).join('\n\n')
+    // The person chose the diagram (G6): said last, so it outranks every
+    // sentence above that would have let the model pick one.
+    if (req.visualFamily) planSection = [planSection, chosenFamilySection(req.visualFamily)].filter(Boolean).join('\n\n')
     // A working prototype: the kit and its rules, on a screen (never a page of
     // a document — paper has no next page to open).
     if (req.flows && !pipe.document && !capIds.includes('flow')) capIds = [...capIds, 'flow']
@@ -1362,6 +1451,10 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // and the closed catalogue is the only pen that can redraw them: offered
     // as it is to every document, and named by the reference's own sentence.
     if (museLinkUsed && !capIds.includes(ORNAMENTS_CAP)) capIds = [...capIds, ORNAMENTS_CAP]
+    // Libre: a permission carried as a capability, so `Screen.caps` takes it
+    // to every later pass and the frame knows it owes the still contract
+    // (lib/libre.ts). Last, after every filter — a document may be Libre too.
+    if (req.libre && !capIds.includes(LIBRE_CAP)) capIds = [...capIds, LIBRE_CAP]
 
     hooks.setPhase('generating')
     const caps = resolveCapabilities(capIds)
@@ -1371,7 +1464,9 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // screenshot is the brief), a document (paper holds no motion) or an
     // assistant's own writer, whose model is not ours to ask.
     let creations: Creation[] = []
-    if (req.creations && !reproducing && !pipe.document && !req.writer) {
+    // ALWAYS on since 2026-11-29, at the user's request (no switch any more):
+    // only a request that sets `creations: false` skips it.
+    if (req.creations !== false && !reproducing && !pipe.document && !req.writer) {
       hooks.setMuseStage(t('library.creations.stage'))
       try {
         const stage = await runCreationStage(text, {
@@ -1379,9 +1474,12 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           save: saveCreation,
           render: renderInSandbox,
           ask: askModel(settings, signal),
-        })
+        // A Libre screen may keep, for itself alone, a creation the review did
+        // not approve for the library (lib/creations/stage.ts, ADR 002 phase 5).
+        }, { libre: !!req.libre })
         creations = stage.offered
         if (stage.made.length) hooks.notice(t('library.creations.made', { names: stage.made.join(', ') }))
+        if (stage.screenOnly?.length) hooks.notice(t('library.creations.screenOnly', { names: stage.screenOnly.join(', ') }))
         if (stage.refused.length) hooks.notice(t('library.creations.refused', { names: stage.refused.map((r) => r.name).join(', ') }))
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') throw err
@@ -1476,6 +1574,20 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
       ...(pipe.document ? { caps: capabilitiesFor(capIds, result.code) } : {}),
     })
     hooks.screenWritten(screenId)
+    // The family the person chose is the one drawn (G6), whatever the model
+    // wrote — the assistant's own code included. Before the figures check, so
+    // that check reads the family the page really has.
+    if (req.visualFamily && !result.truncated) {
+      try {
+        const held = await enforceChosenFamily(result.code, req.visualFamily)
+        if (held.changed) {
+          result.code = held.code
+          hooks.updateScreen(screenId, { code: result.code })
+        }
+      } catch {
+        // Q1: the page keeps what the model wrote; the Visual dialog can switch it.
+      }
+    }
     // A visual shows only the figures the request gave (lib/visuals/check.ts):
     // one it made up is taken out before anybody reads it as a fact — the
     // assistant's own code included, no model call. Only on a VISUAL screen,
@@ -1496,16 +1608,26 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         // Q1: a check that cannot run is not a finding.
       }
     }
-    // A diagram follows the direction's corners and display face, written on
-    // the element by Mocky rather than asked of the model (lib/visuals/read.ts):
-    // on any screen that drew one, the assistant's code included.
-    if ((dir.markdown || creative) && result.code.includes('<Visual') && !result.truncated) {
+    // A diagram follows the direction's corners, display face, icon style and colours,
+    // written on the element by Mocky rather than asked of the model
+    // (lib/visuals/read.ts): on any screen that drew one, the assistant's code
+    // included. The icon style is written with or without a direction — a new
+    // visual draws Phosphor's icons (lib/visuals/icons.ts).
+    // "Schémas" ticked and no <Visual> in the page: said, never hidden. A flyer
+    // came back with numbered steps and a line drawn between them by hand, and
+    // nothing told the person their box had not been honoured.
+    if ((req.diagrams === true || req.visualFamily) && pipe.document && !result.truncated && !/<Visual[\s>]/.test(result.code)) {
+      hooks.notice(t('visuals.diagramsMissing'))
+    }
+    if (result.code.includes('<Visual') && !result.truncated) {
       try {
         const next = await setVisualDirection(result.code, {
           radius: dir.markdown ? readRadius(dir.markdown) : null,
           headingFont: dir.markdown ? parseDesignSpec(dir.markdown).typography.display : null,
-          // Créatif: a diagram left flat is given a bolder look.
-          creative,
+          icons: true,
+          // Its colours too, when the model's are all too pale to be seen —
+          // a poster's diagram came back grey, drawn in the page's ivory and sand.
+          palette: dir.markdown ? visualPaletteOf(parseColors(dir.markdown)) : null,
         })
         if (next) {
           result.code = next
@@ -1513,6 +1635,19 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         }
       } catch {
         // Q1: the visual keeps its own look.
+      }
+      // The decor the model drew (G5): one that carries anything the allow-list
+      // refuses is taken off whole, and the notice says so. On every screen
+      // that drew a visual, the assistant's code included.
+      try {
+        const decor = await checkVisualDecor(result.code)
+        if (decor.removed) {
+          result.code = decor.code
+          hooks.updateScreen(screenId, { code: result.code })
+          hooks.notice(t('visuals.decorDropped', { count: decor.removed }))
+        }
+      } catch {
+        // Q1: the frame cleans the decor again when it draws it.
       }
     }
     // Every picture of the series was paid for; one the page left out is
@@ -1607,11 +1742,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      * text call and minutes of the worker each time — and it is gone: page
      * animations are always on and free, and a film is made only when asked
      * for, by Motion Ultra's video background below or the Motion panel.
-     *
-     * What the page drew in 3D is still read: the video background is told
-     * about it, so it does not draw a second world on the same screen.
      */
-    const page3d = await readPage3D(result.code)
 
 
     /*
@@ -1619,8 +1750,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      *
      * The page already has the place for it — `<Backdrop slot="film">` in
      * the section the storyboard pass chose — and is already alive there in
-     * CSS. What runs here is the film: composed from the series' pictures
-     * as a `background` kind, rendered by the LOCAL worker (no video is
+     * CSS. What runs here is the film: made of the series' pictures
+     * (lib/video/cinema.ts), rendered by the LOCAL worker (no video is
      * billed), then plugged into that slot by one attribute at a parsed
      * offset, with no call and no rewrite. Every failure leaves the section
      * exactly as designed and says so (U4).
@@ -1637,43 +1768,25 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
       const filmTask = async (signal: AbortSignal) => {
       try {
         stage(t('project.ultraFilmStage', { step: t('project.ultraFilmCompose') }))
-        const theme = themeFromDesign(dir.markdown)
-        const proposal = await proposeVideoTimeline(text, ultraRecord.images, {
-          settings,
-          theme,
-          motionKind: 'background',
-          placement: {
-            section: ultraFilmSection,
-            why: 'The moving ground of this section, behind its own copy: it carries no words of its own.',
-          },
-          scenery: page3d.scenes,
-          direction: directionBriefFrom(dir.markdown),
-          signal: signal,
+        const film = await makePageFilm('background', {
+          brief: `The section: ${ultraFilmSection}.\n\n${text}`,
+          direction: dir.markdown,
+          pictures: ultraPictures,
+          project: project.id,
+          signal,
         })
-        if (!proposal.timeline) {
-          hooks.notice(t('project.ultraFilmFailed', { detail: motionNotices(proposal.notices) }))
+        const now = hooks.currentScreens().find((s) => s.id === screenId)
+        const plugged = now ? await plugFilmIntoSlot(now.code, absoluteUrl(`/api/video/${film.hash}`)) : null
+        if (now && plugged) {
+          hooks.updateScreen(screenId, {
+            code: plugged,
+            componentName: detectComponentName(plugged),
+            previousCode: now.code,
+            attachedMedia: filmMedia(film.hash),
+          })
         } else {
-          stage(t('project.ultraFilmStage', { step: t('project.ultraFilmRender') }))
-          const renderable = toRenderInputFrom(proposal.timeline, proposal.timeline.outputFormat, proposal.timeline.aspectRatio)
-          const job = await startVideoRender(renderable, { project: project.id, theme, brief: text, signal: signal })
-          const finished = await awaitVideoJob(job.id, signal)
-          if (finished.status === 'done' && finished.videoHash) {
-            const now = hooks.currentScreens().find((s) => s.id === screenId)
-            const plugged = now ? await plugFilmIntoSlot(now.code, absoluteUrl(`/api/video/${finished.videoHash}`)) : null
-            if (now && plugged) {
-              hooks.updateScreen(screenId, {
-                code: plugged,
-                componentName: detectComponentName(plugged),
-                previousCode: now.code,
-                attachedMedia: filmMedia(finished.videoHash),
-              })
-            } else {
-              hooks.updateScreen(screenId, { attachedMedia: filmMedia(finished.videoHash) })
-              hooks.notice(t('project.ultraFilmNoSlot'))
-            }
-          } else {
-            hooks.notice(t('project.ultraFilmFailed', { detail: finished.error || '—' }))
-          }
+          hooks.updateScreen(screenId, { attachedMedia: filmMedia(film.hash) })
+          hooks.notice(t('project.ultraFilmNoSlot'))
         }
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') {

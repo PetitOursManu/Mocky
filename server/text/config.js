@@ -10,6 +10,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { scopeAllows } from '../access.js'
 import { KIND_OLLAMA, KIND_OPENAI, REASONING_LEVELS, readReasoning } from './dialect.js'
 
 /**
@@ -200,7 +201,106 @@ function emptyProfile(name = 'generation') {
 }
 
 export function defaultTextConfig() {
-  return { generation: emptyProfile('generation'), inspiration: emptyProfile('inspiration'), free: emptyProfile('free') }
+  return { generation: emptyProfile('generation'), inspiration: emptyProfile('inspiration'), free: emptyProfile('free'), choices: [] }
+}
+
+/**
+ * ── Models to CHOOSE from ───────────────────────────────────────────────────
+ *
+ * Up to four more models an administrator puts on offer, each with the list of
+ * accounts it is offered to. An account picks one (`user.textModel`, see
+ * `textTargetFor` in server/index.js) and that model writes its screens instead
+ * of the generation profile's.
+ *
+ * Not more profiles. A profile is a JOB (write screens, read inspiration, serve
+ * the free plan) and has one model; a choice is a model for the same job, and
+ * whose it is. It is why the access scope is on each entry, and why it fails
+ * CLOSED (`scopeAllows`): a model added and not yet opened to anybody is a model
+ * nobody is billed for.
+ */
+export const MAX_TEXT_CHOICES = 4
+const CHOICE_ID_RE = /^[a-z0-9]{6,24}$/
+
+/** One entry, from what is stored and what the panel sent. Null when it names no provider Mocky knows. */
+function mergeChoice(prev, next) {
+  const p = next && typeof next === 'object' ? next : {}
+  const def = byId(p.provider)
+  if (!def) return null
+  const same = prev?.provider === def.id
+  const scope = p.access && typeof p.access === 'object' ? p.access : prev?.access || {}
+  return {
+    id: prev?.id || (CHOICE_ID_RE.test(p.id) ? p.id : crypto.randomBytes(6).toString('hex')),
+    label: str(p.label).slice(0, 40),
+    provider: def.id,
+    baseUrl: str(p.baseUrl) || def.baseUrl,
+    model: str(p.model) || def.model,
+    // A key belongs to a provider: changing the provider never carries it over.
+    apiKey: secret(p.apiKey, same ? prev.apiKey || '' : ''),
+    reasoning: readReasoning(p.reasoning ?? prev?.reasoning),
+    access: {
+      mode: scope.mode === 'all' ? 'all' : 'allowlist',
+      userIds: [...new Set((Array.isArray(scope.userIds) ? scope.userIds : []).map((v) => String(v || '').trim()).filter(Boolean))].slice(0, 1000),
+    },
+  }
+}
+
+/**
+ * The list, REPLACED by a patch that carries one — the panel edits a list, and
+ * a merge would make removing a model impossible — with each kept entry's key
+ * found again by its id.
+ */
+function mergeChoices(current, patch) {
+  const base = Array.isArray(current) ? current : []
+  const list = Array.isArray(patch) ? patch : base
+  const known = new Map(base.map((c) => [c?.id, c]))
+  const seen = new Set()
+  const out = []
+  for (const raw of list) {
+    const c = mergeChoice(known.get(raw?.id), raw)
+    if (!c || seen.has(c.id)) continue
+    seen.add(c.id)
+    out.push(c)
+    if (out.length >= MAX_TEXT_CHOICES) break
+  }
+  return out
+}
+
+const choicesOf = (cfg) => (Array.isArray(cfg?.choices) ? cfg.choices : [])
+
+/**
+ * The key a choice calls with: its own, or — for a second model of a provider
+ * the generation profile already uses — that profile's, so it is not pasted
+ * twice. Only at the SAME address: a key is never sent to a host it was not
+ * typed for.
+ */
+function choiceKey(cfg, c) {
+  if (c.apiKey) return c.apiKey
+  const g = (liftLegacy(cfg) || cfg)?.generation?.[c.provider]
+  return g?.apiKey && (g.baseUrl || byId(c.provider)?.baseUrl) === c.baseUrl ? g.apiKey : ''
+}
+
+/** A choice as a target, whoever asks — the administrator's own test. Null for an unknown id. */
+export function resolveTextChoice(cfg, id) {
+  const c = choicesOf(cfg).find((x) => x.id === id)
+  const def = c && byId(c.provider)
+  if (!def || !c.baseUrl || !c.model) return null
+  return {
+    id: def.id,
+    kind: def.kind,
+    auth: def.auth || 'bearer',
+    baseUrl: c.baseUrl,
+    apiKey: choiceKey(cfg, c),
+    model: c.model,
+    ...(c.reasoning !== 'auto' ? { reasoning: c.reasoning } : {}),
+  }
+}
+
+/** The models on offer to `user`: a name and a model, never an address or a key. */
+export function textChoicesFor(cfg, user) {
+  if (!user) return []
+  return choicesOf(cfg)
+    .filter((c) => scopeAllows(c.access, user) && resolveTextChoice(cfg, c.id))
+    .map((c) => ({ id: c.id, label: c.label || c.model, model: c.model, provider: c.provider }))
 }
 
 /**
@@ -252,6 +352,7 @@ export function mergeTextConfig(current, patch) {
     generation: mergeProfile(base.generation, p.generation, 'generation'),
     inspiration: mergeProfile(base.inspiration, p.inspiration, 'inspiration'),
     free: mergeProfile(base.free, p.free, 'free'),
+    choices: mergeChoices(base.choices, p.choices),
   }
 }
 
@@ -276,6 +377,8 @@ export function publicTextConfig(cfg) {
     generation: publicProfile(c.generation, 'generation'),
     inspiration: publicProfile(c.inspiration, 'inspiration'),
     free: publicProfile(c.free, 'free'),
+    maxChoices: MAX_TEXT_CHOICES,
+    choices: choicesOf(c).map(({ apiKey, ...x }) => ({ ...x, hasApiKey: Boolean(apiKey), borrowsKey: !apiKey && Boolean(choiceKey(c, { ...x, apiKey: '' })) })),
   }
 }
 
@@ -348,6 +451,12 @@ export function configuredProviders(cfg) {
     const active = resolveProfile(prof, profile)
     if (active) models.push({ provider: active.id, model: active.model })
   }
+  for (const ch of choicesOf(c)) {
+    const active = resolveTextChoice(c, ch.id)
+    if (!active) continue
+    if (!credentials.get(active.id)?.apiKey) credentials.set(active.id, { baseUrl: active.baseUrl, apiKey: active.apiKey })
+    if (!models.some((m) => m.provider === active.id && m.model === active.model)) models.push({ provider: active.id, model: active.model })
+  }
   return { credentials, models }
 }
 
@@ -382,6 +491,26 @@ export class TextConfigStore {
   /** The active target for a profile, or null to fall back to the browser's own credentials. */
   target(profile = 'generation') {
     return resolveTextTarget(this.config, profile)
+  }
+
+  /** The models this account may pick between. */
+  choicesFor(user) {
+    return textChoicesFor(this.config, user)
+  }
+
+  /** The choice `id` as a target, or null when `user` may not use it — or no longer may. */
+  choiceFor(user, id) {
+    return id && this.choicesFor(user).some((c) => c.id === id) ? resolveTextChoice(this.config, id) : null
+  }
+
+  /** The choice `id` as a target, for the administrator's test. */
+  choice(id) {
+    return resolveTextChoice(this.config, id)
+  }
+
+  /** Whether the inspiration profile has a model of its own, rather than borrowing generation's. */
+  hasOwnInspiration() {
+    return Boolean(resolveProfile(this.config?.inspiration, 'inspiration'))
   }
 
   update(patch) {

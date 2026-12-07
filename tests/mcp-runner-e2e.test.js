@@ -185,6 +185,24 @@ describe.skipIf(!can)('the headless runner', () => {
     expect(shot.headers.get('content-type')).toBe('image/png')
   }, 120_000)
 
+  it('visits a screen from top to bottom, with no model', async () => {
+    const before = calls.length
+    const page = `export default function App() { return <main>
+      <section className="h-[900px] bg-emerald-700"><h1>Haut</h1><img src="http://127.0.0.1:${canaryPort}/ping" alt="" /></section>
+      <section className="h-[3000px]"><div className="sticky top-0 h-screen w-full bg-amber-400">Tenu</div></section>
+      <footer className="h-[400px] bg-sky-800">Bas</footer></main> }`
+    const res = await call('POST', '/api/capture/visit', { code: page, caps: [], w: 1280, h: 900 })
+    const body = await res.json()
+    expect(res.status, JSON.stringify(body).slice(0, 300)).toBe(200)
+    expect(body.height).toBe(4300)
+    expect(body.shots[0].y).toBe(0)
+    expect(body.shots.at(-1).y).toBe(3400)
+    expect(Buffer.from(body.shots[0].jpeg, 'base64').subarray(0, 2).toString('hex')).toBe('ffd8')
+    expect(calls.length).toBe(before)
+    // Nobody signed in: nobody's browser.
+    expect((await fetch(`${base}/api/capture/visit`, { method: 'POST' })).status).toBe(401)
+  }, 90_000)
+
   it('never let the generated page reach an internal address', () => {
     // The screen above was rendered and photographed with an <img> pointing at
     // a loopback server. The SSRF rule in the runner's browser refused it.

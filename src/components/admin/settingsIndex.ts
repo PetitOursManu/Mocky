@@ -42,6 +42,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
   { id: 'user-list', section: 'users', label: 'admin.users', keywords: 'comptes accounts utilisateurs users rôle role supprimer delete réinitialiser reset mot de passe password plan admin' },
   { id: 'free-plan', section: 'users', label: 'plan.adminHeading', keywords: 'plan gratuit free plan quota limite quotidienne daily limit nouveaux comptes new accounts' },
   { id: 'test-plan', section: 'users', label: 'plan.testHeading', keywords: 'tester test plan gratuit free essayer try' },
+  { id: 'account-storage', section: 'users', label: 'admin.storageHeading', detail: 'admin.storageBlurb', keywords: 'espace stockage storage quota projets projects compte account mo mb limite limit allouer allocate serveur server' },
   // Sessions
   { id: 'sessions', section: 'sessions', label: 'dashboard.nav.sessions', keywords: 'session sessions révoquer revoke déconnecter sign out appareil device navigateur browser' },
   // System
@@ -50,7 +51,9 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
   { id: 'system-worker', section: 'system', label: 'dashboard.system.worker', keywords: 'gpu vram carte graphique nvidia worker rendu render' },
   // Providers
   { id: 'text-models', section: 'providers', label: 'settings.textModelsTitle', detail: 'settings.textProfileGeneration', keywords: 'llm modèle texte text model génération generation inspiration muse openai anthropic claude ollama openrouter groq mistral gemini deepseek clé api key raisonnement reasoning fournisseur provider gratuit free' },
+  { id: 'text-choices', section: 'providers', label: 'settings.choices.title', keywords: 'llm modèles models choix choice choisir pick utilisateurs users accès access plusieurs several claude gpt gemini mistral' },
   { id: 'images', section: 'providers', label: 'settings.imagesSectionTitle', keywords: 'image images génération generation fal replicate cloudflare stable diffusion flux modèle model clé api key' },
+  { id: 'cutout', section: 'providers', label: 'settings.cutoutTitle', keywords: 'détourage détourer cutout fond background remove supprimer transparent png rembg birefnet rmbg bria' },
   { id: 'stock-photos', section: 'providers', label: 'settings.stockTitle', keywords: 'pexels pixabay photos libres free stock clé api key' },
   { id: 'generated-images', section: 'providers', label: 'settings.generatedImagesTitle', keywords: 'images ia ai générées generated génération accès access comptes accounts' },
   { id: 'stock-images', section: 'providers', label: 'settings.stockImagesTitle', keywords: 'images gratuites free photos accès access composer' },

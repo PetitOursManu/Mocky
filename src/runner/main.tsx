@@ -23,6 +23,7 @@
  *               own functions (lib/docExport), never a second exporter.
  */
 import { createRoot } from 'react-dom/client'
+import { describeLibreLoss } from '../lib/libre'
 import { interactLossNotice } from '../lib/briefCheck'
 // The app's own stylesheet: Preview sizes its frame with the app's classes, and
 // without them the iframe fell back to a browser's 300×150 default — the first
@@ -64,6 +65,7 @@ import { editScreen, fixScreenAudit, polishScreenCode, resolveEditDirection } fr
 import { auditScreen, type AuditReport } from '../lib/audit'
 import { isScreenThemeId } from '../lib/screenThemes'
 import { canvasScale, isPageFormat } from '../lib/pageFormats'
+import { isOfferedFamily } from '../lib/visuals/families'
 import { translate, type TranslationKey } from '../i18n'
 import Preview, { previewDocument } from '../components/Preview'
 
@@ -119,6 +121,8 @@ export interface RunnerJob {
   pictureSubject?: string
   /** The screen's name on the canvas, when the assistant gave one. */
   screenName?: string
+  /** The diagram family the person chose (suggest_visual_families, G6). */
+  visualFamily?: string
   muse?: boolean
   lang?: 'fr' | 'en'
   /**
@@ -168,7 +172,7 @@ export interface RunnerResult {
   kind?: RunnerKind
   /** Whether the pass rewrote the screen — a polish that found nothing does not. */
   changed?: boolean
-  polish?: { score: number | null; stopped: string; fixed: string[]; residual: string[]; iterations: number }
+  polish?: { score: number | null; stopped: string; fixed: string[]; residual: string[]; iterations: number; seen?: string }
   audit?: RunnerAudit
   /** What the accessibility correction resolved and left. */
   auditFix?: { fixed: string[]; residual: string[]; stopped: string }
@@ -205,6 +209,8 @@ declare global {
       show: (spec: { code: string; w: number; h: number; caps: string[] }) => Promise<{ height: number }>
       /** The same screen as a live document, animations on, for the MCP live view (server/mcp/view.js). */
       document: (spec: { code: string; caps: string[] }) => string
+      /** The same document filling the window, alive, for a visit to scroll (server/mcp/visit.js). */
+      visit: (spec: { code: string; caps: string[]; animations: boolean }) => Promise<void>
       /** One downloadable file of a screen (PNG, .pptx, PDF), as base64. */
       exportScreen: (spec: { screen: Partial<Screen>; kind: string; lang?: string }) => Promise<{
         base64: string
@@ -390,6 +396,7 @@ async function run(job: RunnerJob): Promise<RunnerResult> {
     presetId,
     themeId: isScreenThemeId(job.screenType) ? job.screenType : null,
     pageFormatId: isPageFormat(job.pageFormat) ? job.pageFormat : null,
+    ...(isOfferedFamily(job.visualFamily) ? { visualFamily: job.visualFamily } : {}),
     redesign: false,
     museConfig,
     museAvail: job.muse ? await museAvailable().catch(() => false) : false,
@@ -893,9 +900,10 @@ async function runOnScreen(job: RunnerJob): Promise<RunnerResult> {
       notices.push(t('project.ultraEditLoss', { what, name: screen.name }))
     }
     if (res.interactLost) notices.push(interactLossNotice(t, screen.name, res.interactLost))
+    if (res.libreLost) notices.push(t('libre.editLoss', { what: describeLibreLoss(res.libreLost), name: screen.name }))
   } else if (kind === 'polish') {
     progress('polishing')
-    const { outcome, record, caps } = await polishScreenCode({
+    const { outcome, record, caps, seen } = await polishScreenCode({
       settings,
       screen,
       designMd,
@@ -916,9 +924,12 @@ async function runOnScreen(job: RunnerJob): Promise<RunnerResult> {
     result.polish = {
       score: record ? record.score : null,
       stopped: outcome.stopped,
-      fixed: outcome.fixed.map((f) => f.name),
-      residual: outcome.residual.map((f) => f.name),
+      fixed: outcome.fixed.map((f) => t(f.name as TranslationKey)),
+      residual: outcome.residual.map((f) => t(f.name as TranslationKey)),
       iterations: outcome.iterations,
+      seen: seen.notSeen
+        ? t(`project.polishNotSeen.${seen.notSeen}`)
+        : t(seen.mode === 'still' ? 'project.polishSeenStill' : 'project.polishSeen', { n: seen.captures }),
     }
   } else {
     progress('auditing')
@@ -1186,6 +1197,37 @@ function show(spec: { code: string; w: number; h: number; caps: string[] }): Pro
   })
 }
 
+/**
+ * A screen as its visitor gets it: the preview's own document, animations
+ * included, in a sandboxed frame the size of the window, which the server then
+ * scrolls. Resolves once the screen is mounted — or after a while whatever it
+ * says, since a page that is slow is still worth looking at. A screen that
+ * cannot be rendered rejects: Mocky's own repair deals with that one.
+ */
+function visit(spec: { code: string; caps: string[]; animations: boolean }): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const frame = document.createElement('iframe')
+    frame.id = 'visit'
+    // Exactly what a preview gets (I2).
+    frame.setAttribute('sandbox', 'allow-scripts')
+    frame.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#fff'
+    const timer = window.setTimeout(() => done(resolve), SHOW_TIMEOUT_MS)
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.contentWindow || !e.data?.__mocky) return
+      if (e.data.type === 'ok') done(resolve)
+      else if (e.data.type === 'error') done(() => reject(new Error(String(e.data.message || 'render error').slice(0, 300))))
+    }
+    function done(fn: () => void) {
+      window.clearTimeout(timer)
+      window.removeEventListener('message', onMessage)
+      fn()
+    }
+    window.addEventListener('message', onMessage)
+    frame.srcdoc = previewDocument(spec.code, spec.caps, { frameId: 'visit', animations: spec.animations })
+    document.body.appendChild(frame)
+  })
+}
+
 /** The formats an assistant may ask for. A web screen (no page) has only the first two. */
 const EXPORT_KINDS: readonly ExportKind[] = ['png', 'pptx', 'pptx-edit', 'pdf']
 
@@ -1225,6 +1267,7 @@ async function exportScreen(spec: { screen: Partial<Screen>; kind: string; lang?
 window.__mockyRunner = {
   run,
   show,
+  visit,
   exportScreen,
   checkDocument,
   // Built here, in a page at the public origin, so its addresses are the ones a

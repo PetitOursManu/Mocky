@@ -61,8 +61,11 @@ administrator can edit in Admin → Providers), and any
 URLs the user pasted are added. **The user's URLs come first**: their own
 references always get a slot in the quota.
 
-Pages are fetched through a **local, free MCP server** — `fetcher-mcp`, which is
-Playwright plus Readability.
+Pages are visited by **Mocky's own Chromium**, which brings back their text, their
+measured colours and typefaces, and a screenshot for a model that can see. The
+panel says of each site whether it was read, and why not
+([details](inspiration-engine.md#was-each-site-read)). `fetcher-mcp`, a local MCP
+server, stands in where there is no Chromium.
 
 This stage is **not a choice any more**: it runs whenever Muse runs. It used to
 wait for a "live inspiration" box that was off by default, so a run nobody had
@@ -396,7 +399,7 @@ The **Video** row of the Muse panel says where the clip comes from:
 | None | No clip: the hero is a still picture | — |
 | AI generated | A clip made for this screen by the configured video provider | paid, 30 s to 3 min |
 | Free | A free stock clip (Pexels, Pixabay) or one of yours, chosen in Media | free |
-| Motion | A film made by Mocky's own engine from the screen's pictures — several scenes with depth, camera movement, a set piece and transitions, in 3D when your account may use it, and no words in it (the page's headline sits over it) — rendered by your machine (the Motion Ultra worker) and cut into 180 stills at most for the scroll | free, 1 to 3 min |
+| Motion | A film of the screen's own pictures, in the screen's own colours: a real camera that crosses them as prints on a table or pictures on a wall, with no words in it (the page's headline sits over it) — [how it is made](../video-export.md#page-films). Rendered by your machine (the Motion Ultra worker) and cut into stills for the scroll | free, 1 to 3 min |
 
 In **Auto**, the decision model chooses among None, Free and Motion. A free clip
 is then found by Mocky itself: searched from the hero's words, **looked at** by

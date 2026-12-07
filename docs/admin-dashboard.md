@@ -9,7 +9,7 @@ moving between sections costs no request.
 |---|---|
 | **Overview** | Who is here, what is running, whether the machine and the providers are well — and, as sentences, the few things that need a decision. |
 | **Live activity** | Every account, connected or not: state, where they are, what they are doing right now, what they did in the last hour. A per-kind chart and a feed of finished work. |
-| **Users** | Public sign-ups, creating an account, resetting a password, deleting an account, the usage report — as before — plus each account's presence and **Sign out** (every device, password unchanged), and the [free plan](free-plan.md): which plan newcomers start on, the daily limit, **Move to free / standard** on each account, and **Test with my account** to try the free plan yourself. An account on its own key carries the **API perso** badge with the provider and model it declared (never the key), and **Personal API keys** allows or forbids that choice for everybody. |
+| **Users** | Public sign-ups, creating an account, resetting a password, deleting an account, the usage report — as before, now with each account's projects against their room — **Room for projects** (how many MB each account's projects may take on the server, 0 for no limit; a full account can still delete), plus each account's presence and **Sign out** (every device, password unchanged), and the [free plan](free-plan.md): which plan newcomers start on, the daily limit, **Move to free / standard** on each account, and **Test with my account** to try the free plan yourself. An account on its own key carries the **API perso** badge with the provider and model it declared (never the key), and **Personal API keys** allows or forbids that choice for everybody. |
 | **Sessions** | Every signed-in browser: account, device, address, opened, last used. Close any one of them. |
 | **System** | Processor, memory, event-loop delay, graphics card, disk, the film render worker. |
 | **Providers** | How the text, image and video providers answered over the last hour, then their settings (the three blocks the old page had), and the [inspiration sources](muse/inspiration-engine.md#the-registry) Muse reads. |
@@ -156,6 +156,39 @@ and 95th-percentile duration, and the last event.
 
 A provider failing at least 20 % of its calls, twice or more, turns its menu entry
 red and gets a line on the overview.
+
+## Models to choose from
+
+Admin → Providers, under the text models: up to **four models** offered beside the
+generation model, each with a name, its provider, its model and **who may pick it** —
+everyone, or the accounts you tick. A model starts offered to nobody, since its calls
+are billed to the instance.
+
+An account allowed picks its model in the composer or in Settings. It then writes
+that account's screens, edits and corrections, on every device and for an assistant
+connected through MCP. Muse keeps its own model when you set one. Take an account off
+the list and its next call is back on the instance's model; an account on the free
+plan stays on the free model whatever the list says.
+
+A second model of the provider the generation profile already uses needs no key of
+its own: that profile's is used, at the same address only.
+
+## Removing a background
+
+Admin → Providers → Images → **Background removal** sets the model behind the
+pictures' **Cut out** button, in the library's viewer and in a screen's
+`Change the media…`. The cut-out is a new picture; the original stays.
+
+- **fal.ai** (BiRefNet by default, Bria RMBG…): a model made for it, which keeps the
+  subject's own pixels and returns real transparency. An image profile's fal key
+  serves here too.
+- **rembg**, on a machine of yours: the same kind of model, free. Run `rembg s` where
+  Mocky can reach it.
+- **None** (the default): the instance's image model does its best — the editing
+  model, or the content one if it takes a picture. It repaints the subject on a plain
+  colour that Mocky then makes transparent, so it may retouch a detail.
+
+Cutting out follows the list of accounts allowed to generate pictures.
 
 ## Sessions
 

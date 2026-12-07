@@ -2,8 +2,13 @@
  * A runtime capability that can be injected into the sandboxed preview iframe.
  * Capabilities are either CDN scripts/CSS (exposing a global) or snippet-packs
  * (plain JSX source prepended to the generated code before Babel.transform).
+ *
+ * A `permission` ships nothing at all: it is a flag a screen carries in
+ * `Screen.caps` so every later pass and the frame can read it (Libre mode,
+ * lib/libre.ts). Nothing that loads, injects or documents a capability by its
+ * kind ever matches it.
  */
-export type CapabilityKind = 'cdn-script' | 'cdn-css' | 'snippet-pack'
+export type CapabilityKind = 'cdn-script' | 'cdn-css' | 'snippet-pack' | 'permission'
 
 export interface CapabilityComponent {
   name: string
@@ -44,6 +49,12 @@ export interface Capability {
    * flag — a preview loads every selected bundle, as it always did.
    */
   drawsContent?: boolean
+  /**
+   * Capabilities this one REPLACES when both are on a page: a full bundle and
+   * its partial twin set the same global at the same version, so loading both
+   * would ship the library twice for nothing (Libre's `three-full`, `motion-full`).
+   */
+  supersedes?: string[]
   /**
    * Superseded, but still injected for screens that were generated with it.
    *

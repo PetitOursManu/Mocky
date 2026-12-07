@@ -22,6 +22,7 @@ import { createRenderJob, executeRenderJob } from '@hyperframes/producer'
 import { codecFor, encodingOptionsFor } from './encoding.js'
 import { compositionIdFor, filmMetadata } from './remotion/composition.js'
 import { stageImages, unstage } from './staging.js'
+import { freeSceneMetadata, freeScenePage } from './freeScene.js'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REMOTION_DIR = path.join(HERE, 'remotion')
@@ -146,6 +147,36 @@ html, body { margin: 0; padding: 0; background: #000; }
 </body>
 </html>
 `
+}
+
+/**
+ * Render one FREE SCENE (`freeScene.js`, ADR 002 D6, L5): the model's own page,
+ * in a sandboxed iframe of a page that holds nothing but that iframe and the
+ * driver. Not the compositions' bundle, not their fonts, no picture staged: the
+ * scene reaches nothing, so nothing is put where it could. HyperFrames only —
+ * this is the one render Remotion is never asked for.
+ */
+export async function renderFreeScene({ scene, images = [], signal } = {}) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'mocky-free-'))
+  const format = scene.outputFormat === 'webm' ? 'webm' : 'mp4'
+  const output = path.join(os.tmpdir(), `mocky-free-${crypto.randomBytes(8).toString('hex')}.${format}`)
+  const meta = freeSceneMetadata(scene)
+  try {
+    await fs.writeFile(path.join(dir, 'scene.html'), freeScenePage(scene, images))
+    const job = createRenderJob({
+      fps: meta.fps,
+      quality: 'high',
+      format,
+      entryFile: 'scene.html',
+      ...encoderSettingsFor(format, scene.durationMs),
+    })
+    await executeRenderJob(job, dir, output, undefined, signal)
+    const buffer = await fs.readFile(output)
+    return { buffer, contentType: format === 'webm' ? 'video/webm' : 'video/mp4', engine: 'hyperframes' }
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true }).catch(() => {})
+    await fs.rm(output, { force: true }).catch(() => {})
+  }
 }
 
 export async function warmUp(log = console) {

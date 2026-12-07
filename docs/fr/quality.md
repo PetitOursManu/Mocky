@@ -1,5 +1,5 @@
 ---
-source_hash: 578bb77b0728
+source_hash: 883eac624d12
 ---
 
 # La passe de qualité
@@ -41,6 +41,7 @@ source de l'écran
       → detectQuality()   quality/detect.js     règles déterministes
       → critiqueScreen()  quality/critique.js   un appel de modèle pour le reste
       → buildAudit()      quality/audit.js      note, priorités, confiance
+  + lookAtScreen()        src/lib/visualCheck.ts  la page parcourue, photographiée, regardée
   → runPolishLoop()       src/lib/polish.ts     vérifier → corriger → vérifier
       → polishComponent() src/lib/generate.ts   POLISH_PROMPT
 ```
@@ -141,6 +142,44 @@ et on lui dit quand il regarde un fragment, pour qu'il puisse refuser de tranche
 sur ce qu'il ne voit pas. Et un verdict nommant une règle qu'on ne lui a jamais
 posée est écarté : un modèle capable d'inventer un identifiant de règle ne doit
 pas pouvoir inventer un constat avec.
+
+### Le regard
+
+:::why
+Tout ce qui précède lit le code source. Le code ne peut pas dire qu'un titre
+tombe sur un visage, qu'une section est sortie vide ou qu'une vidéo reste noire.
+Vous le voyez en une seconde ; la passe, non.
+:::
+
+Pendant que le code est lu, Mocky **visite** l'écran et montre les images au
+modèle (`src/lib/visit.ts`, `src/lib/visualCheck.ts`) :
+
+1. Le Chromium du serveur ouvre la page en direct, animations actives, et la fait
+   défiler de haut en bas (`server/mcp/visit.js`). Il s'arrête environ une fois
+   par hauteur d'écran, douze fois au plus, et attend à chaque arrêt que ce qui
+   s'y trouve soit chargé.
+2. Là où la page est **tenue en place** — une [vidéo qui avance avec le
+   défilement](motion-ultra.md), une galerie qui glisse de côté — il s'arrête au
+   début, en chemin et à la fin, pour que la vidéo soit vue en mouvement. Une
+   capture de page entière aurait montré sa première image et trois écrans vides.
+3. Le modèle nomme ce que n'importe quel visiteur prendrait pour une erreur, parmi
+   huit règles : une zone vide, des éléments qui se recouvrent, un contenu coupé,
+   un texte illisible, une mise en page cassée, une mauvaise image, un défaut au
+   défilement, tout autre bug. Le style n'est pas son sujet.
+4. Ce qu'il juge **cassé** rejoint les constats et se corrige, captures à l'appui.
+   Ce qu'il juge mineur reste un conseil.
+
+Une correction qui supprime une vidéo n'est pas gardée : une vidéo qui cache un
+titre se déplace, elle ne s'enlève pas. Les captures ne sont jamais conservées.
+
+| Quand | Ce qui se passe |
+|---|---|
+| Le modèle ne lit pas les images | L'écran n'est pas regardé, et le message le dit |
+| L'instance n'a pas de Chromium (voir [le runner](mcp.md)) | La page est regardée **à l'arrêt** : vidéos et effets au défilement ne sont pas vérifiés, et le message le dit |
+| Le second regard échoue | Ce que le premier avait signalé reste ouvert : « pas pu vérifier » n'est pas « corrigé » |
+
+Le coût : un appel de modèle avec six images au plus par vérification, donc trois
+au plus par passage de Peaufiner, et dix à trente secondes par visite.
 
 ### La vérification qui n'a jamais quitté le navigateur
 

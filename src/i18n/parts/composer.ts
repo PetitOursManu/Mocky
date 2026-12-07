@@ -198,9 +198,13 @@ export const composer = {
     'composer.pageFormat.store-android.full': 'Google Play, téléphone (1080 × 1920)',
 
     // ---- improve my prompt ----
+    'composer.model': 'Modèle',
+    'composer.modelTitle': 'Le modèle qui écrit vos écrans',
+    'composer.modelAria': 'Modèle : {name}',
+    'composer.modelDefault': 'Par défaut',
     'composer.enhance': 'Améliorer',
     'composer.enhanceTitle':
-      'Améliorer le prompt — le modèle le réécrit en un brief complet : sections, contenu réaliste, états et interactions',
+      'Améliorer le prompt — le modèle le réécrit en un brief complet, écrit pour les options choisies (en Auto : pour celles qu’Auto choisit)',
     'composer.enhanceStop': 'Arrêter',
     'composer.enhanceStopTitle': 'Arrêter l’amélioration et garder votre texte',
     'composer.enhanceUndo': 'Revenir à votre texte',
@@ -393,9 +397,13 @@ export const composer = {
     'composer.pageFormat.store-android.full': 'Google Play, phone (1080 × 1920)',
 
     // ---- improve my prompt ----
+    'composer.model': 'Model',
+    'composer.modelTitle': 'The model that writes your screens',
+    'composer.modelAria': 'Model: {name}',
+    'composer.modelDefault': 'Default',
     'composer.enhance': 'Improve',
     'composer.enhanceTitle':
-      'Improve the prompt — the model rewrites it into a complete brief: sections, realistic content, states and interactions',
+      'Improve the prompt — the model rewrites it into a complete brief, written for the options you chose (in Auto: for those Auto chooses)',
     'composer.enhanceStop': 'Stop',
     'composer.enhanceStopTitle': 'Stop improving and keep your text',
     'composer.enhanceUndo': 'Back to your text',

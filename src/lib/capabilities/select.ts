@@ -1,3 +1,4 @@
+import { LIBRE_CAP, libreModuleCaps } from '../libre'
 import type { Capability } from './types'
 import { CAPABILITIES, CAPABILITY_MAP } from './registry'
 
@@ -156,4 +157,25 @@ export function resolveCapabilities(ids: string[]): Capability[] {
     }
   }
   return Array.from(set).map((id) => CAPABILITY_MAP[id]).filter(Boolean)
+}
+/**
+ * The capabilities a FRAME loads for this code: the screen's own, plus — on a
+ * Libre screen only — the full bundles its imports name (lib/libre.ts), each
+ * replacing its partial twin. Identity for every other screen (L1).
+ *
+ * At render and not in `Screen.caps`, because the imports are in the code: an
+ * edit that adds `import * as THREE from 'three'` loads three with nothing else
+ * to update, and one that removes it stops loading it.
+ */
+export function renderCapabilities(caps: Capability[], code: string): Capability[] {
+  if (!caps.some((c) => c.id === LIBRE_CAP)) return caps
+  const have = new Set(caps.map((c) => c.id))
+  const extra = libreModuleCaps(code)
+    .filter((id) => !have.has(id))
+    .map((id) => CAPABILITY_MAP[id])
+    .filter(Boolean)
+  if (!extra.length) return caps
+  const all = [...caps, ...extra]
+  const replaced = new Set(all.flatMap((c) => c.supersedes ?? []))
+  return all.filter((c) => !replaced.has(c.id))
 }

@@ -11,6 +11,7 @@ import { Icon } from '../ui'
 import { groupProviders, providerGroupKey } from '../lib/providerGroups'
 import { useT } from '../i18n'
 import ReasoningSelect from './ReasoningSelect'
+import TextChoicesSettings from './admin/TextChoicesSettings'
 import { readReasoning, type ReasoningLevel } from '../lib/reasoning'
 
 /** Mirrors PATIENCE_FACTORS in server/text/config.js, which reads it strictly. */
@@ -489,6 +490,7 @@ export default function TextProviderSettings() {
           onConfig={setCfg}
         />
       </div>
+      <TextChoicesSettings cfg={cfg} onConfig={setCfg} />
     </section>
   )
 }

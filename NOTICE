@@ -62,6 +62,11 @@ handwriting fonts are licensed under the SIL Open Font License 1.1, except
 Hershey Script, under the Hershey fonts' own terms; they are listed in
 FONTS-LICENSE.md of the tegaki package.
 
+The icons of `<Visual>` are Phosphor Icons (Copyright (c) 2023 Phosphor Icons)
+(https://phosphoricons.com), licensed under the MIT License, generated into
+`public/icons/` from the `@phosphor-icons/core` package, whose LICENSE ships
+with it. A code export that uses them carries them with that notice.
+
 The optional video worker in `worker/video/` can render films with
 HyperFrames by HeyGen (the `@hyperframes/*` npm packages), licensed under the
 Apache License 2.0 (https://github.com/heygen-com/hyperframes). Its licence

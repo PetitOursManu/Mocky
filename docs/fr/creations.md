@@ -1,19 +1,20 @@
 ---
 description: Quand Mocky n’a pas le cadre, l’animation, la transition ou l’élément demandé, le modèle peut le créer. Chaque création est contrôlée avant d’être gardée.
 badge: Nouveau
-source_hash: b55f6fedaa87
+source_hash: 048cffb0a69d
 ---
 
 # Créations
 
 Les cadres, les animations et les composants de Mocky sont des catalogues écrits
 à la main et testés une fois. Il arrive que ce que vous demandez n’y soit pas.
-Avec **Créations** activé, le modèle peut fabriquer la pièce manquante, et vos
-prochains écrans peuvent la réutiliser.
+Le modèle peut alors fabriquer la pièce manquante, et vos prochains écrans
+peuvent la réutiliser.
 
-Cela s’active par projet, dans le composeur, parmi les aides à la génération. Cela
+C’est **toujours actif** — il n’y a pas d’interrupteur (depuis 2026-11). Cela
 ajoute un appel au modèle par nouvel écran, et une relecture par création. La
-plupart des écrans n’ont besoin de rien et ne créent rien.
+plupart des écrans n’ont besoin de rien et ne créent rien. Une capture à
+reproduire, un document et un écran écrit par un assistant n’y passent pas.
 
 ## Ce qui peut être créé
 
@@ -42,6 +43,18 @@ et du code écrit par un modèle n’y est pas exécuté.
 
 Une création qui échoue à l’une de ces étapes est écartée, et l’écran est généré
 sans elle. Une relecture en erreur, ou dont la réponse est illisible, vaut refus.
+
+## Sur un écran Libre
+
+Un écran [Libre](libre.md) peut déjà écrire ses propres styles, son SVG et son
+canvas, et il tourne dans le même bac à sable que tous les écrans. Une création
+faite pour lui n’a donc pas besoin de l’accord de la relecture pour servir **cet
+écran-là** : quand la relecture ne peut pas répondre, ou juge la création
+bancale, l’écran l’utilise quand même, et un avis dit qu’elle a été faite pour
+cet écran seulement. Elle n’entre **pas** dans votre bibliothèque — ce qui est
+proposé aux écrans suivants reste uniquement ce que la relecture a approuvé. Une
+création que la relecture juge malveillante n’est jamais utilisée, Libre ou non,
+et les règles puis le rendu d’essai passent toujours avant.
 
 ## Ce contre quoi cela protège, et ce contre quoi non
 

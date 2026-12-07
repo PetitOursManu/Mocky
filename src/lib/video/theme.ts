@@ -47,7 +47,7 @@
 // `parseDesignSpec.stated` have exactly one implementation — and
 // `mergeFilmTheme` lays it over this one token by token.
 import { parseDesignSpec } from '../designSpec'
-import { readRadius } from '../designTokens'
+import { chroma, readRadius } from '../designTokens'
 import { ThemeColorSchema, ThemeFontSchema, VideoThemeSchema, type VideoTheme } from './timeline'
 
 /**
@@ -116,7 +116,10 @@ export function themeFromDesign(markdown: string | null | undefined): VideoTheme
   const colors = {
     background: color(roles.bg, spec.stated.bg),
     text: color(roles.text, spec.stated.text),
-    accent: color(roles.accent, spec.stated.accent),
+    // An accent nobody labelled is still one of the document's colours when the
+    // document contains it and it IS a colour: "Vermillon (trait de période active)" is declared,
+    // and dropping it filmed a vermilion page in the worker's default violet.
+    accent: color(roles.accent, spec.stated.accent || (chroma(roles.accent) > 0.2 && spec.system.colors.some((c) => c.hex.toLowerCase() === roles.accent.toLowerCase()))),
     surface: color(roles.surface, spec.stated.surface),
   }
   const fonts = {

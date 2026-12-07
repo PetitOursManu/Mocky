@@ -1,4 +1,5 @@
 import type { Capability } from './types'
+import { LIBRE_CAP, LIBRE_LIBRARIES } from '../libre'
 import { ChartsSource, CHARTS_EXPORTS } from './snippets/Charts'
 import { IconsSource, ICONS_EXPORTS } from './snippets/Icons'
 import { MotionSource, MOTION_EXPORTS } from './snippets/Motion'
@@ -20,7 +21,8 @@ import { HandwritingSource, HANDWRITING_EXPORTS, HANDWRITING_FALLBACK, HANDWRITI
 import { ORNAMENTS, ORNAMENT_OUTLINE_IDS } from '../ornaments'
 import { FIELD_TYPES, PAGE_FORMAT_IDS } from '../pageFormats'
 import { VisualSource, VISUAL_EXPORTS } from './snippets/Visual'
-import { FAMILY_USE, VISUAL_BOUNDS, VISUAL_DETAIL_WORDS, VISUAL_FAMILIES, VISUAL_LABEL_WORDS, VISUALS_CAP } from '../visuals/families'
+import { VISUAL_ICON_THEMES } from '../visuals/icons'
+import { FAMILY_USE, VISUAL_BOUNDS, VISUAL_DETAIL_WORDS, VISUAL_FRAMELESS, VISUAL_INTENTS, VISUAL_LABEL_WORDS, VISUAL_LAYOUTS, VISUAL_OFFERED, VISUAL_THEMED_FAMILIES, VISUALS_CAP, type VisualFamily } from '../visuals/families'
 
 const quoted = (names: readonly string[]) => names.map((n) => `"${n}"`).join(', ')
 
@@ -37,6 +39,38 @@ function validatePack(id: string, components: { name: string }[], snippets: { ex
       throw new Error(`Registry mismatch: snippet for "${id}" exports "${name}" but no component metadata exists for it`)
     }
   }
+}
+
+/** One family as the card lists it: its name, when it is right, and what it needs. */
+function visualFamilyEntry(f: VisualFamily): string {
+  const b = VISUAL_BOUNDS[f]
+  const count = b.exact ? `exactly ${b.min} items` : `${b.min}–${b.max} items`
+  const needs = [
+    b.values ? 'every item has a value' : '',
+    b.children ? 'every item has children' : '',
+    b.relations ? 'relations between items' : '',
+    b.positions ? 'every item has x and y' : '',
+    b.scores ? 'every item has y' : '',
+    b.spans ? 'every item has start and end' : '',
+    b.froms ? 'every item has from and value' : '',
+    b.totals ? 'every item has value and total' : '',
+    b.flows ? 'relations carry a value' : '',
+    b.someValue ? 'one item has a value' : '',
+    b.lanes ? 'criteria name the lanes, every item has y' : '',
+  ].filter(Boolean).join(', ')
+  return `"${f}" (${FAMILY_USE[f]}; ${count}${needs ? `; ${needs}` : ''})`
+}
+
+/**
+ * The card's sentence on compositions, for the OFFERED families that have some.
+ * When the catalogue shrank (families.ts, VISUAL_RETIRED) every family with a
+ * composition was retired at once, and a sentence naming "steps" and "bento"
+ * would have been the model's way back to them.
+ */
+function visualLayoutSentence(): string {
+  const offered = (Object.entries(VISUAL_LAYOUTS) as [VisualFamily, readonly string[]][]).filter(([f]) => VISUAL_OFFERED.includes(f))
+  if (!offered.length) return ''
+  return `\`layout\` is the family's COMPOSITION, the same content arranged another way — leave it out for the usual one (listed first): ${offered.map(([f, l]) => `${f}: ${l.map((x) => `"${x}"`).join(', ')}`).join('; ')}. "range" draws a row of summits, one per stage, rising to the last; "side" draws the pyramid as a sliced triangle with an icon on each slice and the words beside it; "s-curve" runs the road right, turns it back in one bend and runs it left; "vertical" sends the switchback down the page in hairpins, the words outside each turn; "arrows" turns a ring's segments into arrows chasing each other, for a cycle. Pick one when the page gains from it — a tall page, a long label, a poster that needs a shape — never at random. `
 }
 
 export const CAPABILITIES: Capability[] = [
@@ -411,23 +445,49 @@ export const CAPABILITIES: Capability[] = [
     components: [
       {
         name: 'Visual',
-        signature: '<Visual family="steps" variant="soft" alternatives={["timeline", "cycle"]} colors={["#0f766e", "#f59e0b"]} ink="#111827" ground="#ffffff" doc={{ title: "…", subtitle: "…", items: [{ label: "…", detail: "…", icon: "Users" }] }} className="w-full h-full" />',
-        description: `A text's ideas laid out for you — never draw a diagram or an infographic yourself with boxes, SVG or CSS: write its CONTENT in \`doc\` and name a \`family\`, and the layout, the type sizes, the connectors and the contrast are computed. \`family\` is EXACTLY one of: ${VISUAL_FAMILIES.map((f) => {
-          const b = VISUAL_BOUNDS[f]
-          const count = b.exact ? `exactly ${b.min} items` : `${b.min}–${b.max} items`
-          const needs = [
-            b.values ? 'every item has a value' : '',
-            b.children ? 'every item has children' : '',
-            b.relations ? 'relations between items' : '',
-            b.positions ? 'every item has x and y' : '',
-            b.scores ? 'every item has y' : '',
-            b.spans ? 'every item has start and end' : '',
-          ].filter(Boolean).join(', ')
-          return `"${f}" (${FAMILY_USE[f]}; ${count}${needs ? `; ${needs}` : ''})`
-        }).join('; ')}. Pick the family the text's STRUCTURE calls for, not the prettiest. \`doc\` is plain data, written inline: \`title\` (the visual's headline, a few words), \`subtitle\` (one sentence), \`items\` — each \`{ label, detail?, icon?, value?, unit?, children?, emphasis?, x?, y?, start?, end?, total? }\`: \`label\` at most ${VISUAL_LABEL_WORDS} words, \`detail\` at most ${VISUAL_DETAIL_WORDS} words, \`icon\` a name of the Icon namespace, \`value\` a NUMBER (not a string) only when the text states that figure — never invent, round or compute one — with its \`unit\` ("%", "€", "k"), \`children\` an array of short strings, \`emphasis\` true on at most one item; \`relations\` (flow only) \`[{ from, to, label? }]\` by item index from 0; \`axes\` (matrix, quadrant chart, Gantt) \`{ x, y }\`; \`criteria\` (comparison table) the row names; \`quadrants\` (quadrant chart) the four zone names; \`x\`, \`y\`, \`start\`, \`end\` are POSITIONS the family reads (a score on an axis, a feeling, a week number), never figures to show; \`total\` is what a pictogram's value is a part of; \`source\` a short "Source: …" line when the text names one. Write the words in the language of the request. \`alternatives\` lists two or three OTHER families that would also suit this content, best first — the person can switch to them without a new generation, so only name families whose item count and requirements this \`doc\` meets. \`variant\` is "soft" (tinted boxes, the default), "solid" (filled boxes) or "outline". \`look\` is how it is RENDERED, chosen from the request and the project's direction: "flat" (the default, sober), "raised" (boxes lifted on a solid edge, like keys), "block" (fake 3D: boxes with a top and a side face, columns as cylinders, dots as spheres, a roadmap as a road with pins — for "3D", "isometric", playful or bold briefs), "glass" (glassmorphism: translucent panes lit from their edges, the ground blurred through them, a soft glow of the colour — a modern dark interface, a premium or tech brief), "gradient" (soft gradients — modern, colourful), "neon" (a neon sign: outlines and words glowing in saturated colours, connectors as tubes of light — nightlife, gaming, events; always on a dark \`ground\`). \`motion\` is for a WEB PAGE only (a landing page, an article, documentation), never a document, a post or a slide, which are printed or exported still: "reveal" brings the boxes in, in the order of the content, when the visual scrolls into view; "flow" does the same and then runs a pulse along the connectors — for a process, a cycle or a flowchart whose DIRECTION is the point. Leave it out otherwise. The colours stay yours whatever the look: pick \`colors\`, \`ink\` and \`ground\` from the palette, or from the colours the request names, and a dark \`ground\` with a light \`ink\` when the page is dark. \`colors\` are one to four hexes of YOUR palette, in order of importance; \`ink\` and \`ground\` are the hexes of the text and of the background the visual sits on — every text is then measured and kept readable. Size it with its parent: give it a box with a height (\`className="w-full h-full"\` inside a flex-1 area); with no height it takes 16:9 of its width.`,
+        signature: '<Visual family="pyramid" variant="soft" alternatives={["onion", "target"]} colors={["#0f766e", "#f59e0b"]} ink="#111827" ground="#ffffff" doc={{ title: "…", subtitle: "…", items: [{ label: "…", detail: "…", icon: "calendar-check" }] }} className="w-full h-full" />',
+        description: `A text's ideas laid out for you — never draw a diagram or an infographic yourself with boxes, SVG or CSS: write its CONTENT in \`doc\` and name a \`family\`, and the layout, the type sizes, the connectors and the contrast are computed. \`family\` is EXACTLY one of the names below, grouped by what the text DOES. First decide which of these the text does; then, in that group, pick the family whose requirements this content meets and whose picture says it best: ${VISUAL_INTENTS.map(([intent, fams]) => `${intent.toUpperCase()}: ${fams.map(visualFamilyEntry).join('; ')}`).join(' — ')}. The STRUCTURE decides the group, never the look. A diagram shows REAL things: never an abstract shape when the items can be drawn. A family drawn for a subject (${VISUAL_THEMED_FAMILIES.join(', ')} — each description ends with the subjects it is for) is right only when its OBJECTS ARE the items themselves: a kit's objects for health reflexes, bins for what to sort, rungs for grades — a doctor and a pharmacist are NOT a bandage and a pill bottle. When the items are people, places or objects and no family's objects are them, take the family whose SHAPE says the structure and adapt its objects to them (\`motifs\`, below) — you never draw a diagram of your own. Abstract shapes (hub, tiles, ring, flow, cards) are for ideas nothing can draw; put one in \`alternatives\`. \`doc\` is plain data, written inline: \`title\` (the visual's headline, a few words), \`subtitle\` (one sentence), \`items\` — each \`{ label, detail?, icon?, value?, unit?, children?, emphasis?, note?, x?, y? }\`: \`label\` at most ${VISUAL_LABEL_WORDS} words, \`detail\` at most ${VISUAL_DETAIL_WORDS} words, \`icon\` an icon name (see ICONS below), \`value\` a NUMBER (not a string) only when the text states that figure — never invent, round or compute one — with its \`unit\` ("%", "€", "k"), \`children\` an array of short strings, \`emphasis\` true on the ONE item the text puts first — the step that matters most, the figure the point is about, the option recommended — and on no other (where a family gives it a place, the overlap of a Venn, the tip of an iceberg, it takes it; anywhere else its box grows and is filled, so mark one whenever the text has a point to make), \`note\` a short annotation of at most twelve words the text gives about that item (why it stands out, what it compares to), drawn beside it with a hairline — one or two per visual, never a repetition of its detail; \`relations\` (flow) \`[{ from, to, label? }]\` by item index from 0; \`axes\` (quadrant chart) \`{ x, y }\`; \`quadrants\` (quadrant chart) the four zone names; \`x\` and \`y\` are POSITIONS the family reads (a score on an axis), never figures to show; \`source\` a short "Source: …" line when the text names one. On a radar the \`title\` says the CONCLUSION, not the topic: "Music and price convince the public", not "Audience ratings". Write the words in the language of the request. \`alternatives\` lists two or three OTHER families that would also suit this content, best first — the person can switch to them without a new generation, so only name families whose item count and requirements this \`doc\` meets. \`variant\` is "soft" (tinted boxes, the default), "solid" (filled boxes) or "outline". There is one rendering, the atlas plate Mocky draws every visual as (your colours muted, labels in a serif, the one deep colour for what the diagram turns on, and the families that are a place drawn as one — a road through hills and trees, a berg in its sea, a peak with its snow, a track, orbits): set no \`look\`. \`motion\` is for a WEB PAGE only (a landing page, an article, documentation), never a document, a post or a slide, which are printed or exported still: "reveal" brings the boxes in, in the order of the content, when the visual scrolls into view; "flow" does the same and then runs a pulse along the connectors — for a journey or a flowchart whose DIRECTION is the point. Leave it out otherwise. The colours stay yours: pick \`colors\`, \`ink\` and \`ground\` from the palette, or from the colours the request names, and a dark \`ground\` with a light \`ink\` when the page is dark. \`colors\` are one to four hexes of YOUR palette, in order of importance; \`ink\` and \`ground\` are the hexes of the text and of the background the visual sits on — every text is then measured and kept readable. ${visualLayoutSentence()}\`decor\` (optional) is the ONE drawing of your own a visual takes: a few ornaments UNDER the diagram, as SVG markup in a string, in a 0–100 box stretched to the visual (x and y are percentages of its width and height) — a burst or a glow behind the highlighted item, a hand-drawn underline, scattered dots, a wave along the foot, a texture in a corner. Only path, circle, ellipse, rect, line, polyline, polygon, g, defs, linearGradient, radialGradient and stop, with geometric attributes, fill, stroke, opacity and transform; colours as hexes from \`colors\`, \`ink\` and \`ground\` (any other is snapped to the nearest of them). Never text, an image, a link, a style or an animation: a decor carrying any of them is removed whole. At most eighty elements. Mocky cuts it away around every box and every word, so it never sits under text — draw it as texture and atmosphere, never as the diagram's content (no arrows between items, no boxes, no chart). Write it with single quotes inside: decor="<circle cx='88' cy='14' r='10' fill='#f59e0b' opacity='0.25'/>". ADAPTING THE OBJECTS, at the level of the plates: \`motifs\` (optional) redraws the OBJECT an item is drawn as, where the family draws one per item (a car of the train, a pot, a crate, a piece on the line), in the subject's own terms (a caravan instead of a car, a tree instead of a potted plant) — one SVG group per item, \`<g id='m1'>…</g><g id='m2'>…</g>\` in item order, each drawn in its own 0–100 box. It never replaces the family's arrangement, its scene or the way it puts the items forward: there is no drawing of a subject and no \`scene\`. It obeys the decor's rules (the same elements and attributes, no text, colours snapped to the plate's inks) and must MATCH THE PLATES: flat shapes of the palette with a darker shade and a lighter face for volume, fine lines of the paper colour (\`ground\`) for the detail, no outline in black, no gradient, the object seen from the front and standing on its base — at least eight shapes per motif; a thinner drawing is refused and the family's own is drawn instead. ${VISUAL_FRAMELESS} ICONS: give EVERY item an \`icon\` whenever the family shows them — an icon per idea is what makes a diagram read at a glance. The names are Phosphor's, in kebab-case; pick the most literal one for the idea, never a decorative one. Some names, by theme: ${Object.entries(VISUAL_ICON_THEMES).map(([theme, names]) => `${theme}: ${names.join(', ')}`).join('; ')}. Any other Phosphor name works too ("rocket-launch", "hand-coins", "plant"). \`iconStyle\` is how they are drawn: "line", "thin", "bold", "fill" or "duotone" — leave it out and Mocky picks the one that suits the project's direction. Size it with its parent: give it a box with a height (\`className="w-full h-full"\` inside a flex-1 area); with no height it takes 16:9 of its width.`,
         tags: ['visual', 'infographic', 'diagram', 'process', 'timeline', 'cycle', 'comparison', 'chart', 'mind map', 'flowchart'],
       },
     ],
+  },
+  /*
+   * The libraries a LIBRE screen may import by name (lib/libre.ts,
+   * src/lib/libreLibraries.json), one capability each. Never in `Screen.caps`
+   * and never in a prompt: added at render off the code's own imports
+   * (`renderCapabilities`), so an edit that adds an import loads its library
+   * with no bookkeeping. three and Motion supersede their partial twins.
+   *
+   * `drawsContent` on all of them, Lenis included: not because each one draws,
+   * but because a Libre screen that imports one cannot render at all without
+   * it, and the capture shell loads only the bundles that carry the flag.
+   */
+  ...LIBRE_LIBRARIES.map(
+    (lib): Capability => ({
+      id: lib.cap,
+      kind: 'cdn-script',
+      cdn: { url: `/vendor/${lib.file}`, global: lib.global },
+      globals: [lib.global],
+      drawsContent: true,
+      ...(lib.supersedes ? { supersedes: lib.supersedes } : {}),
+      triggers: { keywords: [], intents: [] },
+    }),
+  ),
+  {
+    /**
+     * Libre mode (lib/libre.ts, ADR 002): not a vocabulary but a PERMISSION.
+     * No snippet and no component — the still contract it owes the frame is
+     * injected by Preview and the capture, never copied into an export. A
+     * capability anyway, so `Screen.caps` carries it to every later pass and
+     * `buildCapabilitiesPrompt` prints LIBRE_SECTION on all seven of them, the
+     * way the Ultra kit's vocabulary reaches an edit. `forcedOnly`: a screen is
+     * Libre because it was MADE in Libre, never because its code has a
+     * `<style>` a model slipped in elsewhere.
+     */
+    id: LIBRE_CAP,
+    kind: 'permission',
+    forcedOnly: true,
+    triggers: { keywords: [], intents: [] },
   },
   {
     /**

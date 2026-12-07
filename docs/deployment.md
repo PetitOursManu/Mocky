@@ -61,6 +61,10 @@ Three decisions are encoded there:
 - **Failure leaves a marker.** `/app/.no-chromium` is something the server can
   report, instead of a log line nobody reads.
 
+Muse reads its inspiration sites with this Chromium directly
+([how](muse/inspiration-engine.md#was-each-site-read)); `fetcher-mcp` is only its
+fallback.
+
 Runtime degradation stays in place regardless (M3 and M5). Without Chromium, Muse
 falls back to `fetch` plus Readability, then to the offline pattern library.
 Bundling the browser removes the first-run install, not the fallback.
@@ -241,6 +245,7 @@ the sign-in screen and the model provider is configured in the UI.
 | `MOCKY_ORIGIN` | *(auto-detected)* | Mocky's own public origin. **Set it explicitly whenever SSO (Dashy or Kosmy Board) is on**, and to an `https://` origin for [assistants (MCP)](mcp.md) |
 | `MOCKY_MCP_INSECURE_LOOPBACK` | *(unset)* | `1` accepts an `http://localhost` origin for the MCP server — development and tests only ([MCP](mcp.md)) |
 | `MOCKY_RUNNER_CHROMIUM` | *(auto)* | Path to the Chromium the MCP runner drives. The Docker image installs one; set this elsewhere ([MCP](mcp.md)) |
+| `MOCKY_RUNNER_SWIFTSHADER` | *(on)* | `0` stops the runner's Chromium from falling back to software WebGL (SwiftShader) on a machine with no GPU. On, a Libre screen's 3D scene appears in its native thumbnail; off, it does not. SwiftShader enlarges the surface exposed to the model-written code that browser runs ([Libre mode](libre.md)) |
 
 ### The built-in `.env` loader
 

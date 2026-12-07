@@ -5,6 +5,8 @@
 // Route order matters: the literal paths (/providers, /library, /library.zip,
 // /generate) are declared BEFORE the `/:hash` catch-all so they aren't captured.
 import express from 'express'
+import fs from 'node:fs'
+import { sniffImageMime } from './library.js'
 // The one bounded body reader in the codebase. Reused rather than rewritten:
 // an unbounded read here would let a single request buffer the whole disk into
 // memory, which is exactly the bug it was written to close.
@@ -60,7 +62,7 @@ function clampDimension(value, fallback) {
  * @param {(profile:string)=>object} deps.registryFor  provider registry for an
  *   image profile ('content' | 'inspiration').
  */
-export function createImagesRouter({ library, registryFor, budget, stock, stockAccessFor = () => true }) {
+export function createImagesRouter({ cutout, library, registryFor, budget, stock, stockAccessFor = () => true }) {
   const router = express.Router()
 
   /**
@@ -413,6 +415,43 @@ export function createImagesRouter({ library, registryFor, budget, stock, stockA
       })
     } catch (err) {
       stockFailure(res, err)
+    }
+  })
+
+  /**
+   * A library picture without its background (cutout.js). The bytes come back
+   * and nothing is stored: the browser may still have the key colour to turn
+   * into transparency, and files the finished picture as an upload.
+   *
+   * Body: { hash, key?: 'green'|'magenta' }
+   */
+  router.get('/cutout/status', async (req, res) => {
+    res.json(cutout ? await cutout.status().catch(() => ({ available: false, dedicated: false })) : { available: false, dedicated: false })
+  })
+  router.post('/cutout', async (req, res) => {
+    const hash = String(req.body?.hash || '')
+    if (!HASH_RE.test(hash)) return res.status(400).json({ error: 'Bad hash' })
+    const meta = library.get(hash)
+    if (!meta || !library.fileExists(hash)) return res.status(404).json({ error: 'Not found' })
+    if (!cutout) return res.status(503).json({ error: 'Not available.', code: 'no-engine' })
+    try {
+      const buffer = fs.readFileSync(library.filePath(hash))
+      // The bytes decide, not the record: an old entry says image/jpeg about a PNG.
+      const contentType = sniffImageMime(buffer) || library.mimeFor(hash)
+      const out = await cutout.run({ buffer, contentType }, {
+        key: req.body?.key,
+        width: clampDimension(meta.width || undefined, 1024),
+        height: clampDimension(meta.height || undefined, 1024),
+      })
+      res.set({
+        'content-type': out.contentType,
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+        'x-mocky-transparent': out.transparent ? '1' : '0',
+      })
+      res.send(out.buffer)
+    } catch (err) {
+      res.status(err?.statusCode || 502).json({ error: err instanceof Error ? err.message : String(err), ...(err?.code ? { code: err.code } : {}) })
     }
   })
 

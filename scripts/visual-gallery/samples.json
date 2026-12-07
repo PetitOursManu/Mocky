@@ -1,0 +1,4387 @@
+{
+  "steps": {
+    "title": "Venir au festival",
+    "items": [
+      {
+        "label": "Réserver",
+        "detail": "Billet en ligne ou à l’entrée",
+        "icon": "Ticket"
+      },
+      {
+        "label": "Recevoir le billet",
+        "detail": "Un QR code par e-mail",
+        "icon": "Mail"
+      },
+      {
+        "label": "Venir au parc",
+        "detail": "Navette depuis la gare",
+        "icon": "Bus"
+      },
+      {
+        "label": "Profiter",
+        "detail": "Trois scènes jusqu’à minuit",
+        "icon": "Music"
+      }
+    ]
+  },
+  "cycle": {
+    "title": "Une année de festival",
+    "items": [
+      {
+        "label": "Programmer",
+        "detail": "Choisir les artistes",
+        "icon": "users-three"
+      },
+      {
+        "label": "Annoncer",
+        "detail": "Affiches et réseaux",
+        "icon": "megaphone"
+      },
+      {
+        "label": "Accueillir",
+        "detail": "Le jour J",
+        "icon": "tent"
+      },
+      {
+        "label": "Bilan",
+        "detail": "Écouter le public",
+        "icon": "chat-circle"
+      }
+    ]
+  },
+  "timeline": {
+    "title": "Le samedi 20 juin",
+    "items": [
+      {
+        "label": "14 h",
+        "detail": "Ouverture des portes",
+        "icon": "door-open"
+      },
+      {
+        "label": "16 h",
+        "detail": "Fanfare des Quais",
+        "icon": "music-notes"
+      },
+      {
+        "label": "18 h",
+        "detail": "Scène découverte",
+        "icon": "star"
+      },
+      {
+        "label": "21 h",
+        "detail": "Tête d’affiche",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "23 h 30",
+        "detail": "DJ set de clôture",
+        "icon": "vinyl-record"
+      }
+    ]
+  },
+  "funnel": {
+    "title": "De l’affiche au billet",
+    "items": [
+      {
+        "label": "Ont vu l’affiche",
+        "value": 12000,
+        "icon": "eye"
+      },
+      {
+        "label": "Ont visité le site",
+        "value": 4800,
+        "icon": "globe"
+      },
+      {
+        "label": "Ont ouvert la billetterie",
+        "value": 1900,
+        "icon": "ticket"
+      },
+      {
+        "label": "Ont acheté un billet",
+        "value": 1500,
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "pyramid": {
+    "title": "L’affiche du samedi",
+    "items": [
+      {
+        "label": "Tête d’affiche",
+        "detail": "Grande scène, 21 h",
+        "icon": "crown"
+      },
+      {
+        "label": "Trois groupes confirmés",
+        "detail": "Scène du parc",
+        "icon": "users-three"
+      },
+      {
+        "label": "Scène découverte",
+        "detail": "Six jeunes talents",
+        "icon": "sparkle"
+      },
+      {
+        "label": "Fanfares et DJ",
+        "detail": "Toute la journée",
+        "icon": "music-note"
+      }
+    ]
+  },
+  "comparison": {
+    "title": "Choisir son pass",
+    "items": [
+      {
+        "label": "Pass journée",
+        "detail": "12 €",
+        "children": [
+          "Accès aux trois scènes",
+          "Navette comprise",
+          "Sortie définitive"
+        ],
+        "icon": "sun"
+      },
+      {
+        "label": "Pass soirée",
+        "detail": "8 € après 19 h",
+        "children": [
+          "Têtes d’affiche",
+          "Navette du retour",
+          "Gobelet offert"
+        ],
+        "icon": "moon"
+      }
+    ]
+  },
+  "pros-cons": {
+    "title": "Un festival sans voitures ?",
+    "items": [
+      {
+        "label": "Pour",
+        "children": [
+          "Moins de bruit pour les riverains",
+          "Bilan carbone réduit",
+          "Navettes gratuites"
+        ],
+        "icon": "thumbs-up"
+      },
+      {
+        "label": "Contre",
+        "children": [
+          "Accès plus long",
+          "Navettes à organiser"
+        ],
+        "icon": "thumbs-down"
+      }
+    ]
+  },
+  "matrix": {
+    "title": "Où mettre l’effort",
+    "axes": {
+      "x": "Coût",
+      "y": "Effet sur le public"
+    },
+    "items": [
+      {
+        "label": "Navettes",
+        "detail": "Effet fort, coût élevé",
+        "icon": "bus"
+      },
+      {
+        "label": "Fontaines à eau",
+        "detail": "Effet fort, coût faible",
+        "icon": "drop"
+      },
+      {
+        "label": "Écrans géants",
+        "detail": "Effet faible, coût élevé",
+        "icon": "monitor"
+      },
+      {
+        "label": "Fléchage",
+        "detail": "Effet faible, coût faible",
+        "icon": "signpost"
+      }
+    ]
+  },
+  "hub": {
+    "title": "Autour de la scène",
+    "items": [
+      {
+        "label": "Plein Son",
+        "emphasis": true,
+        "icon": "music-notes"
+      },
+      {
+        "label": "Restauration",
+        "detail": "Producteurs locaux",
+        "icon": "fork-knife"
+      },
+      {
+        "label": "Espace enfants",
+        "detail": "Ateliers et casques",
+        "icon": "baby"
+      },
+      {
+        "label": "Point infos",
+        "detail": "Objets trouvés",
+        "icon": "info"
+      },
+      {
+        "label": "Bar",
+        "detail": "Gobelets consignés",
+        "icon": "beer-stein"
+      }
+    ]
+  },
+  "mindmap": {
+    "title": "Organiser Plein Son",
+    "items": [
+      {
+        "label": "Artistes",
+        "children": [
+          "Contrats",
+          "Fiches techniques"
+        ],
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "Public",
+        "children": [
+          "Billetterie",
+          "Accessibilité"
+        ],
+        "icon": "users"
+      },
+      {
+        "label": "Site",
+        "children": [
+          "Scènes",
+          "Sécurité"
+        ],
+        "icon": "map-trifold"
+      },
+      {
+        "label": "Communication",
+        "children": [
+          "Affiches",
+          "Réseaux"
+        ],
+        "icon": "megaphone"
+      }
+    ]
+  },
+  "flow": {
+    "title": "L’entrée sur le site",
+    "items": [
+      {
+        "label": "Arrivée",
+        "icon": "person-simple-walk"
+      },
+      {
+        "label": "Billet valide ?",
+        "icon": "question"
+      },
+      {
+        "label": "Contrôle des sacs",
+        "icon": "backpack"
+      },
+      {
+        "label": "Billetterie sur place",
+        "icon": "ticket"
+      },
+      {
+        "label": "Entrée",
+        "icon": "door-open"
+      }
+    ],
+    "relations": [
+      {
+        "from": 0,
+        "to": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "label": "oui"
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "label": "non"
+      },
+      {
+        "from": 3,
+        "to": 2
+      },
+      {
+        "from": 2,
+        "to": 4
+      }
+    ]
+  },
+  "stats": {
+    "title": "Plein Son en chiffres",
+    "items": [
+      {
+        "label": "artistes",
+        "value": 12,
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "scènes",
+        "value": 3,
+        "icon": "speaker-high"
+      },
+      {
+        "label": "places",
+        "value": 4500,
+        "icon": "users-three"
+      },
+      {
+        "label": "l’entrée",
+        "value": 12,
+        "unit": "€",
+        "icon": "currency-eur"
+      }
+    ]
+  },
+  "bars": {
+    "title": "Billets vendus par semaine",
+    "source": "Source : billetterie",
+    "items": [
+      {
+        "label": "Semaine 1",
+        "value": 180
+      },
+      {
+        "label": "Semaine 2",
+        "value": 260
+      },
+      {
+        "label": "Semaine 3",
+        "value": 410
+      },
+      {
+        "label": "Semaine 4",
+        "value": 650
+      }
+    ]
+  },
+  "donut": {
+    "title": "D’où vient le public",
+    "items": [
+      {
+        "label": "La ville",
+        "value": 55,
+        "unit": "%"
+      },
+      {
+        "label": "Le département",
+        "value": 30,
+        "unit": "%"
+      },
+      {
+        "label": "Ailleurs",
+        "value": 15,
+        "unit": "%"
+      }
+    ]
+  },
+  "checklist": {
+    "title": "Dans le sac",
+    "items": [
+      {
+        "label": "Le billet",
+        "icon": "ticket"
+      },
+      {
+        "label": "Une gourde",
+        "icon": "drop"
+      },
+      {
+        "label": "Des bouchons d’oreilles",
+        "icon": "ear"
+      },
+      {
+        "label": "Un pull pour le soir",
+        "icon": "hoodie"
+      },
+      {
+        "label": "De la crème solaire",
+        "icon": "sun"
+      }
+    ]
+  },
+  "venn": {
+    "title": "Le public de Plein Son",
+    "items": [
+      {
+        "label": "Familles",
+        "icon": "baby"
+      },
+      {
+        "label": "Étudiants",
+        "icon": "student"
+      },
+      {
+        "label": "Mélomanes",
+        "icon": "headphones"
+      }
+    ]
+  },
+  "swot": {
+    "title": "Plein Son, troisième édition",
+    "items": [
+      {
+        "label": "Forces",
+        "children": [
+          "Prix bas",
+          "Lieu central"
+        ],
+        "icon": "barbell"
+      },
+      {
+        "label": "Faiblesses",
+        "children": [
+          "Une seule journée"
+        ],
+        "icon": "warning"
+      },
+      {
+        "label": "Opportunités",
+        "children": [
+          "Partenaires locaux"
+        ],
+        "icon": "handshake"
+      },
+      {
+        "label": "Menaces",
+        "children": [
+          "La météo"
+        ],
+        "icon": "cloud-rain"
+      }
+    ]
+  },
+  "before-after": {
+    "title": "Le parc ce jour-là",
+    "items": [
+      {
+        "label": "Avant",
+        "detail": "Une pelouse calme le samedi matin",
+        "icon": "tree"
+      },
+      {
+        "label": "Après",
+        "detail": "Trois scènes et 4 500 personnes le soir",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "tree": {
+    "title": "L’équipe",
+    "items": [
+      {
+        "label": "Direction",
+        "children": [
+          "Programmation",
+          "Budget"
+        ],
+        "icon": "crown"
+      },
+      {
+        "label": "Production",
+        "children": [
+          "Technique",
+          "Sécurité"
+        ],
+        "icon": "gear"
+      },
+      {
+        "label": "Accueil",
+        "children": [
+          "Bénévoles",
+          "Billetterie"
+        ],
+        "icon": "hand-heart"
+      }
+    ]
+  },
+  "onion": {
+    "title": "Les cercles du festival",
+    "items": [
+      {
+        "label": "Les artistes",
+        "icon": "guitar"
+      },
+      {
+        "label": "Les bénévoles",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "Le public",
+        "icon": "users-three"
+      },
+      {
+        "label": "Le quartier",
+        "icon": "house-line"
+      }
+    ]
+  },
+  "snake": {
+    "title": "Monter le festival",
+    "items": [
+      {
+        "label": "Trouver le lieu",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Fixer la date",
+        "icon": "calendar"
+      },
+      {
+        "label": "Programmer",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Demander les autorisations",
+        "icon": "file-text"
+      },
+      {
+        "label": "Ouvrir la billetterie",
+        "icon": "ticket"
+      },
+      {
+        "label": "Recruter les bénévoles",
+        "icon": "users"
+      },
+      {
+        "label": "Monter les scènes",
+        "icon": "hammer"
+      }
+    ]
+  },
+  "staircase": {
+    "title": "Trois éditions",
+    "items": [
+      {
+        "label": "2024",
+        "detail": "1 200 personnes",
+        "icon": "plant"
+      },
+      {
+        "label": "2025",
+        "detail": "2 800 personnes",
+        "icon": "tree"
+      },
+      {
+        "label": "2026",
+        "detail": "4 500 places",
+        "icon": "mountains"
+      }
+    ]
+  },
+  "converging": {
+    "title": "Pourquoi ça marche",
+    "items": [
+      {
+        "label": "Un prix bas",
+        "icon": "currency-eur"
+      },
+      {
+        "label": "Un lieu central",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Des artistes locaux",
+        "icon": "guitar"
+      },
+      {
+        "label": "Un public fidèle",
+        "icon": "heart"
+      }
+    ]
+  },
+  "diverging": {
+    "title": "Ce que le festival apporte",
+    "items": [
+      {
+        "label": "Plein Son",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Des commerces animés",
+        "icon": "storefront"
+      },
+      {
+        "label": "Des artistes révélés",
+        "icon": "star"
+      },
+      {
+        "label": "Un quartier qui se retrouve",
+        "icon": "house-line"
+      }
+    ]
+  },
+  "equation": {
+    "title": "La recette",
+    "items": [
+      {
+        "label": "De la musique",
+        "icon": "music-note"
+      },
+      {
+        "label": "Un parc",
+        "icon": "tree"
+      },
+      {
+        "label": "Un samedi de juin",
+        "icon": "sun"
+      },
+      {
+        "label": "Plein Son",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "decision-tree": {
+    "title": "Quel billet ?",
+    "items": [
+      {
+        "label": "Vous venez toute la journée ?"
+      },
+      {
+        "label": "Pass journée"
+      },
+      {
+        "label": "Vous arrivez après 19 h ?"
+      },
+      {
+        "label": "Pass soirée"
+      },
+      {
+        "label": "Pass journée"
+      }
+    ],
+    "relations": [
+      {
+        "from": 0,
+        "to": 1,
+        "label": "oui"
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "label": "non"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "label": "oui"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "label": "non"
+      }
+    ]
+  },
+  "user-journey": {
+    "title": "La journée d’un spectateur",
+    "items": [
+      {
+        "label": "Arrivée",
+        "y": 0,
+        "icon": "bus"
+      },
+      {
+        "label": "File d’attente",
+        "y": -1,
+        "icon": "hourglass"
+      },
+      {
+        "label": "Premier concert",
+        "y": 2,
+        "icon": "music-notes"
+      },
+      {
+        "label": "Repas",
+        "y": 1,
+        "icon": "pizza"
+      },
+      {
+        "label": "Retour",
+        "y": -1,
+        "icon": "moon"
+      }
+    ]
+  },
+  "fishbone": {
+    "title": "Pourquoi l’attente à l’entrée",
+    "items": [
+      {
+        "label": "Trop d’attente",
+        "emphasis": true
+      },
+      {
+        "label": "Personnel",
+        "children": [
+          "Deux contrôleurs seulement"
+        ]
+      },
+      {
+        "label": "Billets",
+        "children": [
+          "QR codes illisibles"
+        ]
+      },
+      {
+        "label": "Lieu",
+        "children": [
+          "Une seule porte"
+        ]
+      }
+    ]
+  },
+  "treemap": {
+    "title": "Le budget",
+    "items": [
+      {
+        "label": "Artistes",
+        "value": 45,
+        "unit": "%"
+      },
+      {
+        "label": "Technique",
+        "value": 25,
+        "unit": "%"
+      },
+      {
+        "label": "Sécurité",
+        "value": 15,
+        "unit": "%"
+      },
+      {
+        "label": "Communication",
+        "value": 10,
+        "unit": "%"
+      },
+      {
+        "label": "Divers",
+        "value": 5,
+        "unit": "%"
+      }
+    ]
+  },
+  "layers": {
+    "title": "La grande scène",
+    "items": [
+      {
+        "label": "Éclairage",
+        "detail": "Ponts et projecteurs",
+        "icon": "lightbulb"
+      },
+      {
+        "label": "Son",
+        "detail": "Façade et retours",
+        "icon": "speaker-high"
+      },
+      {
+        "label": "Plateau",
+        "detail": "Instruments",
+        "icon": "guitar"
+      },
+      {
+        "label": "Structure",
+        "detail": "Scène de 12 m",
+        "icon": "stack"
+      }
+    ]
+  },
+  "concept-map": {
+    "title": "Le festival et ses partenaires",
+    "items": [
+      {
+        "label": "Plein Son",
+        "icon": "music-notes"
+      },
+      {
+        "label": "La mairie",
+        "icon": "bank"
+      },
+      {
+        "label": "Les commerçants",
+        "icon": "storefront"
+      },
+      {
+        "label": "Les associations",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "Le public",
+        "icon": "users-three"
+      }
+    ],
+    "relations": [
+      {
+        "from": 1,
+        "to": 0,
+        "label": "prête le parc"
+      },
+      {
+        "from": 2,
+        "to": 0,
+        "label": "tiennent les stands"
+      },
+      {
+        "from": 3,
+        "to": 0,
+        "label": "fournissent les bénévoles"
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "label": "accueille"
+      }
+    ]
+  },
+  "force-field": {
+    "title": "Passer à deux jours ?",
+    "items": [
+      {
+        "label": "Pour",
+        "children": [
+          "Plus de public",
+          "Plus d’artistes"
+        ]
+      },
+      {
+        "label": "Contre",
+        "children": [
+          "Budget doublé",
+          "Fatigue des bénévoles"
+        ]
+      }
+    ]
+  },
+  "quadrant-chart": {
+    "title": "Les artistes",
+    "axes": {
+      "x": "Notoriété",
+      "y": "Prix"
+    },
+    "quadrants": [
+      "Coups de cœur",
+      "Têtes d’affiche",
+      "Découvertes",
+      "Valeurs sûres"
+    ],
+    "items": [
+      {
+        "label": "Groupe A",
+        "x": 8,
+        "y": 8
+      },
+      {
+        "label": "Groupe B",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "label": "Groupe C",
+        "x": 6,
+        "y": 4
+      },
+      {
+        "label": "Groupe D",
+        "x": 2,
+        "y": 7
+      }
+    ]
+  },
+  "comparison-table": {
+    "title": "Les trois scènes",
+    "criteria": [
+      "Capacité",
+      "Horaires",
+      "Style"
+    ],
+    "items": [
+      {
+        "label": "Grande scène",
+        "children": [
+          "3 000",
+          "18 h – minuit",
+          "Têtes d’affiche"
+        ]
+      },
+      {
+        "label": "Scène du parc",
+        "children": [
+          "1 000",
+          "14 h – 23 h",
+          "Groupes"
+        ]
+      },
+      {
+        "label": "Scène découverte",
+        "children": [
+          "500",
+          "15 h – 21 h",
+          "Jeunes talents"
+        ]
+      }
+    ]
+  },
+  "radar": {
+    "title": "L’avis du public",
+    "items": [
+      {
+        "label": "Musique",
+        "value": 9
+      },
+      {
+        "label": "Accueil",
+        "value": 8
+      },
+      {
+        "label": "Prix",
+        "value": 9
+      },
+      {
+        "label": "Restauration",
+        "value": 6
+      },
+      {
+        "label": "Accès",
+        "value": 5
+      }
+    ]
+  },
+  "columns": {
+    "title": "Le public par édition",
+    "items": [
+      {
+        "label": "2024",
+        "value": 1200
+      },
+      {
+        "label": "2025",
+        "value": 2800
+      },
+      {
+        "label": "2026",
+        "value": 4500
+      }
+    ]
+  },
+  "line": {
+    "title": "Arrivées au fil de la journée",
+    "items": [
+      {
+        "label": "14 h",
+        "value": 300
+      },
+      {
+        "label": "16 h",
+        "value": 900
+      },
+      {
+        "label": "18 h",
+        "value": 1800
+      },
+      {
+        "label": "20 h",
+        "value": 3600
+      },
+      {
+        "label": "22 h",
+        "value": 4300
+      }
+    ]
+  },
+  "progress": {
+    "title": "Les préparatifs",
+    "items": [
+      {
+        "label": "Billets vendus",
+        "value": 72,
+        "unit": "%"
+      },
+      {
+        "label": "Bénévoles recrutés",
+        "value": 90,
+        "unit": "%"
+      },
+      {
+        "label": "Budget engagé",
+        "value": 64,
+        "unit": "%"
+      }
+    ]
+  },
+  "pictogram": {
+    "title": "Le public",
+    "items": [
+      {
+        "label": "viennent à pied ou en navette",
+        "value": 7,
+        "total": 10,
+        "icon": "Footprints"
+      },
+      {
+        "label": "reviennent d’une édition à l’autre",
+        "value": 6,
+        "total": 10,
+        "icon": "User"
+      }
+    ]
+  },
+  "card-grid": {
+    "title": "Sur place",
+    "items": [
+      {
+        "label": "Trois scènes",
+        "icon": "Music"
+      },
+      {
+        "label": "Restauration locale",
+        "icon": "Utensils"
+      },
+      {
+        "label": "Espace enfants",
+        "icon": "Baby"
+      },
+      {
+        "label": "Gobelets consignés",
+        "icon": "Recycle"
+      },
+      {
+        "label": "Accès PMR",
+        "icon": "Accessibility"
+      },
+      {
+        "label": "Navettes gratuites",
+        "icon": "Bus"
+      }
+    ]
+  },
+  "gantt": {
+    "title": "Le planning",
+    "axes": {
+      "x": "Semaines"
+    },
+    "items": [
+      {
+        "label": "Programmation",
+        "start": 1,
+        "end": 6
+      },
+      {
+        "label": "Communication",
+        "start": 4,
+        "end": 12
+      },
+      {
+        "label": "Billetterie",
+        "start": 6,
+        "end": 12
+      },
+      {
+        "label": "Montage",
+        "start": 11,
+        "end": 12
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "Vers l’édition 2026",
+    "items": [
+      {
+        "label": "Janvier",
+        "detail": "Lieu confirmé",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Mars",
+        "detail": "Affiche dévoilée",
+        "icon": "image"
+      },
+      {
+        "label": "Avril",
+        "detail": "Billetterie ouverte",
+        "icon": "ticket"
+      },
+      {
+        "label": "Juin",
+        "detail": "Le festival",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "kanban": {
+    "title": "Les tâches de la semaine",
+    "items": [
+      {
+        "label": "À faire",
+        "children": [
+          "Commander les gobelets",
+          "Plan du site"
+        ],
+        "icon": "list-checks"
+      },
+      {
+        "label": "En cours",
+        "children": [
+          "Affiches",
+          "Contrats artistes"
+        ],
+        "icon": "spinner"
+      },
+      {
+        "label": "Fait",
+        "children": [
+          "Lieu",
+          "Date"
+        ],
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "zigzag": {
+    "title": "Pourquoi venir",
+    "items": [
+      {
+        "label": "Douze artistes",
+        "detail": "Du jazz à l’électro",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "Un parc en ville",
+        "detail": "À dix minutes de la gare",
+        "icon": "tree"
+      },
+      {
+        "label": "12 € seulement",
+        "detail": "Gratuit pour les moins de 12 ans",
+        "icon": "currency-eur"
+      }
+    ]
+  },
+  "winding-road": {
+    "title": "Le chemin du festival",
+    "items": [
+      {
+        "label": "L’idée",
+        "detail": "2023",
+        "icon": "lightbulb"
+      },
+      {
+        "label": "Première édition",
+        "detail": "2024",
+        "icon": "flag"
+      },
+      {
+        "label": "Deux scènes",
+        "detail": "2025",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Trois scènes",
+        "detail": "2026",
+        "icon": "star"
+      }
+    ]
+  },
+  "switchback": {
+    "title": "Le montage du site",
+    "items": [
+      {
+        "label": "Mercredi",
+        "detail": "Scènes",
+        "icon": "hammer"
+      },
+      {
+        "label": "Jeudi",
+        "detail": "Son et lumière",
+        "icon": "speaker-high"
+      },
+      {
+        "label": "Vendredi",
+        "detail": "Stands et balisage",
+        "icon": "storefront"
+      }
+    ]
+  },
+  "hero-stat": {
+    "title": "Le record de l’édition 2026",
+    "items": [
+      {
+        "label": "spectateurs sur la journée",
+        "value": 4500,
+        "icon": "users-three",
+        "detail": "Presque quatre fois le public de la première édition, en 2024."
+      },
+      {
+        "label": "artistes",
+        "value": 12
+      },
+      {
+        "label": "scènes",
+        "value": 3
+      }
+    ]
+  },
+  "quote-stat": {
+    "title": "Ce qu’en dit le public",
+    "items": [
+      {
+        "label": "Léa, 24 ans",
+        "detail": "Le seul festival où l’on vient à pied et où l’on repart avec des amis."
+      },
+      {
+        "label": "des spectateurs reviendraient",
+        "value": 94,
+        "unit": "%",
+        "icon": "heart"
+      }
+    ]
+  },
+  "big-list": {
+    "title": "Cinq raisons de venir",
+    "items": [
+      {
+        "label": "Douze artistes",
+        "detail": "Du jazz à l’électro, sur trois scènes.",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Un parc en ville",
+        "detail": "À dix minutes à pied de la gare.",
+        "icon": "tree"
+      },
+      {
+        "label": "12 € seulement",
+        "detail": "Gratuit pour les moins de 12 ans.",
+        "icon": "ticket"
+      },
+      {
+        "label": "Des producteurs locaux",
+        "detail": "Pour manger et boire sur place.",
+        "icon": "fork-knife"
+      },
+      {
+        "label": "Zéro déchet",
+        "detail": "Gobelets consignés, tri sur place.",
+        "icon": "recycle"
+      }
+    ]
+  },
+  "iceberg": {
+    "title": "Ce que paie un billet à 12 €",
+    "items": [
+      {
+        "label": "Les artistes sur scène",
+        "detail": "Ce que le public voit",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "La technique",
+        "detail": "Son, lumière, scènes",
+        "icon": "speaker-high"
+      },
+      {
+        "label": "La sécurité",
+        "detail": "Agents et secours",
+        "icon": "first-aid"
+      },
+      {
+        "label": "Le nettoyage",
+        "detail": "Le parc rendu propre le dimanche",
+        "icon": "recycle"
+      }
+    ]
+  },
+  "target": {
+    "title": "Qui vise le festival",
+    "items": [
+      {
+        "label": "Le quartier",
+        "detail": "Le cœur du public",
+        "icon": "house"
+      },
+      {
+        "label": "La ville",
+        "detail": "À une navette du parc",
+        "icon": "buildings"
+      },
+      {
+        "label": "Le département",
+        "detail": "Une journée de sortie",
+        "icon": "map-trifold"
+      },
+      {
+        "label": "Les curieux d’ailleurs",
+        "detail": "Venus pour une tête d’affiche",
+        "icon": "airplane"
+      }
+    ]
+  },
+  "waterfall": {
+    "title": "Le budget a fini 2 000 € au-dessus",
+    "items": [
+      {
+        "label": "Budget prévu",
+        "value": 120000,
+        "unit": "€"
+      },
+      {
+        "label": "Mécénat",
+        "value": 15000,
+        "unit": "€"
+      },
+      {
+        "label": "Sécurité renforcée",
+        "value": -9000,
+        "unit": "€"
+      },
+      {
+        "label": "Bâches (pluie)",
+        "value": -4000,
+        "unit": "€"
+      },
+      {
+        "label": "Budget final",
+        "value": 122000,
+        "unit": "€"
+      }
+    ]
+  },
+  "slope": {
+    "title": "Le public de chaque scène",
+    "axes": {
+      "x": "2025",
+      "y": "2026"
+    },
+    "items": [
+      {
+        "label": "Grande scène",
+        "from": 2000,
+        "value": 3000
+      },
+      {
+        "label": "Scène du parc",
+        "from": 600,
+        "value": 1000
+      },
+      {
+        "label": "Découverte",
+        "from": 500,
+        "value": 450
+      }
+    ]
+  },
+  "bullet": {
+    "title": "Les préparatifs, à un mois",
+    "items": [
+      {
+        "label": "Billets vendus",
+        "value": 3200,
+        "total": 4500
+      },
+      {
+        "label": "Bénévoles",
+        "value": 90,
+        "total": 100
+      },
+      {
+        "label": "Partenaires",
+        "value": 7,
+        "total": 6
+      }
+    ]
+  },
+  "gauge": {
+    "title": "Ce qu’en pense le public",
+    "items": [
+      {
+        "label": "ont aimé la programmation",
+        "value": 91,
+        "unit": "%"
+      },
+      {
+        "label": "ont trouvé l’accès facile",
+        "value": 68,
+        "unit": "%"
+      }
+    ]
+  },
+  "bubbles": {
+    "title": "D’où viennent les recettes",
+    "items": [
+      {
+        "label": "Billetterie",
+        "value": 54000,
+        "unit": "€"
+      },
+      {
+        "label": "Bar",
+        "value": 31000,
+        "unit": "€"
+      },
+      {
+        "label": "Subventions",
+        "value": 20000,
+        "unit": "€"
+      },
+      {
+        "label": "Mécénat",
+        "value": 15000,
+        "unit": "€"
+      },
+      {
+        "label": "Restauration",
+        "value": 9000,
+        "unit": "€"
+      }
+    ]
+  },
+  "sankey": {
+    "title": "Comment le public arrive",
+    "items": [
+      {
+        "label": "Gare"
+      },
+      {
+        "label": "Centre-ville"
+      },
+      {
+        "label": "Navette"
+      },
+      {
+        "label": "À pied"
+      },
+      {
+        "label": "Entrée nord"
+      },
+      {
+        "label": "Entrée sud"
+      }
+    ],
+    "relations": [
+      {
+        "from": 0,
+        "to": 2,
+        "value": 1800
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "value": 400
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "value": 1500
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "value": 300
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "value": 2100
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "value": 1900
+      }
+    ]
+  },
+  "swimlane": {
+    "title": "Un billet perdu",
+    "criteria": [
+      "Spectateur",
+      "Accueil",
+      "Billetterie"
+    ],
+    "items": [
+      {
+        "label": "Signale la perte",
+        "y": 0
+      },
+      {
+        "label": "Vérifie l’identité",
+        "y": 1
+      },
+      {
+        "label": "Retrouve la commande",
+        "y": 2
+      },
+      {
+        "label": "Réimprime le billet",
+        "y": 2
+      },
+      {
+        "label": "Remet le billet",
+        "y": 1
+      },
+      {
+        "label": "Entre sur le site",
+        "y": 0
+      }
+    ]
+  },
+  "hourglass": {
+    "title": "De l’appel à projets à l’affiche",
+    "items": [
+      {
+        "label": "Les candidatures",
+        "detail": "Ouvertes à tous les groupes de la région"
+      },
+      {
+        "label": "Les écoutes",
+        "detail": "Chaque dossier écouté par deux bénévoles"
+      },
+      {
+        "label": "Le jury",
+        "detail": "Une soirée, cinq personnes",
+        "emphasis": true
+      },
+      {
+        "label": "Les artistes retenus",
+        "detail": "Contrats et fiches techniques"
+      },
+      {
+        "label": "L’affiche",
+        "detail": "Trois scènes, une journée"
+      }
+    ]
+  },
+  "puzzle": {
+    "title": "Ce qui fait Plein Son",
+    "items": [
+      {
+        "label": "La musique",
+        "icon": "music-notes",
+        "detail": "Du jazz à l’électro"
+      },
+      {
+        "label": "Le parc",
+        "icon": "tree",
+        "detail": "En pleine ville"
+      },
+      {
+        "label": "Les bénévoles",
+        "icon": "hand-heart",
+        "detail": "Cent cinquante"
+      },
+      {
+        "label": "Le quartier",
+        "icon": "house-line",
+        "detail": "Qui ouvre ses portes"
+      }
+    ]
+  },
+  "mountain": {
+    "title": "Jusqu’au jour J",
+    "items": [
+      {
+        "label": "Le lieu",
+        "detail": "Janvier"
+      },
+      {
+        "label": "La programmation",
+        "detail": "Mars"
+      },
+      {
+        "label": "La billetterie",
+        "detail": "Avril"
+      },
+      {
+        "label": "Le montage",
+        "detail": "Juin"
+      },
+      {
+        "label": "Le festival",
+        "detail": "20 juin"
+      }
+    ]
+  },
+  "spiral": {
+    "title": "Chaque édition, un cran plus haut",
+    "items": [
+      {
+        "label": "2023",
+        "detail": "Une scène"
+      },
+      {
+        "label": "2024",
+        "detail": "Deux scènes"
+      },
+      {
+        "label": "2025",
+        "detail": "Des navettes gratuites"
+      },
+      {
+        "label": "2026",
+        "detail": "Trois scènes"
+      }
+    ]
+  },
+  "heatmap": {
+    "title": "L’affluence aux entrées",
+    "criteria": [
+      "14 h",
+      "16 h",
+      "18 h",
+      "20 h",
+      "22 h"
+    ],
+    "items": [
+      {
+        "label": "Entrée nord",
+        "children": [
+          "120",
+          "340",
+          "610",
+          "980",
+          "720"
+        ]
+      },
+      {
+        "label": "Entrée sud",
+        "children": [
+          "80",
+          "210",
+          "450",
+          "760",
+          "540"
+        ]
+      },
+      {
+        "label": "Accès PMR",
+        "children": [
+          "10",
+          "25",
+          "40",
+          "35",
+          "20"
+        ]
+      }
+    ]
+  },
+  "ring": {
+    "title": "Une année de festival",
+    "items": [
+      {
+        "label": "Programmer",
+        "detail": "Choisir les artistes",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Annoncer",
+        "detail": "Affiches et réseaux",
+        "icon": "megaphone"
+      },
+      {
+        "label": "Monter",
+        "detail": "Scènes et sécurité",
+        "icon": "tent"
+      },
+      {
+        "label": "Accueillir",
+        "detail": "Le jour J",
+        "icon": "users-three"
+      },
+      {
+        "label": "Faire le bilan",
+        "detail": "Écouter le public",
+        "icon": "chat-circle"
+      }
+    ]
+  },
+  "wheel": {
+    "title": "Plein Son",
+    "items": [
+      {
+        "label": "Musique",
+        "detail": "Trois scènes",
+        "icon": "music-note"
+      },
+      {
+        "label": "Food",
+        "detail": "Producteurs locaux",
+        "icon": "fork-knife"
+      },
+      {
+        "label": "Enfants",
+        "detail": "Ateliers et jeux",
+        "icon": "balloon"
+      },
+      {
+        "label": "Village",
+        "detail": "Associations",
+        "icon": "house"
+      },
+      {
+        "label": "Bar",
+        "detail": "Gobelets consignés",
+        "icon": "wine"
+      },
+      {
+        "label": "Navettes",
+        "detail": "Depuis la gare",
+        "icon": "bus"
+      }
+    ]
+  },
+  "tiles": {
+    "title": "Les quatre risques à surveiller",
+    "items": [
+      {
+        "label": "La météo",
+        "detail": "Un plan de repli sous les halles",
+        "icon": "cloud"
+      },
+      {
+        "label": "L’affluence",
+        "detail": "Jauge de 4 500 places",
+        "icon": "users-three"
+      },
+      {
+        "label": "Le son",
+        "detail": "Limite de 102 dB pour les riverains",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "Les accès",
+        "detail": "Navettes toutes les 20 minutes",
+        "icon": "bus"
+      }
+    ]
+  },
+  "chevrons": {
+    "title": "Trois ans de festival",
+    "items": [
+      {
+        "label": "2024",
+        "detail": "La première édition, une scène",
+        "icon": "flag"
+      },
+      {
+        "label": "2025",
+        "detail": "Deux scènes et 2 800 personnes",
+        "icon": "trend-up"
+      },
+      {
+        "label": "2026",
+        "detail": "Trois scènes, 4 500 places",
+        "icon": "confetti"
+      },
+      {
+        "label": "2027",
+        "detail": "Un deuxième jour",
+        "icon": "calendar-check"
+      },
+      {
+        "label": "2028",
+        "detail": "Le village toute l’année",
+        "icon": "house"
+      }
+    ]
+  },
+  "diamonds": {
+    "title": "Pourquoi venir",
+    "items": [
+      {
+        "label": "Douze artistes",
+        "detail": "Du jazz à l’électro",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Un parc en ville",
+        "detail": "À dix minutes de la gare",
+        "icon": "tree"
+      },
+      {
+        "label": "12 € seulement",
+        "detail": "Gratuit pour les moins de 12 ans",
+        "icon": "ticket"
+      },
+      {
+        "label": "Zéro déchet",
+        "detail": "Gobelets consignés",
+        "icon": "recycle"
+      },
+      {
+        "label": "Des producteurs",
+        "detail": "Cuisine locale",
+        "icon": "fork-knife"
+      }
+    ]
+  },
+  "trend-arrow": {
+    "title": "Trois ans, des hauts et des bas",
+    "items": [
+      {
+        "label": "2024",
+        "detail": "Une scène, 1 200 personnes",
+        "icon": "flag"
+      },
+      {
+        "label": "Pluie",
+        "detail": "Une journée annulée",
+        "icon": "cloud"
+      },
+      {
+        "label": "2025",
+        "detail": "Deux scènes, 2 800 personnes",
+        "icon": "trend-up"
+      },
+      {
+        "label": "Travaux",
+        "detail": "Le parc à moitié fermé",
+        "icon": "warning"
+      },
+      {
+        "label": "2026",
+        "detail": "Trois scènes, 4 500 places",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "wordcloud": {
+    "title": "Ce que le public en dit",
+    "items": [
+      {
+        "label": "Ambiance"
+      },
+      {
+        "label": "Musique"
+      },
+      {
+        "label": "Gratuit"
+      },
+      {
+        "label": "Famille"
+      },
+      {
+        "label": "Le parc"
+      },
+      {
+        "label": "Bénévoles"
+      },
+      {
+        "label": "Navettes"
+      },
+      {
+        "label": "Food trucks"
+      },
+      {
+        "label": "Électro"
+      },
+      {
+        "label": "Jazz"
+      },
+      {
+        "label": "Soleil"
+      },
+      {
+        "label": "Enfants"
+      },
+      {
+        "label": "Village"
+      },
+      {
+        "label": "Gobelets"
+      },
+      {
+        "label": "Quartier"
+      },
+      {
+        "label": "Découvertes"
+      }
+    ]
+  },
+  "train": {
+    "title": "Ce qui fait venir le public",
+    "items": [
+      {
+        "label": "La programmation",
+        "detail": "Des têtes d’affiche et des découvertes"
+      },
+      {
+        "label": "Le prix",
+        "detail": "Gratuit pour les moins de 12 ans"
+      },
+      {
+        "label": "Le parc",
+        "detail": "De l’ombre et de l’herbe"
+      },
+      {
+        "label": "Les navettes",
+        "detail": "Toutes les 20 minutes"
+      },
+      {
+        "label": "Le bouche-à-oreille",
+        "detail": "Un public qui revient"
+      }
+    ]
+  },
+  "ripple": {
+    "title": "L’énergie du festival",
+    "items": [
+      {
+        "label": "Énergie du site",
+        "emphasis": true
+      },
+      {
+        "label": "Panneaux solaires",
+        "detail": "La moitié de la journée",
+        "icon": "sun"
+      },
+      {
+        "label": "Réseau de la ville",
+        "detail": "Le relais du soir",
+        "icon": "lightning"
+      },
+      {
+        "label": "Batteries",
+        "detail": "Chargées la veille",
+        "icon": "battery-charging"
+      },
+      {
+        "label": "Vélos générateurs",
+        "detail": "Le bar à smoothies",
+        "icon": "bicycle"
+      },
+      {
+        "label": "Groupe électrogène",
+        "detail": "En secours seulement",
+        "icon": "engine"
+      }
+    ]
+  },
+  "metamorphosis": {
+    "title": "Du bénévole au chef d’équipe",
+    "items": [
+      {
+        "label": "Découverte",
+        "detail": "Une première journée"
+      },
+      {
+        "label": "Premier poste",
+        "detail": "Le bar ou l’accueil"
+      },
+      {
+        "label": "Binôme",
+        "detail": "Former un nouveau"
+      },
+      {
+        "label": "Responsable",
+        "detail": "Une zone du parc"
+      },
+      {
+        "label": "Chef d’équipe",
+        "detail": "Trente bénévoles"
+      }
+    ]
+  },
+  "growth": {
+    "title": "Une communauté qui grandit",
+    "items": [
+      {
+        "label": "Les voisins",
+        "icon": "house"
+      },
+      {
+        "label": "Le quartier",
+        "icon": "users-three"
+      },
+      {
+        "label": "La ville",
+        "icon": "buildings"
+      },
+      {
+        "label": "La région",
+        "icon": "map-trifold"
+      }
+    ]
+  },
+  "custom": {
+    "title": "Une journée au festival",
+    "motifs": "<g id='m1'><ellipse cx='50' cy='92' rx='40' ry='5' fill='#28945B' opacity='0.35'/><path d='M12 90 L50 22 L88 90 Z' fill='#E0A800'/><path d='M50 22 L88 90 L64 90 Z' fill='#B8860B'/><path d='M50 46 L38 90 L62 90 Z' fill='#2647A7'/><path d='M50 46 L44 90 L56 90 Z' fill='#1B3478'/><line x1='50' y1='22' x2='50' y2='10' stroke='#2647A7' stroke-width='2'/><path d='M50 10 L64 14 L50 18 Z' fill='#F04624'/><line x1='12' y1='90' x2='4' y2='94' stroke='#2647A7' stroke-width='1.5'/><line x1='88' y1='90' x2='96' y2='94' stroke='#2647A7' stroke-width='1.5'/><path d='M30 56 L70 56' stroke='#ffffff' stroke-width='1.5' stroke-dasharray='3 3'/></g><g id='m2'><rect x='8' y='70' width='84' height='18' rx='2' fill='#2647A7'/><rect x='8' y='70' width='84' height='4' fill='#1B3478'/><rect x='12' y='20' width='4' height='50' fill='#1B3478'/><rect x='84' y='20' width='4' height='50' fill='#1B3478'/><rect x='10' y='16' width='80' height='6' rx='1' fill='#1B3478'/><circle cx='30' cy='26' r='4' fill='#E0A800'/><circle cx='50' cy='26' r='4' fill='#F04624'/><circle cx='70' cy='26' r='4' fill='#28945B'/><path d='M30 30 L20 70 L40 70 Z' fill='#E0A800' opacity='0.35'/><path d='M70 30 L60 70 L80 70 Z' fill='#28945B' opacity='0.35'/><rect x='18' y='50' width='10' height='20' rx='1' fill='#141416'/><rect x='72' y='50' width='10' height='20' rx='1' fill='#141416'/><circle cx='23' cy='58' r='3' fill='#ffffff'/><circle cx='77' cy='58' r='3' fill='#ffffff'/><path d='M44 88 L44 96 M56 88 L56 96' stroke='#1B3478' stroke-width='3'/></g><g id='m3'><ellipse cx='50' cy='92' rx='42' ry='4' fill='#141416' opacity='0.2'/><rect x='10' y='36' width='70' height='46' rx='5' fill='#F04624'/><path d='M80 50 L92 56 L92 82 L80 82 Z' fill='#C23A1D'/><rect x='84' y='58' width='6' height='10' fill='#ffffff'/><rect x='18' y='44' width='44' height='20' rx='2' fill='#ffffff'/><path d='M14 40 L66 40 L62 30 L18 30 Z' fill='#E0A800'/><path d='M24 30 L22 40 M34 30 L33 40 M44 30 L44 40 M54 30 L55 40' stroke='#ffffff' stroke-width='3'/><rect x='18' y='62' width='44' height='4' fill='#C23A1D'/><circle cx='28' cy='84' r='8' fill='#141416'/><circle cx='28' cy='84' r='3' fill='#ffffff'/><circle cx='74' cy='84' r='8' fill='#141416'/><circle cx='74' cy='84' r='3' fill='#ffffff'/><circle cx='70' cy='20' r='4' fill='#ffffff' opacity='0.8'/><circle cx='76' cy='12' r='3' fill='#ffffff' opacity='0.6'/></g><g id='m4'><path d='M50 96 L50 50' stroke='#E0A800' stroke-width='2' stroke-dasharray='3 3'/><circle cx='50' cy='40' r='6' fill='#F04624'/><path d='M50 40 L50 10 M50 40 L78 26 M50 40 L80 50 M50 40 L70 70 M50 40 L30 70 M50 40 L20 50 M50 40 L22 26' stroke='#F04624' stroke-width='3' stroke-linecap='round'/><path d='M50 40 L64 14 M50 40 L36 14 M50 40 L82 38 M50 40 L18 38' stroke='#E0A800' stroke-width='2' stroke-linecap='round'/><circle cx='50' cy='8' r='3' fill='#E0A800'/><circle cx='80' cy='24' r='3' fill='#2647A7'/><circle cx='82' cy='52' r='3' fill='#28945B'/><circle cx='18' cy='52' r='3' fill='#28945B'/><circle cx='20' cy='24' r='3' fill='#2647A7'/><circle cx='72' cy='72' r='2.5' fill='#E0A800'/><circle cx='28' cy='72' r='2.5' fill='#E0A800'/><path d='M84 10 l2 4 l4 1 l-4 1 l-2 4 l-2 -4 l-4 -1 l4 -1 Z' fill='#E0A800'/></g>",
+    "items": [
+      {
+        "label": "Le camping",
+        "detail": "Ouvert dès la veille"
+      },
+      {
+        "label": "La grande scène",
+        "detail": "Six concerts"
+      },
+      {
+        "label": "Les food trucks",
+        "detail": "Douze cuisines"
+      },
+      {
+        "label": "Le feu d’artifice",
+        "detail": "À 23 h"
+      }
+    ]
+  },
+  "first-aid": {
+    "title": "Les bons réflexes au festival",
+    "items": [
+      {
+        "label": "Se protéger",
+        "detail": "Pansement sur la moindre ampoule"
+      },
+      {
+        "label": "Ses médicaments",
+        "detail": "Dans le sac, avec l’ordonnance"
+      },
+      {
+        "label": "La fièvre",
+        "detail": "Poste de secours près de l’entrée"
+      },
+      {
+        "label": "Les petites plaies",
+        "detail": "Désinfecter, puis couvrir"
+      },
+      {
+        "label": "Les mains",
+        "detail": "Gel à chaque bar"
+      }
+    ]
+  },
+  "books": {
+    "title": "Le parcours des bénévoles",
+    "items": [
+      {
+        "label": "Les bases",
+        "detail": "Sécurité et accueil",
+        "icon": "shield-check"
+      },
+      {
+        "label": "Le terrain",
+        "detail": "Une journée en binôme",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Les outils",
+        "detail": "Radio et caisse",
+        "icon": "wrench"
+      },
+      {
+        "label": "L’encadrement",
+        "detail": "Former à son tour",
+        "icon": "users-three"
+      }
+    ]
+  },
+  "coins": {
+    "title": "Le budget du festival",
+    "items": [
+      {
+        "label": "2023",
+        "detail": "Première édition"
+      },
+      {
+        "label": "2024",
+        "detail": "Deux scènes"
+      },
+      {
+        "label": "2025",
+        "detail": "Un mécène"
+      },
+      {
+        "label": "2026",
+        "detail": "Trois scènes"
+      }
+    ]
+  },
+  "recycling": {
+    "title": "Trier au festival",
+    "items": [
+      {
+        "label": "Verre",
+        "detail": "Bouteilles et bocaux",
+        "icon": "wine"
+      },
+      {
+        "label": "Emballages",
+        "detail": "Canettes et cartons",
+        "icon": "package"
+      },
+      {
+        "label": "Compost",
+        "detail": "Restes des food trucks",
+        "icon": "leaf"
+      },
+      {
+        "label": "Gobelets",
+        "detail": "Rendus contre 1 €",
+        "icon": "coffee"
+      }
+    ]
+  },
+  "jars": {
+    "title": "Les réserves de la cantine",
+    "items": [
+      {
+        "label": "Riz",
+        "detail": "Pour les bols du midi"
+      },
+      {
+        "label": "Lentilles",
+        "detail": "Corail, en salade"
+      },
+      {
+        "label": "Farine",
+        "detail": "Pour les crêpes"
+      },
+      {
+        "label": "Sucre",
+        "detail": "En vrac"
+      },
+      {
+        "label": "Café",
+        "detail": "Moulu le matin"
+      }
+    ]
+  },
+  "ladder": {
+    "title": "De bénévole à directeur",
+    "items": [
+      {
+        "label": "Bénévole",
+        "detail": "Une journée par an",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "Chef de poste",
+        "detail": "Un bar ou une entrée",
+        "icon": "flag"
+      },
+      {
+        "label": "Coordinateur",
+        "detail": "Toute une zone",
+        "icon": "map-trifold"
+      },
+      {
+        "label": "Directeur",
+        "detail": "Le festival entier",
+        "icon": "crown"
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Les formules",
+    "items": [
+      {
+        "label": "Samedi",
+        "detail": "Six concerts, 25 €"
+      },
+      {
+        "label": "Dimanche",
+        "detail": "Familles, 15 €"
+      },
+      {
+        "label": "Pass week-end",
+        "detail": "Les deux jours, 35 €"
+      }
+    ]
+  },
+  "bus-line": {
+    "title": "La navette du festival",
+    "items": [
+      {
+        "label": "Gare",
+        "detail": "Départ toutes les 20 min",
+        "icon": "train"
+      },
+      {
+        "label": "Centre-ville",
+        "detail": "Place du marché",
+        "icon": "buildings"
+      },
+      {
+        "label": "Université",
+        "detail": "Arrêt Campus",
+        "icon": "student"
+      },
+      {
+        "label": "Camping",
+        "detail": "Côté rivière",
+        "icon": "tent"
+      },
+      {
+        "label": "Le parc",
+        "detail": "Entrée principale",
+        "icon": "tree"
+      }
+    ]
+  },
+  "rocket": {
+    "title": "Lancer la billetterie en ligne",
+    "items": [
+      {
+        "label": "Le site",
+        "detail": "Une page par concert",
+        "icon": "globe"
+      },
+      {
+        "label": "Le paiement",
+        "detail": "Carte et sans contact",
+        "icon": "credit-card"
+      },
+      {
+        "label": "L’appli",
+        "detail": "Les billets dans le téléphone",
+        "icon": "device-mobile"
+      },
+      {
+        "label": "Le lancement",
+        "detail": "Le 1er mars",
+        "icon": "rocket-launch"
+      }
+    ]
+  },
+  "house": {
+    "title": "Construire la maison du festival",
+    "items": [
+      {
+        "label": "Les fondations",
+        "detail": "Les bénévoles",
+        "icon": "users"
+      },
+      {
+        "label": "Le rez-de-chaussée",
+        "detail": "L’accueil et le bar",
+        "icon": "door"
+      },
+      {
+        "label": "L’étage",
+        "detail": "Les loges des artistes",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "Le toit",
+        "detail": "La scène en plein air",
+        "icon": "sun"
+      }
+    ]
+  },
+  "folders": {
+    "title": "Pour être exposant",
+    "items": [
+      {
+        "label": "L’assurance",
+        "detail": "Attestation de l’année",
+        "icon": "shield"
+      },
+      {
+        "label": "Le Kbis",
+        "detail": "De moins de 3 mois",
+        "icon": "file-text"
+      },
+      {
+        "label": "Le menu",
+        "detail": "Avec les prix",
+        "icon": "fork-knife"
+      }
+    ]
+  },
+  "podium": {
+    "title": "La course des bénévoles",
+    "items": [
+      {
+        "label": "Équipe Bar",
+        "detail": "42 min"
+      },
+      {
+        "label": "Équipe Accueil",
+        "detail": "45 min"
+      },
+      {
+        "label": "Équipe Scène",
+        "detail": "47 min"
+      }
+    ]
+  },
+  "toy-blocks": {
+    "title": "Le coin des enfants",
+    "items": [
+      {
+        "label": "Les tout-petits",
+        "detail": "Éveil musical",
+        "icon": "baby"
+      },
+      {
+        "label": "3 à 5 ans",
+        "detail": "Atelier percussions",
+        "icon": "drum"
+      },
+      {
+        "label": "6 à 9 ans",
+        "detail": "Mini-concert",
+        "icon": "music-notes"
+      },
+      {
+        "label": "10 ans et plus",
+        "detail": "Initiation DJ",
+        "icon": "headphones"
+      }
+    ]
+  },
+  "beehive": {
+    "title": "Le réseau des producteurs",
+    "items": [
+      {
+        "label": "Maraîchers",
+        "detail": "Légumes de saison",
+        "icon": "carrot"
+      },
+      {
+        "label": "Apiculteurs",
+        "detail": "Miel du parc",
+        "icon": "flower"
+      },
+      {
+        "label": "Boulangers",
+        "detail": "Pain au levain",
+        "icon": "bread"
+      },
+      {
+        "label": "Fromagers",
+        "detail": "Lait de la vallée",
+        "icon": "cheese"
+      },
+      {
+        "label": "Brasseurs",
+        "detail": "Bière locale",
+        "icon": "beer-stein"
+      }
+    ]
+  },
+  "gears": {
+    "title": "Comment le festival tourne",
+    "items": [
+      {
+        "label": "La technique",
+        "detail": "Son et lumière",
+        "icon": "speaker-high"
+      },
+      {
+        "label": "La logistique",
+        "detail": "Montage en 3 jours",
+        "icon": "truck"
+      },
+      {
+        "label": "La sécurité",
+        "detail": "30 agents",
+        "icon": "shield-check"
+      },
+      {
+        "label": "L’accueil",
+        "detail": "Les bénévoles",
+        "icon": "hand-waving"
+      }
+    ]
+  },
+  "road-signs": {
+    "title": "Les règles du site",
+    "items": [
+      {
+        "label": "Attention",
+        "detail": "Sol glissant près de la scène",
+        "icon": "warning"
+      },
+      {
+        "label": "Interdit",
+        "detail": "Pas de verre sur le site",
+        "icon": "prohibit"
+      },
+      {
+        "label": "Info",
+        "detail": "Secours à l’entrée",
+        "icon": "first-aid"
+      },
+      {
+        "label": "Stop",
+        "detail": "Fermeture à minuit",
+        "icon": "hand-palm"
+      }
+    ]
+  },
+  "film-strip": {
+    "title": "Une journée au parc",
+    "items": [
+      {
+        "label": "Midi",
+        "detail": "Pique-nique",
+        "icon": "sun"
+      },
+      {
+        "label": "16 h",
+        "detail": "Premier concert",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "20 h",
+        "detail": "Tête d’affiche",
+        "icon": "star"
+      },
+      {
+        "label": "23 h",
+        "detail": "Feu d’artifice",
+        "icon": "sparkle"
+      }
+    ]
+  },
+  "chain": {
+    "title": "La chaîne des partenaires",
+    "items": [
+      {
+        "label": "La mairie",
+        "detail": "Le parc prêté",
+        "icon": "bank"
+      },
+      {
+        "label": "Les commerçants",
+        "detail": "Les stands",
+        "icon": "storefront"
+      },
+      {
+        "label": "Les associations",
+        "detail": "Les bénévoles",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "Le public",
+        "detail": "Les dons",
+        "icon": "heart"
+      }
+    ]
+  },
+  "custom-branches": {
+    "family": "custom",
+    "layout": "branches",
+    "title": "Malade : qui appeler ?",
+    "items": [
+      {
+        "label": "Médecin traitant",
+        "detail": "Des symptômes qui durent ou vous inquiètent",
+        "icon": "stethoscope",
+        "emphasis": true
+      },
+      {
+        "label": "Le 15",
+        "detail": "Votre médecin est absent et vous ne savez pas où aller",
+        "icon": "phone"
+      },
+      {
+        "label": "Pharmacien",
+        "detail": "Des symptômes légers, une question sur un médicament",
+        "icon": "pill"
+      }
+    ],
+    "motifs": "<g id='m0'><ellipse cx='48' cy='95' rx='44' ry='3.5' fill='#1a1a19' opacity='0.12'/><rect x='10' y='26' width='64' height='60' rx='7' fill='#c9a57a'/><rect x='15' y='31' width='54' height='26' rx='4' fill='#e1c79f'/><path d='M15 44 H69' stroke='#c9a57a' stroke-width='1.2'/><rect x='12' y='86' width='5' height='8' rx='1.5' fill='#9a7650'/><rect x='67' y='86' width='5' height='8' rx='1.5' fill='#9a7650'/><path d='M19 56 Q17 40 30 38 H58 Q70 40 66 56 Q60 62 42 61 Q24 62 19 56 Z' fill='#ffffff'/><path d='M22 55 Q34 59 42 58 Q56 59 64 55' stroke='#e1e6d9' stroke-width='1.6' fill='none' stroke-linecap='round'/><path d='M24 76 Q24 60 42 58 Q60 60 60 76 Z' fill='#2647A7'/><path d='M31 62 V76 M38 59.5 V76 M46 59.5 V76 M53 62 V76' stroke='#adcdd2' stroke-width='1.3' opacity='0.8'/><path d='M36 59 L42 66 L48 59 Z' fill='#1B3478'/><rect x='38' y='50' width='8' height='9' rx='3' fill='#e2bf8e'/><circle cx='29' cy='42' r='3' fill='#e2bf8e'/><circle cx='55' cy='42' r='3' fill='#e2bf8e'/><circle cx='42' cy='40' r='13' fill='#efd1a2'/><path d='M29 39 Q29 25 42 25 Q55 25 55 39 Q52 31 43 31 Q35 31 29 39 Z' fill='#6f5a43'/><path d='M31 31 Q42 27 53 31 L52 36 Q42 32.5 32 36 Z' fill='#adcdd2'/><path d='M34 32.5 Q42 29.5 50 32.5' stroke='#ffffff' stroke-width='1' fill='none' opacity='0.8'/><path d='M35 41 q2.5 1.8 5 0 M44 41 q2.5 1.8 5 0' stroke='#1a1a19' stroke-width='1.4' fill='none' stroke-linecap='round'/><path d='M35.5 44 q2 1 4 0 M44.5 44 q2 1 4 0' stroke='#c9a57a' stroke-width='0.9' fill='none' stroke-linecap='round'/><circle cx='34' cy='46' r='3' fill='#F04624' opacity='0.4'/><circle cx='50' cy='46' r='3' fill='#F04624' opacity='0.4'/><circle cx='42' cy='45' r='1.8' fill='#F04624' opacity='0.55'/><path d='M38.5 49.5 q3.5 -1.6 7 0' stroke='#1a1a19' stroke-width='1.3' fill='none' stroke-linecap='round'/><rect x='44' y='48.4' width='15' height='2.6' rx='1.3' fill='#ffffff' transform='rotate(14 44 49.7)'/><circle cx='58.6' cy='53.3' r='2.1' fill='#F04624'/><path d='M47 49.6 h6' stroke='#e1e6d9' stroke-width='0.7' transform='rotate(14 44 49.7)'/><path d='M8 70 Q42 64 76 70 L78 88 Q42 92 6 88 Z' fill='#E0A800'/><path d='M8 70 Q42 64 76 70 L76.4 74 Q42 68 7.6 74 Z' fill='#ffffff'/><path d='M10 80 Q42 76 77 80 M30 72 V89 M54 72 V89' stroke='#ffffff' stroke-width='1' stroke-dasharray='2 2' opacity='0.75' fill='none'/><path d='M8 88 Q42 92 78 88' stroke='#b88a00' stroke-width='1.4' fill='none'/><ellipse cx='58' cy='74' rx='4.2' ry='3.2' fill='#efd1a2'/><path d='M58 70 q-4 -5 1 -7 q4 -1 4 3 q3 1 1 4 Z' fill='#ffffff' stroke='#e1e6d9' stroke-width='0.8'/><rect x='78' y='72' width='18' height='4' rx='1' fill='#9a7650'/><rect x='80' y='76' width='14' height='18' rx='1' fill='#c9a57a'/><path d='M80 84 H94' stroke='#9a7650' stroke-width='1'/><circle cx='87' cy='80' r='1' fill='#9a7650'/><rect x='79' y='62' width='8' height='10' rx='1.5' fill='#F04624'/><path d='M87 64.5 q3 0 3 2.6 q0 2.6 -3 2.6' stroke='#F04624' stroke-width='1.6' fill='none'/><path d='M81 59 q-1.6 -2.4 0 -4.8 M85 59 q-1.6 -2.4 0 -4.8' stroke='#adcdd2' stroke-width='1.2' fill='none' stroke-linecap='round'/><rect x='88' y='65' width='8' height='7' rx='1' fill='#28945B'/><path d='M90 65 q2 -5 4 -1 q-1 0 -1 1 Z' fill='#ffffff'/></g><g id='m1'><ellipse cx='50' cy='96' rx='30' ry='3.5' fill='#28945B' opacity='0.3'/><path d='M22 96 Q22 62 50 60 Q78 62 78 96 Z' fill='#ffffff'/><path d='M50 60 Q78 62 78 96 L68 96 Q68 70 50 64 Z' fill='#e1e6d9'/><path d='M42 61 L50 76 L58 61 Z' fill='#2647A7'/><path d='M50 76 V96' stroke='#c9a57a' stroke-width='1'/><circle cx='50' cy='38' r='17' fill='#efd1a2'/><path d='M33 36 Q34 19 50 19 Q66 19 67 36 Q66 27 58 25 Q49 30 35 30 Z' fill='#1a1a19'/><circle cx='44' cy='39' r='1.6' fill='#1a1a19'/><circle cx='56' cy='39' r='1.6' fill='#1a1a19'/><path d='M45 46 q5 3.5 10 0' stroke='#1a1a19' stroke-width='1.4' fill='none' stroke-linecap='round'/><path d='M40 62 Q36 80 50 82 Q64 80 60 62' stroke='#1B3478' stroke-width='2.4' fill='none'/><circle cx='50' cy='84' r='4' fill='#1B3478'/><circle cx='50' cy='84' r='2' fill='#adcdd2'/><rect x='62' y='70' width='9' height='9' rx='1.5' fill='#F04624'/><path d='M66.5 72 V77 M64 74.5 H69' stroke='#ffffff' stroke-width='1.6'/></g><g id='m2'><ellipse cx='50' cy='96' rx='24' ry='3.5' fill='#28945B' opacity='0.3'/><rect x='30' y='12' width='40' height='82' rx='7' fill='#1a1a19'/><rect x='33' y='19' width='34' height='62' rx='2' fill='#2647A7'/><rect x='33' y='19' width='34' height='14' fill='#1B3478'/><circle cx='50' cy='87.5' r='3' fill='#52524f'/><rect x='44' y='15' width='12' height='2' rx='1' fill='#52524f'/><circle cx='50' cy='56' r='11' fill='#28945B'/><path d='M45 52 q0 -2 2 -2 l2 3 l-1.5 1.5 q1.5 3 4.5 4.5 l1.5 -1.5 l3 2 q0 2 -2 2 q-9 -1 -9.5 -9.5 Z' fill='#ffffff'/><path d='M74 30 q6 6 0 12 M79 26 q10 10 0 20' stroke='#F04624' stroke-width='2' fill='none' stroke-linecap='round'/><path d='M26 30 q-6 6 0 12 M21 26 q-10 10 0 20' stroke='#F04624' stroke-width='2' fill='none' stroke-linecap='round'/></g><g id='m3'><rect x='8' y='92' width='84' height='5' fill='#b9ceb8'/><rect x='14' y='40' width='72' height='53' fill='#f5f5e8'/><rect x='14' y='40' width='72' height='7' fill='#e8d6b0'/><path d='M10 47 H90 L86 58 H14 Z' fill='#28945B'/><path d='M22 47 L20 58 M38 47 L37 58 M54 47 L54 58 M70 47 L71 58' stroke='#ffffff' stroke-width='2.5' opacity='0.8'/><rect x='20' y='63' width='24' height='18' fill='#adcdd2'/><path d='M32 63 V81 M20 72 H44' stroke='#ffffff' stroke-width='1.2'/><rect x='54' y='63' width='22' height='30' fill='#426b60'/><circle cx='72' cy='79' r='1.3' fill='#E0A800'/><rect x='46' y='6' width='3' height='34' fill='#52524f'/><rect x='34' y='8' width='27' height='27' rx='3' fill='#1a1a19'/><path d='M43 13 h9 v9 h9 v9 h-9 v-0 M43 13 v9 h-9 v9 h9 v-0' fill='none'/><path d='M44 12 H51 V18.5 H57.5 V25.5 H51 V32 H44 V25.5 H37.5 V18.5 H44 Z' fill='#28945B'/><path d='M45.5 14 H49.5 V20 H55.5 V24 H49.5 V30 H45.5 V24 H39.5 V20 H45.5 Z' fill='#7fd19a'/></g>"
+  },
+  "custom-around": {
+    "family": "custom",
+    "layout": "around",
+    "title": "Les professionnels qui peuvent vous aider",
+    "items": [
+      {
+        "label": "Médecin traitant",
+        "detail": "Des symptômes qui durent ou vous inquiètent",
+        "icon": "stethoscope",
+        "emphasis": true
+      },
+      {
+        "label": "Le 15",
+        "detail": "Votre médecin est absent et vous ne savez pas où aller",
+        "icon": "phone"
+      },
+      {
+        "label": "Pharmacien",
+        "detail": "Des symptômes légers, une question sur un médicament",
+        "icon": "pill"
+      }
+    ],
+    "motifs": "<g id='m0'><ellipse cx='48' cy='95' rx='44' ry='3.5' fill='#1a1a19' opacity='0.12'/><rect x='10' y='26' width='64' height='60' rx='7' fill='#c9a57a'/><rect x='15' y='31' width='54' height='26' rx='4' fill='#e1c79f'/><path d='M15 44 H69' stroke='#c9a57a' stroke-width='1.2'/><rect x='12' y='86' width='5' height='8' rx='1.5' fill='#9a7650'/><rect x='67' y='86' width='5' height='8' rx='1.5' fill='#9a7650'/><path d='M19 56 Q17 40 30 38 H58 Q70 40 66 56 Q60 62 42 61 Q24 62 19 56 Z' fill='#ffffff'/><path d='M22 55 Q34 59 42 58 Q56 59 64 55' stroke='#e1e6d9' stroke-width='1.6' fill='none' stroke-linecap='round'/><path d='M24 76 Q24 60 42 58 Q60 60 60 76 Z' fill='#2647A7'/><path d='M31 62 V76 M38 59.5 V76 M46 59.5 V76 M53 62 V76' stroke='#adcdd2' stroke-width='1.3' opacity='0.8'/><path d='M36 59 L42 66 L48 59 Z' fill='#1B3478'/><rect x='38' y='50' width='8' height='9' rx='3' fill='#e2bf8e'/><circle cx='29' cy='42' r='3' fill='#e2bf8e'/><circle cx='55' cy='42' r='3' fill='#e2bf8e'/><circle cx='42' cy='40' r='13' fill='#efd1a2'/><path d='M29 39 Q29 25 42 25 Q55 25 55 39 Q52 31 43 31 Q35 31 29 39 Z' fill='#6f5a43'/><path d='M31 31 Q42 27 53 31 L52 36 Q42 32.5 32 36 Z' fill='#adcdd2'/><path d='M34 32.5 Q42 29.5 50 32.5' stroke='#ffffff' stroke-width='1' fill='none' opacity='0.8'/><path d='M35 41 q2.5 1.8 5 0 M44 41 q2.5 1.8 5 0' stroke='#1a1a19' stroke-width='1.4' fill='none' stroke-linecap='round'/><path d='M35.5 44 q2 1 4 0 M44.5 44 q2 1 4 0' stroke='#c9a57a' stroke-width='0.9' fill='none' stroke-linecap='round'/><circle cx='34' cy='46' r='3' fill='#F04624' opacity='0.4'/><circle cx='50' cy='46' r='3' fill='#F04624' opacity='0.4'/><circle cx='42' cy='45' r='1.8' fill='#F04624' opacity='0.55'/><path d='M38.5 49.5 q3.5 -1.6 7 0' stroke='#1a1a19' stroke-width='1.3' fill='none' stroke-linecap='round'/><rect x='44' y='48.4' width='15' height='2.6' rx='1.3' fill='#ffffff' transform='rotate(14 44 49.7)'/><circle cx='58.6' cy='53.3' r='2.1' fill='#F04624'/><path d='M47 49.6 h6' stroke='#e1e6d9' stroke-width='0.7' transform='rotate(14 44 49.7)'/><path d='M8 70 Q42 64 76 70 L78 88 Q42 92 6 88 Z' fill='#E0A800'/><path d='M8 70 Q42 64 76 70 L76.4 74 Q42 68 7.6 74 Z' fill='#ffffff'/><path d='M10 80 Q42 76 77 80 M30 72 V89 M54 72 V89' stroke='#ffffff' stroke-width='1' stroke-dasharray='2 2' opacity='0.75' fill='none'/><path d='M8 88 Q42 92 78 88' stroke='#b88a00' stroke-width='1.4' fill='none'/><ellipse cx='58' cy='74' rx='4.2' ry='3.2' fill='#efd1a2'/><path d='M58 70 q-4 -5 1 -7 q4 -1 4 3 q3 1 1 4 Z' fill='#ffffff' stroke='#e1e6d9' stroke-width='0.8'/><rect x='78' y='72' width='18' height='4' rx='1' fill='#9a7650'/><rect x='80' y='76' width='14' height='18' rx='1' fill='#c9a57a'/><path d='M80 84 H94' stroke='#9a7650' stroke-width='1'/><circle cx='87' cy='80' r='1' fill='#9a7650'/><rect x='79' y='62' width='8' height='10' rx='1.5' fill='#F04624'/><path d='M87 64.5 q3 0 3 2.6 q0 2.6 -3 2.6' stroke='#F04624' stroke-width='1.6' fill='none'/><path d='M81 59 q-1.6 -2.4 0 -4.8 M85 59 q-1.6 -2.4 0 -4.8' stroke='#adcdd2' stroke-width='1.2' fill='none' stroke-linecap='round'/><rect x='88' y='65' width='8' height='7' rx='1' fill='#28945B'/><path d='M90 65 q2 -5 4 -1 q-1 0 -1 1 Z' fill='#ffffff'/></g><g id='m1'><ellipse cx='50' cy='96' rx='30' ry='3.5' fill='#28945B' opacity='0.3'/><path d='M22 96 Q22 62 50 60 Q78 62 78 96 Z' fill='#ffffff'/><path d='M50 60 Q78 62 78 96 L68 96 Q68 70 50 64 Z' fill='#e1e6d9'/><path d='M42 61 L50 76 L58 61 Z' fill='#2647A7'/><path d='M50 76 V96' stroke='#c9a57a' stroke-width='1'/><circle cx='50' cy='38' r='17' fill='#efd1a2'/><path d='M33 36 Q34 19 50 19 Q66 19 67 36 Q66 27 58 25 Q49 30 35 30 Z' fill='#1a1a19'/><circle cx='44' cy='39' r='1.6' fill='#1a1a19'/><circle cx='56' cy='39' r='1.6' fill='#1a1a19'/><path d='M45 46 q5 3.5 10 0' stroke='#1a1a19' stroke-width='1.4' fill='none' stroke-linecap='round'/><path d='M40 62 Q36 80 50 82 Q64 80 60 62' stroke='#1B3478' stroke-width='2.4' fill='none'/><circle cx='50' cy='84' r='4' fill='#1B3478'/><circle cx='50' cy='84' r='2' fill='#adcdd2'/><rect x='62' y='70' width='9' height='9' rx='1.5' fill='#F04624'/><path d='M66.5 72 V77 M64 74.5 H69' stroke='#ffffff' stroke-width='1.6'/></g><g id='m2'><ellipse cx='50' cy='96' rx='24' ry='3.5' fill='#28945B' opacity='0.3'/><rect x='30' y='12' width='40' height='82' rx='7' fill='#1a1a19'/><rect x='33' y='19' width='34' height='62' rx='2' fill='#2647A7'/><rect x='33' y='19' width='34' height='14' fill='#1B3478'/><circle cx='50' cy='87.5' r='3' fill='#52524f'/><rect x='44' y='15' width='12' height='2' rx='1' fill='#52524f'/><circle cx='50' cy='56' r='11' fill='#28945B'/><path d='M45 52 q0 -2 2 -2 l2 3 l-1.5 1.5 q1.5 3 4.5 4.5 l1.5 -1.5 l3 2 q0 2 -2 2 q-9 -1 -9.5 -9.5 Z' fill='#ffffff'/><path d='M74 30 q6 6 0 12 M79 26 q10 10 0 20' stroke='#F04624' stroke-width='2' fill='none' stroke-linecap='round'/><path d='M26 30 q-6 6 0 12 M21 26 q-10 10 0 20' stroke='#F04624' stroke-width='2' fill='none' stroke-linecap='round'/></g><g id='m3'><rect x='8' y='92' width='84' height='5' fill='#b9ceb8'/><rect x='14' y='40' width='72' height='53' fill='#f5f5e8'/><rect x='14' y='40' width='72' height='7' fill='#e8d6b0'/><path d='M10 47 H90 L86 58 H14 Z' fill='#28945B'/><path d='M22 47 L20 58 M38 47 L37 58 M54 47 L54 58 M70 47 L71 58' stroke='#ffffff' stroke-width='2.5' opacity='0.8'/><rect x='20' y='63' width='24' height='18' fill='#adcdd2'/><path d='M32 63 V81 M20 72 H44' stroke='#ffffff' stroke-width='1.2'/><rect x='54' y='63' width='22' height='30' fill='#426b60'/><circle cx='72' cy='79' r='1.3' fill='#E0A800'/><rect x='46' y='6' width='3' height='34' fill='#52524f'/><rect x='34' y='8' width='27' height='27' rx='3' fill='#1a1a19'/><path d='M43 13 h9 v9 h9 v9 h-9 v-0 M43 13 v9 h-9 v9 h9 v-0' fill='none'/><path d='M44 12 H51 V18.5 H57.5 V25.5 H51 V32 H44 V25.5 H37.5 V18.5 H44 Z' fill='#28945B'/><path d='M45.5 14 H49.5 V20 H55.5 V24 H49.5 V30 H45.5 V24 H39.5 V20 H45.5 Z' fill='#7fd19a'/></g>"
+  },
+  "custom-callouts": {
+    "family": "custom",
+    "layout": "callouts",
+    "title": "Deux soignants, deux rôles",
+    "items": [
+      {
+        "label": "Le médecin",
+        "detail": "Il examine, écoute le cœur, pose le diagnostic",
+        "icon": "stethoscope",
+        "x": 34,
+        "y": 40
+      },
+      {
+        "label": "L’ordonnance",
+        "detail": "Il prescrit le traitement adapté",
+        "icon": "file-text",
+        "x": 44,
+        "y": 66
+      },
+      {
+        "label": "Le pharmacien",
+        "detail": "Il délivre le traitement et vérifie les interactions",
+        "icon": "first-aid",
+        "x": 70,
+        "y": 50
+      },
+      {
+        "label": "Le conseil",
+        "detail": "Pour un petit mal, il conseille sans ordonnance",
+        "icon": "pill",
+        "x": 66,
+        "y": 71
+      }
+    ],
+    "motifs": "<g id='m0'><circle cx='50' cy='50' r='46' fill='#f5f5e8'/><path d='M58 10 Q30 10 26 36 Q24 44 18 52 Q16 56 22 57 L24 58 Q22 62 25 64 Q23 67 26 69 Q26 78 34 79 L44 78 L46 92 L74 92 Q72 74 78 64 Q86 50 84 34 Q80 12 58 10 Z' fill='#2647A7'/><path d='M58 10 Q80 12 84 34 Q86 50 78 64 Q72 74 74 92 L54 92 L54 10 Z' fill='#28945B'/><path d='M54 8 V94' stroke='#ffffff' stroke-width='2.2' stroke-dasharray='3 3'/><circle cx='34' cy='40' r='2.2' fill='#ffffff'/><path d='M36 30 q-6 -3 -10 1' stroke='#ffffff' stroke-width='1.6' fill='none' stroke-linecap='round'/><path d='M64 38 a6 6 0 1 1 0.1 0' stroke='#ffffff' stroke-width='1.6' fill='none'/><path d='M40 50 Q40 62 46 64 Q52 62 52 52' stroke='#E0A800' stroke-width='2.4' fill='none'/><circle cx='46' cy='66' r='3' fill='#E0A800'/><path d='M62 54 H70 V46 H76 V54 H84' fill='none'/><path d='M64 48 H68 V44 H72 V48 H76 V52 H72 V56 H68 V52 H64 Z' fill='#ffffff'/><rect x='60' y='68' width='12' height='6' rx='3' fill='#F04624'/><rect x='66' y='68' width='6' height='6' rx='3' fill='#ffffff'/><path d='M30 74 Q38 76 44 72' stroke='#1B3478' stroke-width='1.4' fill='none'/><circle cx='22' cy='86' r='3' fill='#E0A800' opacity='0.6'/></g>"
+  },
+  "pill-box": {
+    "title": "Le traitement de la semaine",
+    "items": [
+      {
+        "label": "Lundi",
+        "detail": "Deux comprimés le matin",
+        "icon": "sun"
+      },
+      {
+        "label": "Mardi",
+        "detail": "Un comprimé midi et soir",
+        "icon": "sun-horizon"
+      },
+      {
+        "label": "Mercredi",
+        "detail": "Repos",
+        "icon": "moon"
+      },
+      {
+        "label": "Jeudi",
+        "detail": "Deux comprimés le matin",
+        "icon": "sun"
+      },
+      {
+        "label": "Vendredi",
+        "detail": "Un comprimé le soir",
+        "icon": "moon-stars"
+      }
+    ]
+  },
+  "heartbeat": {
+    "title": "Après l’opération",
+    "items": [
+      {
+        "label": "Le réveil",
+        "detail": "En salle de surveillance",
+        "icon": "bed"
+      },
+      {
+        "label": "Les premiers pas",
+        "detail": "Dès le lendemain",
+        "icon": "footprints"
+      },
+      {
+        "label": "Le retour",
+        "detail": "Au bout de trois jours",
+        "icon": "house"
+      },
+      {
+        "label": "Le contrôle",
+        "detail": "Un mois plus tard",
+        "icon": "stethoscope"
+      }
+    ]
+  },
+  "abacus": {
+    "title": "Les notes du trimestre",
+    "items": [
+      {
+        "label": "Français",
+        "detail": "En progrès",
+        "icon": "book-open",
+        "value": 14
+      },
+      {
+        "label": "Mathématiques",
+        "detail": "Très bien",
+        "icon": "calculator",
+        "value": 17
+      },
+      {
+        "label": "Histoire",
+        "detail": "Des efforts",
+        "icon": "globe-hemisphere-west",
+        "value": 11
+      },
+      {
+        "label": "Anglais",
+        "detail": "Bien",
+        "icon": "translate",
+        "value": 15
+      }
+    ]
+  },
+  "diplomas": {
+    "title": "Le parcours de formation",
+    "items": [
+      {
+        "label": "CAP",
+        "detail": "Deux ans en alternance",
+        "icon": "wrench"
+      },
+      {
+        "label": "Bac pro",
+        "detail": "Le métier en entreprise",
+        "icon": "briefcase"
+      },
+      {
+        "label": "BTS",
+        "detail": "L’encadrement d’équipe",
+        "icon": "users-three"
+      },
+      {
+        "label": "Licence pro",
+        "detail": "La gestion d’un service",
+        "icon": "graduation-cap"
+      }
+    ]
+  },
+  "banknotes": {
+    "title": "Le budget du festival",
+    "items": [
+      {
+        "label": "Artistes",
+        "detail": "Six concerts",
+        "icon": "microphone-stage",
+        "value": 42,
+        "unit": "k€"
+      },
+      {
+        "label": "Technique",
+        "detail": "Son et lumière",
+        "icon": "speaker-high",
+        "value": 25,
+        "unit": "k€"
+      },
+      {
+        "label": "Sécurité",
+        "detail": "Trente agents",
+        "icon": "shield-check",
+        "value": 18,
+        "unit": "k€"
+      },
+      {
+        "label": "Communication",
+        "detail": "Affiches et réseaux",
+        "icon": "megaphone",
+        "value": 9,
+        "unit": "k€"
+      }
+    ]
+  },
+  "piggy-bank": {
+    "title": "D’où vient l’argent ?",
+    "items": [
+      {
+        "label": "La billetterie",
+        "detail": "Les pass et les billets",
+        "icon": "ticket"
+      },
+      {
+        "label": "Les bars",
+        "detail": "Boissons et restauration",
+        "icon": "beer-stein"
+      },
+      {
+        "label": "Les mécènes",
+        "detail": "Trois entreprises locales",
+        "icon": "handshake"
+      },
+      {
+        "label": "La mairie",
+        "detail": "Une subvention",
+        "icon": "bank"
+      }
+    ]
+  },
+  "fruit-tree": {
+    "title": "Ce que la haie nous donne",
+    "items": [
+      {
+        "label": "De l’ombre",
+        "detail": "Deux degrés de moins l’été",
+        "icon": "sun"
+      },
+      {
+        "label": "Des oiseaux",
+        "detail": "Une vingtaine d’espèces",
+        "icon": "bird"
+      },
+      {
+        "label": "Moins d’eau perdue",
+        "detail": "Les racines tiennent le sol",
+        "icon": "drop"
+      },
+      {
+        "label": "Des fruits",
+        "detail": "Mûres et noisettes",
+        "icon": "tree"
+      },
+      {
+        "label": "Un abri",
+        "detail": "Pour les insectes utiles",
+        "icon": "bug-beetle"
+      }
+    ]
+  },
+  "planet": {
+    "title": "Nos actions pour le climat",
+    "items": [
+      {
+        "label": "Les transports",
+        "detail": "Navettes et covoiturage",
+        "icon": "bus"
+      },
+      {
+        "label": "L’énergie",
+        "detail": "Des panneaux solaires",
+        "icon": "solar-panel"
+      },
+      {
+        "label": "Les déchets",
+        "detail": "Tri sur tout le site",
+        "icon": "recycle"
+      },
+      {
+        "label": "L’eau",
+        "detail": "Des fontaines plutôt que des bouteilles",
+        "icon": "drop"
+      }
+    ]
+  },
+  "cooking-pot": {
+    "title": "La soupe de saison",
+    "items": [
+      {
+        "label": "Potiron",
+        "detail": "Coupé en dés",
+        "icon": "orange-slice"
+      },
+      {
+        "label": "Carottes",
+        "detail": "Deux, épluchées",
+        "icon": "carrot"
+      },
+      {
+        "label": "Oignon",
+        "detail": "Revenu au beurre",
+        "icon": "leaf"
+      },
+      {
+        "label": "Bouillon",
+        "detail": "Un litre, bien chaud",
+        "icon": "drop"
+      }
+    ]
+  },
+  "plates": {
+    "title": "Le menu du midi",
+    "items": [
+      {
+        "label": "Entrée",
+        "detail": "Velouté de potiron",
+        "icon": "bowl-food"
+      },
+      {
+        "label": "Plat",
+        "detail": "Poulet rôti, légumes du marché",
+        "icon": "cooking-pot"
+      },
+      {
+        "label": "Dessert",
+        "detail": "Tarte aux pommes",
+        "icon": "cake"
+      }
+    ]
+  },
+  "badges": {
+    "title": "Qui fait quoi ?",
+    "items": [
+      {
+        "label": "L’accueil",
+        "detail": "Les badges et les plans",
+        "icon": "hand-waving"
+      },
+      {
+        "label": "La régie",
+        "detail": "Le son et la lumière",
+        "icon": "sliders"
+      },
+      {
+        "label": "Les secours",
+        "detail": "Le poste près de l’entrée",
+        "icon": "first-aid"
+      },
+      {
+        "label": "La caisse",
+        "detail": "Les jetons et les remboursements",
+        "icon": "cash-register"
+      }
+    ]
+  },
+  "signpost": {
+    "title": "Après le CAP",
+    "items": [
+      {
+        "label": "Travailler",
+        "detail": "Un poste en cuisine",
+        "icon": "chef-hat"
+      },
+      {
+        "label": "Poursuivre",
+        "detail": "Un bac pro en deux ans",
+        "icon": "graduation-cap"
+      },
+      {
+        "label": "Se spécialiser",
+        "detail": "Une mention pâtisserie",
+        "icon": "cake"
+      },
+      {
+        "label": "Créer",
+        "detail": "Son propre food truck",
+        "icon": "truck"
+      }
+    ]
+  },
+  "stage": {
+    "title": "L’affiche du samedi",
+    "items": [
+      {
+        "label": "18 h",
+        "detail": "Les Lumières du Port",
+        "icon": "guitar"
+      },
+      {
+        "label": "20 h",
+        "detail": "Nina Sol",
+        "icon": "microphone-stage"
+      },
+      {
+        "label": "22 h",
+        "detail": "Big Orchestra",
+        "icon": "music-notes"
+      },
+      {
+        "label": "Minuit",
+        "detail": "DJ set",
+        "icon": "headphones"
+      }
+    ]
+  },
+  "calendar": {
+    "title": "Les dates à retenir",
+    "items": [
+      {
+        "label": "1er mars",
+        "detail": "Ouverture des inscriptions",
+        "icon": "pencil-simple"
+      },
+      {
+        "label": "15 avril",
+        "detail": "Fin des inscriptions",
+        "icon": "hourglass"
+      },
+      {
+        "label": "3 mai",
+        "detail": "Réunion des bénévoles",
+        "icon": "users-three"
+      },
+      {
+        "label": "21 juin",
+        "detail": "Le festival",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "map-pins": {
+    "title": "Le parcours de la visite",
+    "items": [
+      {
+        "label": "La gare",
+        "detail": "Point de départ, 9 h",
+        "icon": "train"
+      },
+      {
+        "label": "Le marché",
+        "detail": "Halte gourmande",
+        "icon": "storefront"
+      },
+      {
+        "label": "Le château",
+        "detail": "Visite guidée",
+        "icon": "castle-turret"
+      },
+      {
+        "label": "Le parc",
+        "detail": "Pique-nique",
+        "icon": "tree"
+      }
+    ]
+  },
+  "suitcases": {
+    "title": "Avant de partir",
+    "items": [
+      {
+        "label": "Les papiers",
+        "detail": "Carte d’identité et billets",
+        "icon": "identification-card"
+      },
+      {
+        "label": "Les médicaments",
+        "detail": "Avec l’ordonnance",
+        "icon": "pill"
+      },
+      {
+        "label": "Les vêtements",
+        "detail": "Pour trois jours",
+        "icon": "t-shirt"
+      },
+      {
+        "label": "Le chargeur",
+        "detail": "Et une batterie",
+        "icon": "battery-charging"
+      }
+    ]
+  },
+  "laptop": {
+    "title": "Ce que fait l’appli",
+    "items": [
+      {
+        "label": "Les billets",
+        "detail": "Dans le téléphone",
+        "icon": "ticket"
+      },
+      {
+        "label": "Le plan",
+        "detail": "Les scènes et les bars",
+        "icon": "map-trifold"
+      },
+      {
+        "label": "Le programme",
+        "detail": "Avec des rappels",
+        "icon": "calendar-check"
+      },
+      {
+        "label": "Le paiement",
+        "detail": "Sans contact",
+        "icon": "credit-card"
+      }
+    ]
+  },
+  "phones": {
+    "title": "Réserver en trois gestes",
+    "items": [
+      {
+        "label": "Choisir",
+        "detail": "La date et la formule",
+        "icon": "hand-tap"
+      },
+      {
+        "label": "Payer",
+        "detail": "Carte ou Apple Pay",
+        "icon": "credit-card"
+      },
+      {
+        "label": "Recevoir",
+        "detail": "Le billet dans l’appli",
+        "icon": "qr-code"
+      }
+    ]
+  },
+  "building": {
+    "title": "La résidence",
+    "items": [
+      {
+        "label": "Le hall",
+        "detail": "Boîtes aux lettres et local vélos",
+        "icon": "bicycle"
+      },
+      {
+        "label": "Le 1er",
+        "detail": "Les logements familiaux",
+        "icon": "users-three"
+      },
+      {
+        "label": "Le 2e",
+        "detail": "Les studios",
+        "icon": "bed"
+      },
+      {
+        "label": "Le toit",
+        "detail": "Un jardin partagé",
+        "icon": "plant"
+      }
+    ]
+  },
+  "keys": {
+    "title": "Obtenir son logement",
+    "items": [
+      {
+        "label": "Le dossier",
+        "detail": "Pièces d’identité et revenus",
+        "icon": "folder"
+      },
+      {
+        "label": "La visite",
+        "detail": "Avec le bailleur",
+        "icon": "eye"
+      },
+      {
+        "label": "Le bail",
+        "detail": "Signé à deux",
+        "icon": "signature"
+      },
+      {
+        "label": "L’état des lieux",
+        "detail": "Le jour de l’entrée",
+        "icon": "clipboard-text"
+      }
+    ]
+  },
+  "clipboard": {
+    "title": "Pour s’inscrire",
+    "items": [
+      {
+        "label": "Le formulaire",
+        "detail": "Rempli et signé",
+        "icon": "pencil-simple"
+      },
+      {
+        "label": "Une photo",
+        "detail": "Récente, sur fond clair",
+        "icon": "camera"
+      },
+      {
+        "label": "Un justificatif",
+        "detail": "De domicile, de moins de 3 mois",
+        "icon": "house"
+      },
+      {
+        "label": "Le règlement",
+        "detail": "Par chèque ou en ligne",
+        "icon": "credit-card"
+      }
+    ]
+  },
+  "envelopes": {
+    "title": "Les courriers à attendre",
+    "items": [
+      {
+        "label": "L’accusé de réception",
+        "detail": "Sous huit jours",
+        "icon": "envelope-open"
+      },
+      {
+        "label": "La convocation",
+        "detail": "Un mois avant",
+        "icon": "calendar"
+      },
+      {
+        "label": "La décision",
+        "detail": "Après la commission",
+        "icon": "seal-check"
+      }
+    ]
+  },
+  "medals": {
+    "title": "Les récompenses de la saison",
+    "items": [
+      {
+        "label": "Champion régional",
+        "detail": "L’équipe des moins de 15 ans",
+        "icon": "trophy"
+      },
+      {
+        "label": "Meilleur espoir",
+        "detail": "Léa, 14 ans",
+        "icon": "star"
+      },
+      {
+        "label": "Fair-play",
+        "detail": "Le club tout entier",
+        "icon": "handshake"
+      }
+    ]
+  },
+  "running-track": {
+    "title": "Le relais des bénévoles",
+    "items": [
+      {
+        "label": "Équipe Bar",
+        "detail": "42 tours",
+        "icon": "beer-stein",
+        "value": 42
+      },
+      {
+        "label": "Équipe Accueil",
+        "detail": "35 tours",
+        "icon": "hand-waving",
+        "value": 35
+      },
+      {
+        "label": "Équipe Scène",
+        "detail": "48 tours",
+        "icon": "microphone-stage",
+        "value": 48
+      },
+      {
+        "label": "Équipe Parking",
+        "detail": "29 tours",
+        "icon": "car",
+        "value": 29
+      }
+    ]
+  },
+  "balloons": {
+    "title": "L’anniversaire au centre",
+    "items": [
+      {
+        "label": "Le maquillage",
+        "detail": "Pour les 3 à 6 ans",
+        "icon": "paint-brush"
+      },
+      {
+        "label": "Le goûter",
+        "detail": "Gâteau et jus de fruits",
+        "icon": "cake"
+      },
+      {
+        "label": "Les jeux",
+        "detail": "Chasse au trésor",
+        "icon": "puzzle-piece"
+      },
+      {
+        "label": "Le spectacle",
+        "detail": "Un magicien à 16 h",
+        "icon": "magic-wand"
+      }
+    ]
+  },
+  "crayons": {
+    "title": "Grandir à la crèche",
+    "items": [
+      {
+        "label": "Les bébés",
+        "detail": "De 3 mois à 1 an",
+        "icon": "baby"
+      },
+      {
+        "label": "Les moyens",
+        "detail": "Les premiers pas",
+        "icon": "footprints"
+      },
+      {
+        "label": "Les grands",
+        "detail": "Les premiers mots",
+        "icon": "chat-circle"
+      },
+      {
+        "label": "Le départ",
+        "detail": "Vers la maternelle",
+        "icon": "backpack"
+      }
+    ]
+  },
+  "crates": {
+    "title": "Au marché de la ferme",
+    "items": [
+      {
+        "label": "Les pommes",
+        "detail": "Six variétés",
+        "icon": "basket"
+      },
+      {
+        "label": "Les légumes",
+        "detail": "De saison",
+        "icon": "carrot"
+      },
+      {
+        "label": "Les œufs",
+        "detail": "Plein air",
+        "icon": "egg"
+      },
+      {
+        "label": "Le fromage",
+        "detail": "De chèvre",
+        "icon": "cheese"
+      }
+    ]
+  },
+  "field-rows": {
+    "title": "Le potager partagé",
+    "items": [
+      {
+        "label": "Les salades",
+        "detail": "Semées en mars",
+        "icon": "leaf"
+      },
+      {
+        "label": "Les tomates",
+        "detail": "Plantées en mai",
+        "icon": "plant"
+      },
+      {
+        "label": "Les courges",
+        "detail": "Récoltées à l’automne",
+        "icon": "orange-slice"
+      },
+      {
+        "label": "Les fraises",
+        "detail": "En juin",
+        "icon": "heart"
+      }
+    ]
+  },
+  "conveyor": {
+    "title": "De la planche au meuble",
+    "items": [
+      {
+        "label": "La découpe",
+        "detail": "Au laser",
+        "icon": "scissors"
+      },
+      {
+        "label": "Le ponçage",
+        "detail": "Deux passages",
+        "icon": "hand"
+      },
+      {
+        "label": "Le vernis",
+        "detail": "À l’eau",
+        "icon": "paint-bucket"
+      },
+      {
+        "label": "L’emballage",
+        "detail": "Carton recyclé",
+        "icon": "package"
+      }
+    ]
+  },
+  "factory": {
+    "title": "Nos trois ateliers",
+    "items": [
+      {
+        "label": "Menuiserie",
+        "detail": "Douze ouvriers",
+        "icon": "hammer"
+      },
+      {
+        "label": "Métallerie",
+        "detail": "Soudure et découpe",
+        "icon": "wrench"
+      },
+      {
+        "label": "Logistique",
+        "detail": "Expéditions",
+        "icon": "truck"
+      }
+    ]
+  },
+  "traffic-light": {
+    "title": "Sur le chantier",
+    "items": [
+      {
+        "label": "Interdit",
+        "detail": "Entrer sans casque",
+        "icon": "prohibit"
+      },
+      {
+        "label": "Attention",
+        "detail": "Engins en mouvement",
+        "icon": "warning"
+      },
+      {
+        "label": "Autorisé",
+        "detail": "Le chemin balisé",
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "cones": {
+    "title": "Les règles du chantier",
+    "items": [
+      {
+        "label": "Le casque",
+        "detail": "Obligatoire partout",
+        "icon": "hard-hat"
+      },
+      {
+        "label": "Le gilet",
+        "detail": "Visible de loin",
+        "icon": "t-shirt"
+      },
+      {
+        "label": "Les gants",
+        "detail": "Pour la manutention",
+        "icon": "hand"
+      },
+      {
+        "label": "Les chaussures",
+        "detail": "De sécurité",
+        "icon": "boot"
+      }
+    ]
+  },
+  "theatre": {
+    "title": "La pièce en trois actes",
+    "items": [
+      {
+        "label": "L’arrivée",
+        "detail": "Lucie découvre le village",
+        "icon": "house"
+      },
+      {
+        "label": "Le secret",
+        "detail": "La lettre retrouvée",
+        "icon": "envelope"
+      },
+      {
+        "label": "La fête",
+        "detail": "Tout le monde se réconcilie",
+        "icon": "confetti"
+      }
+    ]
+  },
+  "frames": {
+    "title": "L’exposition des élèves",
+    "items": [
+      {
+        "label": "Les paysages",
+        "detail": "Peinture à l’eau",
+        "icon": "mountains"
+      },
+      {
+        "label": "Les portraits",
+        "detail": "Au fusain",
+        "icon": "user"
+      },
+      {
+        "label": "Les natures mortes",
+        "detail": "À l’huile",
+        "icon": "flower-tulip"
+      },
+      {
+        "label": "Les collages",
+        "detail": "Papiers découpés",
+        "icon": "scissors"
+      }
+    ]
+  },
+  "umbrella": {
+    "title": "Ce que la mutuelle couvre",
+    "items": [
+      {
+        "label": "Les soins",
+        "detail": "Médecin et pharmacie",
+        "icon": "stethoscope"
+      },
+      {
+        "label": "L’hôpital",
+        "detail": "Les frais de séjour",
+        "icon": "hospital"
+      },
+      {
+        "label": "Les lunettes",
+        "detail": "Tous les deux ans",
+        "icon": "eyeglasses"
+      },
+      {
+        "label": "Les dents",
+        "detail": "Soins et prothèses",
+        "icon": "tooth"
+      }
+    ]
+  },
+  "bridge": {
+    "title": "Ceux qui font tenir le projet",
+    "items": [
+      {
+        "label": "Les bénévoles",
+        "detail": "Quarante personnes",
+        "icon": "hand-heart"
+      },
+      {
+        "label": "La mairie",
+        "detail": "Le local et les salles",
+        "icon": "bank"
+      },
+      {
+        "label": "Les entreprises",
+        "detail": "Le mécénat",
+        "icon": "handshake"
+      },
+      {
+        "label": "Les familles",
+        "detail": "Les adhésions",
+        "icon": "users-three"
+      }
+    ]
+  },
+  "thermometer": {
+    "title": "Quand s’inquiéter d’une fièvre",
+    "items": [
+      {
+        "label": "Moins de 37,5 °C",
+        "detail": "Température normale",
+        "icon": "smiley"
+      },
+      {
+        "label": "37,5 à 38,5 °C",
+        "detail": "Fébricule : boire et se reposer",
+        "icon": "drop"
+      },
+      {
+        "label": "38,5 à 40 °C",
+        "detail": "Fièvre : surveiller, paracétamol",
+        "icon": "pill"
+      },
+      {
+        "label": "Plus de 40 °C",
+        "detail": "Appeler le 15",
+        "icon": "phone-call"
+      }
+    ]
+  },
+  "medicine-bottles": {
+    "title": "L’armoire à pharmacie",
+    "items": [
+      {
+        "label": "Antiseptique",
+        "detail": "Pour nettoyer une plaie",
+        "icon": "drop"
+      },
+      {
+        "label": "Antidouleur",
+        "detail": "Paracétamol, en comprimés",
+        "icon": "pill"
+      },
+      {
+        "label": "Sirop",
+        "detail": "Contre la toux sèche",
+        "icon": "flask"
+      },
+      {
+        "label": "Spray nasal",
+        "detail": "Eau de mer, pour le nez",
+        "icon": "wind"
+      }
+    ]
+  },
+  "blackboard": {
+    "title": "Apprendre à résoudre un problème",
+    "items": [
+      {
+        "label": "Lire l’énoncé",
+        "detail": "Souligner ce qu’on cherche",
+        "icon": "book-open"
+      },
+      {
+        "label": "Faire un schéma",
+        "detail": "Dessiner la situation",
+        "icon": "pencil-simple"
+      },
+      {
+        "label": "Calculer",
+        "detail": "Poser les opérations",
+        "icon": "calculator"
+      },
+      {
+        "label": "Vérifier",
+        "detail": "Le résultat a-t-il du sens ?",
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "notebooks": {
+    "title": "Les matières de la sixième",
+    "items": [
+      {
+        "label": "Français",
+        "detail": "Lire, écrire, s’exprimer",
+        "icon": "book-open-text"
+      },
+      {
+        "label": "Mathématiques",
+        "detail": "Nombres et géométrie",
+        "icon": "math-operations"
+      },
+      {
+        "label": "Sciences",
+        "detail": "Observer et expérimenter",
+        "icon": "flask"
+      },
+      {
+        "label": "Histoire-géo",
+        "detail": "Le temps et les lieux",
+        "icon": "globe-hemisphere-west"
+      },
+      {
+        "label": "Anglais",
+        "detail": "Première langue vivante",
+        "icon": "translate"
+      }
+    ]
+  },
+  "bank-cards": {
+    "title": "Comment payer à la boutique",
+    "items": [
+      {
+        "label": "Carte bancaire",
+        "detail": "Dès 1 €, sans contact jusqu’à 50 €",
+        "icon": "credit-card"
+      },
+      {
+        "label": "Téléphone",
+        "detail": "Paiement mobile accepté",
+        "icon": "device-mobile"
+      },
+      {
+        "label": "Espèces",
+        "detail": "Monnaie rendue",
+        "icon": "money"
+      },
+      {
+        "label": "Chèque",
+        "detail": "Avec une pièce d’identité",
+        "icon": "note-pencil"
+      }
+    ]
+  },
+  "receipt": {
+    "title": "Le budget d’un mois étudiant",
+    "items": [
+      {
+        "label": "Loyer",
+        "detail": "En résidence universitaire",
+        "icon": "house",
+        "value": 420
+      },
+      {
+        "label": "Courses",
+        "detail": "Alimentation et hygiène",
+        "icon": "shopping-cart",
+        "value": 180
+      },
+      {
+        "label": "Transports",
+        "detail": "Abonnement mensuel",
+        "icon": "bus",
+        "value": 30
+      },
+      {
+        "label": "Téléphone",
+        "detail": "Forfait et internet",
+        "icon": "device-mobile",
+        "value": 15
+      },
+      {
+        "label": "Loisirs",
+        "detail": "Sorties, sport",
+        "icon": "ticket",
+        "value": 60
+      }
+    ]
+  },
+  "wind-turbines": {
+    "title": "L’électricité verte de la région",
+    "items": [
+      {
+        "label": "Éolien",
+        "detail": "1 200 GWh par an",
+        "icon": "wind",
+        "value": 1200
+      },
+      {
+        "label": "Solaire",
+        "detail": "800 GWh par an",
+        "icon": "sun",
+        "value": 800
+      },
+      {
+        "label": "Hydraulique",
+        "detail": "1 500 GWh par an",
+        "icon": "waves",
+        "value": 1500
+      },
+      {
+        "label": "Biomasse",
+        "detail": "400 GWh par an",
+        "icon": "leaf",
+        "value": 400
+      }
+    ]
+  },
+  "herbarium": {
+    "title": "Les arbres du parc",
+    "items": [
+      {
+        "label": "Chêne pédonculé",
+        "detail": "Le plus ancien, 200 ans",
+        "icon": "tree"
+      },
+      {
+        "label": "Érable",
+        "detail": "Rouge vif en octobre",
+        "icon": "leaf"
+      },
+      {
+        "label": "Ginkgo",
+        "detail": "Une espèce venue de Chine",
+        "icon": "plant"
+      },
+      {
+        "label": "Fougère",
+        "detail": "Au pied des grands arbres",
+        "icon": "flower-tulip"
+      }
+    ]
+  },
+  "layer-cake": {
+    "title": "Le fraisier, étage par étage",
+    "items": [
+      {
+        "label": "La génoise",
+        "detail": "Imbibée de sirop",
+        "icon": "bread"
+      },
+      {
+        "label": "La crème",
+        "detail": "Mousseline à la vanille",
+        "icon": "bowl-food"
+      },
+      {
+        "label": "Les fraises",
+        "detail": "Coupées en deux",
+        "icon": "heart"
+      },
+      {
+        "label": "Le glaçage",
+        "detail": "Pâte d’amande rose",
+        "icon": "sparkle"
+      }
+    ]
+  },
+  "mugs": {
+    "title": "Une journée au café",
+    "items": [
+      {
+        "label": "L’expresso du matin",
+        "detail": "Serré, avant 9 h",
+        "icon": "coffee"
+      },
+      {
+        "label": "Le thé de 11 h",
+        "detail": "Infusion ou thé vert",
+        "icon": "leaf"
+      },
+      {
+        "label": "Le latte du midi",
+        "detail": "Avec lait d’avoine",
+        "icon": "drop"
+      },
+      {
+        "label": "Le chocolat du goûter",
+        "detail": "Chantilly maison",
+        "icon": "cookie"
+      }
+    ]
+  },
+  "desks": {
+    "title": "Qui fait quoi à l’agence",
+    "items": [
+      {
+        "label": "Accueil",
+        "detail": "Répond et oriente",
+        "icon": "phone"
+      },
+      {
+        "label": "Conseil",
+        "detail": "Suit chaque dossier",
+        "icon": "chats"
+      },
+      {
+        "label": "Comptabilité",
+        "detail": "Factures et paiements",
+        "icon": "calculator"
+      },
+      {
+        "label": "Direction",
+        "detail": "Organise l’équipe",
+        "icon": "briefcase"
+      }
+    ]
+  },
+  "corkboard": {
+    "title": "Les offres du forum",
+    "items": [
+      {
+        "label": "Cuisinier",
+        "detail": "CDI, 35 h, restaurant du port",
+        "icon": "cooking-pot"
+      },
+      {
+        "label": "Aide à domicile",
+        "detail": "Temps partiel, permis B",
+        "icon": "heart"
+      },
+      {
+        "label": "Magasinier",
+        "detail": "CDD de six mois",
+        "icon": "package"
+      },
+      {
+        "label": "Apprenti boulanger",
+        "detail": "Alternance, dès septembre",
+        "icon": "bread"
+      },
+      {
+        "label": "Animateur",
+        "detail": "Vacances d’été, BAFA",
+        "icon": "users-three"
+      }
+    ]
+  },
+  "fireworks": {
+    "title": "La soirée du 14 juillet",
+    "items": [
+      {
+        "label": "21 h — Bal populaire",
+        "detail": "Place de la mairie",
+        "icon": "music-notes"
+      },
+      {
+        "label": "22 h — Retraite aux flambeaux",
+        "detail": "Départ de l’école",
+        "icon": "fire"
+      },
+      {
+        "label": "23 h — Feu d’artifice",
+        "detail": "Tiré depuis le port",
+        "icon": "sparkle"
+      },
+      {
+        "label": "Minuit — Concert",
+        "detail": "Sur le quai",
+        "icon": "microphone-stage"
+      }
+    ]
+  },
+  "market-stalls": {
+    "title": "Le marché de Noël",
+    "items": [
+      {
+        "label": "Artisans",
+        "detail": "Bijoux et céramique",
+        "icon": "paint-brush"
+      },
+      {
+        "label": "Produits du terroir",
+        "detail": "Fromages, miel, vin chaud",
+        "icon": "wine"
+      },
+      {
+        "label": "Jouets en bois",
+        "detail": "Fabriqués dans le Jura",
+        "icon": "puzzle-piece"
+      },
+      {
+        "label": "Gourmandises",
+        "detail": "Crêpes et marrons chauds",
+        "icon": "cookie"
+      }
+    ]
+  },
+  "vehicles": {
+    "title": "Venir au festival",
+    "items": [
+      {
+        "label": "À vélo",
+        "detail": "Parking gardé à l’entrée",
+        "icon": "bicycle"
+      },
+      {
+        "label": "En navette",
+        "detail": "Depuis la gare, toutes les 15 min",
+        "icon": "bus"
+      },
+      {
+        "label": "En tram",
+        "detail": "Ligne T2, arrêt Parc",
+        "icon": "train"
+      },
+      {
+        "label": "En covoiturage",
+        "detail": "Places réservées",
+        "icon": "car"
+      }
+    ]
+  },
+  "sailboats": {
+    "title": "La traversée en quatre escales",
+    "items": [
+      {
+        "label": "Brest",
+        "detail": "Départ le 2 juin",
+        "icon": "anchor"
+      },
+      {
+        "label": "La Corogne",
+        "detail": "Trois jours de mer",
+        "icon": "compass"
+      },
+      {
+        "label": "Lisbonne",
+        "detail": "Escale de deux jours",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Madère",
+        "detail": "Arrivée le 16 juin",
+        "icon": "flag-checkered"
+      }
+    ]
+  },
+  "server-rack": {
+    "title": "Les couches de notre application",
+    "items": [
+      {
+        "label": "Base de données",
+        "detail": "Les comptes et les commandes",
+        "icon": "database"
+      },
+      {
+        "label": "Serveur d’application",
+        "detail": "Les règles métier",
+        "icon": "gear"
+      },
+      {
+        "label": "API",
+        "detail": "Ce que les écrans appellent",
+        "icon": "plugs-connected"
+      },
+      {
+        "label": "Interface",
+        "detail": "Le site et l’appli mobile",
+        "icon": "browser"
+      }
+    ]
+  },
+  "chat-bubbles": {
+    "title": "Votre colis, en quatre messages",
+    "items": [
+      {
+        "label": "Où est mon colis ?",
+        "detail": "Commande du 3 mars",
+        "icon": "user"
+      },
+      {
+        "label": "Il est au dépôt",
+        "detail": "Livraison demain matin",
+        "icon": "package"
+      },
+      {
+        "label": "Je ne serai pas là",
+        "detail": "Puis-je changer d’adresse ?",
+        "icon": "user"
+      },
+      {
+        "label": "C’est noté",
+        "detail": "Point relais choisi",
+        "icon": "check-circle"
+      }
+    ]
+  },
+  "rooms": {
+    "title": "La maison des associations",
+    "items": [
+      {
+        "label": "Salle commune",
+        "detail": "Réunions et assemblées",
+        "icon": "couch"
+      },
+      {
+        "label": "Cuisine partagée",
+        "detail": "Ateliers et repas",
+        "icon": "cooking-pot"
+      },
+      {
+        "label": "Bureau",
+        "detail": "Permanences le mardi",
+        "icon": "desktop"
+      },
+      {
+        "label": "Salle de jeux",
+        "detail": "Pour les enfants",
+        "icon": "puzzle-piece"
+      }
+    ]
+  },
+  "doors": {
+    "title": "Les logements de la résidence",
+    "items": [
+      {
+        "label": "Studio",
+        "detail": "22 m², pour une personne",
+        "icon": "user"
+      },
+      {
+        "label": "T2",
+        "detail": "40 m², avec balcon",
+        "icon": "users"
+      },
+      {
+        "label": "T3",
+        "detail": "62 m², pour une famille",
+        "icon": "users-three"
+      },
+      {
+        "label": "Logement adapté",
+        "detail": "Plain-pied, accès fauteuil",
+        "icon": "wheelchair"
+      }
+    ]
+  },
+  "rubber-stamps": {
+    "title": "Le parcours de votre demande",
+    "items": [
+      {
+        "label": "Reçue",
+        "detail": "Dossier enregistré",
+        "icon": "tray"
+      },
+      {
+        "label": "Complète",
+        "detail": "Toutes les pièces sont là",
+        "icon": "files"
+      },
+      {
+        "label": "Instruite",
+        "detail": "Examinée par le service",
+        "icon": "magnifying-glass"
+      },
+      {
+        "label": "Accordée",
+        "detail": "Courrier envoyé",
+        "icon": "seal-check"
+      }
+    ]
+  },
+  "filing-cabinet": {
+    "title": "Quels papiers garder, et où",
+    "items": [
+      {
+        "label": "Identité",
+        "detail": "Livret de famille, à vie",
+        "icon": "identification-card"
+      },
+      {
+        "label": "Impôts",
+        "detail": "Avis d’imposition, trois ans",
+        "icon": "bank"
+      },
+      {
+        "label": "Logement",
+        "detail": "Bail et quittances",
+        "icon": "house"
+      },
+      {
+        "label": "Santé",
+        "detail": "Ordonnances et remboursements",
+        "icon": "first-aid-kit"
+      }
+    ]
+  },
+  "balls": {
+    "title": "Les sections du club",
+    "items": [
+      {
+        "label": "Football",
+        "detail": "Dès 6 ans, le mercredi",
+        "icon": "soccer-ball"
+      },
+      {
+        "label": "Basket",
+        "detail": "Gymnase Jean-Moulin",
+        "icon": "basketball"
+      },
+      {
+        "label": "Tennis",
+        "detail": "Quatre courts couverts",
+        "icon": "tennis-ball"
+      },
+      {
+        "label": "Volley",
+        "detail": "Loisir et compétition",
+        "icon": "volleyball"
+      }
+    ]
+  },
+  "jerseys": {
+    "title": "Les bénévoles du tournoi",
+    "items": [
+      {
+        "label": "Arbitres",
+        "detail": "Un par terrain",
+        "icon": "flag"
+      },
+      {
+        "label": "Secouristes",
+        "detail": "Au poste près des vestiaires",
+        "icon": "first-aid"
+      },
+      {
+        "label": "Buvette",
+        "detail": "Boissons et sandwichs",
+        "icon": "coffee"
+      },
+      {
+        "label": "Accueil",
+        "detail": "Inscriptions des équipes",
+        "icon": "clipboard-text"
+      }
+    ]
+  },
+  "kites": {
+    "title": "Le centre de loisirs cet été",
+    "items": [
+      {
+        "label": "Baignade",
+        "detail": "Au lac, le mardi",
+        "icon": "swimming-pool"
+      },
+      {
+        "label": "Cabanes",
+        "detail": "Construire dans les bois",
+        "icon": "tree"
+      },
+      {
+        "label": "Peinture",
+        "detail": "Fresque du préau",
+        "icon": "palette"
+      },
+      {
+        "label": "Grand jeu",
+        "detail": "Chasse au trésor",
+        "icon": "map-trifold"
+      }
+    ]
+  },
+  "stacking-rings": {
+    "title": "Bébé grandit",
+    "items": [
+      {
+        "label": "0–3 mois",
+        "detail": "Tenir sa tête",
+        "icon": "baby"
+      },
+      {
+        "label": "4–6 mois",
+        "detail": "Saisir un objet",
+        "icon": "hand-grabbing"
+      },
+      {
+        "label": "6–9 mois",
+        "detail": "S’asseoir seul",
+        "icon": "person-simple"
+      },
+      {
+        "label": "10–12 mois",
+        "detail": "Premiers pas",
+        "icon": "footprints"
+      }
+    ]
+  },
+  "tractor": {
+    "title": "Du champ à l’assiette",
+    "items": [
+      {
+        "label": "La récolte",
+        "detail": "Au petit matin",
+        "icon": "grains"
+      },
+      {
+        "label": "Le tri",
+        "detail": "À la ferme",
+        "icon": "funnel"
+      },
+      {
+        "label": "La livraison",
+        "detail": "Au marché du samedi",
+        "icon": "storefront"
+      }
+    ]
+  },
+  "silos": {
+    "title": "Les récoltes de la coopérative",
+    "items": [
+      {
+        "label": "Blé",
+        "detail": "4 200 tonnes",
+        "icon": "grains",
+        "value": 4200
+      },
+      {
+        "label": "Orge",
+        "detail": "2 600 tonnes",
+        "icon": "grains",
+        "value": 2600
+      },
+      {
+        "label": "Maïs",
+        "detail": "3 400 tonnes",
+        "icon": "plant",
+        "value": 3400
+      },
+      {
+        "label": "Colza",
+        "detail": "1 300 tonnes",
+        "icon": "flower",
+        "value": 1300
+      }
+    ]
+  },
+  "pegboard": {
+    "title": "Les métiers de l’atelier",
+    "items": [
+      {
+        "label": "Mécanique",
+        "detail": "Moteurs et transmissions",
+        "icon": "wrench"
+      },
+      {
+        "label": "Menuiserie",
+        "detail": "Bois et assemblages",
+        "icon": "hammer"
+      },
+      {
+        "label": "Électricité",
+        "detail": "Câblage et armoires",
+        "icon": "lightning"
+      },
+      {
+        "label": "Métrologie",
+        "detail": "Contrôle des cotes",
+        "icon": "ruler"
+      }
+    ]
+  },
+  "pipeline": {
+    "title": "Le traitement de l’eau potable",
+    "items": [
+      {
+        "label": "Captage",
+        "detail": "Dans la rivière",
+        "icon": "drop"
+      },
+      {
+        "label": "Filtration",
+        "detail": "Sable et charbon",
+        "icon": "funnel"
+      },
+      {
+        "label": "Désinfection",
+        "detail": "Ultraviolets",
+        "icon": "sun"
+      },
+      {
+        "label": "Stockage",
+        "detail": "Au château d’eau",
+        "icon": "cylinder"
+      }
+    ]
+  },
+  "safety-gear": {
+    "title": "Sur le chantier, je porte",
+    "items": [
+      {
+        "label": "Le casque",
+        "detail": "Partout sur le site",
+        "icon": "hard-hat"
+      },
+      {
+        "label": "Les lunettes",
+        "detail": "Pour couper et meuler",
+        "icon": "eyeglasses"
+      },
+      {
+        "label": "Les gants",
+        "detail": "Pour manipuler",
+        "icon": "hand"
+      },
+      {
+        "label": "Le gilet",
+        "detail": "Près des engins",
+        "icon": "t-shirt"
+      },
+      {
+        "label": "Les chaussures",
+        "detail": "À coque, toujours",
+        "icon": "sneaker"
+      }
+    ]
+  },
+  "padlocks": {
+    "title": "Protéger son compte en ligne",
+    "items": [
+      {
+        "label": "Un mot de passe long",
+        "detail": "Douze caractères au moins",
+        "icon": "password"
+      },
+      {
+        "label": "La double authentification",
+        "detail": "Un code par SMS ou appli",
+        "icon": "device-mobile"
+      },
+      {
+        "label": "Les mises à jour",
+        "detail": "Installées sans attendre",
+        "icon": "arrows-clockwise"
+      },
+      {
+        "label": "Les sauvegardes",
+        "detail": "Une copie hors ligne",
+        "icon": "hard-drives"
+      }
+    ]
+  },
+  "instruments": {
+    "title": "Les cours de l’école de musique",
+    "items": [
+      {
+        "label": "Guitare",
+        "detail": "Classique et électrique",
+        "icon": "guitar"
+      },
+      {
+        "label": "Violon",
+        "detail": "Dès 5 ans",
+        "icon": "music-note"
+      },
+      {
+        "label": "Trompette",
+        "detail": "Avec l’harmonie",
+        "icon": "megaphone"
+      },
+      {
+        "label": "Piano",
+        "detail": "Tous niveaux",
+        "icon": "piano-keys"
+      }
+    ]
+  },
+  "pedestals": {
+    "title": "Les chefs-d’œuvre du musée",
+    "items": [
+      {
+        "label": "Amphore grecque",
+        "detail": "Ve siècle av. J.-C.",
+        "icon": "vignette"
+      },
+      {
+        "label": "Buste romain",
+        "detail": "Marbre, Ier siècle",
+        "icon": "user"
+      },
+      {
+        "label": "Bronze de Rodin",
+        "detail": "Fonte de 1902",
+        "icon": "hand"
+      },
+      {
+        "label": "Mobile de Calder",
+        "detail": "Acier peint, 1958",
+        "icon": "shapes"
+      }
+    ]
+  },
+  "donation-boxes": {
+    "title": "La grande collecte d’hiver",
+    "items": [
+      {
+        "label": "Vêtements chauds",
+        "detail": "Manteaux, bonnets, gants",
+        "icon": "t-shirt"
+      },
+      {
+        "label": "Conserves",
+        "detail": "Légumes, poisson, plats",
+        "icon": "bowl-food"
+      },
+      {
+        "label": "Livres",
+        "detail": "Pour enfants surtout",
+        "icon": "book-open"
+      },
+      {
+        "label": "Hygiène",
+        "detail": "Savon, dentifrice",
+        "icon": "drop"
+      }
+    ]
+  },
+  "round-table": {
+    "title": "Autour du projet de jardin partagé",
+    "items": [
+      {
+        "label": "La mairie",
+        "detail": "Prête le terrain",
+        "icon": "bank"
+      },
+      {
+        "label": "Les habitants",
+        "detail": "Cultivent et entretiennent",
+        "icon": "users-three"
+      },
+      {
+        "label": "L’école",
+        "detail": "Un carré pour les élèves",
+        "icon": "student"
+      },
+      {
+        "label": "Le centre social",
+        "detail": "Anime les ateliers",
+        "icon": "handshake"
+      },
+      {
+        "label": "La jardinerie",
+        "detail": "Offre graines et outils",
+        "icon": "plant"
+      },
+      {
+        "label": "L’EHPAD",
+        "detail": "Visites du jeudi",
+        "icon": "heart"
+      }
+    ]
+  }
+}

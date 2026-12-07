@@ -4,6 +4,7 @@ import { Banner, Button, Field, Icon, IconButton, Input, Modal, Select } from '.
 import { useT } from '../../i18n'
 import UsageReport from '../UsageReport'
 import KosmyBoardSettings from './KosmyBoardSettings'
+import AccountStorageSettings from './AccountStorageSettings'
 import { SectionHead } from './AdminDashboard'
 import { OwnApiBadge, StateMark } from './ActivitySection'
 import { useFmt } from './format'
@@ -40,6 +41,8 @@ export default function UsersSection({
   const [freePlan, setFreePlan] = useState<FreePlanSettings | null>(null)
   /** The plan this administrator's own account behaves as; null until the server answered. */
   const [testPlan, setTestPlan] = useState<Plan | null>(null)
+  /** The room each account's projects may take, in MB; null until the server answered. */
+  const [storageMb, setStorageMb] = useState<number | null>(null)
   const [users, setUsers] = useState<AdminUser[]>([])
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -66,6 +69,7 @@ export default function UsersSection({
       setOwnKeys(cfg.ownKeys !== false)
       setFreePlan(cfg.freePlan ?? null)
       setTestPlan(cfg.testPlan ?? 'standard')
+      setStorageMb(cfg.storage?.perAccountMb ?? null)
       setUsers(list)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -228,6 +232,17 @@ export default function UsersSection({
                 setNotice(t('plan.testSaved', { plan: t(`plan.${plan}`) }))
                 onAccountChange?.(user)
               }}
+              onError={(msg) => {
+                setNotice(null)
+                setError(msg)
+              }}
+            />
+          )}
+
+
+          {storageMb != null && (
+            <AccountStorageSettings
+              initial={storageMb}
               onError={(msg) => {
                 setNotice(null)
                 setError(msg)

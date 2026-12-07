@@ -9,6 +9,7 @@ import { ULTRA_CLASSES } from './capabilities/snippets/Ultra'
 import { FLOW_RULES } from './capabilities/snippets/Flow'
 import { DOCUMENT_CAP, DOCUMENT_RULES } from './documentMode'
 import { FONTS_PROMPT } from './fonts'
+import { bindLibreImports, keepLibre, LIBRE_CAP, LIBRE_MODULES, LIBRE_SECTION } from './libre'
 
 /**
  * Last gate before generated code becomes a screen.
@@ -19,8 +20,10 @@ import { FONTS_PROMPT } from './fonts'
  * it is removed here — and reported, because a silent rewrite of someone's
  * output is the kind of magic that makes a tool untrustworthy.
  */
-async function guardMotion(code: string): Promise<string> {
-  const out = await stripForbiddenMotion(code)
+async function guardMotion(code: string, caps?: Capability[]): Promise<string> {
+  // A Libre screen keeps the imports it may make by name (lib/libre.ts).
+  const libre = !!caps && caps.some((c) => c.id === LIBRE_CAP)
+  const out = await stripForbiddenMotion(code, libre ? { allow: Object.keys(LIBRE_MODULES) } : undefined)
   if (out.removed.length) {
     console.warn(
       `[mocky] raw Motion code removed from the generated screen (${out.removed.join(', ')}) — ` +
@@ -185,7 +188,7 @@ export function stripDataUrl(dataUrl: string): string {
  * polishing a screen" rather than "Alice called the model"; nothing else changes
  * with it, and the header is never forwarded to the provider.
  */
-export type ChatPurpose = 'generate' | 'read-site' | 'edit' | 'brief-fix' | 'fix' | 'polish' | 'audit-fix' | 'fit' | 'design-system' | 'enhance' | 'campaign-facts' | 'publication-plan' | 'creation-propose' | 'creation-review' | 'translate' | 'responsive' | 'publication-pack'
+export type ChatPurpose = 'generate' | 'read-site' | 'edit' | 'brief-fix' | 'fix' | 'polish' | 'audit-fix' | 'fit' | 'design-system' | 'enhance' | 'campaign-facts' | 'publication-plan' | 'creation-propose' | 'creation-review' | 'translate' | 'responsive' | 'publication-pack' | 'visual-ideas' | 'visual-check'
 
 export async function chat(
   s: Settings,
@@ -313,6 +316,8 @@ function buildCapabilitiesPrompt(caps: Capability[]): string {
   const items: string[] = []
   const hasCharts = caps.some((c) => c.id === 'charts')
   const hasIcons = caps.some((c) => c.id === 'icons')
+  // Libre (lib/libre.ts): a permission, not a pack — printed last, below.
+  const libre = caps.some((c) => c.id === LIBRE_CAP)
   for (const cap of caps) {
     // A retired pack is still INJECTED (screens generated with it must keep
     // rendering) but never DOCUMENTED — the model must not learn a vocabulary
@@ -329,7 +334,7 @@ function buildCapabilitiesPrompt(caps: Capability[]): string {
       }
     }
   }
-  if (items.length === 0) return ''
+  if (items.length === 0) return libre ? `\n${LIBRE_SECTION}` : ''
   const lines = [
     '',
     'CAPABILITIES — ALREADY IN SCOPE (read carefully):',
@@ -374,7 +379,10 @@ function buildCapabilitiesPrompt(caps: Capability[]): string {
     lines.push('ULTRA KIT — these CSS classes are defined in the page. Use them in className alongside Tailwind; they are deliberate, never "clean them up" or replace them with approximations:')
     for (const [cls, what] of Object.entries(ULTRA_CLASSES)) lines.push(`- ${cls}: ${what}`)
     lines.push('Colours come from three variables, --u-a, --u-b, --u-c (set them from your palette on the page root, e.g. className="[--u-a:#123456] [--u-b:#…] [--u-c:#…]", or through <Backdrop colors>).')
-    lines.push('Do not write your own @keyframes or <style> blocks — everything above already respects reduced motion and the "no animation" switch, and a hand-written loop does not.')
+    // In Libre the frame holds the still paths itself (L2), so the kit's
+    // reason for this sentence is gone — and printed, it would contradict the
+    // Libre section below, and the louder of the two would win.
+    if (!libre) lines.push('Do not write your own @keyframes or <style> blocks — everything above already respects reduced motion and the "no animation" switch, and a hand-written loop does not.')
   }
   /*
    * A DOCUMENT's override of the base rules. Here and not in the preamble,
@@ -395,6 +403,11 @@ function buildCapabilitiesPrompt(caps: Capability[]): string {
   } else if (caps.some((c) => c.id === 'animate')) {
     lines.push('')
     lines.push(MOTION_PLAN)
+  }
+  // Last, so it is read after every rule it overrides.
+  if (libre) {
+    lines.push('')
+    lines.push(LIBRE_SECTION)
   }
   return lines.join('\n')
 }
@@ -443,7 +456,7 @@ export async function generateComponent(
     onChunk ? (full) => onChunk(extractCode(full, { streaming: true })) : undefined,
     meta,
   )
-  return { ...(await finishGeneratedCode(content)), truncated: meta.truncated }
+  return { ...(await finishGeneratedCode(content, caps)), truncated: meta.truncated }
 }
 
 /**
@@ -477,8 +490,8 @@ export function buildGenerationMessages(
  * wrote the answer — Mocky's model, or an assistant's through MCP — it goes
  * through here and nowhere else.
  */
-export async function finishGeneratedCode(content: string): Promise<{ raw: string; code: string; componentName: string }> {
-  const code = await guardMotion(extractCode(content))
+export async function finishGeneratedCode(content: string, caps?: Capability[]): Promise<{ raw: string; code: string; componentName: string }> {
+  const code = await guardMotion(extractCode(content), caps)
   return { raw: content, code, componentName: detectComponentName(code) }
 }
 
@@ -901,7 +914,7 @@ export async function editComponent(
     meta,
     purpose,
   )
-  const kept = await keepLocks(existingCode, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(existingCode, await guardMotion(extractCode(content), caps))
   return { raw: content, ...kept, componentName: detectComponentName(kept.code), truncated: meta.truncated }
 }
 
@@ -1050,12 +1063,19 @@ export function detectComponentName(code: string): string {
  * - Side-effect imports: `import 'lib'`
  * - CommonJS require() leftovers after Babel transform
  * - export default / export named
+ *
+ * On a LIBRE screen (`opts.libre`), the imports of the libraries it may use by
+ * name (`LIBRE_MODULES`: three, Motion) are first rewritten as reads of the
+ * frame's globals (`bindLibreImports`), and every other import is stripped as
+ * before. Without the flag the function is what it always was (L1).
  */
-export function toPreviewModule(code: string): string {
+export function toPreviewModule(code: string, opts?: { libre?: boolean }): string {
   // Screens stored before the sentinel was cut tolerantly still carry their
   // mangled tail. Both the preview and the capture pipeline come through here,
   // so trimming it once heals them at render without rewriting storage.
   let out = stripTrailingSentinel(code)
+  if (opts?.libre) out = bindLibreImports(out)
+  out = out
     // `import ... from '...'` — [^;] spans newlines so multi-line specifier
     // lists are matched as a whole, including the closing `} from '...'`.
     .replace(/^[ \t]*import\b[^;]*?from\s*['"][^'"]+['"]\s*;?[ \t]*\r?\n?/gm, '')
@@ -1114,7 +1134,7 @@ export async function fixComponent(
     { role: 'system', content: system },
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'fix')
-  const kept = await keepLocks(brokenCode, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(brokenCode, await guardMotion(extractCode(content), caps))
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 
@@ -1155,6 +1175,8 @@ export async function polishComponent(
   findingsBlock: string,
   signal?: AbortSignal,
   caps?: Capability[],
+  /** Captures of the rendered page that show a finding (lib/visualCheck.ts). Absent: the request is the one it always was. */
+  pictures?: string[],
 ): Promise<GeneratedComponent> {
   const capsPrompt = caps && caps.length ? buildCapabilitiesPrompt(caps) : ''
   // `overused-font` is enforced when a project has no direction (policy.js), and
@@ -1172,14 +1194,21 @@ export async function polishComponent(
     'Findings to fix:',
     findingsBlock,
     '',
+    ...(pictures?.length
+      ? [
+          'Attached: captures of this component as it renders, each under a black strip with its number; a finding that names a capture was seen there. They show the defects, they are not a design to copy. Keep every picture, video and section: correct their size, their position, or what is laid over them.',
+          '',
+        ]
+      : []),
     'Return the COMPLETE corrected component. Fix every finding above and change nothing else.',
     ...(await lockLines(code)),
   ].join('\n')
   const content = await chat(s, [
     { role: 'system', content: system },
-    { role: 'user', content: user },
+    { role: 'user', content: user, ...(pictures?.length ? { images: pictures.map(stripDataUrl) } : {}) },
   ], signal, undefined, undefined, 'polish')
-  const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(code, await guardMotion(extractCode(content), caps))
+  await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 
@@ -1241,7 +1270,8 @@ export async function auditFixComponent(
     { role: 'system', content: system },
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'audit-fix')
-  const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(code, await guardMotion(extractCode(content), caps))
+  await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 
@@ -1300,7 +1330,8 @@ export async function fitComponent(
     { role: 'system', content: system },
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'fit')
-  const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(code, await guardMotion(extractCode(content), caps))
+  await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 
@@ -1362,7 +1393,8 @@ export async function responsiveComponent(
     { role: 'system', content: system },
     { role: 'user', content: user },
   ], signal, undefined, undefined, 'responsive')
-  const kept = await keepLocks(code, await guardMotion(extractCode(content)))
+  const kept = await keepLocks(code, await guardMotion(extractCode(content), caps))
+  await keepLibre(code, kept.code, caps)
   return { raw: content, ...kept, componentName: detectComponentName(kept.code) }
 }
 

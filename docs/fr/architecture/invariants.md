@@ -1,5 +1,5 @@
 ---
-source_hash: 189c1ff3bffb
+source_hash: 12375d17c176
 ---
 
 # Invariants
@@ -12,7 +12,7 @@ Elles étaient citées par numéro dans les commentaires du code — `invariant
 1/2/3/5/8` — sans être rassemblées nulle part. [L'ADR 001](../../adr/001-muse.md) les a
 mises par écrit ; cette page les explique.
 
-Il y a treize séries :
+Il y a quatorze séries :
 
 - **I1 à I10**, les invariants d'origine, reconstitués à partir du code, la
   confidentialité des notes d'un écran, et à qui appartient la copie d'un
@@ -28,7 +28,8 @@ Il y a treize séries :
 - **P1 à P3**, apportés par les dépliants et les publications.
 - **A1 à A4**, introduites par ce qu’un modèle fabrique lui-même.
 - **S1 à S5**, apportées par les sites interactifs.
-- **G1 à G4**, apportées par les visuels.
+- **G1 à G6**, apportées par les visuels.
+- **L1 à L5**, apportées par le mode Libre.
 
 Plus deux règles sans numéro qui comptent tout autant : la protection contre le
 SSRF, et la posture « pas de base de données, pas de dépendance native ».
@@ -366,6 +367,34 @@ une copie revient à une personne.
 
 ---
 
+### I11. Les projets vivent sur le serveur, dans l'espace qu'un administrateur donne
+
+**La règle.** Le navigateur n'écrit aucun projet dans `localStorage` : le store
+les tient en mémoire et passe chaque changement à l'envoi (`setProjectsForSync`,
+`src/lib/sync.ts`), qui envoie ce que tient le store — jamais ce que tient le
+stockage. Une copie laissée dans un navigateur par un Mocky plus ancien est lue
+une fois à la connexion, fusionnée, envoyée, et retirée seulement quand le serveur
+l'a. Le serveur refuse une écriture qui ferait dépasser à un compte son espace
+(`server/account-storage.js`, Admin → Comptes → Espace des projets) avec
+`413 account-storage-full`, et laisse toujours passer une écriture qui RÉDUIT un
+compte. Tant qu'un changement n'a pas atteint le serveur, fermer l'onglet demande
+d'abord.
+
+**Ce qu'elle protège.** Les projets étaient d'abord écrits dans le navigateur, et
+ses cinq mégaoctets par origine étaient devenus la taille d'un compte : au-delà,
+un nouveau projet était refusé localement, jamais envoyé, et perdu au
+rechargement suivant — le symptôme signalé était « le projet reste jusqu'à ce que
+je recharge la page ». Un plafond que personne n'a choisi, c'est le bug ; le
+chiffre de l'administrateur, c'est le correctif. La règle de réduction empêche
+qu'un compte au-dessus d'un chiffre abaissé ne puisse plus rien supprimer.
+
+**Comment elle est tenue.** `src/lib/sync.test.ts` (`reconcileOnLogin`,
+`pushNow`), `server/account-storage.test.js` et `tests/data-merge-e2e.test.js`
+(« the room an account is allowed », dont un corps au-delà du parseur général de
+25 Mo).
+
+---
+
 ## Série M — Muse
 
 Ces huit-là sont arrivés avec Muse, parce que Muse a introduit trois choses que
@@ -428,6 +457,13 @@ type lu sur les octets — et la rend avec `no-store`. Rien ne l'écrit : ni la
 médiathèque, ni `MuseCache`, ni un disque. Le navigateur la garde dans la mémoire
 du passage, mesure sa palette et envoie une copie réduite à l'appel du dossier et
 à la génération, et rien ne l'affiche.
+
+La **capture d'une page d'inspiration** (`server/muse/fetch/site-reader.js`) suit la
+même règle : elle vit dans la mémoire d'un passage, va au modèle qui distille et
+nulle part ailleurs. `MuseCache` garde la fiche écrite d'après elle, en texte, et
+`distill.test.js` vérifie qu'aucune image ne l'atteint. `robots.txt` est consulté
+avant la visite : une capture n'est jamais un moyen de contourner le refus d'un site
+(M7).
 
 ### M3. Tout échec dégrade ; un passage de Muse ne peut jamais faire échouer une génération
 
@@ -1545,7 +1581,12 @@ que `lib/creations` est le seul endroit où un modèle peut y ajouter quelque ch
 ### A1. Une création échoue fermée
 
 **La règle.** Une relecture en erreur, expirée ou illisible vaut refus. La création
-n’est pas gardée, et l’écran est généré sans elle.
+n’est pas gardée, et l’écran est généré sans elle. Une exception, qui concerne
+l’écran et jamais la bibliothèque : sur un écran Libre (ADR 002, phase 5), une
+création dont la relecture n’a pu répondre, ou qu’elle a jugée bancale, sert
+quand même l’écran pour lequel elle a été faite — dont le propre code aurait pu
+être le même — et n’est jamais enregistrée. « Malveillante » n’est jamais
+outrepassé.
 
 **Ce que cela protège.** « Dégrader, ne jamais échouer » convient à un contrôle sur
 un écran que la personne regarde. Ici, l’échec reviendrait à garder du code de
@@ -1663,7 +1704,8 @@ Un texte mis en schéma par `<Visual>`. Doc utilisateur : [Visuels](../visuals.m
 fermée de `lib/visuals/families.ts` et le contenu en données simples. Les cases,
 les liaisons et les tailles de texte sont calculées par la mise en page écrite à
 la main dans `snippets/Visual.ts` ; la fiche du modèle lui interdit de dessiner
-un schéma lui-même.
+un schéma lui-même. Le seul dessin qu’il peut écrire est le `decor` sous le
+schéma, tenu par G5.
 
 **Ce qu’elle protège.** Un schéma improvisé en SVG par le modèle est juste sur un
 texte et cassé sur le suivant, et rien ne peut le mesurer. La raison même pour
@@ -1684,7 +1726,11 @@ Un changement qui régénérerait coûterait un appel et pourrait changer les mo
 
 **La règle.** Après la génération d’un écran **Visuel**, chaque `value` est
 cherchée dans la demande (`lib/visuals/numbers.ts`) ; celle qui n’y est pas est retirée du code,
-son élément gardé, et un avis la nomme. Aucun modèle n’est interrogé.
+son élément gardé, et un avis la nomme. Une ligne `reference` (un objectif sur un
+graphique) est un chiffre aussi, retirée entière quand le texte ne la donne pas ;
+de même le `from` d’une pente, le `total` d’un objectif et le débit d’une liaison
+de flux. Le signe est la lecture de la famille : « une baisse de 80 » donne -80.
+Aucun modèle n’est interrogé.
 
 **Ce qu’elle protège.** Un visuel se lit comme un fait. Un nombre plausible que le
 texte n’a jamais donné est le défaut connu de ce genre d’outil. Pas sur un rapport
@@ -1704,6 +1750,127 @@ noir ou le blanc.
 fois plus grand que son voisin et le visuel devenait du bruit ; une couleur de la
 palette posée en texte sur sa propre teinte, c’est le titre illisible que les
 films ont déjà connu.
+
+### G5. Le décor est une couche, jamais un contenu
+
+**La règle.** Le `decor` d’un visuel — le seul dessin que le modèle écrit
+lui-même — est du SVG nettoyé par une liste d’autorisations
+(`lib/visuals/decor.ts`, `cleanVisualDecor`) : des formes, des groupes et des
+dégradés, une liste fermée d’attributs, des couleurs hexadécimales ramenées à
+celles du visuel, quatre-vingts éléments au plus. Après une génération, un décor
+qui portait quoi que ce soit de refusé (un mot, une image, un script, un
+événement, un lien, une animation) est retiré entier, avec un avis — jamais
+réparé. La frame repasse la même fonction quand elle le dessine (sa source y est
+injectée), pose le décor SOUS le schéma et le masque autour de chaque case qui
+porte des mots, de l’en-tête et du pied.
+
+**Ce qu’elle protège.** Le modèle a la liberté d’orner (décidé avec
+l’utilisateur) sans rouvrir ce que tiennent G1 et G4 : un décor ne peut porter
+ni mot, ni lien, ni code, ne peut apporter une couleur que la page n’a pas, ni
+passer sous un mot dont le contraste a été mesuré. Un décor gardé à moitié serait
+un dessin que personne n’a choisi.
+
+### G6. La personne choisit le schéma ; le modèle l’adapte, il n’en invente pas
+
+**La règle.** Quand un nouvel écran dessine un schéma (le type Visuel, ou un
+document avec « Schémas » activé), la famille est choisie par la PERSONNE avant la
+génération : la demande est classée contre le catalogue par le modèle de décision
+(`server/decision/diagrams.js`, le modèle de texte à défaut), le composeur montre
+les premiers dessinés (`DiagramPicker.tsx`) avec le plus pertinent sélectionné,
+et la génération porte `visualFamily`. Après la génération, `enforceChosenFamily`
+(`lib/visuals/check.ts`) réécrit cette famille sur le schéma de la page si le
+modèle en a écrit une autre ou en a dessiné un de toutes pièces (`custom`), et
+retire une `scene` du modèle — aux positions de l’analyseur, sans modèle. Le
+modèle peut adapter l’OBJET d’un élément (`motifs`) et ajouter un `decor` ; la
+famille sur mesure est retirée de toutes les offres (carte, idées, assistant). Un
+assistant reçoit le même classement (`suggest_visual_families`) et a pour
+consigne de demander à sa personne.
+
+**Ce qu’elle protège.** Un schéma que la personne n’a pas choisi, ou dessiné à
+partir de rien sous le niveau des planches — les deux défauts qui rendaient un
+schéma généré peu fiable. Le catalogue grandit à la main : chaque schéma qu’on
+peut montrer à une personne a été dessiné et vérifié par quelqu’un.
+
+## Série L — le mode Libre
+
+Le modèle qui écrit ses propres styles, keyframes, SVG et canvas au lieu de
+nommer un préréglage. Décision : [ADR 002](../../adr/002-liberte-creative.md).
+Doc utilisateur : [Le mode Libre](../libre.md). L3 à L5 relèvent de phases
+suivantes et sont écrites dans l’ADR ; les cinq sont en place.
+
+### L1. Libre coupé ne change rien, à l’octet près
+
+**La règle.** Un compte absent de la liste de l’administrateur
+(`server/libre.js`, lue fermée), ou un projet dont l’interrupteur est coupé,
+construit la requête, la frame et les vérifications d’avant le mode Libre. Le
+mode Libre n’entre dans un écran que par UNE porte, `LIBRE_CAP` dans ses
+capacités, ajoutée par le pipeline seulement quand la requête le demande
+(`req.libre`), jamais déduite du code (`forcedOnly`). `tests/libre-off.test.js`
+tient cette porte.
+
+**Ce qu’elle protège.** Un mode qui échange de la cohérence contre de la variété
+ne doit changer aucun écran d’un compte qui n’a pas fait cet échange.
+
+**Depuis 2026-11-29 tous les comptes le font** (`libreAllowed` répond oui à tout
+compte connecté, et l’ancien interrupteur d’un projet n’est plus lu) :
+l’utilisateur a choisi qu’un modèle puisse toujours aller au-delà des kits. La
+porte ne change pas — `LIBRE_CAP`, demandée par la requête — et la règle tient
+pour tout écran fait sans elle.
+
+### L2. Le contrat « figé » est celui de Mocky
+
+**La règle.** Chaque frame Libre — l’aperçu et la coquille de capture — exécute
+`mockyLibreStill` (`src/lib/libre.ts`) avant le prélude : dans la capture, avec
+« Sans animation » ou sous `prefers-reduced-motion`, `<html>` reçoit
+`data-mocky-still`, chaque animation et transition CSS va à sa FIN (jamais
+`animation: none`), `requestAnimationFrame` s’arrête après `STILL_FRAMES`
+appels, et les médias sont mis en pause. Le modèle apprend que ce contrat
+existe ; on ne lui demande jamais de l’écrire.
+
+**Ce qu’elle protège.** U2 interdisait un `<style>` libre parce qu’une boucle
+écrite à la main n’honore aucun des trois chemins figés. La garantie passe du
+code source à la frame, où elle ne dépend pas d’un modèle qui se souvient d’une
+media query.
+
+### L3. Chaque bibliothèque est locale, épinglée et sa licence contrôlée
+
+**La règle.** Un écran Libre n’importe que ce que liste
+`src/lib/libreLibraries.json`. Chacune est un IIFE sous `/vendor`, construit par
+`npm run vendor:update` depuis un paquet épinglé à la version exacte, son
+SHA-256 dans `public/vendor/VENDOR.md` (`check:vendor`), et chaque paquet
+qu’esbuild y a mis est lu pour sa licence — tout ce qui sort de la liste
+permissive arrête le script avant qu’un fichier soit écrit. La tâche hebdomadaire
+ne fait qu’ouvrir une pull request. `tests/libre-libraries.test.js` tient
+ensemble le manifeste, le registre, VENDOR.md et package.json.
+
+**Ce qu’elle protège.** La moitié « intégrité » d’I3, inchangée : le bac à sable
+n’exécute aucun octet qui n’ait été choisi, épinglé et relu. Ce qui change, c’est
+qui fait le travail — un script et une tâche planifiée au lieu d’une personne
+qui doit s’en souvenir.
+
+### L4. Aucun contexte WebGL hors de l’arbitre
+
+**La règle.** Dans une frame Libre, `HTMLCanvasElement.prototype.getContext` est
+enveloppé (`mockyLibreGL`, `src/lib/libre.ts`) : chaque contexte WebGL que le
+code de la page demande est accordé avec `preserveDrawingBuffer`, rejoint le hub
+des scènes de la page (celui que rejoint `<Scene3D>`, même classement), et est
+gelé — son image en fond du canvas, le contexte perdu exprès — dès qu’il ne
+tient pas l’unique place vivante, que son écran a perdu l’autorisation du
+canevas (`__mockyGL`), ou que les animations sont coupées. Un contexte tué par le
+navigateur est redemandé par le détenteur une fois le chargement passé. Le
+renderer de `<Scene3D>` passe tel quel (`__mockySceneMaking`).
+
+**Ce qu’elle protège.** Le budget de contextes (« 3D dans une page générée ») :
+une scène que personne ne rationne tue le plus ancien contexte du canevas, qui est
+une scène que quelqu’un regarde. Mesuré dans Edge avec douze écrans Libre de deux
+scènes three.js et quatre autorisations : quatre contextes vivants, toutes les
+autres scènes en image fixe.
+
+### L5. Le code d’un modèle ne tourne jamais avec les droits du serveur
+
+**La règle.** Une scène de film libre (`worker/video/freeScene.js`) est le seul code écrit par un modèle que le worker de rendu exécute, et elle ne tourne que dans une `<iframe sandbox="allow-scripts">` d’une page qui ne contient rien d’autre, sous `connect-src 'none'` et aucune adresse hors `data:`, dessinée par HyperFrames seul, image par image et sous un budget de temps. Les images de la page qu’elle peut dessiner (depuis 2026-11-29) l’atteignent de la même façon : en octets que le serveur a lus dans la bibliothèque et que le worker a écrits dans le bac à sable en images `data:` — jamais en adresse. Le serveur de Mocky ne l’évalue jamais : il la rend comme une donnée. `tests/free-scene-isolation-e2e.test.js` et `worker/video/freeScene.render.test.js` font tourner une scène qui essaie toutes les sorties face à un témoin ; le témoin ne doit rien entendre.
+
+**Ce qu’elle protège.** La règle fondatrice des films était une règle de sécurité : le rendu tourne sur un serveur. Rouvrir les films au code du modèle était le choix de l’utilisateur, et voici la condition qui l’accompagnait — le même mur que l’aperçu, reconstruit là où le code tourne.
 
 ---
 

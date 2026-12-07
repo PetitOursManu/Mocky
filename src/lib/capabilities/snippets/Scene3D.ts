@@ -683,9 +683,15 @@ function Scene3D(props) {
          grant, resize or visibility event would build a renderer again to draw
          the same image. */
       if (disposed || renderer || settled || !granted || !visible) return;
+      /* Marked while it is built: a Libre page wraps getContext to ration the
+         contexts a model's own code asks for (lib/libre.ts), and this scene is
+         already rationed by the hub above — counted twice, it would freeze
+         itself. Read by nothing else. */
+      window.__mockySceneMaking = true;
       try {
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-      } catch (e) { renderer = null; return; }
+      } catch (e) { renderer = null; window.__mockySceneMaking = false; return; }
+      window.__mockySceneMaking = false;
       /* Capped at 2: a retina canvas costs four times the pixels for a
          decoration, and the whole canvas pays for it at once. */
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

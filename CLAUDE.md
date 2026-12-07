@@ -24,7 +24,7 @@ Dockerfile).
 
 | Document | Why |
 |---|---|
-| `docs/architecture/invariants.md` | The rules the code refuses to break. Thirteen series: I1–I10 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G4 (visuals). Each exists because a specific bug happened. |
+| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G6 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
 | `docs/architecture/overview.md` | How the pieces fit. |
 | `docs/adr/001-muse.md` | Why Muse is shaped the way it is. A historical record — do not "correct" it when the code moves on. |
 | `docs/DESIGN-SYSTEM.md` | Mocky's own visual language. |
@@ -232,6 +232,18 @@ Three things that will bite you:
    carries the difference. Reporting only the residue once made a pass that had
    rewritten six things read as a pass that did nothing.
 
+**Polish also LOOKS at the screen** (`lib/visualCheck.ts`, `lib/visit.ts`,
+`server/mcp/visit.js`, `POST /api/capture/visit`; user doc `docs/quality.md`,
+"The look"): the runner's Chromium opens the page live and scrolls it, and a
+vision model names what is visibly broken. Four things. It is a visit, never a
+full-page screenshot: a `<ScrollSequence>` only moves under the scroll, so
+`planStops` stops at the start, middle and end of every pinned stretch. The rule
+ids are closed (`VISUAL_RULES`, Q3), and only "broken" is enforced. A re-look that
+failed carries the previous findings forward — dropping them reported every defect
+as fixed. And a correction that lost a video address is refused (`videosLost`):
+deleting the video is a model's favourite fix for text over a video. Playwright's
+Chromium has no H.264, so a film is served to the visit as WebM (`filmAsWebm`).
+
 ### Attribution
 
 Deterministic detection is built on **[`impeccable`](https://github.com/pbakaus/impeccable)**
@@ -296,8 +308,12 @@ shape's own `offeredOptions` filters the answers.
 
 ## Motion Ultra
 
-A **project** setting (`Project.ultra`, paused per session from the composer)
-that storyboards each new screen, generates ×3 or ×6 pictures as one series, and
+Since 2026-11-29 it runs on EVERY new screen of an account that has a size (the
+user's decision: the composer's control is gone, `ultraActive` in ProjectView),
+unless the prompt refuses it in words (`promptRefusesUltra`,
+`src/lib/ultra/refusal.ts`, no model — only an explicit refusal, never a style
+word). `Project.ultra` still carries a size a project was saved at. It
+storyboards each new screen, generates ×3 or ×6 pictures as one series, and
 writes the page with the Ultra kit. Invariants U1–U5; user doc
 `docs/motion-ultra.md`.
 
@@ -381,6 +397,25 @@ the rename.
 Turns a list of image ids into an .mp4. **The model never writes Remotion code**
 — it writes one JSON object validated by `src/lib/video/timeline.ts`, and
 hand-written compositions consume it. That is the founding rule, not a phase.
+The ONE exception is the **free scene** (ADR 002 D6, L5,
+`worker/video/freeScene.js`, `server/video/free.js`) — every account with films
+since 2026-11-29, in the panel: never a VideoTimeline,
+its own routes (`/api/video/free/*`, the worker's `/render-free`), HyperFrames
+only, in a sandboxed iframe that talks over a private `MessageChannel` (the
+runtime swallows window messages) and is looked up through capture-phase
+`load` (the runtime replaces the iframe). Do not route it through the
+compositions.
+
+**A PAGE's film is neither** (`server/video/cinema.js`, `cinema-kit.js`,
+`src/lib/video/cinema.ts`): the opening (Vidéo · Motion) and the Ultra video
+background are the page's own pictures in its own colours, drawn by a
+hand-written WebGL scene that travels as a free scene. The model only DIRECTS
+(which picture, which of six moves, where to crop). Three things: the opening is
+made AFTER Motion Ultra's series (before it, there is no picture — that gave a
+pricing page a chart and a violet cube); every shot goes from one picture filling
+the frame to another, so no move needs a cut; and the kit is inlined with
+`.toString()`, so it stays self-contained. A change to it is LOOKED at: render
+it with the worker's engine, the pictures in `MOCKY_PICTURES`.
 
 ```
 src/lib/video/timeline.ts   the zod schema (browser): a six-template union, and
@@ -1214,7 +1249,7 @@ data: URL of the path. Three things:
 ## Visuals (a text as a diagram)
 
 The screen type `visual` and `<Visual family doc>` (user doc `docs/visuals.md`,
-invariants G1–G4, roadmap `plans/visuels.md`). The model names one of the
+invariants G1–G6, roadmap `plans/visuels.md`). The model names one of the
 families of `lib/visuals/families.ts` and writes the CONTENT; the layout in
 `snippets/Visual.ts` draws it. Three things:
 
@@ -1236,6 +1271,26 @@ families of `lib/visuals/families.ts` and writes the CONTENT; the layout in
    `runNewScreen`, `screenCapabilities` and the element edit: a flyer asked for
    "des schémas" came back without one because only the host types had the kit.
 
+**The PERSON chooses the diagram (G6, 2026-12-02).** A run that draws one — the
+Visual type, or a document with "Schémas" on (ticked or by Auto) — first ranks
+the catalogue for the request (`server/decision/diagrams.js`,
+`POST /api/muse/visual-families`: one Jev `choice`, whose probabilities ARE the
+ranking; a text model is asked three choices), then waits on `DiagramPicker.tsx`
+(first six drawn with the gallery's samples, the first selected, Cancel aborts
+the run). The run carries `visualFamily`; `chosenFamilySection` tells the model,
+and `enforceChosenFamily` (check.ts) writes the family back after it, drops a
+`custom` and a `scene` — the model may ADAPT an item's object (`motifs`, now also
+the conveyor's piece through `itemArt`), never invent a diagram. `custom` is
+retired (rendering kept for old screens) and `m0` is ignored outside it. MCP:
+`suggest_visual_families` (read) and `diagram_family`; the guide says to ASK the
+person. New diagrams come by drawing families into the catalogue, by hand.
+**No frame** either (`VISUAL_FRAMELESS`): the layout paints no sheet, the map
+families lose their neat line, and the landscapes fade at their edges
+(`fadeEdges`) — a diagram in a box read as a picture pasted on the page.
+**Propose other diagrams** in Visual… (`lib/visuals/ideas.ts`, purpose
+`visual-ideas`) is one call on click, ideas previewed as the page, written by
+`applyVisualIdea` without touching the words.
+
 "Illustrate a text" (`IllustratePanel.tsx`, `lib/visuals/textBlocks.ts`) cuts a
 text into blocks with no model and runs `runNewScreen` once per block; a screen
 remembers its block by DIGEST (`Screen.illustrates`), never by position.
@@ -1243,22 +1298,37 @@ remembers its block by DIGEST (`Screen.illustrates`), never by position.
 — no model, because the layout measures its box. Straight connectors are thin
 HTML boxes (shapes in the .pptx); only curves and arrow tips are SVG. MCP:
 `create_visual` (writer) and `list_visual_families` (in `READ_TOOLS`), the
-families mirrored in `server/mcp/visual-families.js`. `look` (flat, raised,
-block, glass, gradient) is a RENDERING: it repaints the rectangles the layout
-gave and never moves one (a test holds that), except the room a roadmap's pins
-need; a box in relief gives its `depth` to its edge and the text is fitted in
-the face that is left.
+families mirrored in `server/mcp/visual-families.js`. There is ONE rendering
+since 2026-11-30, the atlas plate (`VISUAL_LOOKS = ['atlas']`): the fourteen
+others were removed at the user's request (one finish drawn in detail rather
+than many drawn thinly), and a `look` an older screen names is drawn as the
+atlas — the attribute is read by nothing. A plate is a composition, so the
+layout lays the families that are a place out again (`atl`, always true; `scene`
+→ the plate drawn under everything; `over` leaders and dots drawn after the
+boxes) and mutes the palette. Every OTHER family gets a plate in the renderer
+(`PLATE_LAND`, `PLATE_ROUND`, `PLATE_MAP`: a landscape, dunes, orbits, a map's
+neat line, compass rose, scale bar and relief), clipped to the sheet and masked
+around every word; words set straight on a landscape become paper cards
+(`plate`). The plate's tints are a map's, not the palette's, and carry no word —
+words on the sea are measured on the sea (`under: 'water'`). The model may draw
+too, under the decor's allow-list (`cleanVisualDecor` with `ART_LIMITS`):
+`motifs` (one `<g id="mN">` per item, the objects of `train`, `metamorphosis`,
+`growth` and the whole of `custom`) and `scene` (its own plate); a drawing
+under `MOCKY_VISUAL_MOTIF_FLOOR` / `MOCKY_VISUAL_SCENE_FLOOR` shapes is ignored
+and the family's own is drawn, and `checkVisualDecor` removes a refused one
+whole.
 
 A visual follows its PAGE and its DIRECTION without the model's help: inside a
 `<Doc>` it reads the format from `MockyDocContext` and never sets type under
 `typeFloorFor` (pageFormats.ts — the same numbers the document prompt states),
 and `runNewScreen` writes the direction's `radius` and `headingFont` on every
-`<Visual>` that lacks them (`setVisualDirection`). A festival flyer is why: a
+`<Visual>` that lacks them (`setVisualDirection`) — and the direction's strong
+colours over a `colors` of which none can be seen (`isStrongVisualColor`: a
+poster's diagram came back grey, drawn in the page's ivory and sand). A festival flyer is why: a
 diagram of rounded boxes under `rounded-none`, details at 9 px on paper, and the
 flyer's own slogans drawn again — `VISUAL_ASKED_SECTION` now says the facts ARE
 the diagram's content and a diagram never repeats the page. In Créatif the model also
-gets `VISUAL_CREATIVE_SECTION`, and a `<Visual>` it left flat is given
-`creativeLookFor` (block, glass on a dark ground) by the same write.
+gets `VISUAL_CREATIVE_SECTION` (an expressive family, a decor, room).
 
 `motion` (`reveal`, `flow`) is the one movement a visual has, for a web page:
 an entrance in the order of the content (`mockyVisualTimeline`, pure), then for
@@ -1348,10 +1418,52 @@ Three things that will bite you:
    replaces the project's direction for a sheet, and the outcome carries the
    first sheet's direction back. Never route a sheet through `setDesign`.
 
+## Libre mode
+
+The model writes its own `<style>`, keyframes, SVG and canvas (ADR 002,
+`plans/liberte-creative.md`, invariants L1–L5, user doc `docs/libre.md`).
+`src/lib/libre.ts` holds all of it. Since 2026-11-29 it is EVERY account's,
+always (the user's rule: every feature a model drives lets it create what it
+wants, if it wants): `libreAllowed` answers yes to any signed-in account, there
+is no Admin list and no composer switch, and the kits are shortcuts
+(`LIBRE_SECTION`). Motion Ultra's "no free `<style>`" sentence is dropped by
+that section, as before. Three things:
+
+1. **Libre is a CAPABILITY, `LIBRE_CAP`**, with no snippet: forced by
+   `runNewScreen` when `req.libre`, kept by `Screen.caps`, never inferred
+   (`forcedOnly`). That is how all seven passes print `LIBRE_SECTION` without
+   a new parameter, and how Preview and the capture know a frame owes the still
+   contract. Do not add a `Screen.libre` beside it.
+2. **The still contract is injected, never asked** (L2): `mockyLibreStill` runs
+   right after `__mockyAnimations` is set, before the prelude, and is
+   `.toString()`-inlined — keep it self-contained and backtick-free.
+3. **Imports by name are a rewrite, not a module system**: the libraries of
+   `src/lib/libreLibraries.json` (three, Motion, d3, lottie-web, rough.js,
+   OGL, Lenis) are bound to globals at render (`bindLibreImports` in
+   `toPreviewModule`), their bundles loaded off the code's imports
+   (`renderCapabilities`); three and Motion's full bundles supersede the
+   partial twins. A library is added in the JSON and built by
+   `npm run vendor:update` (licences checked, VENDOR.md rewritten), never by
+   hand. The weekly workflow bumps all but three and Motion and only opens a PR. The source keeps real imports. The four "change nothing
+   else" passes REFUSE an answer that lost a `<style>` or a keyframe
+   (`keepLibre`); edit and repair only report it.
+4. **A Libre frame wraps `getContext`** (`mockyLibreGL`, L4): one live WebGL
+   scene per page, sharing `<Scene3D>`'s hub; `<Scene3D>` marks its own
+   renderer with `__mockySceneMaking` so it is not counted twice. A frozen
+   scene's picture is painted by the canvas's PARENT: Chrome draws a lost
+   context as a white box with a sad face over the canvas's own background.
+5. **Native capture and rendered measures (phase 4).** A Libre screen's
+   thumbnail is taken by the MCP runner's Chromium when the instance has one
+   (`POST /api/capture/native`, `lib/nativeCapture.ts`, html2canvas otherwise);
+   Polish on a Libre screen adds `render-overflow`, `render-overlap` and
+   `render-contrast`, measured on a render (`lib/renderedChecks.ts`).
+
 ## What a model makes for itself
 
-The one exception to "closed catalogues": with `Project.creations` on, a new
-screen may first make a missing frame, animation, transition or element. User
+The one exception to "closed catalogues": a new screen may first make a
+missing frame, animation, transition or element — ALWAYS since 2026-11-29 (the
+user's decision: no switch; `creations !== false` in `runNewScreen`, the
+composer sends `true`, Auto mode no longer asks). User
 doc `docs/creations.md`; invariants A1–A4.
 
 ```
@@ -1365,7 +1477,10 @@ server/creations.js             per account, and only ever offered back to that 
 Three things that will bite you:
 
 1. **The review fails closed, the generation does not** (A1). Do not "degrade" a
-   review that errored into keeping the creation.
+   review that errored into keeping the creation. The one exception is a Libre
+   screen (`runCreationStage(…, { libre })`): an unavailable or unsound review
+   still lets THAT screen use it (`screenOnly`), never the library; "malicious"
+   is never overridden.
 2. **The review call is alone on purpose** (A2): fixed prompt, comments stripped,
    none of the request. Do not pass it context to make it smarter.
 3. **A creation is copied INTO each screen, after its code.** That is what keeps
@@ -1814,6 +1929,43 @@ measured before it is kept. Three things:
    the viewport, by `cssPath`, which names the same element at every width
    because it is the same code.
 
+## Muse reads sites with Mocky's own Chromium
+
+`server/muse/fetch/`: `site-reader.js` (one visit: text, MEASURED colours and
+fonts, a screenshot), `guard-proxy.js`, `fetcher.js` (`onRead`, `probe`). User doc
+`docs/muse/inspiration-engine.md`. Three things:
+
+1. **`fetcher-mcp` is the fallback, not the reader.** Its Playwright is the newest
+   one, the image's Chromium is 1.49.1's: every page failed, silently, and the
+   dossier was written from the request alone.
+2. **The browser goes out through `guard-proxy.js`**, because Playwright's
+   `route` is not offered a redirect's hops: the SSRF guard there alone would let
+   a public page walk the reader into a private address.
+3. **The screenshot is never kept** (M2) and never precedes `robots.txt` (M7).
+   What is cached is the card, as text (`cardKey`). `POST /api/muse/dossier`
+   answers NDJSON when asked (`accept: application/x-ndjson`) — that is how the
+   panel says which site is being read.
+
+## Models to choose from, background removal, sending an export
+
+- **`choices` in `server/text/config.js`** — up to four models with an access
+  list that fails CLOSED. The pick is `user.textModel`, read by
+  `chosenTextTarget` in index.js, inside `textTargetFor`: nothing else knows.
+  Never on the free plan (F1). A borrowed key goes to the same address only.
+- **`server/images/cutout.js`** — a matting model (fal, rembg), else the image
+  model asked for a flat key colour that `src/lib/cutout.ts` turns into
+  transparency in the browser (the server cannot decode a picture). Bytes come
+  back; the browser files them as an upload.
+- **`server/destinations.js`** (`SendDialog.tsx`) — a WebDAV folder or a webhook
+  per account; Calendy keeps its own link. NOT an SSRF bypass, no redirect, and a
+  file is never written over one that is there.
+- **`src/lib/characters.ts`** — the drawing guide, sent only when the request asks
+  for a figure. The rig in it was rendered and looked at; change its numbers only
+  the same way.
+- **`Améliorer` asks Auto's question first** (`askAuto` in ProjectView, shared with
+  Générer), and generating the untouched brief reuses that answer (`enhancedAuto`).
+  `enhanceContextFor` is the one reading of the buttons.
+
 ## Template sections and pictures
 
 `lib/templates.ts` (`templateSections`, `mergeTemplates`), `lib/templateThumbs.ts`,
@@ -1893,6 +2045,13 @@ edges off sprites. `search_sprixy_assets` is a READ tool; the import is
 - **Comments explain why, not what.** The house style is unusually discursive:
   a comment names the bug that made the rule necessary. Match it. A comment that
   restates the code is worse than no comment.
+- **The projects live on the server, not in the browser** (I11, since
+  2026-11-29). Nothing writes `mocky.projects.v1` any more: the store hands each
+  change to `setProjectsForSync` and the push sends that, never localStorage.
+  An old local copy is merged and removed at sign-in once the server holds it.
+  The ceiling is the admin's `storage.perAccountMb` (`server/account-storage.js`,
+  413 `account-storage-full`, a shrinking write always passes), and
+  `PUT /api/data` has its own body parser sized from it, before the 25 MB one.
 - **`PUT /api/data` merges, it does not overwrite.** `server/merge.js` mirrors
   `src/lib/merge.ts` by hand (`server/merge.test.js` runs one corpus through
   both), and `GET /api/data/events` tells an account's other tabs that it

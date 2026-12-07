@@ -878,6 +878,7 @@ function MockyApp() {
       {route === 'home' && (
         <ProjectsHome
           projects={projects}
+          loading={!dataReady && Boolean(account)}
           onOpen={openProject}
           folders={folders}
           onCreate={newProject}
@@ -918,6 +919,7 @@ function MockyApp() {
             key={activeProject.id}
             project={activeProject}
             plan={account?.plan === 'free' ? 'free' : 'standard'}
+            libreAccess={account?.libre === true}
             onAddScreen={(screen, opts) => addScreen(activeProject.id, screen, opts)}
             onUpdateScreen={(sid, patch) => updateScreen(activeProject.id, sid, patch)}
             onRemoveScreen={(sid) => removeScreen(activeProject.id, sid)}

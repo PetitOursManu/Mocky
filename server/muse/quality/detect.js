@@ -88,7 +88,7 @@ function normalize(raw) {
  *   caller distinguish "clean screen" from "never checked".
  */
 export async function detectQuality(code, opts = {}) {
-  const { hasDirection = false, ultra = false, onNotice } = opts
+  const { hasDirection = false, ultra = false, libre = false, onNotice } = opts
 
   if (typeof code !== 'string' || !code.trim()) {
     return { findings: [], ignored: [], available: true }
@@ -111,7 +111,7 @@ export async function detectQuality(code, opts = {}) {
   }
 
   const normalized = (Array.isArray(raw) ? raw : []).map(normalize).filter((f) => f.rule)
-  return { ...applyPolicy(normalized, { hasDirection, ultra }), available: true }
+  return { ...applyPolicy(normalized, { hasDirection, ultra, libre }), available: true }
 }
 
 /**

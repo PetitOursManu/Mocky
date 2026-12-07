@@ -79,7 +79,7 @@ export default function DirectionsDialog({
       <p className="measure text-body-sm text-ink-muted">{t('directions.intro')}</p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
         <Field label={t('directions.brief')} className="flex-1">
-          {(p) => <Textarea {...p} rows={2} value={brief} onChange={(e) => setBrief(e.target.value)} placeholder={t('directions.briefPlaceholder')} />}
+          {(p) => <Textarea {...p} rows={briefRows(brief)} className="max-h-[50vh]" value={brief} onChange={(e) => setBrief(e.target.value)} placeholder={t('directions.briefPlaceholder')} />}
         </Field>
         <Button variant={result ? 'ghost' : 'primary'} onClick={() => void propose()} disabled={!brief.trim() || busy}>
           {busy ? <Spinner /> : null} {t(result ? 'directions.again' : 'directions.propose')}
@@ -139,4 +139,17 @@ function DirectionCard({ d, onChoose }: { d: ProposedDirection; onChoose: () => 
       </div>
     </article>
   )
+}
+
+/**
+ * As many lines as the brief takes, between four and sixteen.
+ *
+ * Two rows showed the first two lines of a pasted prompt and nothing else: the
+ * person could not see what the three directions were being asked for. The
+ * width is a guess (about ninety characters a row in this dialog); the field
+ * still scrolls past sixteen.
+ */
+function briefRows(text: string): number {
+  const lines = text.split(/\r?\n/).reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 90)), 0)
+  return Math.min(16, Math.max(4, lines))
 }

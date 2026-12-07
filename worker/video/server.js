@@ -22,7 +22,8 @@ import { pathToFileURL } from 'node:url'
 import { validateRenderRequest } from './validate.js'
 import { COMPOSITIONS, LOOP_BLEND_MS, compositionIdFor, filmMetadata } from './remotion/composition.js'
 import { checkFilm } from './qc.js'
-import { enginesFor, renderWithFallback, warmUpEngines } from './engine.js'
+import { enginesFor, loadEngine, renderWithFallback, warmUpEngines } from './engine.js'
+import { freeSceneMetadata, validateFreeImages, validateFreeScene } from './freeScene.js'
 
 const pkg = createRequire(import.meta.url)('./package.json')
 
@@ -43,11 +44,11 @@ export const MAX_BODY = '80mb'
  *
  * Ten seconds under Mocky's JOB_TIMEOUT_MS, deliberately, and the gap is the
  * point rather than the numbers: whichever side gives up first is the side that
- * gets to explain what happened, and "the worker gave up after 110 s" names the
+ * gets to explain what happened, and "the worker gave up after 230 s" names the
  * machine an administrator can go and look at, while the queue's own timeout
  * only says the render did not finish.
  */
-export const RENDER_TIMEOUT_MS = 110_000
+export const RENDER_TIMEOUT_MS = 230_000
 
 /**
  * Wall-clock allowed per millisecond of finished film, and the fixed allowance
@@ -101,16 +102,20 @@ const fail = (res, status, message) => res.status(status).type('text/plain').sen
  * @param {string} [deps.version]
  * @param {(opts:{timeline:object, images:Array<object>, licenseKey:string|null, signal:AbortSignal})=>Promise<{buffer:Buffer, contentType:string}>} [deps.renderVideo]
  * @param {number} [deps.timeoutMs]  fixed deadline, overriding `renderBudgetMs`. Tests only.
+ * @param {(opts:{scene:object, signal:AbortSignal})=>Promise<{buffer:Buffer, contentType:string}>} [deps.renderFreeScene]
+ *   A free scene, drawn by HyperFrames only (`freeScene.js`).
  * @param {(buffer:Buffer, film:object)=>Promise<object>} [deps.checkVideo]  the look at the finished file (`qc.js`)
  * @param {Console} [deps.log]
  */
-export function createApp({ version = VERSION, renderVideo, timeoutMs = null, checkVideo = checkFilm, log = console } = {}) {
+export function createApp({ version = VERSION, renderVideo, renderFreeScene, timeoutMs = null, checkVideo = checkFilm, log = console } = {}) {
   const app = express()
   app.disable('x-powered-by')
   app.use(express.json({ limit: MAX_BODY }))
 
   // HyperFrames first, Remotion if it fails — `engine.js` has the order and why.
   const render = renderVideo || ((opts) => renderWithFallback(opts, { log }))
+  // Never through `renderWithFallback`: a free scene is never handed to Remotion.
+  const renderFree = renderFreeScene || (async (opts) => (await loadEngine('hyperframes')).renderFreeScene(opts))
 
   /*
    * One render at a time.
@@ -237,6 +242,60 @@ export function createApp({ version = VERSION, renderVideo, timeoutMs = null, ch
       // where the stack belongs; the user's error message is not.
       log.error?.(`mocky-video-worker: render failed — ${detail}`)
       fail(res, 500, `The render failed: ${detail}`)
+    } finally {
+      clearTimeout(timer)
+      busy = false
+    }
+  })
+
+  /*
+   * A FREE SCENE (`freeScene.js`, ADR 002 D6, invariant L5): the one render
+   * whose content is model-written code. Its own route, so nothing of it can
+   * reach `/render`'s compositions; its own validator, refused before the slot
+   * is taken; HyperFrames ONLY, never the Remotion fallback; the same one-at-a-
+   * time slot, deadline and look at the finished file as every film.
+   */
+  app.post('/render-free', async (req, res) => {
+    if (busy) {
+      return fail(res, 429, 'The render worker is already rendering. It runs one video at a time; try again when that one finishes.')
+    }
+    const parsed = validateFreeScene(req.body)
+    if (!parsed.ok) return fail(res, 400, `The free scene was refused: ${parsed.message}`)
+    const pictures = validateFreeImages(req.body)
+    if (!pictures.ok) return fail(res, 400, `The free scene's pictures were refused: ${pictures.message}`)
+    busy = true
+    const budgetMs = typeof timeoutMs === 'number' ? timeoutMs : renderBudgetMs(parsed.scene.durationMs)
+    const controller = new AbortController()
+    let timer = null
+    const expired = new Promise((resolve) => {
+      timer = setTimeout(() => resolve({ timedOut: true }), budgetMs)
+      timer.unref?.()
+    })
+    try {
+      const running = Promise.resolve().then(() => renderFree({ scene: parsed.scene, images: pictures.images, signal: controller.signal }))
+      const outcome = await Promise.race([running.then((value) => ({ value })), expired])
+      if (outcome.timedOut) {
+        controller.abort()
+        return fail(res, 504, `The free scene did not finish within ${Math.round(budgetMs / 1000)} seconds and was abandoned.`)
+      }
+      const { buffer, contentType } = outcome.value || {}
+      if (!buffer || !buffer.length) return fail(res, 500, 'The render produced no bytes.')
+      res.status(200)
+      res.type(contentType || 'video/mp4')
+      res.set('x-mocky-worker-composition', 'free-scene')
+      res.set('x-mocky-worker-engine', 'hyperframes')
+      try {
+        const meta = freeSceneMetadata(parsed.scene)
+        const checks = await checkVideo(buffer, { format: parsed.scene.outputFormat, width: meta.width, height: meta.height })
+        res.set('x-mocky-worker-checks', JSON.stringify(checks))
+      } catch (err) {
+        log.warn?.(`mocky-video-worker: the free scene could not be checked — ${err instanceof Error ? err.message : String(err)}`)
+      }
+      res.send(buffer)
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err)
+      log.error?.(`mocky-video-worker: free scene failed — ${detail}`)
+      fail(res, 500, `The free scene failed: ${detail}`)
     } finally {
       clearTimeout(timer)
       busy = false

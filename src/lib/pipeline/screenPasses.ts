@@ -15,13 +15,17 @@
  */
 import { auditFixComponent, editComponent, polishComponent, writeNewDirection, type GeneratedComponent } from '../generate'
 import { capabilitiesFor, resolveCapabilities, selectCapabilities } from '../capabilities/select'
-import { documentPipeline, hintForScreen } from '../documentMode'
+import { documentPipeline, hintForScreen, thumbFrame } from '../documentMode'
+import { renderedFindings } from '../renderedChecks'
+import { lookAtScreen, videosLost, type Look, type NotSeen } from '../visualCheck'
+import { characterSection } from '../characters'
 import { VISUALS_CAP, requestAsksForVisual } from '../visuals/families'
 import { buildDesignPreamble } from '../design'
-import { checkQuality, type QualityFinding } from '../quality'
+import { checkQuality, enforceableFindings, type QualityFinding } from '../quality'
 import { auditScreen } from '../audit'
 import { runPolishLoop, type PolishOutcome, type PolishReport } from '../polish'
 import { ultraLoss } from '../ultra/check'
+import { isLibre, libreLoss, type LibreLoss } from '../libre'
 import type { ScreenQuality, Screen } from '../project'
 import type { Settings } from '../settings'
 import { joinSystem } from './newScreen'
@@ -55,6 +59,12 @@ export interface EditedScreen {
   locksRestored?: string[]
   /** What an interactive screen lost to the edit (lib/briefCheck.ts) — said, never undone. */
   interactLost?: InteractLoss | null
+  /**
+   * What a Libre screen lost to the edit: its <style> or its keyframes
+   * (lib/libre.ts). Said, never undone — an edit may be ASKED to drop an
+   * animation, which is why it is the one pass that is not refused for it.
+   */
+  libreLost?: LibreLoss | null
 }
 
 /**
@@ -78,7 +88,8 @@ export async function editScreen(req: {
 }): Promise<EditedScreen> {
   const { screen, designMd } = req
   // `hintForScreen`: a document keeps its page hint on every edit.
-  const extraSystem = joinSystem([designMd ? buildDesignPreamble(designMd) : undefined, hintForScreen(screen)])
+  // "Add a little baker waving" is an edit too (lib/characters.ts).
+  const extraSystem = joinSystem([designMd ? buildDesignPreamble(designMd) : undefined, hintForScreen(screen), characterSection(req.instruction) || undefined])
   const { capIds, caps } = screenCapabilities(screen, req.instruction, designMd)
   const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps, 'edit', !!req.restyle)
   return {
@@ -88,6 +99,7 @@ export async function editScreen(req: {
     loss: screen.ultra ? ultraLoss(screen.code, res.code, screen.ultra) : null,
     locksRestored: res.locksRestored,
     interactLost: interactLoss(screen.code, res.code),
+    libreLost: isLibre(capIds) ? await libreLoss(screen.code, res.code) : null,
   }
 }
 
@@ -101,6 +113,39 @@ export interface PolishedScreen {
   record: ScreenQuality | undefined
   /** For `Screen.caps`, when the code changed. */
   caps: string[]
+  /** What the model was shown of the rendered page, or why it saw nothing (lib/visualCheck.ts). */
+  seen: { captures: number; mode: Look['mode']; notSeen?: NotSeen }
+}
+
+/**
+ * The eyes of one Polish run: each state of the screen, visited and judged.
+ *
+ * Two answers it must not give. A run whose first look could not happen never
+ * looks again — the model has not grown eyes meanwhile. And a SECOND look that
+ * fails keeps the first one's findings: "could not check" is not "fixed", and
+ * the loop would have reported every defect as corrected.
+ */
+function screenEyes(req: { settings: Settings; screen: Screen; signal?: AbortSignal; look: typeof lookAtScreen }) {
+  let first: Look | null = null
+  let last: { code: string; look: Look } | null = null
+  return {
+    seen: () => ({ captures: first?.captures ?? 0, mode: first?.mode ?? null, ...(first?.notSeen ? { notSeen: first.notSeen } : {}) }),
+    async findings(code: string): Promise<QualityFinding[]> {
+      if (first?.notSeen) return []
+      const look = await req.look({
+        settings: req.settings,
+        screen: req.screen,
+        code,
+        signal: req.signal,
+        ...(last ? { previous: enforceableFindings(last.look.findings) } : {}),
+      })
+      first ??= look
+      if (!look.notSeen) last = { code, look }
+      return last?.look.findings ?? []
+    },
+    /** The captures of `code` that show what is to be corrected. */
+    pictures: (code: string): string[] | undefined => (last?.code === code && last.look.pictures.length ? last.look.pictures : undefined),
+  }
 }
 
 /** The quality pass on one screen: check, correct the named findings, check again. */
@@ -110,25 +155,46 @@ export async function polishScreenCode(req: {
   designMd: string | undefined
   signal?: AbortSignal
   onPass?: (iteration: number, remaining: number) => void
+  /** For tests. */
+  look?: typeof lookAtScreen
 }): Promise<PolishedScreen> {
   const { screen, designMd, settings, signal } = req
+  const eyes = screenEyes({ settings, screen, signal, look: req.look ?? lookAtScreen })
   const { capIds, caps } = screenCapabilities(screen, screen.prompt, designMd)
   const outcome = await runPolishLoop(
     screen.code,
     {
-      check: (code) =>
-        checkQuality(code, {
+      check: async (code) => {
+        // Read and looked at together: neither waits for the other.
+        const reading = checkQuality(code, {
           // An established direction owns the palette and the typography,
           // so the rules about them become advice rather than corrections.
           hasDirection: Boolean(designMd && designMd.trim()),
           // Motion Ultra's glass, gradients and halos are what the user
           // switched it on for — reported, never "corrected" away.
           ultra: Boolean(screen.ultra) || capIds.includes('ultra'),
+          // A Libre screen's own effects are its design (lib/libre.ts, D7).
+          ...(isLibre(capIds) ? { libre: true } : {}),
           settings,
           signal,
-        }),
+        })
+        const visual = await eyes.findings(code)
+        const read = await reading
+        const report = visual.length ? { ...read, findings: [...read.findings, ...visual] } : read
+        // A Libre screen is also MEASURED on a render (lib/renderedChecks.ts):
+        // overflow, overlapping text, contrast on pixels — what its own CSS can
+        // break and its source cannot show. Every other screen: unchanged (L1).
+        if (!isLibre(capIds)) return report
+        const frame = thumbFrame(screen, { x: 0, y: 0, w: 1, h: 1 })
+        const rendered = await renderedFindings(code, frame.w, frame.h, caps)
+        return { ...report, findings: [...report.findings, ...rendered.findings], notices: [...report.notices, ...rendered.notes] }
+      },
       polish: async (code, findingsBlock) => {
-        const res = await polishComponent(settings, code, findingsBlock, signal, caps)
+        const pictures = eyes.pictures(code)
+        const res = await polishComponent(settings, code, findingsBlock, signal, caps, pictures)
+        // A video that covers a headline is moved, never deleted: the pass that
+        // dropped one is not kept (the loop reads unchanged code as no progress).
+        if (pictures && videosLost(code, res.code).length) return code
         return res.code
       },
       onPass: req.onPass,
@@ -146,7 +212,7 @@ export async function polishScreenCode(req: {
         checkedAt: Date.now(),
       }
     : undefined
-  return { outcome, record, caps: capabilitiesFor(capIds, outcome.code) }
+  return { outcome, record, caps: capabilitiesFor(capIds, outcome.code), seen: eyes.seen() }
 }
 
 /**

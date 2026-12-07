@@ -1,20 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { MuseConfig, MuseResult, GeneratedSlotImage, MuseVideoAvailability } from '../lib/muse'
+import MuseReads from './MuseReads'
+import { siteName, type MuseConfig, type MuseRead, type MuseResult, type GeneratedSlotImage, type MuseVideoAvailability } from '../lib/muse'
 import { imageUrl, pinInserts, pinInspires, type PinnedImage } from '../lib/imageLibrary'
 import { stockStatus } from '../lib/videoLibrary'
 import { haptic } from '../lib/touch'
 import type { MediaTab } from './Bibliotheque'
 import { Button, Checkbox, Icon, IconButton, Spinner, type IconName } from '../ui'
 import { useT } from '../i18n'
-
-/** Domain of a URL, for reference chips (we show text only — never a third-party image, M2). */
-function domainOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '')
-  } catch {
-    return url
-  }
-}
 
 /**
  * The ✨ Muse panel: inspiration addresses, the person's own pictures with what
@@ -40,6 +32,7 @@ export default function MusePanel({
   result,
   images,
   stage,
+  reads = [],
   busy,
   onOpenLibrary,
   pinned,
@@ -47,6 +40,7 @@ export default function MusePanel({
   onPinChange,
   plateOn = false,
   imageError,
+  imageErrorKind,
   vision,
   video,
   motion = false,
@@ -57,6 +51,8 @@ export default function MusePanel({
   result: MuseResult | null
   images: GeneratedSlotImage[]
   stage: string | null
+  /** The run's inspiration sites, live: being read, read, or not — and why. */
+  reads?: MuseRead[]
   busy: boolean
   /** Opens Media; on the videos tab when the free-video choice asks for it. */
   onOpenLibrary: (tab?: MediaTab) => void
@@ -68,6 +64,8 @@ export default function MusePanel({
   plateOn?: boolean
   /** Why an image slot stayed empty (bad model id, provider down, quota…). */
   imageError?: string | null
+  /** `stock`: the free libraries had no photo that suited — nothing to check in Admin. */
+  imageErrorKind?: 'stock' | null
   /** null = not probed yet. false = the model refuses images. */
   vision?: boolean | null
   /** null = not probed, or no backend. Carries WHY when unavailable. */
@@ -181,9 +179,11 @@ export default function MusePanel({
             <div className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-warn">
               <span className="flex items-center gap-1.5">
                 <Icon name="image" size={16} />
-                {t('muse.imageFailed', { error: imageError })}
+                {t(imageErrorKind === 'stock' ? 'muse.stockMissed' : 'muse.imageFailed', { error: imageError })}
               </span>
-              <span className="block text-caption text-warn/70">{t('muse.imageFailedHelp')}</span>
+              <span className="block text-caption text-warn/70">
+                {t(imageErrorKind === 'stock' ? 'muse.stockMissedHelp' : 'muse.imageFailedHelp')}
+              </span>
             </div>
           )}
           {available === false && (
@@ -206,6 +206,9 @@ export default function MusePanel({
             onChange={(e) => onChange({ ...config, urls: e.target.value })}
             disabled={busy}
           />
+          {/* Under the links it is about: were they read? Once the run is over:
+              while it lasts the composer says it, and twice was once too many. */}
+          {!busy && <MuseReads reads={reads} className="mt-2" />}
         </MuseRow>
 
         {/* The person's own pictures, each with what it is FOR. */}
@@ -463,12 +466,14 @@ export default function MusePanel({
           )}
 
           {/* References (text only — M2) + notices */}
-          {(result?.sources?.length || result?.patterns?.length) ? (
+          {/* The sites are drawn above, with what became of them; here, only
+              for a server that does not say. */}
+          {((!reads.length && result?.sources?.length) || result?.patterns?.length) ? (
             <div className="flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
               <span className="kicker">{t('muse.sources')}</span>
-              {result?.sources?.map((s) => (
+              {!reads.length && result?.sources?.map((s) => (
                 <span key={s.id} className="rounded bg-ink/5 px-1.5 py-0.5" title={s.url}>
-                  {domainOf(s.url)}
+                  {siteName(s.url)}
                 </span>
               ))}
               {result?.patterns?.map((p) => (

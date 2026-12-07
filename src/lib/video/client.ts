@@ -77,6 +77,12 @@ export interface VideoAccess {
    */
   threeD?: boolean
   /**
+   * May this account write a FREE film scene (ADR 002 D6): films AND the Libre
+   * list. Presentation, like `threeD`; `/free/compose` and `/free/render` are
+   * the gates, and `undefined` reads as no.
+   */
+  freeScene?: boolean
+  /**
    * The Motion Ultra series sizes this account may use, ×3 and/or ×6. Absent
    * from a server older than the setting, which allowed both.
    */

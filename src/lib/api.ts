@@ -29,6 +29,11 @@ export interface AuthUser {
   kosmyBoard?: boolean
   /** Has a password of its own. Unlinking Kosmy Board asks for it. */
   hasPassword?: boolean
+  /**
+   * On the administrator's Libre list (server/libre.js, ADR 002). Absent from an
+   * older server, and absent means no: Libre is never offered by default.
+   */
+  libre?: boolean
 }
 
 /** Admin → Users → Kosmy Board. The secret is write-only: only `hasSecret` comes back. */
@@ -135,6 +140,16 @@ export interface MuseSource {
   tags: string[]
   enabled: boolean
 }
+/** Whether Mocky can read a site, tried just now (fetcher.js, `probe`). */
+export interface MuseSourceCheck {
+  url: string
+  state: 'read' | 'seen' | 'failed'
+  reason?: string
+  chars: number
+  screenshot: boolean
+  via: 'browser' | 'mcp' | null
+  ms: number
+}
 /** The list as the panel shows it: the administrator's own, or the shipped one. */
 export interface MuseSourcesView {
   sources: MuseSource[]
@@ -151,6 +166,10 @@ export interface AdminConfig {
   testPlan: Plan
   /** Whether an account may use its own provider and key over the instance's model. */
   ownKeys: boolean
+  /** Who has Libre mode. Read closed: anything but `all` means the list decides. */
+  libre?: { access: VideoAccessScope }
+  /** The room each account's projects may take on the server (server/account-storage.js). 0 = no limit. */
+  storage?: { perAccountMb: number }
 }
 
 /** GET /api/account/plan. A standard account gets the plan and nothing else. */
@@ -189,6 +208,8 @@ export interface UsageReport {
   unattributed: { bytes: number; count: number }
   /** The instance-wide disk budget, or null when the report could not be built. */
   instance: { bytes: number; maxBytes: number; ratio: number | null } | null
+  /** What each account's projects may take, in bytes; null = no limit. Absent from an older server. */
+  allowance?: number | null
   /** Present only when the report failed; the rest of the Admin screen still works. */
   error?: string
 }
@@ -212,6 +233,8 @@ async function req(path: string, options?: RequestInit): Promise<any> {
     if (typeof data.code === 'string') err.code = data.code
     // And a refusal with no code — the shared rate limiter's 429 — on its status.
     err.status = res.status
+    // An account over its room says by how much (server/account-storage.js).
+    if (typeof data.used === 'number') Object.assign(err, { used: data.used, limit: data.limit ?? null })
     throw err
   }
   return data
@@ -231,6 +254,8 @@ export interface ServerData {
    * local work got overwritten.
    */
   updatedAt?: number
+  /** How full the account is (server/account-storage.js); limit null = no limit. */
+  storage?: { used: number; limit: number | null }
 }
 
 /**
@@ -288,6 +313,13 @@ export interface ImagesConfig {
   /** Shorter than `providers`: only those that can take an input image. */
   editProviders: string[]
   edit: ImagesProfileConfig
+  /** The background remover (server/images/cutout.js). Absent from a server older than it. */
+  cutoutProviders?: string[]
+  cutout?: {
+    provider: string
+    fal: { model: string; hasApiKey: boolean; borrowsKey: boolean; timeoutSec: number }
+    rembg: { baseUrl: string }
+  }
   videoProviders: string[]
   video: ImagesVideoConfig
   /**
@@ -319,6 +351,7 @@ export interface ImagesConfigPatch {
   content?: ImagesProfilePatch
   inspiration?: ImagesProfilePatch
   edit?: ImagesProfilePatch
+  cutout?: { provider?: string; fal?: { model?: string; apiKey?: string | null }; rembg?: { baseUrl?: string } }
   video?: ImagesVideoPatch
   stockImages?: { access?: Partial<VideoAccessScope> }
   generatedImages?: { access?: Partial<VideoAccessScope> }
@@ -341,7 +374,23 @@ export interface TextProfileConfig {
   provider: string
   [providerId: string]: unknown
 }
+/** A model on offer beside the instance's own (server/text/config.js, `choices`). The key never comes back. */
+export interface TextChoice {
+  id: string
+  label: string
+  provider: string
+  baseUrl: string
+  model: string
+  reasoning: string
+  access: VideoAccessScope
+  hasApiKey: boolean
+  /** No key of its own, and the generation profile's is used: same provider, same address. */
+  borrowsKey: boolean
+}
+export type TextChoicePatch = Omit<TextChoice, 'hasApiKey' | 'borrowsKey'> & { apiKey?: string | null }
 export interface TextConfig {
+  choices?: TextChoice[]
+  maxChoices?: number
   providers: { id: string; label: string; group?: string }[]
   profiles: TextProfile[]
   generation: TextProfileConfig
@@ -353,6 +402,7 @@ export interface TextProfilePatch {
   [providerId: string]: unknown
 }
 export interface TextConfigPatch {
+  choices?: TextChoicePatch[]
   generation?: TextProfilePatch
   inspiration?: TextProfilePatch
   free?: TextProfilePatch
@@ -620,6 +670,9 @@ export const api = {
    */
   setTextSource: (choice: { own: true; provider: string; model: string } | { own: false }) =>
     req('/api/account/text-source', { method: 'PUT', body: JSON.stringify(choice) }) as Promise<{ own: boolean }>,
+  /** The model this account picks among those it is offered; null: the instance's own. */
+  setTextModel: (id: string | null) =>
+    req('/api/account/text-model', { method: 'PUT', body: JSON.stringify({ id }) }) as Promise<{ choice: string | null }>,
   register: (username: string, password: string) =>
     req('/api/register', { method: 'POST', body: JSON.stringify({ username, password }) }).then((d) => d.user as AuthUser),
   login: (username: string, password: string) =>
@@ -684,7 +737,7 @@ export const api = {
       // `x-mocky-account`: whose copy this is — the server refuses it on another
       // account's session (lib/localOwner.ts).
       headers: { ...(tab ? { 'x-mocky-tab': tab } : {}), ...(account ? { 'x-mocky-account': account } : {}) },
-    }) as Promise<{ ok: boolean; merged?: boolean }>,
+    }) as Promise<{ ok: boolean; merged?: boolean; storage?: { used: number; limit: number | null } }>,
 
   /** Public config for the sign-in screen. */
   config: () =>
@@ -713,6 +766,9 @@ export const api = {
         ownAllowed?: boolean
         /** What the instance would answer this account with — the way back from `own`. */
         instance?: { model: string; provider: string } | null
+        /** The models an administrator offers this account, and the one it picked. */
+        choices?: { id: string; label: string; model: string; provider: string }[]
+        choice?: string | null
       }
     }>,
 
@@ -780,6 +836,10 @@ export const api = {
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ allowRegistration }) }) as Promise<AdminConfig>,
     setOwnKeys: (ownKeys: boolean) =>
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ ownKeys }) }) as Promise<AdminConfig>,
+    setAccountStorage: (perAccountMb: number) =>
+      req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ storage: { perAccountMb } }) }) as Promise<AdminConfig>,
+    setLibreAccess: (access: VideoAccessScope) =>
+      req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ libre: { access } }) }) as Promise<AdminConfig>,
     setFreePlan: (patch: Partial<Pick<FreePlanSettings, 'newAccounts' | 'dailyLimit'>>) =>
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ freePlan: patch }) }) as Promise<AdminConfig>,
     /** Make the administrator's own account behave as `plan` — to try the free plan as it serves. */
@@ -826,6 +886,8 @@ export const api = {
     museSources: () => req('/api/admin/muse/sources') as Promise<MuseSourcesView>,
     saveMuseSources: (sources: Array<Pick<MuseSource, 'url' | 'tags' | 'enabled'>>) =>
       req('/api/admin/muse/sources', { method: 'PUT', body: JSON.stringify({ sources }) }) as Promise<MuseSourcesView>,
+    /** Visit one address and say whether Mocky can read it. */
+    checkMuseSource: (url: string) => req('/api/admin/muse/sources/check', { method: 'POST', body: JSON.stringify({ url }) }) as Promise<MuseSourceCheck>,
     resetMuseSources: () => req('/api/admin/muse/sources', { method: 'DELETE' }) as Promise<MuseSourcesView>,
 
     /** Image-generation provider (Muse). */
@@ -838,12 +900,16 @@ export const api = {
         body: JSON.stringify({ provider, profile }),
       }) as Promise<ImagesTestResult>,
 
+    testCutout: () => req('/api/admin/images/cutout-test', { method: 'POST' }) as Promise<{ ok: boolean; bytes?: number; error?: string }>,
+
     /** Text (LLM) provider. */
     getTextConfig: () => req('/api/admin/text/config') as Promise<TextConfig>,
     setTextConfig: (patch: TextConfigPatch) =>
       req('/api/admin/text/config', { method: 'PUT', body: JSON.stringify(patch) }) as Promise<TextConfig>,
     testTextProvider: (profile: TextProfile = 'generation') =>
       req('/api/admin/text/test', { method: 'POST', body: JSON.stringify({ profile }) }) as Promise<TextTestResult>,
+    testTextChoice: (id: string) =>
+      req('/api/admin/text/test', { method: 'POST', body: JSON.stringify({ choice: id }) }) as Promise<TextTestResult>,
     listTextModels: (profile: TextProfile = 'generation') =>
       req('/api/admin/text/models', { method: 'POST', body: JSON.stringify({ profile }) }) as Promise<TextModelsResult>,
 

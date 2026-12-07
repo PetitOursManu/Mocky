@@ -1,5 +1,5 @@
 ---
-source_hash: f1707a3082c7
+source_hash: e8fa0dd06b0a
 ---
 
 # Le tableau de bord d’administration
@@ -13,7 +13,7 @@ secondes sans recharger, et passer d’une section à l’autre ne coûte aucune
 |---|---|
 | **Vue d’ensemble** | Qui est là, ce qui tourne, si la machine et les fournisseurs vont bien — et, en phrases, les quelques points qui demandent une décision. |
 | **Activité en direct** | Chaque compte, connecté ou non : état, où il se trouve, ce qu’il fait maintenant, ce qu’il a fait dans l’heure. Un graphique par type et un fil des travaux terminés. |
-| **Utilisateurs** | Inscriptions publiques, création de compte, réinitialisation de mot de passe, suppression, rapport d’utilisation — comme avant — plus la présence de chaque compte et **Déconnecter** (tous les appareils, mot de passe inchangé), et le [forfait gratuit](free-plan.md) : le forfait des nouveaux comptes, le plafond quotidien, **Passer en gratuit / standard** sur chaque compte, et **Tester avec mon compte** pour essayer le forfait gratuit vous-même. Un compte sur sa propre clé porte le badge **API perso** avec le fournisseur et le modèle qu’il a déclarés (jamais la clé), et **Clés API personnelles** autorise ou interdit ce choix pour tout le monde. |
+| **Utilisateurs** | Inscriptions publiques, création de compte, réinitialisation de mot de passe, suppression, rapport d’utilisation — comme avant, avec désormais les projets de chaque compte face à leur espace — **Espace des projets** (combien de Mo les projets de chaque compte peuvent prendre sur le serveur, 0 pour aucune limite ; un compte plein peut toujours supprimer), plus la présence de chaque compte et **Déconnecter** (tous les appareils, mot de passe inchangé), et le [forfait gratuit](free-plan.md) : le forfait des nouveaux comptes, le plafond quotidien, **Passer en gratuit / standard** sur chaque compte, et **Tester avec mon compte** pour essayer le forfait gratuit vous-même. Un compte sur sa propre clé porte le badge **API perso** avec le fournisseur et le modèle qu’il a déclarés (jamais la clé), et **Clés API personnelles** autorise ou interdit ce choix pour tout le monde. |
 | **Sessions** | Chaque navigateur connecté : compte, appareil, adresse, ouverture, dernière utilisation. Chacun peut être fermé. |
 | **Système** | Processeur, mémoire, retard de la boucle d’événements, carte graphique, disque, worker de rendu des films. |
 | **Fournisseurs** | Comment les fournisseurs de texte, d’images et de vidéo ont répondu sur la dernière heure, puis leurs réglages (les trois blocs de l’ancienne page), et les [sources d’inspiration](muse/inspiration-engine.md#le-registre) que Muse lit. |
@@ -171,6 +171,40 @@ jusqu’au premier octet, durée médiane et au 95e centile, dernier événement
 
 Un fournisseur qui échoue sur au moins 20 % de ses appels, au moins deux fois, met
 son entrée du menu en rouge et obtient une ligne dans la vue d’ensemble.
+
+## Les modèles au choix
+
+Admin → Fournisseurs, sous les modèles de texte : jusqu’à **quatre modèles** proposés
+en plus du modèle de génération, chacun avec un nom, son fournisseur, son modèle et
+**qui peut le choisir** — tout le monde, ou les comptes que vous cochez. Un modèle
+n’est d’abord proposé à personne, puisque ses appels sont facturés à l’instance.
+
+Un compte autorisé choisit son modèle dans le composeur ou dans Réglages. Il écrit
+alors les écrans, les retouches et les corrections de ce compte, sur tous ses
+appareils et pour un assistant connecté par MCP. Muse garde son modèle quand vous en
+avez réglé un. Retirez un compte de la liste et son prochain appel revient au modèle
+de l’instance ; un compte au forfait gratuit reste sur le modèle gratuit, quoi que
+dise la liste.
+
+Un second modèle du fournisseur qu’utilise déjà le profil de génération n’a pas
+besoin de clé : celle de ce profil sert, à la même adresse seulement.
+
+## Retirer un fond
+
+Admin → Fournisseurs → Images → **Détourage** règle le modèle du bouton **Détourer**
+des images, dans la visionneuse de la bibliothèque et dans `Changer les médias…` d’un
+écran. L’image détourée est une nouvelle image ; l’original reste.
+
+- **fal.ai** (BiRefNet par défaut, Bria RMBG…) : un modèle fait pour cela, qui garde
+  les pixels du sujet et rend une vraie transparence. La clé fal d’un profil d’images
+  sert aussi ici.
+- **rembg**, sur une machine à vous : le même genre de modèle, gratuit. Lancez
+  `rembg s` là où Mocky peut le joindre.
+- **Aucun** (par défaut) : le modèle d’images de l’instance fait de son mieux — celui
+  d’édition, ou celui du contenu s’il accepte une image. Il repeint le sujet sur une
+  couleur unie que Mocky rend ensuite transparente ; il peut donc retoucher un détail.
+
+Le détourage suit la liste des comptes autorisés à générer des images.
 
 ## Les sessions
 

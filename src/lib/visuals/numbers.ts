@@ -73,6 +73,9 @@ function same(a: number, b: number): boolean {
 export function figureInText(value: number, figures: readonly number[]): boolean {
   for (const f of figures) {
     if (same(value, f)) return true
+    // A change is a direction and a size: "a fall of 80" gives the -80 of a
+    // waterfall. The size is the text's; the sign is the family's reading of it.
+    if (same(Math.abs(value), Math.abs(f))) return true
     // A share written as a percentage and given as a fraction, or the reverse.
     if (same(value * 100, f) || same(value, f * 100)) return true
     // A figure given in thousands, millions or billions by its unit.
@@ -87,8 +90,27 @@ export function inventedValues(doc: VisualDoc | null, text: string): number[] {
   const figures = numbersIn(text)
   const out: number[] = []
   doc.items.forEach((it, i) => {
-    if (typeof it?.value !== 'number' || !Number.isFinite(it.value)) return
-    if (!figureInText(it.value, figures)) out.push(i)
+    // A target (a bullet chart, a gauge's maximum, a pictogram's whole) is shown too.
+    const shown = [it?.value, it?.from, it?.total].filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    if (shown.some((v) => !figureInText(v, figures))) out.push(i)
+  })
+  return out
+}
+
+/** Whether the doc's `reference` line carries a figure the text never gave. */
+export function inventedReference(doc: VisualDoc | null, text: string): boolean {
+  const v = doc?.reference?.value
+  if (typeof v !== 'number' || !Number.isFinite(v)) return false
+  return !figureInText(v, numbersIn(text))
+}
+
+/** The indexes of the relations whose flow `value` (a Sankey's) the text never gave. */
+export function inventedFlows(doc: VisualDoc | null, text: string): number[] {
+  if (!doc || !Array.isArray(doc.relations)) return []
+  const figures = numbersIn(text)
+  const out: number[] = []
+  doc.relations.forEach((r, i) => {
+    if (typeof r?.value === 'number' && Number.isFinite(r.value) && !figureInText(r.value, figures)) out.push(i)
   })
   return out
 }

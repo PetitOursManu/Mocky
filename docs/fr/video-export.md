@@ -1,5 +1,5 @@
 ---
-source_hash: 94019020d7eb
+source_hash: 5ef0b60f61c7
 ---
 
 # Motion Ultra — films
@@ -2761,6 +2761,98 @@ rogner est une réparation, et l’appelant est un modèle à qui l’on peut le
 
 ---
 
+## Les scènes libres : la seule exception, dans le bac à sable du worker {#free-scenes}
+
+:::why
+L’utilisateur a choisi de rouvrir les films au code propre du modèle (ADR 002, D6). La règle fondatrice ci-dessus était une règle de sécurité autant que de qualité — le rendu tourne sur un serveur — elle se rouvre donc à un seul endroit, derrière le même mur que l’aperçu, et nulle part ailleurs.
+:::
+
+Pour tout compte qui peut exporter des films (depuis 2026-11-29 ; avant,
+seulement la liste [Libre](libre.md)), le panneau a un second onglet, **Scène
+libre** : le modèle écrit UNE scène sous la forme d’une petite page HTML avec sa
+propre `render(t)`, elle est prévisualisée en direct dans une frame en bac à
+sable, et le worker la filme image par image.
+
+Les deux films qu’une page fait d’elle-même passent aussi par une scène libre,
+mais ce n’est pas le modèle qui les écrit : voir [Le film d’une page](#page-films).
+
+- **Pas une VideoTimeline.** Une scène libre n’est ni un modèle, ni un bloc, ni
+  un champ de l’un d’eux : elle a sa propre requête
+  (`POST /api/video/free/compose`, puis `/free/render`), sa propre route du
+  worker (`POST /render-free`) et sa propre page. Les compositions ne la voient
+  jamais, et tous les autres films suivent la règle fondatrice sans changement.
+- **HyperFrames seul.** Remotion ne lui est jamais demandé, et il n’y a pas de
+  repli.
+- **Le bac à sable du worker** (`worker/video/freeScene.js`) : la scène tourne
+  dans une `<iframe sandbox="allow-scripts">` — une origine opaque, sans accès à
+  la page qui l’entoure, à son stockage ni à sa navigation — sous deux politiques
+  avec `connect-src 'none'` et aucune adresse hors `data:`. La page ne contient
+  aucun secret. La scène parle à la page par un `MessageChannel` privé dont la
+  page lui remet le port : le runtime d’HyperFrames écoute les messages de la
+  fenêtre pour son propre protocole et avalait ceux de la scène.
+- **L’horloge du film.** `Date.now()` et `performance.now()` lisent le temps de
+  l’image, les animations CSS et Web sont mises en pause et réglées sur lui,
+  `requestAnimationFrame` tourne une fois par image, et les minuteries ne se
+  déclenchent jamais. Une image doit être dessinée en moins de `FRAME_BUDGET_MS`
+  (1,5 s), sinon le rendu échoue avec ce motif ; le délai du worker borne le film.
+- **Bornes**, les mêmes des deux côtés (`server/video/free.js` recopie celles du
+  worker, `tests/free-scene.test.js` les tient ensemble) : 60 000 caractères, de 2
+  à 20 secondes, 16:9, 9:16, 1:1 ou 4:5.
+- **Les images de la page.** Une scène peut nommer jusqu’à six images de la
+  bibliothèque, par id (`pictures`). Le serveur vérifie qu’elles sont sur le
+  disque, les lit, et les envoie au worker en octets à côté de la scène — jamais
+  les ids, que le worker refuse. Elles entrent dans le bac à sable comme images
+  `data:` cachées que le `load` de la page attend, et la scène les lit dans
+  `window.MOCKY_PICTURES[i]` : elle n’atteint toujours aucune adresse.
+- **Testé de bout en bout.** `tests/free-scene-isolation-e2e.test.js` fait tourner,
+  dans un vrai navigateur, une scène qui essaie toutes les sorties face à un
+  serveur témoin ; le témoin n’entend rien. `worker/video/freeScene.render.test.js`
+  fait de même à travers le vrai producteur, là où il est installé.
+
+## Le film d’une page : ses images, ses couleurs, une vraie caméra {#page-films}
+
+:::why
+Le film d’ouverture d’une page de tarifs crème et vermillon est revenu en courbe, puis en cube violet. Trois défauts à la fois : le film était fait avant que la page ait ses images, donc sans aucune ; le modèle avait quarante secondes pour écrire seize mille tokens de scène, n’y arrivait jamais, et le catalogue de blocs répondait à sa place ; et l’accent de la page s’appelait « Vermillon », qu’aucune règle ne reconnaissait, si bien que le film prenait le violet par défaut.
+:::
+
+Deux films sont faits pour une page plutôt que dans le panneau : son **ouverture**
+(la Vidéo · Motion de Muse, découpée en séquence au scroll) et le **fond vidéo** de
+Motion Ultra. Les deux sont faits des photos de la page par **Cinema**
+(`server/video/cinema.js`, `cinema-kit.js`), une scène WebGL écrite à la main et
+rendue dans le bac à sable des scènes libres. Le catalogue de blocs et les scènes
+écrites par le modèle restent dans le panneau, où une personne voit le film avant.
+
+Chaque plan part d’une image plein cadre et arrive sur une image plein cadre : tout
+mouvement peut en suivre un autre sans coupe, et la première image du film est la
+photo sur laquelle la page s’ouvre :
+
+| Mouvement | Ce qui se passe |
+|---|---|
+| `travel` | Les images sont des tirages sur une table, ou accrochées à un mur ; la caméra décolle de l’une, les traverse en perspective et se pose sur une autre |
+| `aperture` | L’image se referme en fenêtre sur une couleur de la page, et la fenêtre s’ouvre sur la suivante |
+| `columns` | L’image se découpe en colonnes qui glissent l’une contre l’autre |
+| `blinds` | L’image se retourne en lames verticales |
+| `turn` | L’image est une feuille de papier qui se tourne |
+| `focus` | L’objectif perd une image et trouve la suivante |
+
+Sans image, des feuilles aux couleurs de la page, découpées et éclairées comme du
+papier.
+
+- **Le modèle met en scène.** On lui montre les images et il répond laquelle vient
+  ensuite, par quel mouvement, et où cadrer chacune (`composeCinema`). Il n’écrit ni
+  code ni couleur. Sans modèle, ou quand sa réponse ne sert à rien, `defaultFilm`
+  met en scène : il y a toujours un film.
+- **Les couleurs sont celles de la page.** `cinemaPalette` ne prend que ce que la
+  direction contient, et une page sans accent est filmée dans son encre. Chaque
+  image est étalonnée vers l’encre et le papier de la page, pour que trois
+  photographes aient l’air d’un seul reportage.
+- **Après les images.** `runNewScreen` fait l’ouverture une fois la série de Motion
+  Ultra faite, et la page apprend alors ce que montrent la première et la dernière
+  image du film.
+- **Coût.** Six secondes se rendent en une quarantaine de secondes sur douze cœurs
+  sans carte graphique. La scène est dessinée en 1440 × 810 puis étirée, parce que
+  c’est la taille des images montrées à la page.
+
 ## Deux moteurs : HyperFrames dessine, Remotion prend le relais {#two-engines}
 
 Depuis 2026-11, le worker rend avec **HyperFrames** (HeyGen, Apache-2.0) et garde
@@ -2986,7 +3078,7 @@ plus une image par scène.
 | `TRANSITION_MS` | 500 → 15 images | Assez long pour se lire comme intentionnel, assez court pour ne pas devenir ce qu’on regarde |
 | `MAX_TRANSITION_SHARE` | 3 | Une transition ne peut jamais manger plus d’un tiers de la plus courte des deux scènes qu’elle relie |
 | `MAX_TOTAL_DURATION_MS` | 120 000 | 20 × 15 s autoriserait un rendu de cinq minutes — des minutes de processeur sur un worker que personne ne regarde |
-| `JOB_TIMEOUT_MS` | 120 000 | Le PLANCHER sous l’échéance d’un travail, pas l’échéance. Voir ci-dessous |
+| `JOB_TIMEOUT_MS` | 240 000 | Le PLANCHER sous l’échéance d’un travail, pas l’échéance. Voir ci-dessous |
 | `JOB_BUDGET_BASE_MS` / `JOB_BUDGET_PER_FILM_MS` | 45 000 + 6× | Le temps réel accordé à un film d’une longueur donnée |
 
 ### L’échéance suit la longueur du film, parce qu’un rendu n’est pas du temps réel
@@ -3003,7 +3095,9 @@ film que le schéma accepte, que le panneau met en file, que l’utilisateur
 regarde, et que l’horloge tue ensuite. Le mouvement de caméra devenu le défaut
 rend ce régime plus fréquent, pas moins.
 
-`jobBudgetMs(totalDurationMs)` vaut `max(120 s, 45 s + 6 × film)`. Le multiple
+`jobBudgetMs(totalDurationMs)` vaut `max(240 s, 45 s + 6 × film)` — le plancher
+était de 120 s jusqu’à ce que [le film d’une page](#page-films), dessiné par un
+shader, demande des minutes à une petite machine. Le multiple
 est 6 contre 4,3 mesuré, parce que la mesure vient d’une machine et que le
 nombre qui compte est celui dont une machine plus lente a besoin. Rien de ce qui
 tient aujourd’hui ne perd du temps : l’ancienne valeur fixe est le plancher.

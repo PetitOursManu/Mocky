@@ -211,3 +211,57 @@ describe('the account’s other tabs hear about a write', () => {
     expect(res.status).toBe(401)
   })
 })
+
+/*
+ * The projects live on the server since 2026-11-29, so the server is where
+ * their ceiling is: the administrator's figure per account
+ * (server/account-storage.js), refused with a code the tab can say in words,
+ * and never in the way of a write that makes the account SMALLER.
+ */
+describe('the room an account is allowed', () => {
+  const big = (id, kb) => project(id, Date.now(), { note: 'x'.repeat(kb * 1024) })
+  const setAllowance = (mb) => call('PUT', '/api/admin/config', { storage: { perAccountMb: mb } })
+
+  it('is the administrator’s figure, and the answer says how full the account is', async () => {
+    const res = await setAllowance(2)
+    expect(res.status).toBe(200)
+    expect((await res.json()).storage).toEqual({ perAccountMb: 2 })
+    const data = await (await call('GET', '/api/data')).json()
+    expect(data.storage.limit).toBe(2 * 1024 * 1024)
+    expect(data.storage.used).toBeGreaterThan(0)
+    expect((await setAllowance(-1)).status).toBe(400)
+  })
+
+  it('refuses a write that would take the account over it, by name', async () => {
+    await setAllowance(2)
+    const res = await call('PUT', '/api/data', { projects: JSON.stringify([big('huge', 2500)]), design: null })
+    expect(res.status).toBe(413)
+    const body = await res.json()
+    expect(body.code).toBe('account-storage-full')
+    expect(body.limit).toBe(2 * 1024 * 1024)
+    // Nothing of it landed.
+    expect((await (await call('GET', '/api/data')).json()).projects).not.toContain('huge')
+  })
+
+  it('lets an account over it shrink, and only shrink', async () => {
+    await setAllowance(2)
+    let res = await call('PUT', '/api/data', { projects: JSON.stringify([big('heavy', 1500)]), design: null })
+    expect(res.status).toBe(200)
+    // The administrator lowers the figure under what the account already holds.
+    await setAllowance(1)
+    const smaller = { ...big('heavy', 1200), updatedAt: Date.now() + 10_000 }
+    res = await call('PUT', '/api/data', { projects: JSON.stringify([smaller]), design: null })
+    expect(res.status).toBe(200)
+    const larger = { ...big('heavy', 1400), updatedAt: Date.now() + 20_000 }
+    res = await call('PUT', '/api/data', { projects: JSON.stringify([larger]), design: null })
+    expect(res.status).toBe(413)
+    await setAllowance(200)
+  })
+
+  it('reads a body larger than the general 25 MB ceiling when the allowance allows it', async () => {
+    await setAllowance(60)
+    const res = await call('PUT', '/api/data', { projects: JSON.stringify([big('wide', 26 * 1024)]), design: null })
+    expect(res.status).toBe(200)
+    await setAllowance(200)
+  }, 30_000)
+})

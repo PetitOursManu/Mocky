@@ -13,7 +13,8 @@
  * visual says: the dialog still switches the family, the number check stays
  * silent. Never a guess.
  */
-import { creativeLookFor, isVisualFamily, isVisualLook, isVisualMotion, isVisualVariant, type VisualDoc, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from './families'
+import { isVisualFamily, isVisualLayout, isVisualLook, isVisualMotion, isVisualVariant, type VisualDoc, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from './families'
+import { iconKey, iconStyleFor, isVisualIconStyle, type VisualIconStyle } from './icons'
 
 export const VISUAL_COMPONENT = 'Visual'
 
@@ -24,6 +25,15 @@ export interface ScreenVisual {
   variant: string | null
   look: string | null
   motion: string | null
+  /** The family's composition (VISUAL_LAYOUTS); null is the family's usual one. */
+  layout: string | null
+  /** The decor the model drew (lib/visuals/decor.ts), as written; null when none or computed. */
+  decor: string | null
+  /** The model's own drawings: one group per item, and a plate of its own (lib/visuals/decor.ts, ART_LIMITS). */
+  motifs: string | null
+  scene: string | null
+  /** Phosphor's style for its icons (lib/visuals/icons.ts); null draws the icons a visual drew before Phosphor. */
+  iconStyle: string | null
   /** The other families the generation proposed for this content, best first. */
   alternatives: VisualFamily[]
   doc: VisualDoc | null
@@ -34,6 +44,9 @@ export interface VisualChange {
   variant?: VisualVariant
   look?: VisualLook
   motion?: VisualMotion
+  iconStyle?: VisualIconStyle
+  /** A composition of the family the visual has after this change. */
+  layout?: string
 }
 
 type Edit = { start: number; end: number; text: string }
@@ -164,6 +177,11 @@ export async function findScreenVisuals(source: string): Promise<ScreenVisual[]>
       variant: literal(attrOf(opening, 'variant')),
       look: literal(attrOf(opening, 'look')),
       motion: literal(attrOf(opening, 'motion')),
+      iconStyle: literal(attrOf(opening, 'iconStyle')),
+      layout: literal(attrOf(opening, 'layout')),
+      decor: literal(attrOf(opening, 'decor')),
+      motifs: literal(attrOf(opening, 'motifs')),
+      scene: literal(attrOf(opening, 'scene')),
       alternatives: Array.isArray(altValue) ? altValue.filter((f): f is VisualFamily => isVisualFamily(f)) : [],
       doc: value === NOT_DATA ? null : asDoc(value),
     }
@@ -183,6 +201,7 @@ export async function changeScreenVisual(source: string, index: number, change: 
   if (change.variant !== undefined && !isVisualVariant(change.variant)) return null
   if (change.look !== undefined && !isVisualLook(change.look)) return null
   if (change.motion !== undefined && !isVisualMotion(change.motion)) return null
+  if (change.iconStyle !== undefined && !isVisualIconStyle(change.iconStyle)) return null
   const found = await visit(source)
   const el = found?.find((v) => v.index === index)
   if (!el || typeof el.opening?.name?.end !== 'number') return null
@@ -197,6 +216,20 @@ export async function changeScreenVisual(source: string, index: number, change: 
   set('variant', change.variant)
   set('look', change.look)
   set('motion', change.motion)
+  set('iconStyle', change.iconStyle)
+  // A composition belongs to a family: checked against the family the visual
+  // will have, and one the new family does not know is taken off.
+  const nextFamily = change.family ?? literal(attrOf(el.opening, 'family'))
+  if (change.layout !== undefined) {
+    if (!isVisualLayout(nextFamily, change.layout)) return null
+    set('layout', change.layout)
+  } else if (change.family) {
+    const layoutAttr = attrOf(el.opening, 'layout')
+    const current = literal(layoutAttr)
+    if (layoutAttr && typeof layoutAttr.start === 'number' && current != null && !isVisualLayout(change.family, current)) {
+      edits.push({ start: layoutAttr.start, end: layoutAttr.end, text: '' })
+    }
+  }
   // The family it is leaving stays on offer: it was the generation's first
   // choice, and after one switch the dialog would otherwise forget it.
   const before = literal(attrOf(el.opening, 'family'))
@@ -268,16 +301,18 @@ export async function dropVisualValues(source: string, index: number, items: rea
     const obj = list[i]
     if (obj?.type !== 'ObjectExpression') continue
     const props: any[] = obj.properties ?? []
-    props.forEach((p: any, k: number) => {
+    const gone = props.map((p: any) => {
       const key = p.type === 'ObjectProperty' && !p.computed ? (p.key?.name ?? p.key?.value) : null
-      if (key !== 'value' && key !== 'unit') return
+      return key === 'value' || key === 'unit' || key === 'from' || key === 'total'
+    })
+    const lastKept = gone.lastIndexOf(false)
+    props.forEach((p: any, k: number) => {
+      if (!gone[k]) return
       // From this property to the next one, so its comma goes with it; the
-      // last one takes the comma BEFORE it instead.
-      const next = props[k + 1]
-      const prev = props[k - 1]
-      if (next) edits.push({ start: p.start, end: next.start, text: '' })
-      else if (prev) edits.push({ start: prev.end, end: p.end, text: '' })
-      else edits.push({ start: p.start, end: p.end, text: '' })
+      // ones after the last property kept go with the comma BEFORE them.
+      if (k < lastKept) edits.push({ start: p.start, end: props[k + 1].start, text: '' })
+      else if (lastKept >= 0) edits.push({ start: props[lastKept].end, end: p.end, text: '' })
+      else edits.push({ start: props[0].start, end: props[props.length - 1].end, text: '' })
     })
   }
   if (!edits.length) return null
@@ -294,17 +329,283 @@ export async function dropVisualValues(source: string, index: number, items: rea
   return out === source ? null : out
 }
 
-/** What a direction says about a visual's look: its corners, its display face. */
+/**
+ * The source with one visual's `decor` taken off — what the check does with a
+ * decor that carried anything the allow-list refuses (G5: removed, never
+ * repaired), and what "Remove the decor" writes. Null when it has none.
+ */
+export async function dropVisualDecor(source: string, index: number, name: 'decor' | 'motifs' | 'scene' = 'decor'): Promise<string | null> {
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const attr = el ? attrOf(el.opening, name) : null
+  if (!attr || typeof attr.start !== 'number') return null
+  // With the space before it, so the tag reads as if it had never had one.
+  const start = source.charAt(attr.start - 1) === ' ' ? attr.start - 1 : attr.start
+  const out = apply(source, [{ start, end: attr.end, text: '' }])
+  return out === source ? null : out
+}
+
+/**
+ * The source with the flow `value` of some relations taken out — a Sankey's
+ * figures the text never gave. The relation stays (the text named the link);
+ * it is then drawn at a neutral width. Null when nothing changes.
+ */
+export async function dropVisualFlowValues(source: string, index: number, relations: readonly number[]): Promise<string | null> {
+  if (!relations.length) return null
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const relProp = el?.docNode ? propOf(el.docNode, 'relations') : null
+  const list: any[] | null = relProp?.value?.type === 'ArrayExpression' ? relProp.value.elements : null
+  if (!list) return null
+  const edits: Edit[] = []
+  for (const i of relations) {
+    const obj = list[i]
+    if (obj?.type !== 'ObjectExpression') continue
+    const prop = propOf(obj, 'value')
+    if (prop) edits.push(removal(obj, prop))
+  }
+  if (!edits.length) return null
+  const out = apply(source, edits)
+  return out === source ? null : out
+}
+
+/** A property of an object literal, by key; null when absent or computed. */
+function propOf(obj: any, key: string): any {
+  return (obj?.properties ?? []).find((p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name ?? p.key?.value) === key) ?? null
+}
+
+/** The edit that removes one property of an object literal, its comma with it. */
+function removal(obj: any, prop: any): Edit {
+  const props: any[] = obj.properties ?? []
+  const k = props.indexOf(prop)
+  const next = props[k + 1]
+  const prev = props[k - 1]
+  if (next) return { start: prop.start, end: next.start, text: '' }
+  if (prev) return { start: prev.end, end: prop.end, text: '' }
+  return { start: prop.start, end: prop.end, text: '' }
+}
+
+/**
+ * The source with one visual's `reference` line taken out — the check of a
+ * figure the text never gave (`inventedReference`), like `dropVisualValues`.
+ * Null when there is no such literal to edit.
+ */
+export async function dropVisualReference(source: string, index: number): Promise<string | null> {
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const prop = el?.docNode ? propOf(el.docNode, 'reference') : null
+  if (!prop || typeof prop.start !== 'number') return null
+  const out = apply(source, [removal(el!.docNode, prop)])
+  return out === source ? null : out
+}
+
+/**
+ * The source with ONE item marked `emphasis` — the star — or none when `item`
+ * is null: every other item's `emphasis` is taken out, so there is never two.
+ * What "Visual…" writes; no model. Null when the doc is not a literal this can
+ * edit, or nothing changes.
+ */
+export async function setVisualEmphasis(source: string, index: number, item: number | null): Promise<string | null> {
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const itemsProp = el?.docNode ? propOf(el.docNode, 'items') : null
+  const list: any[] | null = itemsProp?.value?.type === 'ArrayExpression' ? itemsProp.value.elements : null
+  if (!list) return null
+  if (item != null && list[item]?.type !== 'ObjectExpression') return null
+  const edits: Edit[] = []
+  list.forEach((obj, i) => {
+    if (obj?.type !== 'ObjectExpression') return
+    const prop = propOf(obj, 'emphasis')
+    if (i === item) {
+      if (prop) {
+        if (prop.value?.type === 'BooleanLiteral' && prop.value.value === true) return
+        edits.push({ start: prop.value.start, end: prop.value.end, text: 'true' })
+      } else {
+        const props: any[] = obj.properties ?? []
+        const last = props[props.length - 1]
+        edits.push(last ? { start: last.end, end: last.end, text: ', emphasis: true' } : { start: obj.start + 1, end: obj.start + 1, text: ' emphasis: true ' })
+      }
+    } else if (prop) {
+      edits.push(removal(obj, prop))
+    }
+  })
+  if (!edits.length) return null
+  const out = apply(source, edits)
+  return out === source ? null : out
+}
+
+/**
+ * The source with one item's `icon` set to a Phosphor name — what the icon
+ * picker of "Visual…" writes. The name is checked against Phosphor's list
+ * before anything is written, and only an item written as an object literal
+ * is edited: an item computed by the code is not ours to rewrite. Null when
+ * there is nothing to write.
+ */
+export async function setVisualItemIcon(source: string, index: number, item: number, icon: string): Promise<string | null> {
+  const key = iconKey(icon)
+  if (!key) return null
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const itemsProp = el?.docNode?.properties?.find(
+    (p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name === 'items' || p.key?.value === 'items'),
+  )
+  const obj = itemsProp?.value?.type === 'ArrayExpression' ? itemsProp.value.elements[item] : null
+  if (obj?.type !== 'ObjectExpression' || typeof obj.start !== 'number') return null
+  const props: any[] = obj.properties ?? []
+  const current = props.find((p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name ?? p.key?.value) === 'icon')
+  let edit: Edit
+  if (current) {
+    if (typeof current.value?.start !== 'number') return null
+    edit = { start: current.value.start, end: current.value.end, text: JSON.stringify(key) }
+  } else {
+    // After the item's last property, so its label stays first.
+    const last = props[props.length - 1]
+    edit = last ? { start: last.end, end: last.end, text: `, icon: ${JSON.stringify(key)}` } : { start: obj.start + 1, end: obj.start + 1, text: ` icon: ${JSON.stringify(key)} ` }
+  }
+  const out = apply(source, [edit])
+  return out === source ? null : out
+}
+
+/**
+ * The source with one visual redrawn as an idea of lib/visuals/ideas.ts: its
+ * family and composition, the made-to-measure family's drawings, and the place
+ * each caption points at. The content is not touched (G3). Drawings the idea
+ * does not carry are taken off — a catalogue family drawn under the previous
+ * idea's people would be neither. Null when nothing could be written.
+ */
+export async function applyVisualIdea(
+  source: string,
+  index: number,
+  idea: { family: VisualFamily; layout?: string; motifs?: string; points?: Array<{ x: number; y: number } | null> },
+): Promise<string | null> {
+  if (!isVisualFamily(idea.family)) return null
+  if (idea.layout !== undefined && !isVisualLayout(idea.family, idea.layout)) return null
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  if (!el || typeof el.opening?.name?.end !== 'number') return null
+  const at = el.opening.name.end
+  const edits: Edit[] = []
+  const put = (name: string, text: string | null) => {
+    const attr = attrOf(el.opening, name)
+    if (attr && typeof attr.start === 'number') edits.push({ start: attr.start, end: attr.end, text: text == null ? '' : `${name}=${text}` })
+    else if (text != null) edits.push({ start: at, end: at, text: ` ${name}=${text}` })
+  }
+  put('family', JSON.stringify(idea.family))
+  put('layout', idea.layout ? JSON.stringify(idea.layout) : null)
+  put('motifs', idea.motifs ? `{${JSON.stringify(idea.motifs)}}` : null)
+  if (idea.points?.length) {
+    const itemsProp = el.docNode?.properties?.find((p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name === 'items' || p.key?.value === 'items'))
+    const elements: any[] = itemsProp?.value?.type === 'ArrayExpression' ? itemsProp.value.elements : []
+    idea.points.forEach((pt, i) => {
+      const obj = elements[i]
+      if (!pt || obj?.type !== 'ObjectExpression') return
+      const props: any[] = obj.properties ?? []
+      for (const key of ['x', 'y'] as const) {
+        const value = String(Math.round(Math.max(0, Math.min(100, pt[key]))))
+        const cur = props.find((p: any) => p.type === 'ObjectProperty' && !p.computed && (p.key?.name ?? p.key?.value) === key)
+        if (cur && typeof cur.value?.start === 'number') edits.push({ start: cur.value.start, end: cur.value.end, text: value })
+        else if (props.length) edits.push({ start: props[props.length - 1].end, end: props[props.length - 1].end, text: `, ${key}: ${value}` })
+      }
+    })
+  }
+  const out = apply(source, edits)
+  return out === source ? null : out
+}
+
+/** What a direction says about a visual's look: its corners, its display face, its icons. */
 export interface VisualDirection {
   /** A length, as `readRadius` (designTokens.ts) states it: "0px", "14px". */
   radius?: string | null
   /** A face name, as the direction's typography line names it. */
   headingFont?: string | null
   /**
-   * The project is in Créatif: a visual with no look, or the flat one, gets a
-   * bolder one (`creativeLookFor`, by the ground it sits on).
+   * Write an `iconStyle` on a visual that draws icons and does not say one —
+   * Phosphor's style for this direction (`iconStyleFor`). Without it a visual
+   * keeps the icons it drew before Phosphor.
    */
-  creative?: boolean
+  icons?: boolean
+  /**
+   * The direction's colours, accents first (`visualPaletteOf`). Written as
+   * `colors` on a visual that names none, or whose colours are ALL weak.
+   */
+  palette?: string[] | null
+}
+
+const HEX_RE = /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/
+
+function rgbOf(hex: string): [number, number, number] {
+  const h = hex.slice(1)
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number]
+}
+
+function lumOf(hex: string): number {
+  const [r, g, b] = rgbOf(hex).map((v) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/**
+ * A colour a diagram can be drawn in: saturated, and dark enough to show on
+ * paper. The renderer mutes every colour it is given and warms the ground into
+ * paper, so a pastel or a near-white comes out as one more grey — which is
+ * what a real poster got: the model passed the page's ivory, sand, white and
+ * clay pink as `colors`, never its brick red, and the diagram came back grey.
+ */
+export function isStrongVisualColor(hex: string): boolean {
+  if (!HEX_RE.test(hex)) return false
+  const [r, g, b] = rgbOf(hex)
+  return (Math.max(r, g, b) - Math.min(r, g, b)) / 255 >= 0.2 && lumOf(hex) <= 0.6
+}
+
+/** A grey with body: neither the page's paper nor its ink. */
+function isMidNeutral(hex: string): boolean {
+  if (!HEX_RE.test(hex)) return false
+  const l = lumOf(hex)
+  return l >= 0.04 && l <= 0.4
+}
+
+/**
+ * The colours of a direction a diagram may use, read off its tokens: the
+ * strong ones, accents first, then — when fewer than two — the mid-tone greys
+ * that give a single accent something to alternate with. The paper, the ink
+ * and the pastels stay out. Empty when the direction has no strong colour:
+ * then nothing is written and the model's choice stands.
+ */
+export function visualPaletteOf(tokens: Array<{ hex: string; role: string }>): string[] {
+  const ranked = tokens.filter((t) => HEX_RE.test(t.hex)).sort((a, b) => Number(b.role === 'accent') - Number(a.role === 'accent'))
+  const strong = ranked.filter((t) => isStrongVisualColor(t.hex)).map((t) => t.hex.toLowerCase())
+  if (!strong.length) return []
+  const out = [...new Set(strong)].slice(0, 4)
+  if (out.length < 2) for (const t of ranked) if (out.length < 3 && isMidNeutral(t.hex) && !out.includes(t.hex.toLowerCase())) out.push(t.hex.toLowerCase())
+  return out
+}
+
+/**
+ * The colours a visual's `colors` attribute names, when it is a literal array
+ * of strings — `undefined` when the attribute is absent, `null` when it is
+ * something the code computes (not ours to judge).
+ */
+function literalColors(attr: any): string[] | null | undefined {
+  if (!attr) return undefined
+  const e = attr.value?.type === 'JSXExpressionContainer' ? attr.value.expression : null
+  if (e?.type !== 'ArrayExpression') return null
+  const out: string[] = []
+  for (const el of e.elements ?? []) {
+    if (el?.type !== 'StringLiteral') return null
+    out.push(el.value)
+  }
+  return out
+}
+
+/** Whether a visual draws icons: an item names one, or it is a pictogram (which draws people by default). */
+function drawsIcons(el: Visited): boolean {
+  if (literal(attrOf(el.opening, 'family')) === 'pictogram') return true
+  const value = el.docNode ? staticValue(el.docNode, el.consts) : NOT_DATA
+  const doc = value === NOT_DATA ? null : asDoc(value)
+  return !!doc && doc.items.some((it) => !!it && typeof it.icon === 'string' && it.icon.trim() !== '')
 }
 
 /**
@@ -313,30 +614,37 @@ export interface VisualDirection {
  * to pass: a festival flyer whose direction said `rounded-none` came back with
  * a diagram of rounded boxes. Written IN the code, like a lock, so the preview,
  * the exports, a version and a later edit all carry it with no bookkeeping. An
- * attribute already there is the model's or the person's and is left alone.
+ * attribute already there is the model's or the person's and is left alone —
+ * except `colors` when not one of them can be seen (`isStrongVisualColor`).
  * Null when there is nothing to write.
  */
 export async function setVisualDirection(source: string, dir: VisualDirection): Promise<string | null> {
   const radius = typeof dir.radius === 'string' && /^\d+(?:\.\d+)?(?:px|rem)$/.test(dir.radius.trim()) ? dir.radius.trim() : null
   const face = typeof dir.headingFont === 'string' && /^[\p{L}\p{N} -]{1,48}$/u.test(dir.headingFont.trim()) ? dir.headingFont.trim() : null
-  if (!radius && !face && !dir.creative) return null
+  const palette = (dir.palette ?? []).filter((c) => HEX_RE.test(c)).slice(0, 4)
+  if (!radius && !face && !dir.icons && !palette.length) return null
   const found = await visit(source)
   if (!found?.length) return null
   const edits: Edit[] = []
   for (const el of found) {
     const at = el.opening?.name?.end
     if (typeof at !== 'number') continue
+    if (palette.length) {
+      // The colours stay the model's when ONE of them can be seen; replaced
+      // whole when none can, written when the visual names none (it would
+      // otherwise fall back on a palette no direction chose). A single strong
+      // `color` counts as a choice.
+      const attr = attrOf(el.opening, 'colors')
+      const named = literalColors(attr)
+      const single = literal(attrOf(el.opening, 'color'))
+      const text = `{${JSON.stringify(palette)}}`
+      if (named === undefined && !(single && isStrongVisualColor(single))) edits.push({ start: at, end: at, text: ` colors=${text}` })
+      else if (named && !named.some(isStrongVisualColor) && typeof attr.value?.start === 'number') edits.push({ start: attr.value.start, end: attr.value.end, text })
+    }
     if (radius && !attrOf(el.opening, 'radius')) edits.push({ start: at, end: at, text: ` radius="${radius}"` })
     if (face && !attrOf(el.opening, 'headingFont')) edits.push({ start: at, end: at, text: ` headingFont="${face}"` })
-    if (dir.creative) {
-      const lookAttr = attrOf(el.opening, 'look')
-      const current = literal(lookAttr)
-      // A look computed by the code is not ours to read, nor to replace.
-      if (!lookAttr || current === 'flat') {
-        const text = `look="${creativeLookFor(literal(attrOf(el.opening, 'ground')))}"`
-        if (lookAttr && typeof lookAttr.start === 'number') edits.push({ start: lookAttr.start, end: lookAttr.end, text })
-        else edits.push({ start: at, end: at, text: ` ${text}` })
-      }
+    if (dir.icons && !attrOf(el.opening, 'iconStyle') && drawsIcons(el)) {
+      edits.push({ start: at, end: at, text: ` iconStyle="${iconStyleFor({ radius, headingFont: face })}"` })
     }
   }
   if (!edits.length) return null

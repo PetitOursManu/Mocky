@@ -102,9 +102,8 @@ describe('the fonts reach every document a screen is drawn in', () => {
 
   it('the build copies them: prebuild runs the script, public/ becomes dist/', () => {
     const pkg = JSON.parse(read('package.json'))
-    expect(pkg.scripts.prebuild).toBe('npm run vendor:fonts')
-    expect(pkg.scripts.pretest).toBe('npm run vendor:fonts')
-    expect(pkg.scripts.predev).toBe('npm run vendor:fonts')
+    // The fonts first; Phosphor's icons (scripts/vendor-icons.mjs) ride the same hooks.
+    for (const hook of ['prebuild', 'pretest', 'predev']) expect(pkg.scripts[hook]).toMatch(/^npm run vendor:fonts(?: && |$)/)
     const docker = read('Dockerfile')
     // The builder installs devDependencies (plain `npm ci`) and then builds.
     expect(docker).toMatch(/RUN npm ci\n/)
@@ -121,7 +120,9 @@ describe('a srcDoc', () => {
       location: { origin: 'http://mocky.test' },
     }
     ;({ previewDocument } = await import('../src/components/Preview'))
-  })
+    // Preview pulls the whole capability registry (every pack, the icon list):
+    // under the full suite's load the first transform took over the default 10 s.
+  }, 60_000)
 
   it('carries the named faces, from this origin', () => {
     const html = previewDocument(`export default function A(){ return <h1 className="font-['Playfair_Display',serif]">Hi</h1> }`, [], { frameId: 'f' })

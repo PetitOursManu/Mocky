@@ -2593,6 +2593,95 @@ told.
 
 ---
 
+## Free scenes: the one exception, in the worker's sandbox {#free-scenes}
+
+:::why
+The user chose to reopen films to the model's own code (ADR 002, D6). The founding rule above was a security rule as much as a quality one — the render runs on a server — so it reopens in exactly one place, under the same wall as the preview, and nowhere else.
+:::
+
+For every account that may export films (since 2026-11-29; before, only the
+[Libre](libre.md) list), the panel has a second tab, **Free scene**: the model
+writes ONE scene as a small HTML page with its own `render(t)`, it is previewed
+live in a sandboxed frame, and the worker films it frame by frame.
+
+The two films a page makes by itself also travel as free scenes, but the model
+does not write them: see [A page's own film](#page-films).
+
+- **Not a VideoTimeline.** A free scene is not a template, a block or a field
+  of one: it has its own request (`POST /api/video/free/compose`, then
+  `/free/render`), its own worker route (`POST /render-free`), and its own page.
+  The compositions never see it, and every other film follows the founding rule
+  unchanged.
+- **HyperFrames only.** Remotion is never asked for it, and there is no fallback.
+- **The worker's sandbox** (`worker/video/freeScene.js`): the scene runs in an
+  `<iframe sandbox="allow-scripts">` — an opaque origin, with no access to the
+  page around it, its storage or its navigation — under two policies with
+  `connect-src 'none'` and no address but `data:`. The page holds no secret.
+  The scene talks to the page over one private `MessageChannel` whose port the
+  page hands it: HyperFrames' runtime listens to the page's window messages for
+  its own protocol and swallowed the scene's.
+- **The film's clock.** `Date.now()` and `performance.now()` read the frame's
+  time, CSS and Web Animations are paused and set to it, `requestAnimationFrame`
+  runs once per frame, and timers never fire. A frame must be drawn within
+  `FRAME_BUDGET_MS` (1.5 s) or the render fails by name; the worker's own
+  deadline bounds the film.
+- **Bounds**, the same on both ends (`server/video/free.js` copies the worker's,
+  `tests/free-scene.test.js` holds them together): 60,000 characters, 2 to 20
+  seconds, 16:9, 9:16, 1:1 or 4:5.
+- **The page's pictures.** A scene may name up to six pictures of the library,
+  by id (`pictures`). The server checks they are on disk, reads them, and sends
+  them to the worker as bytes beside the scene — never the ids, which the worker
+  refuses. They enter the sandbox as hidden `data:` images the page's `load`
+  waits for, and the scene reads them as `window.MOCKY_PICTURES[i]`: it still
+  reaches no address.
+- **Tested end to end.** `tests/free-scene-isolation-e2e.test.js` runs a scene
+  that tries every way out against a canary server in a real browser; the canary
+  hears nothing. `worker/video/freeScene.render.test.js` does the same through the
+  real producer, where it is installed.
+
+## A page's own film: its pictures, its colours, a real camera {#page-films}
+
+:::why
+The opening film of a cream-and-vermilion pricing page came back as a line chart, then a violet cube. Three defects at once: the film was made before the page had its pictures, so it had none; the model had forty seconds to write sixteen thousand tokens of scene, so it never did and the block catalogue answered; and the page's accent was called "Vermillon", which no rule recognised, so the film took the default violet.
+:::
+
+Two films are made for a page rather than in the panel: its **opening** (Muse's
+Vidéo · Motion, cut into a scroll sequence) and the Motion Ultra **video
+background**. Both are made of the page's own photographs by **Cinema**
+(`server/video/cinema.js`, `cinema-kit.js`), a hand-written WebGL scene rendered
+through the free scene's sandbox. The block catalogue and the model's own scenes
+stay in the panel, where a person sees the film first.
+
+Every shot starts on a picture filling the frame and ends on a picture filling
+the frame, so any move can follow any other with no cut, and the first frame is
+the photograph the page opens on:
+
+| Move | What happens |
+|---|---|
+| `travel` | The pictures are prints on a table, or hang on a wall; the camera lifts off one, crosses them in perspective and lands on another |
+| `aperture` | The picture closes into a window on one of the page's colours, and the window opens on the next |
+| `columns` | The picture splits into columns that slide past each other |
+| `blinds` | The picture turns over in vertical slats |
+| `turn` | The picture is a sheet of paper that turns |
+| `focus` | The lens loses one picture and finds the next |
+
+With no picture, sheets of the page's colours, cut and lit like paper.
+
+- **The model directs.** It is shown the pictures and answers which comes next,
+  by which move, and where each one must be cropped (`composeCinema`). It writes
+  no code and no colour. Without a model, or when its answer is no use,
+  `defaultFilm` directs: there is always a film.
+- **The colours are the page's.** `cinemaPalette` takes only what the direction
+  contains, and a page with no accent is filmed in its ink. Every picture is
+  graded toward the page's ink and paper, so three photographers look like one
+  shoot.
+- **After the pictures.** `runNewScreen` makes the opening once Motion Ultra has
+  made its series, and the page is then told what the film's first and last
+  frames show.
+- **Cost.** Six seconds render in about forty seconds on twelve cores without a
+  graphics card. The scene is drawn at 1440 × 810 and stretched, because that is
+  the size of the stills a page is shown.
+
 ## Two engines: HyperFrames draws, Remotion is the fallback {#two-engines}
 
 Since 2026-11 the worker renders with **HyperFrames** (HeyGen, Apache-2.0) and
@@ -2805,7 +2894,7 @@ whole — and the cost is at most one frame per scene.
 | `TRANSITION_MS` | 500 → 15 frames | Long enough to read as intentional, short enough not to become the thing being watched |
 | `MAX_TRANSITION_SHARE` | 3 | A transition may never eat more than a third of the shorter of the two scenes it joins |
 | `MAX_TOTAL_DURATION_MS` | 120 000 | 20 × 15 s would permit a five-minute render — minutes of CPU on a worker nobody is watching |
-| `JOB_TIMEOUT_MS` | 120 000 | The FLOOR under a job's deadline, not the deadline. See below |
+| `JOB_TIMEOUT_MS` | 240 000 | The FLOOR under a job's deadline, not the deadline. See below |
 | `JOB_BUDGET_BASE_MS` / `JOB_BUDGET_PER_FILM_MS` | 45 000 + 6× | Wall clock a film of a given length is allowed |
 
 ### The deadline scales with the film, because rendering is not real time
@@ -2821,7 +2910,9 @@ So the flat ceiling refused every film longer than about 28 s — a film the
 schema accepts, the panel queues, the user watches, and the clock then kills.
 The default Ken Burns move made that regime more common, not less.
 
-`jobBudgetMs(totalDurationMs)` is `max(120 s, 45 s + 6 × film)`. The multiple is
+`jobBudgetMs(totalDurationMs)` is `max(240 s, 45 s + 6 × film)` — the floor was
+120 s until [a page's own film](#page-films), drawn by a shader, needed minutes on
+a small machine. The multiple is
 6 against a measured 4.3 because the measurement is from one host and the number
 that matters is what a slower one needs. Nothing that fits today loses time: the
 old flat value is the floor.

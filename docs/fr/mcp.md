@@ -1,5 +1,5 @@
 ---
-source_hash: e14fc9441a42
+source_hash: 8c51de4f8b6d
 ---
 
 # Connecter un assistant (MCP)
@@ -41,15 +41,16 @@ clé fixe que le compte crée pour lui-même, en lecture seule ou en lecture +
 | `search_sprixy_assets` | Les assets de jeu de la personne venus de son [Sprixy](sprixy.md) — sprites, icônes, tuiles en pixel art des projets qu'elle partage — en miniatures que l'assistant regarde. Seulement une fois le Sprixy du compte relié. |
 | `add_image` | Met une image dans la bibliothèque du compte pour un design : une photo libre choisie ci-dessus, un [asset Sprixy](sprixy.md) (`sprixy_asset_id`, montré entier aux pixels nets), une image de la conversation (générée par ChatGPT, ou jointe par la personne), ou une adresse publique. |
 | `edit_design` | Modifie un écran existant comme la personne le demande — « mets l'en-tête en sombre » — en gardant le reste. Rend une image et le lien. |
-| `polish_design` | La [passe de qualité](quality.md) de Mocky sur un écran : corrige ce qu'elle trouve et note l'écran sur 20. Dit ce qu'elle a corrigé et ce qui reste. |
+| `polish_design` | La [passe de qualité](quality.md) de Mocky sur un écran : lit son code, le regarde rendu de haut en bas, corrige ce qu'elle trouve et note l'écran sur 20. Dit ce qu'elle a corrigé et ce qui reste. |
 | `audit_design` | Le [rapport SEO et accessibilité](seo-accessibility.md) d'un écran : deux notes et les constats nommés. Ne change rien ; `deep` ajoute les questions jugées par le modèle. |
 | `audit_project` | L'[audit d'un projet entier](decision-model.md) selon une grille tirée de son objectif : points forts, problèmes observés, améliorations prioritaires, éléments attendus trouvés ou non. Reprend la grille du projet, donc se compare au dernier audit. Ne change rien. |
 | `fix_accessibility` | La correction propre à ce rapport : corrige le balisage, l'écran restant identique à l'œil. |
 | `translate_screen` | Une [copie traduite](interface.md#le-menu-contextuel-dun-écran) d’un écran dans `language` (fr, en, es, de, it, pt, nl, pl, sv, da, ca), posée à sa droite ; l’original ne change pas, et seuls les mots changent. |
 | `fill_fields` | De nouvelles valeurs dans les [champs à remplir](templates.md#écrans-à-remplir) d’un écran, par nom de champ, dans `rows` : une ligne donne une copie remplie à côté de l’écran (`into: "here"` remplit l’écran lui-même, annulable), plusieurs lignes une [série](templates.md#une-série-depuis-un-tableau), une copie chacune. Aucun modèle n’est appelé ; un champ image prend un `image_id` d’`add_image`. Un écran sans champs est refusé, avec la façon de les choisir. |
 | `write_publication_pack` | Pour un projet de campagne : le [pack de publication](campaign.md#pack-de-publication) — une légende avec ses hashtags pour Instagram, Facebook et LinkedIn et un texte alternatif par création, en un appel au modèle — gardé dans la campagne et rendu à l’assistant. |
-| `create_visual` | Un [visuel](visuals.md) d’un texte — ses idées en étapes, en frise, en comparaison, en chiffres clés, en graphique… — dans un nouveau projet. Le texte est passé tel quel ; un chiffre qu’il ne donne pas est retiré. |
+| `create_visual` | Un [visuel](visuals.md) d’un texte — ses idées en route sinueuse, en montagne, en iceberg, en pyramide, en Venn, en radar… — dans un nouveau projet. Le texte est passé tel quel ; un chiffre qu’il ne donne pas est retiré. |
 | `list_visual_families` | Les formes qu’un visuel peut prendre et à quoi sert chacune. Ne change rien. |
+| `suggest_visual_families` | Les schémas qui pourraient dessiner un texte, classés, le plus pertinent en premier — l’assistant vous les montre et vous demande lequel. Ne change rien. |
 | `check_document` | La [vérification avant export](documents.md#contrôler-avant-dexporter) d’un document : netteté des images, marges et zones sûres, fonds perdus, texte coupé, QR codes, ce que Canva aplatit. Ne change rien, n’appelle aucun modèle. |
 
 Et sept prompts (le menu « / » de Claude), chacun un message de départ qui nomme
@@ -442,7 +443,7 @@ compte et son travail unique à la fois, la maintenance.
 
 | Niveau | Ce qu'il atteint |
 |---|---|
-| **Lecture seule** | `mocky_guide`, `list_projects`, `get_project`, `get_design`, `get_screenshot`, `export_screen`, `check_document`, `list_templates`, `list_visual_families`, `audit_design`, `audit_project`, `search_free_images`, `search_sprixy_assets` — les outils qui ne modifient rien dans le compte. Aucun autre outil n'est listé ni appelable, `search_free_images`, `search_sprixy_assets` — les outils qui ne modifient rien dans le compte. Aucun autre outil n'est listé ni appelable, et aucun prompt n'est proposé. |
+| **Lecture seule** | `mocky_guide`, `list_projects`, `get_project`, `get_design`, `get_screenshot`, `export_screen`, `check_document`, `list_templates`, `list_visual_families`, `suggest_visual_families`, `audit_design`, `audit_project`, `search_free_images`, `search_sprixy_assets` — les outils qui ne modifient rien dans le compte. Aucun autre outil n'est listé ni appelable, et aucun prompt n'est proposé. |
 | **Lecture + écriture** | Tous les outils permis au compte, comme avec une connexion OAuth. |
 
 La liste de lecture est **fermée**, dans le code (`server/mcp/levels.js`) : un

@@ -10,6 +10,676 @@ de référence, pas un résultat d'essai.
 
 ---
 
+## 30/11/2026 — le rendu « Atlas », d'après la page de Codex
+
+Retour de l'utilisateur après les lots 1 à 5 : « toujours moche », il manque
+du détail (la montagne en exemple) ; moins de rendus, des dessins plus beaux.
+Il a fait retravailler huit schémas par un autre modèle (fichier
+`atlas-schemas-mocky.html`, hors dépôt) et demande de les intégrer et
+d'appliquer le même niveau aux autres. Fait :
+
+- un rendu `atlas`, écrit sur chaque nouveau visuel : papier chaud, palette
+  adoucie, libellés en serif, une couleur profonde, un accent chaud pour les
+  repères et les pastilles ;
+- des PLANCHES sous les familles qui sont un lieu : paysage (route sinueuse,
+  route en lacets), sommet (montagne), mer et iceberg à facettes, orbites
+  (moyeu), piste (cycle), courbes de niveau (convergence), prairie (arbre de
+  décision), repères d'imprimeur (puzzle) ;
+- les compositions de la page : légendes en marge avec traits de rappel
+  (iceberg, oignon, cible), cartons sur piquet (routes), pilules aux coins
+  (moyeu), jonction cerclée (convergence), pastilles oui/non (arbre) ;
+- moyeu, cycle, arbre de décision et convergence reviennent au catalogue (25).
+
+Suite, le même jour : l'utilisateur garde **Atlas seul** et retire les quatorze
+autres rendus (plat, relief, 3D, verre, dégradé, néon, éditorial, croquis,
+brutal, riso, blueprint, papier découpé, tableau noir, illustré), code compris ;
+un `look` ancien est dessiné en atlas. La fenêtre « Visuel… » n'a plus de choix
+de rendu, `creativeLookFor` et le `finish` de `setVisualDirection` disparaissent.
+Les seize familles sans planche en reçoivent une, posée par le moteur de rendu :
+- paysage (chevrons, losanges, flèche de tendance), les mots sur des cartons ;
+- dunes et pyramides lointaines (pyramide) ;
+- orbites et halo (anneau, roue, cible, spirale, radar) ;
+- mobilier de carte (logigramme, équation, Venn, tuiles, positionnement, nuage
+  et les rondes) : cadre au bord gradué autour de la feuille, rose des vents sans
+  lettre, échelle, courbes de niveau masquées autour des mots ;
+- chaîne de montagnes : flancs à l'ombre, neige, chaîne lointaine, soleil, oiseaux.
+Les huit schémas de Codex gardent leur planche telle quelle.
+
+Puis, le même soir : quatre familles d'après des références de l'utilisateur,
+dessinées par Mocky (train, goutte, métamorphose, pousse), une famille
+`custom` (« planche libre ») pour ce qu'aucune ne couvre, et les dessins du
+modèle : `motifs` (un groupe par élément, il remplace les objets du train, de la
+métamorphose, de la pousse, ou fait la planche libre) et `scene` (un paysage à
+lui sous n'importe quelle famille). Liste blanche du décor avec un budget plus
+large (`ART_LIMITS`), couleurs ramenées aux encres de la planche, plancher de
+détail (6 formes par motif, 20 par scène) sous lequel le dessin de Mocky revient.
+L'adoucissement passe de 28 % à 14 % : le bleu restait gris mauve.
+
+Reste : une vraie génération dans l'application (le modèle dessine-t-il au
+niveau demandé ?) et l'export PowerPoint des planches.
+
+Puis : dix-huit familles par thème (santé, éducation, argent, écologie,
+cuisine, emploi, événementiel, transport, numérique, habitat, administratif,
+sport, petite enfance, agriculture, industrie, sécurité, culture, solidarité),
+chacune un objet illustré par élément, posées par deux moteurs communs
+(`objectRow`, `objectStack`) ; les textes posés sur un objet le sont sur la
+teinte où ils sont mesurés (`onFill`), les décors qui passent derrière des mots
+sont masqués autour d'eux (`wordMasked`).
+
+## Plan du 29/11/2026 — le genre Napkin, sur un catalogue trié
+
+Demande : les schémas sont « beaucoup trop simplistes et vraiment pas
+suffisamment beaux » ; référence, une planche Napkin (objet illustré central,
+une icône par élément, descriptions courtes, pastels doux, contours fins,
+lumière). Plutôt qu'un classement fait par Claude, l'utilisateur a **trié lui-même
+les 63 familles** sur une page de la galerie avec un bouton « Garder » par
+schéma, et entouré ce qu'il veut sur une planche AntV Infographic.
+
+**Gardées (14)** : flow, mountain, spiral, switchback, winding-road, iceberg,
+target, onion, pyramid, equation, puzzle, venn, quadrant-chart, radar.
+**Jetées** : les 49 autres et les 5 graphiques du pack Charts (dans la galerie
+seulement : le pack sert les écrans d'application et reste).
+
+**Références voulues** (AntV, entourées) : losanges en zigzag reliés par un
+trait ; anneau de segments à icônes ; chaîne de montagnes colorées ; quatre
+tuiles colorées ; frise de chevrons datés ; frise en S ; pyramide à icônes et
+libellés latéraux ; roue à parts égales et disque central ; route serpentine
+verticale numérotée ; et, de la galerie AntV, `chart-wordcloud`, `list-zigzag`
+(grande flèche en dents de scie) et `sequence-circle` (hexagone de flèches).
+
+| Lot | Contenu |
+|---|---|
+| 1 | Catalogue réduit aux 14 : `VISUAL_RETIRED`, rendu conservé |
+| 2 | Les 14 au niveau Napkin (pastilles d'icônes, contours, lumière, détails) |
+| 3 | Compositions : chaîne de montagnes, pyramide latérale, route en S, serpentin vertical |
+| 4 | Familles : anneau de segments (+ flèches), roue, quatre tuiles, chevrons |
+| 5 | Familles : losanges en zigzag, flèche en dents de scie, nuage de mots |
+
+### État au 30/11/2026 — lot 1 livré
+
+`VISUAL_RETIRED` et `VISUAL_OFFERED` (`families.ts`) : la fiche du modèle, les
+intentions (quatre groupes), `list_visual_families` et `create_visual` (MCP,
+miroir `VISUAL_RETIRED` / `VISUAL_OFFERED_IDS`) et le sélecteur de « Visuel… »
+ne proposent plus que les 14 ; une famille retirée n'y apparaît que tant
+qu'elle est celle de l'écran. Rien n'est retiré de `snippets/Visual.ts`. Les
+usages des 14 ne renvoient plus vers une famille retirée (test), les consignes
+des types hôtes et du type Visuel nomment les 14, la phrase des compositions
+disparaît de la fiche (aucune famille gardée n'en a encore). La galerie est
+rangée par les quatre intentions, les retirées en dernier ; le pack Charts en
+sort. `DonutChart` : sa mise en page ne dépend plus de Tailwind (le total
+recouvrait la légende sans lui).
+
+### État au 30/11/2026 — lot 5 livré
+
+Trois familles de plus (70 au total, 21 proposées) : `diamonds` (losanges
+pleins éclairés posés sur leur propre tranche, en zigzag le long d'une ligne,
+une icône en jeton blanc, les mots au-dessus des hauts et au-dessous des bas),
+`trend-arrow` (la `list-zigzag` d'AntV : un ruban épais en dents de scie avec
+sa tranche dans l'ombre, une pointe, une étape à chaque coude ; composition
+`falling`), `wordcloud` (la `chart-wordcloud` : mots à plat placés en spirale
+du centre, cinq tailles = cinq rôles, chacun dans sa couleur mesurée à 4,5:1 ;
+`value` = le poids quand le texte donne un compte, sinon l'ordre ; G3 retire un
+compte inventé et l'ordre reprend). Nouveaux traits : `ribbon`, `lift` (une
+forme debout sur sa tranche), `colorWord`. Le plan du 29/11 est terminé.
+
+### État au 30/11/2026 — lot 4 livré
+
+Quatre familles, proposées au modèle (67 au total, 18 proposées) : `ring`
+(anneau de segments pleins, une icône en jeton blanc sur chacun, les mots à
+l'extérieur du côté de leur segment ; composition `arrows` = les segments en
+flèches qui se poursuivent, la `sequence-circle` d'AntV), `wheel` (roue à parts
+égales et nommées, les mots DANS les parts mesurés sur leur couleur, le titre
+dans un disque central), `tiles` (deux à six grandes tuiles pleines, pastille
+blanche à icône), `chevrons` (bande de flèches numérotées, les mots au-dessus
+et au-dessous en alternance). Nouveaux traits de dessin : forme `strong` (la
+couleur même, éclairée en illustré), `paint: 'ground'`, jeton `inverse`, mots
+`onFill` posés sur une forme sans boîte à eux. Vedette : la roue n'en a pas
+(`STAR_PLACE`). Usages, intentions, miroir MCP, noms FR/EN, pictos du dialogue,
+galerie, doc.
+
+### État au 30/11/2026 — lot 3 livré
+
+Quatre compositions sur les familles gardées (`VISUAL_LAYOUTS`) : montagne
+`range` (un sommet par étape, de plus en plus haut, enneigé en illustré, les
+étapes numérotées dessous), pyramide `side` (triangle en tranches avec une
+pastille d'icône chacune, les mots en face, un filet entre les deux), route
+sinueuse `s-curve` (aller à droite, un virage, retour à gauche ; les bandes de
+texte prennent ce que le virage laisse, assez pour qu'une épingle ne touche pas
+la route du dessus), route en lacets `vertical` (épingles de haut en bas, les
+mots à l'extérieur de chaque virage). Fiche du modèle, « Visuel… » (FR/EN), doc.
+
+Limite vue : dans un cadre de 400 px, la chaîne de cinq sommets ne loge pas
+« programmation » au plancher de 11 px — comme les autres familles serrées.
+
+### État au 30/11/2026 — lot 2 livré
+
+Un quatorzième rendu, `illustrated`, écrit par Mocky sur chaque NOUVEAU visuel
+qui n'en nomme aucun (`setVisualDirection({ illustrated: true })` dans
+`runNewScreen` ; le Créatif l'emporte). Un écran existant sans `look` reste plat.
+Panneaux pastel au contour fin de leur couleur, lumière du haut et ombre douce
+de la même couleur ; chaque icône dans une pastille éclairée à liseré blanc —
+à côté des mots dans une case lue depuis son bord (`iconSide` : la mise en page
+ajuste le texte dans la largeur qui reste, aucune case ne bouge), au-dessus
+ailleurs (`iconBadge`) ; titres dans la couleur de leur élément, mesurés à 4,5:1.
+Pastilles des routes, de la spirale et de la montagne en jetons éclairés ;
+anneaux de l'oignon, de la cible et du Venn en dégradés radiaux. Montagne : un
+second sommet plus pâle, une face à l'ombre, une calotte de neige. Iceberg :
+eau qui fonce en profondeur, glace blanche. Pyramide : une icône par étage.
+Puzzle : les attaches prennent la couleur de leur pièce à leur hauteur, sans
+contour, pour se lire comme une bosse.
+
+Non fait : radar et positionnement sont inchangés (leurs points et leur
+polygone n'ont rien de « boîte »), à revoir avec le lot 4.
+
+## Plan du 28/11/2026 — des schémas plus nombreux et plus originaux
+
+Demande de l'utilisateur (`plans/schemas-plus.md`) : les schémas « ne sont pas
+assez nombreux et pas assez originaux », « trop PowerPoint ou Excel ».
+Références et constat sur la galerie : `bench/visuels-references.md`.
+**Rien n'est codé** : ce plan attend sa validation.
+
+### État au 28/11/2026 — lot 10 livré (non commité)
+
+Commit du lot 9 : `ce2a236`. `VISUAL_INTENTS` (`families.ts`) range les 63
+familles en dix intentions (un chiffre qui fait le point, des quantités à
+comparer, ce qui a changé, les parts d'un tout, un flux, un processus, le temps,
+une structure, des options, une liste) ; la fiche du modèle les présente ainsi,
+demande l'intention d'abord et place les familles générales (`steps`,
+`stats`, `bars`, `card-grid`, `checklist`) en dernier de leur groupe.
+27 usages gagnent la phrase qui les distingue de leur voisine (« with three or
+four parts, a donut reads faster »…). Miroir MCP recopié, test : chaque famille
+dans exactement un groupe.
+
+**Mesure** (12 textes français, `bench` hors dépôt ; deux agents Claude neufs,
+l'un avec la fiche d'avant, l'autre avec celle d'après, sans connaître
+l'attendu) : 11 choix sur 12 identiques, et déjà spécifiques avant (donut,
+tableau comparatif, arête de poisson, grand chiffre, citation, cascade, pente,
+couloirs, iceberg, objectif). Seul écart : l'évolution du public sur cinq ans
+passe de `columns` à `line`. Familles générales choisies : 2 avant
+(`steps`, `columns`), 1 après (`steps`, sur une vraie méthode en cinq
+étapes — juste).
+
+Conclusion honnête : avec un modèle de ce niveau, la fiche d'avant choisissait
+déjà bien ; le gain mesuré est faible. Le « toujours étapes ou chiffres clés »
+observé vient plus probablement d'un modèle plus faible (celui du compte n'a pas
+été essayé — pas de clé ici) ou des pages hôtes (un flyer, un rapport) où le
+schéma n'est qu'une partie de la page. À faire avec une clé : la même mesure
+avec le fournisseur du compte, puis, si elle ne bouge pas, le choix par Jev
+(non décidé).
+
+### État au 28/11/2026 — lot 9 livré (non commité)
+
+Commit du lot 8 : `624fa21`. Six familles de structure : `swimlane` (les
+couloirs dans `criteria`, chaque étape avec `y` = l'indice de son couloir,
+coudes quand le travail change de mains — nouvelle condition `lanes`),
+`hourglass` (bandes dont la largeur suit la distance au point le plus étroit :
+la vedette, sinon le milieu), `puzzle` (grille serrée, une attache par bord
+commun, dans la couleur de la pièce à qui elle appartient, les mots tenus hors
+de sa portée), `mountain` (une montagne au centre, un sentier en pointillé du
+pied au sommet, les étapes dans les marges avec un trait fin), `spiral`
+(spirale du centre vers l'extérieur, étapes numérotées et reprises dans la
+colonne), `heatmap` (une ligne par élément, `criteria` pour les colonnes,
+une seule couleur dont l'intensité suit le nombre de la case).
+
+Corrigé en route : une ligne en pointillé (la ligne de repère du lot 2 aussi)
+perdait ses pointillés pendant l'animation d'entrée — elle ne s'anime plus en
+tracé.
+
+Limites : les chiffres des cases d'une grille de chaleur ne sont pas vérifiés
+contre le texte (comme les cases d'un tableau comparatif) ; les couloirs sont
+serrés au-delà de cinq étapes sur un petit format.
+
+### État au 28/11/2026 — lot 8 livré (non commité)
+
+Commit du lot 7 : `d8a53a4`. Six familles de données : `waterfall` (premier
+et dernier éléments = totaux depuis zéro, les autres = hausses et baisses en
+couleurs de sens), `slope` (champ `from` nouveau : le chiffre d'avant, les
+deux moments dans `axes`), `bullet` (`total` = l'objectif, un trait à
+l'encre), `gauge` (demi-cercle, `%` ou `total` comme maximum), `bubbles`
+(aires, empilement glouton dans les proportions du cadre ; plus petite bulle à
+42 % du diamètre de la plus grande, pour que ses mots tiennent — c'est un écart
+assumé à l'exactitude des aires, le chiffre reste écrit), `sankey` (colonnes
+par profondeur, rubans à l'échelle des `value` portées par les `relations`).
+
+G3 étendu : `from`, `total` et la `value` d'une relation sont vérifiés ; une
+baisse se lit en taille (« une baisse de 80 » vaut -80). Corrigé en route : le
+retrait de chiffres laissait une virgule orpheline en fin d'objet. Le test de
+chevauchement compare deux disques comme des disques.
+
+Limites vues : les étiquettes de la cascade se coupent dans un cadre étroit ;
+les étiquettes du flux sont posées sur les rubans (avec un fond).
+
+### État au 28/11/2026 — lot 7 livré (non commité)
+
+Commit du lot 6 : `5666cd6`. Cinq familles éditoriales : `hero-stat` (un
+chiffre en très grand — la vedette ou le premier — sa phrase à côté, jusqu'à
+deux chiffres en pied ; seule famille avec `pictogram` à accepter un seul
+élément), `quote-stat` (exactement deux éléments, la citation dans le
+`detail` de l'un, le chiffre dans la `value` de l'autre — nouvelle condition
+`someValue`), `big-list` (grands numéros, filets, deux colonnes au-delà de
+trois points sur un format large), `iceberg` (l'eau en fond, la pointe et la
+masse en formes remplies, le premier élément au-dessus de la ligne, les autres
+dessous), `target` (anneaux translucides, flèche en plein cœur, étiquettes à
+droite comme l'oignon). Bornes, usages, miroir MCP, noms FR/EN, pictos du
+dialogue, section « Éditorial » de la galerie. Les tests de géométrie
+existants couvrent les cinq (dans le cadre, sans chevauchement, mots longs).
+
+Limite vue : à la taille de la galerie, la cible et la liste numérotée perdent
+leurs détails, comme les autres familles serrées.
+
+### État au 28/11/2026 — lot 6 livré (non commité)
+
+Commit du lot 5 : `0f47212`. `decor` sur `<Visual>` : du SVG dans un repère
+0–100 étiré au visuel. `lib/visuals/decor.ts` (`cleanVisualDecor`) : liste
+d'autorisations (formes, groupes, dégradés, attributs fermés, couleurs ramenées
+à la palette du visuel, 80 éléments, 8 000 caractères), fonction autonome
+injectée telle quelle dans le snippet (`.toString()`), donc une seule
+implémentation pour le contrôle et la frame. Après génération
+(`checkVisualDecor`, dans `runNewScreen`) : un décor avec le moindre élément
+refusé est retiré entier, avec un avis. Dans la frame : couche SOUS le schéma,
+masque autour des cases qui portent des mots (marge seulement pour les mots
+posés sans fond), de l'en-tête et du pied ; ids renommés par visuel.
+« Visuel… » : « Retirer le décor ». Invariant **G5** (EN + FR), G1 complété.
+Galerie : « Décor : avec / sans » (`scripts/visual-gallery/decor.json`).
+
+Vu sur la galerie : un décor sous de grandes cases pleines ne se voit qu'aux
+bords — c'est voulu (G5), et la fiche dit au modèle de viser les marges et les
+fonds. Non vérifié : un décor écrit par un vrai modèle.
+
+### État au 28/11/2026 — lot 5 livré (non commité)
+
+Commit du lot 4 : `2583edc`. `VISUAL_LAYOUTS` (`families.ts`) et l'attribut
+`layout` : étapes (cards, circles, staggered, column), frise (auto,
+vertical), chiffres clés (grid, hero, plain), barres (bars, lollipop), cycle
+(boxes, circles), grille de cartes (grid, bento), liste à cocher (list,
+columns). La première est le dessin d'avant ; un nom inconnu aussi. « Visuel… »
+gagne la ligne Composition ; un changement de famille retire une composition
+que la nouvelle ne connaît pas. Tests : chaque composition, trois formats, au
+minimum et au maximum d'éléments — dans le cadre, sans chevauchement, chaque
+élément présent.
+
+Écarts : **pas de `dumbbell`** (il faut deux valeurs par élément, le schéma
+n'en a qu'une) ; **pas de `chevrons`** pour les étapes (une flèche découpée
+demande `clip-path`, qu'html2canvas ne dessine pas) — remplacés par
+`staggered` ; boutons texte dans « Visuel… », pas de vignettes. Limite vue : la
+frise verticale, dans un petit cadre, perd ses détails comme la frise étroite
+d'avant.
+
+### État au 28/11/2026 — lot 4 livré (non commité)
+
+Commit du lot 3 : `199ec86`. Sept rendus de plus dans `VISUAL_LOOKS` :
+`editorial` (filet au-dessus, pas de case, la vedette seule remplie),
+`sketch` (contours tremblés à deux passes, `mockyVisualWobble` déterministe,
+hachures en motif `data:`), `brutal` (contours noirs épais, ombre pleine
+décalée), `riso` (trame de points, deuxième encre décalée en
+`mix-blend-mode: multiply`), `blueprint` (fond bleu imposé, grille, chasse
+fixe), `paper` (feuille de dessous décalée et inclinée, ombres), `chalk`
+(ardoise imposée, craie tracée à la main). Aucune bibliothèque : le tremblé est
+écrit dans le snippet. Aucune case ne bouge (le test le vérifie pour les treize
+rendus) ; chaque mot est mesuré à 4,5:1 sur ce qu'il recouvre (hachures, trame),
+un test relit les paires couleur/fond dans le balisage.
+
+Écarts : riso et papier découpé ne changent pas le fond de la page (le plan
+disait « papier clair » pour riso) ; les liaisons d'un rendu à la main sortent
+en images dans le .pptx (un tremblé n'est pas une forme), les cases et les mots
+restent éditables. `creativeLookFor` reste inchangé (bloc, verre sur fond
+sombre) ; la section Créatif propose les nouveaux rendus au modèle. Non vérifié :
+le rendu dans html2canvas (capture, exports) des motifs `data:` et du
+`mix-blend-mode`, à regarder sur un vrai export.
+
+### État au 28/11/2026 — lot 3 livré (non commité)
+
+Commit du lot 2 : `e740df1`. `visualsPerPage(page)` dans `families.ts` :
+**1** sur un format social, une slide, une carte ou un A6 (ce qui se voit d'un
+coup d'œil), **2** sur un A5, **3** sur un A4 ou plus grand et sur une page web
+sans format. `visualAskedSection(page)` remplace la phrase de
+`VISUAL_ASKED_SECTION` ; les briefs du rapport, de l'article et de la
+documentation disent « jusqu'à trois », ceux des posts gardent « un ». Écart au
+plan : l'article est compté comme document (une page longue qu'on lit), le type
+« Visuel » reste à un (la page EST le visuel).
+
+### État au 28/11/2026 — lot 2 livré (non commité)
+
+Commit des lots 0 et 1 : `7422872`.
+
+**Vedette.** Un post-traitement de la mise en page (`mockyVisualLayout`) : l'élément
+`emphasis` garde la place que lui donne sa famille (moyeu, arbre, Venn,
+convergence, comparaison…) ; ailleurs sa case grandit (×1,12 / 1,07 / 1,035,
+la première qui tient dans le cadre sans toucher une voisine), elle est remplie
+de sa couleur, et ses mots à côté d'un graphique passent en couleur et en gras
+(mesurés à 4,5:1). Sur un graphique (`STAR_FOCUS` : barres, colonnes, courbe,
+anneau, treemap, jauges, pictogramme, chiffres clés, entonnoir) les autres
+passent en un gris mesuré à 3:1. Sans `emphasis`, le dessin est celui d'avant.
+
+**Notes.** `note` sur un élément (140 caractères au plus) : posée à côté de sa
+case ou de sa barre, sinon dans la place libre la plus proche (balayage du
+cadre), jamais sur une case ni sur un trait, avec un trait fin ; faute de place,
+écrite dans la case après le détail. Trois au plus par visuel.
+
+**Ligne de repère.** `reference: { value, label }` sur barres, colonnes et
+courbe : pointillé en SVG (un pointillé n'est pas une forme .pptx), étiquette
+au bout libre de la ligne, l'échelle l'inclut. G3 l'étend : `inventedReference`
++ `dropVisualReference`, retirée entière.
+
+Écarts au plan : **pas de champ `takeaway`** — la fiche demande que le
+`title` d'un graphique dise la conclusion, ce qui donne le même résultat sans
+nouveau champ ; **pas de mode `focus` à part** — il découle de la vedette sur
+un graphique. « Visuel… » gagne « En vedette » (`setVisualEmphasis`). La
+galerie gagne « Vedette : avec / sans » (`scripts/visual-gallery/stars.json`).
+
+### État au 28/11/2026 — lots 0 et 1 livrés (non commités)
+
+**Lot 0.** `npm run gallery:visuals` (`scripts/visual-gallery.mjs`) régénère
+`schemas-mocky.html` depuis le vrai `VisualSource` ; page, script et exemples
+dans `scripts/visual-gallery/`. `schemas-mocky-avant.html` garde la galerie
+d'avant (charset ajouté). Les deux sont ignorés par git. La galerie gagne un
+sélecteur « Icônes » (Anciennes, Trait, Fin, Gras, Plein, Deux tons), et les
+exemples une icône par élément sur 30 familles. Trouvé en route : l'ancienne
+galerie n'avait pas le pack `Icon`, ses 3 familles à icônes n'en dessinaient
+aucune. Briefs : `bench/briefs/visuel-{flyer,rapport,post}.md`. **Pas encore
+générés** : il faut une clé de fournisseur (ou le moteur MCP « client »).
+
+**Lot 1.** Phosphor 2.1.1 (MIT), devDependency exacte. Écarts au plan :
+
+| Plan | Réalisé | Pourquoi |
+|---|---|---|
+| Seules les icônes nommées partent dans la frame | **Un fichier par style** (`public/icons/phosphor-<style>.js`, ~650 Ko, ~190 Ko gzip), chargé par la frame au premier besoin, gardé en cache | Le srcDoc est construit de façon synchrone : filtrer par nom aurait mis les 1 512 × 5 icônes dans le bundle de l'app. Même choix que les polices Tegaki |
+| `src/lib/visuals/icons.json` avec les chemins | `iconNames.json` (noms + catégories, 59 Ko) committé ; les chemins sont générés et ignorés par git, comme `public/fonts/` | Le lockfile épingle le paquet ; rien à ajouter à `VENDOR.md` |
+| Six graisses | **Cinq styles** : `line`, `thin`, `bold`, `fill`, `duotone` | `light` ne se distinguait pas assez de `thin` et `line` |
+
+Ce qui est en place : `iconStyle` sur `<Visual>` ; sans lui, un nom de l'ancien
+`Icon` se dessine comme avant (et un nom inconnu, qui laissait une case vide,
+prend Phosphor `line`) ; `setVisualDirection({ icons: true })` écrit le style
+d'après la direction sur chaque nouvel écran (`iconStyleFor`) ; « Visuel… » :
+ligne « Icônes » et sélecteur par élément avec recherche (`VisualIconPicker`,
+`setVisualItemIcon`) ; la fiche du kit propose ~140 noms par thème ; un export
+de code embarque les icônes utilisées (`iconsFor`) ; NOTICE, licence, crédits,
+doc EN/FR. Vérifié dans Edge (Playwright) : une frame `allow-scripts` charge le
+style à la demande, dessine les icônes et libère `__mockyStillPending`.
+
+Non fait : G4 étendu (contraste 3:1 mesuré sur l'icône) — l'icône prend déjà
+la couleur de marque mesurée de sa case, à vérifier famille par famille ; les
+icônes sont petites dans les cartes (≈ 1,15 × la taille du libellé), à revoir
+avec la mise en vedette (lot 2).
+
+### Décisions de l'utilisateur (28/11)
+
+| Question | Réponse |
+|---|---|
+| Quel chantier d'abord | **Les schémas**, la liberté créative (`plans/liberte-creative.md`) ensuite |
+| Plus de familles ou plus de vocabulaire | **Les deux** : le vocabulaire d'abord, puis les familles par lots |
+| Icônes | **Plusieurs styles**, choisis selon la direction |
+| Décor libre du modèle par-dessus un schéma | **Oui, partout** (pas seulement en mode Libre) |
+| « Une seule `<Visual>` par page » | **Gardée pour un écran** (post, visuel seul), **levée pour un document** |
+| Références | Choisies par Claude, à valider (`bench/visuels-references.md`) |
+
+### Ce qui reste vrai
+
+G1 change de portée, pas de sens : le modèle **nomme** la famille, la
+composition, le rendu et le style d'icônes, et **écrit** le contenu ; la mise en
+page mesurée reste à Mocky. La seule chose que le modèle dessine est le décor
+(lot 6), dans une couche qui ne porte aucun mot et ne recouvre aucun texte.
+Inchangés : boîtes en HTML et connecteurs en SVG (.pptx éditable), G3 (chiffres
+du texte), G4 (une taille par rôle, encre mesurée), un rendu qui ne déplace
+jamais une boîte. Chaque nouvel attribut a une valeur par défaut qui redonne le
+dessin d'aujourd'hui : un écran existant se redessine à l'identique.
+
+### Ordre des lots
+
+| Lot | Contenu | Taille |
+|---|---|---|
+| 0 | Banc de mesure : galerie générée, briefs de référence | S |
+| 1 | Icônes en plusieurs styles | M |
+| 2 | Mise en vedette et annotations | M |
+| 3 | Plusieurs schémas par page de document | S |
+| 4 | Sept nouveaux rendus | L |
+| 5 | Compositions par famille | M |
+| 6 | Décor libre | M |
+| 7 | Familles éditoriales (5) | M |
+| 8 | Familles de données (6) | L |
+| 9 | Familles de structure (6) | L |
+| 10 | Choisir la bonne famille | S |
+
+Un lot est livré, vérifié, puis le suivant commence. Chaque lot touche au
+minimum : `families.ts` (+ son test), `snippets/Visual.ts` (+ `Visual.test.ts`),
+la fiche du kit (`capabilities/registry.ts`), « Visuel… »
+(`ScreenVisualDialog.tsx`, `i18n/parts/visuals.ts` FR + EN), le miroir MCP si
+le catalogue bouge (`server/mcp/visual-families.js`, son test), `docs/visuals.md`
++ `docs/fr/visuals.md` (tampon `source_hash`), la galerie avant/après.
+
+**Fini quand**, pour chaque lot : la galerie montre le changement sur toutes les
+familles concernées, sans débordement ni texte illisible ; un vrai document
+(flyer A4, post carré, page de rapport) est généré dans l'application et
+regardé ; `npx tsc --noEmit && npm test && npm run build` passe ; l'export
+.pptx « éléments séparés » garde ses textes modifiables.
+
+### Lot 0 — Le banc de mesure
+
+La galerie actuelle est une copie figée du snippet collée à la main : elle ne
+suivra pas les lots. Et servie par Vite, sans `<meta charset>`, ses accents
+sortent cassés.
+
+- `scripts/visual-gallery.mjs` : régénère la galerie depuis `VisualSource`, les
+  bornes et les exemples « Plein Son » (`SAMPLES`, sortis dans un fichier de
+  données). Une commande, `npm run gallery:visuals`.
+- `schemas-mocky-avant.html` : la galerie d'aujourd'hui, gardée telle quelle
+  (charset ajouté) comme point de comparaison. Les deux fichiers restent hors
+  du dépôt, comme l'utilisateur l'a demandé.
+- La galerie gagne les nouveaux sélecteurs à chaque lot (style d'icônes,
+  vedette, composition, décor).
+- Trois briefs dans `bench/briefs/` : `visuel-flyer.md` (festival, faits et
+  horaires), `visuel-rapport.md` (une page de bilan chiffré),
+  `visuel-post.md` (post LinkedIn, une méthode en étapes). Générés avant le
+  lot 1 et après chaque lot, captures comparées.
+
+**Point d'attention** : générer pour de vrai demande une clé de fournisseur.
+Sans clé ici, ces essais passent par le moteur MCP « client » (la requête
+exacte servie à un agent, comme à la clôture de la phase 1), ou c'est
+l'utilisateur qui les lance.
+
+### Lot 1 — Icônes en plusieurs styles
+
+Aujourd'hui : 76 icônes au trait (`snippets/Icons.ts`), présentes sur 3 familles
+sur 46 dans la galerie.
+
+- **Jeu proposé : Phosphor** (MIT), environ 1 500 icônes en six graisses (thin,
+  light, regular, bold, fill, duotone). Un seul jeu dessiné d'une seule main
+  donne plusieurs styles qui restent cohérents ; trois jeux différents
+  donneraient trois dessins. À confirmer : la licence (MIT, compatible AGPL),
+  une ligne dans `NOTICE`.
+- `npm run vendor:icons` : un script qui lit le paquet npm épinglé
+  (devDependency, comme `@fontsource`) et écrit
+  `src/lib/visuals/icons.json` (nom → chemins par graisse), committé comme le
+  catalogue des polices. Pas de fichier dans `public/vendor/`.
+- **Seules les icônes nommées par l'écran partent dans la frame**, comme
+  `fontFaceCssFor` ne déclare que les polices nommées : 1 500 × 6 chemins
+  pèseraient des centaines de Ko par aperçu.
+- Nouvel attribut `iconStyle` sur `<Visual>` (`line`, `bold`, `fill`,
+  `duotone`, `thin`). Sans attribut : écrit par Mocky d'après la direction, dans
+  `setVisualDirection` (une direction aux angles vifs et à la typo lourde →
+  `bold`/`fill`, une direction fine → `thin`/`line`). Changé sans frais dans
+  « Visuel… ».
+- Les 76 anciens noms restent valides : une table d'alias vers Phosphor, et un
+  test qui vérifie que chacun se résout.
+- La fiche du kit demande une icône sur chaque élément quand la famille en
+  affiche, choisie dans une liste de noms donnée par thème (pas les 1 500).
+- « Visuel… » : un sélecteur d'icône avec recherche, écrit aux offsets du
+  parseur (G2).
+- G4 étendu : une icône est mesurée contre sa surface au seuil 3:1 des
+  éléments non textuels.
+- Export .pptx : une icône reste une image (comme chez Napkin) ; le texte à côté
+  reste une zone de texte.
+
+### Lot 2 — Mise en vedette et annotations
+
+`emphasis` existe, mais seules quelques familles le lisent (moyeu, comparaison,
+Venn, arbre).
+
+- **Chaque famille sait dessiner un élément en vedette** : il grossit dans la
+  place que la mise en page lui réserve, prend l'accent plein, les autres
+  passent au ton neutre. Un seul par document (déjà la règle). Écrit dans la
+  mise en page, pas dans le rendu : c'est la seule exception à « la vedette ne
+  bouge rien », et elle est calculée.
+- **Mode `focus`** pour les graphiques de données : une couleur pour la
+  vedette, un gris mesuré pour le reste — ce que fait la presse, l'inverse du
+  tableur qui colorie chaque barre.
+- **`note` sur un élément** (12 mots au plus) : une annotation reliée par un
+  trait fin, posée dans la marge que la mise en page calcule. Pris dans le
+  texte, comme un `detail`.
+- **`takeaway` sur le document** : le titre qui dit la conclusion (« Le public
+  a presque quadruplé en deux ans ») au lieu de l'étiquette (« Le public par
+  édition »). La fiche du kit le demande pour les graphiques.
+- **`reference` sur le document** (`{ value, label }`) : une ligne de repère
+  sur barres, colonnes, courbe (objectif, moyenne). La valeur passe par G3
+  comme les autres chiffres.
+- Tests : la vedette est plus grande ou en accent dans chaque famille ; aucune
+  boîte ne sort du cadre ; une `reference` inventée est retirée par
+  `checkVisualFigures`.
+
+### Lot 3 — Plusieurs schémas par page de document
+
+`checkVisualFigures` sait déjà traiter plusieurs `<Visual>`. Ce qui change est
+la consigne :
+
+- **Un post, une story, une slide, un écran de type « Visuel »** : un seul,
+  comme aujourd'hui.
+- **Un document** (flyer, affiche, menu, rapport, documentation, article) :
+  jusqu'à trois par page, chacun avec au moins un quart de la hauteur, jamais
+  deux de la même famille côte à côte.
+- Fichiers : `VISUAL_ASKED_SECTION`, la ligne des briefs hôtes
+  (`screenThemes.ts`), une règle de choix par format dans `families.ts`.
+- Test : la section dit « un » pour les formats d'écran et « trois » pour les
+  documents.
+
+### Lot 4 — Sept nouveaux rendus
+
+Un rendu change désormais le TRAIT, la TEXTURE et la typo des rôles, plus
+seulement le fond. Il ne déplace toujours aucune boîte.
+
+| Rendu | Ce qu'il change | Fond |
+|---|---|---|
+| `editorial` | Plus de boîtes : filets fins, grands numéros, titre en capitales serrées, une seule couleur d'accent | Celui de la page |
+| `sketch` | Contours tracés à la main, hachures en remplissage, connecteurs tremblés | Celui de la page |
+| `brutal` | Contours noirs épais, ombre pleine décalée, aplats francs | Celui de la page |
+| `riso` | Deux encres en aplat, trame de points, léger décalage de repérage | Papier clair |
+| `blueprint` | Trait clair sur fond bleu, grille, police à chasse fixe pour les détails | Imposé (bleu) |
+| `paper` | Papier découpé : couches empilées et légèrement décalées, ombres franches, bords nets | Celui de la page |
+| `chalk` | Craie sur ardoise : trait granuleux, remplissages hachurés | Imposé (ardoise) |
+
+- **`sketch` sans bibliothèque** : un tracé tremblé déterministe (graine tirée
+  du texte de l'élément) écrit dans le snippet. rough.js (MIT) ferait l'affaire,
+  mais un fichier vendored de plus pour une fonction de trente lignes ne se
+  justifie pas.
+- `riso` et `blueprint` : textures en SVG en `data:` URL, jamais de
+  `color-mix()` ni de couleur calculée (html2canvas plante dessus).
+- `blueprint` impose son fond : proposé quand la demande ou la direction le
+  justifie, jamais posé seul par `creativeLookFor`.
+- `creativeLookFor` et `VISUAL_CREATIVE_SECTION` apprennent les nouveaux rendus.
+- Écarté : **isométrique** (le texte serait incliné, donc illisible au
+  contraste mesuré et non modifiable dans le .pptx). **Papier découpé** (couches décalées, ombres franches) et
+  **tableau noir** (craie sur ardoise, fond imposé comme `blueprint`) font partie du lot (décision du 28/11).
+- Tests : pour chaque rendu × chaque famille, aucune boîte déplacée (le test
+  existant étendu), chaque texte mesuré sur sa surface réelle, rendu figé
+  identique avec ou sans animation.
+
+### Lot 5 — Compositions par famille
+
+Aujourd'hui une famille = une composition. Un attribut `layout`, pris dans une
+liste fermée par famille (`VISUAL_LAYOUTS`), la première valeur étant le dessin
+actuel :
+
+| Famille | Compositions |
+|---|---|
+| `steps` | `row`, `column`, `chevrons`, `circles` |
+| `timeline` | `horizontal`, `vertical`, `alternating` |
+| `stats` | `grid`, `hero` (un grand chiffre et des petits), `row` |
+| `bars` | `bars`, `lollipop`, `dumbbell` (si deux valeurs) |
+| `cycle` | `ring`, `arrows` |
+| `card-grid` | `grid`, `bento` |
+| `checklist` | `list`, `columns` |
+
+Le reste des familles au fil des lots suivants. Changer de composition est un
+attribut écrit aux offsets, sans modèle (G2). Le modèle peut en nommer une ;
+« Visuel… » les montre en vignettes.
+
+### Lot 6 — Décor libre
+
+Le modèle peut ajouter des ornements par-dessus le schéma, sur tous les écrans.
+C'est le seul dessin qu'il écrit, donc le seul endroit où G1 se desserre — et
+ce qu'il protège est remplacé, pas retiré :
+
+- **Un attribut `decor`** : du SVG dans un repère 0–100, sous les boîtes. Lu par
+  le parseur, puis **filtré après le modèle** : éléments permis (`path`,
+  `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `g`, dégradés),
+  rien d'autre — ni `text`, ni `image`, ni `foreignObject`, ni `use`, ni
+  `style`, ni `on*`, ni animation. Taille plafonnée (8 Ko, 80 éléments). Un
+  décor refusé est retiré, avec un avis (Q1), jamais réparé.
+- **La lisibilité reste mesurée** : la couche est découpée par un masque autour
+  de chaque texte que la mise en page a placé (marge comprise). Un mot n'est
+  donc jamais posé sur le décor, et le contraste mesuré reste vrai.
+- **Couleurs** : celles du visuel (`colors`, `ink`, `ground`), à l'opacité de
+  son choix.
+- **Exports** : une seule image sous les formes dans le .pptx ; rien ne change
+  pour les textes.
+- Nouvel invariant **G5 — Le décor est une couche, jamais un contenu** (filtré
+  après le modèle, masqué autour des textes, sans mot). G1 est réécrit pour dire
+  ce qu'il permet désormais. EN + FR.
+- La fiche du kit retire « never SVG » pour le décor seulement ; en Créatif,
+  `VISUAL_CREATIVE_SECTION` l'encourage, ailleurs il reste discret.
+- Tests : le filtre (corpus d'entrées hostiles), le masque couvre chaque texte,
+  un décor absent redonne le rendu d'aujourd'hui.
+
+### Lots 7 à 9 — Nouvelles familles
+
+Chaque famille coûte : bornes, `FAMILY_USE`, mise en page, refus, tests
+(min/max, mots longs, trois formats), miroir MCP, nom FR/EN, doc, exemple « Plein
+Son » de la galerie. Classées par intention, à la façon du FT Visual
+Vocabulary.
+
+**Lot 7 — éditoriales (5)** : `hero-stat` (un chiffre géant annoté), `quote-stat`
+(une citation et un chiffre), `big-list` (liste numérotée typographique),
+`iceberg` (ce qui se voit, ce qui est caché), `target` (cible concentrique,
+du cœur à la périphérie, avec un élément visé).
+
+**Lot 8 — données (6)** : `waterfall` (comment on passe d'un total à un
+autre), `slope` (deux dates, plusieurs séries), `bullet` (réel contre
+objectif), `gauge` (un taux sur un cadran), `bubbles` (cercles empilés à
+l'échelle), `sankey` (flux entre étapes, valeurs sur les `relations` — le plus
+cher, en dernier). `lollipop` et `dumbbell` sont des compositions de `bars`
+(lot 5), pas des familles.
+
+**Lot 9 — structure (6)** : `swimlane` (qui fait quoi, dans quel ordre),
+`hourglass` (on élargit, on resserre, on élargit), `puzzle` (pièces d'un
+ensemble), `mountain` (parcours en relief vers un sommet), `spiral` (une
+progression qui revient en montant), `heatmap` (grille de valeurs : risques,
+calendrier).
+
+Restent au relevé : organigramme distinct de `tree`, réseau, engrenages,
+timeline circulaire, small multiples, nuage de mots, carte géographique.
+
+### Lot 10 — Choisir la bonne famille
+
+Le modèle prend `steps` ou `stats` par défaut ; 63 familles n'y changeraient
+rien s'il continue.
+
+- `FAMILY_USE` réécrit par intention (écart, classement, évolution, partie d'un
+  tout, flux, hiérarchie, parcours), avec pour chaque famille ce qui la
+  distingue de sa voisine la plus proche.
+- Mesure sur les briefs du lot 0 : part de `steps`/`stats`/`bars` choisie
+  avant et après.
+- Non décidé : un choix par Jev comme le type d'écran en mode Auto. À rouvrir
+  seulement si la mesure ne bouge pas.
+
+### Réponses du 28/11 aux questions ouvertes
+
+1. **Phosphor : oui.**
+2. **Lot 4 : tout garder**, pour avoir plus de choix — les cinq rendus, plus
+   **papier découpé** et **tableau noir**, qui ne sont plus repoussés. Seul
+   l'isométrique reste écarté, pour la raison donnée au lot 4 (texte incliné).
+3. **Décor : oui aussi sur les documents à imprimer.**
+
+---
+
 ## État au 25/11/2026 — phase 1 livrée (non commitée)
 
 Ce qui a été fait, et en quoi cela s'écarte du plan ci-dessous :

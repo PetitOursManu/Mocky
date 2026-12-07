@@ -31,12 +31,19 @@ script tag reappears in the preview pipeline.
 | `daisyui.min.css` | daisyui | 4.12.10 | `36e28efcf6c4993c482e465b2cae3d63b2066f90ff91455d78bf3e9388af2925` | yes |
 | `motion.js` | motion | 12.43.0 | `be2986aae4824690b4b1b451725e811a08ac44d1100ea269a4692f49f1a0f4ad` | built |
 | `three.js` | three | 0.185.1 | `01940a583232ff8f1681548adbdeff74bb0e0ce83293cd9b5d1803cf8bace8bf` | built |
+| `three-full.js` | three | 0.185.1 | `cbdc69dc517b5373022fa1c1718d253adb295e6561a9d872adba3e7df5492f66` | built |
+| `motion-full.js` | motion | 12.43.0 | `0ae394e78b93fa439fa7a01c6c7585c82d151ad796fd8f91de7ede6f7364aa4d` | built |
 | `tegaki.js` | tegaki | 1.1.0 | `46b533b17993f9029be9c9c5654e1e69e926f2de74b9ea68ea7095db19353bbf` | built |
 | `tegaki-caveat.js` | tegaki | 1.1.0 | `6b525a59a296892e7df7bc32d96ddd52ffcffd34889f2b4df16880c7c26017ff` | built |
 | `tegaki-parisienne.js` | tegaki | 1.1.0 | `ad9ae0793beeaa0ea249f6f5d51c6196de83e6d6d0837ad15362318b8e70f1b2` | built |
 | `tegaki-italianno.js` | tegaki | 1.1.0 | `cb654e0aefec89a4fa7665a307f601a7c0eb9c6c85c21f280a9b4468562cdf61` | built |
 | `tegaki-ems-allure.js` | tegaki | 1.1.0 | `2bcfa642cde62fb60c96130ca0849d358e7393a3e0ec52a9d26b09ced4c52e4a` | built |
 | `tegaki-hershey-script.js` | tegaki | 1.1.0 | `80c179751842bc6bc900ac132a6c9c96176b474d6c5c29ba136d6404aebbf2e8` | built |
+| `d3.js` | d3 | 7.9.2 | `9b8e8942e9d93b608feca058df53784b64e1762d97beebc27d4125373e53b344` | built |
+| `lottie.js` | lottie-web | 5.13.0 | `f551138b7dc9dc636fd88bcf233b97fa718e0f00deabe6412e221157a34eec7d` | built |
+| `rough.js` | roughjs | 4.6.6 | `46203923fea9386d37fd74aeb41348b78e5465d80533814102ce8159c193dc65` | built |
+| `ogl.js` | ogl | 1.0.11 | `cf59c7457e668cf847a5c1f70f8a1d8ef255e16939e6543369bc5a982fb62d9a` | built |
+| `lenis.js` | lenis | 1.3.29 | `ebad3b38d54a73beb8d0f2df8865c5f2e73f629e2d826269aada8311583a6aa2` | built |
 
 ### The two patches
 
@@ -87,6 +94,40 @@ the point: every byte the sandbox executes is a byte somebody chose.
 `connect-src 'none'`, so a glTF or an HDRI could not be fetched at all. Every
 scene in the catalogue is procedural for that reason, and that is a constraint
 the catalogue was designed around rather than one it works against.
+### The Libre libraries: `three-full.js`, `motion-full.js`, `d3.js`, `lottie.js`, `rough.js`, `ogl.js`, `lenis.js`
+
+In Libre mode (`src/lib/libre.ts`, ADR 002) the model writes three and Motion
+code itself, from memory, and a partial bundle turns every class it remembers
+and the catalogue never needed into `undefined`. So a Libre screen that imports
+`three` or `motion/react` gets the whole core of each:
+
+```bash
+npm run vendor:update              # rebuild from the installed versions
+npm run vendor:update -- --bump    # first move the Libre-only ones to latest
+```
+
+The list is `src/lib/libreLibraries.json`, the file the browser reads too. The
+script rewrites the rows of this table itself, and refuses to write anything if
+a package bundled into one of them has a licence outside a permissive list
+(`COMPATIBLE` in `scripts/vendor-update.mjs`). A weekly workflow
+(`.github/workflows/vendor-update.yml`) runs it with `--bump`, then the suite
+and the build, and opens a pull request; it never merges.
+
+d3 (ISC), lottie-web, rough.js and Lenis (MIT) and OGL (Unlicense) are bundled
+whole: a Libre screen writes their API from memory. Default-only packages set a
+`{ default }` global (`__mockyLottie`, `__mockyRough`, `__mockyLenis`), which
+the import binding unwraps.
+
+`three-full.js` is three's main entry (714 KB raw, 188 KB gzipped) — no addons:
+no loaders, which `connect-src 'none'` would refuse anyway, and no controls.
+`motion-full.js` is all of `motion/react` (191 KB, 67 KB gzipped), with React
+redirected to the shell's global for the reason given under `motion.js`. Same
+globals and same exact versions as the partial twins, so each is a superset: a
+page that loads the full one does not load the partial one (`supersedes` in the
+registry), and `<Scene3D>` or `<Animated>` on that page draw with it unchanged.
+They are loaded only by a Libre screen whose code imports them, never by the
+shell.
+
 ### `tegaki.js` and its fonts are built too, and split
 
 Tegaki (MIT) writes text by hand: `<Handwriting>` (`snippets/Handwriting.ts`)

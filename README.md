@@ -217,6 +217,7 @@ All environment variables are **optional**. Mocky runs out of the box: accounts 
 | `SSO_DASHY_URL` | _(unset)_ | Public origin of your Dashy instance (e.g. `https://dashy.example.com`) |
 | `MOCKY_ORIGIN` | _(unset)_ | Mocky's own public origin (e.g. `https://mocky.example.com`), used as the SSO token's `aud` claim and to build the callback URL. **Required for SSO** — without it SSO stays off and says so at boot. There is no fallback: the previous one read the caller's own `Host`/`Origin` header, which let the caller choose the audience it was checked against. **Required for [assistants (MCP)](#connect-claude-or-chatgpt-mcp) too, as an `https://` origin** |
 | `MOCKY_RUNNER_CHROMIUM` | _(auto)_ | The Chromium the MCP runner drives. The Docker image installs one; set it on a source install that should serve assistants |
+| `MOCKY_RUNNER_SWIFTSHADER` | _(on)_ | `0` stops that Chromium from falling back to software WebGL on a machine with no GPU (Libre screens' 3D thumbnails then come out without the scene) |
 | `MOCKY_MCP_INSECURE_LOOPBACK` | _(unset)_ | `1` accepts an `http://localhost` origin for the MCP server — development and tests only, never on a server |
 
 **Setting env vars in Docker.** `docker-compose.yml` reads a local `.env`:

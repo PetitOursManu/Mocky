@@ -255,6 +255,7 @@ export function createMcpServerRoutes(d) {
         ...(d.writeProject ? { writeProject: (project) => d.writeProject(userId, project) } : {}),
         readGlobalDesign: () => d.readGlobalDesign?.(userId) ?? null,
         ...(d.auditProject ? { auditProject: (project, opts) => d.auditProject(user, project, opts) } : {}),
+        ...(d.rankVisualFamilies ? { rankVisualFamilies: (opts) => d.rankVisualFamilies(user, opts) } : {}),
         origin,
         pictures: d.pictures,
         // An OAuth connection reaches every tool, as it always has; a key, the
