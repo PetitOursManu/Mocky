@@ -42,10 +42,10 @@ the file contains, and where a fillable field lands in it.
 :::
 
 :::hotspots src=assets/ui/types.webp alt="The Screen type menu: documents, social media and screens"
-- 50,3.6 **What a type does**: It gives the model the structure of that kind of screen. Your words still come first, and the style stays your direction’s.
-- 50,19.1 **Documents to print or export**: Flyer, poster, report, documentation, résumé, invoice or quote, certificate, menu, business card — fixed pages. See [Documents](documents.md).
-- 50,104.9 **Social media**: Instagram, Facebook and LinkedIn posts, in the platforms’ own sizes.
-- 50,140.5 **Screens**: Dashboard, planning, kanban, table, landing page, pricing, product, checkout, sign-in, onboarding, settings, messaging, booking, article, portfolio.
+- 50,1.5 **What a type does**: It gives the model the structure of that kind of screen. Your words still come first, and the style stays your direction’s.
+- 50,7.8 **Documents to print or export**: Flyer, poster, report, documentation, résumé, invoice or quote, certificate, menu, business card — fixed pages. See [Documents](documents.md).
+- 50,42.9 **Social media**: Instagram, Facebook and LinkedIn posts, in the platforms’ own sizes.
+- 50,57.4 **Screens**: Dashboard, planning, kanban, table, landing page, pricing, product, checkout, sign-in, onboarding, settings, messaging, booking, article, portfolio.
 :::
 
 The type stays armed after the generation, and a project opens on the type and
