@@ -38,6 +38,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| — | les passages que les nouveautés contredisaient | `ba514bf` |
 | — | captures refaites, dont le nouveau panneau Admin | `1d3f007` |
 
 **Maintenance**
