@@ -27,6 +27,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `docs` | capture-docs attend l'ouverture du menu, et s'arrête quand il a fini | `670b5d4` |
 | `edit` | les schémas survivent à une modification et à un restylage | `dc4d191` |
 | `deps` | quatre dépendances indirectes montées pour l'audit npm | `591b782` |
 | `muse` | analyse des sites lus, choix du modèle redessiné | `72b946a` |
