@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { api, type MuseSource, type MuseSourcesView } from '../../lib/api'
-import { Button, Icon, IconButton, Input } from '../../ui'
+import { api, type MuseSource, type MuseSourceCheck, type MuseSourcesView } from '../../lib/api'
+import { MUSE_READ_FAILURES, type MuseReadFailure } from '../../lib/muse'
+import { Button, Icon, IconButton, Input, Spinner } from '../../ui'
 import { useT } from '../../i18n'
 
 type Row = Pick<MuseSource, 'url' | 'tags' | 'enabled'> & { key: string }
@@ -34,6 +35,36 @@ export default function MuseSourcesSettings() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  /** What the last check found, by address; `null` while that address is being visited. */
+  const [checks, setChecks] = useState<Record<string, MuseSourceCheck | null>>({})
+  const [checking, setChecking] = useState(false)
+
+  // One at a time: each is a page of a browser on the server.
+  const checkAll = async () => {
+    setChecking(true)
+    setError(null)
+    setChecks({})
+    try {
+      for (const r of rows.filter((x) => x.enabled)) {
+        setChecks((c) => ({ ...c, [r.url]: null }))
+        const found = await api.admin.checkMuseSource(r.url)
+        setChecks((c) => ({ ...c, [r.url]: found }))
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      setChecks((c) => Object.fromEntries(Object.entries(c).filter(([, v]) => v)))
+    } finally {
+      setChecking(false)
+    }
+  }
+  const checkText = (c: MuseSourceCheck) =>
+    c.state === 'failed'
+      ? t('settings.museSources.notRead', {
+          reason: t(`muse.readFailure.${(MUSE_READ_FAILURES as readonly string[]).includes(c.reason ?? '') ? (c.reason as MuseReadFailure) : 'unreachable'}`),
+        })
+      : c.state === 'seen'
+        ? t('settings.museSources.okSeen')
+        : t(c.screenshot ? 'settings.museSources.okShot' : 'settings.museSources.okRead', { chars: c.chars })
 
   const apply = (v: MuseSourcesView) => {
     setView(v)
@@ -156,6 +187,12 @@ export default function MuseSourcesSettings() {
                 <Icon name="trash" size={16} />
               </IconButton>
             </div>
+            {r.url in checks && (
+              <p className={`mt-1 flex items-center gap-1.5 pl-6 text-caption ${checks[r.url]?.state === 'failed' ? 'text-warn' : checks[r.url] ? 'text-ok' : 'text-ink-muted'}`} role="status">
+                {checks[r.url] ? <Icon name={checks[r.url]?.state === 'failed' ? 'close' : 'check'} size={14} /> : <Spinner />}
+                {checks[r.url] ? checkText(checks[r.url] as MuseSourceCheck) : t('settings.museSources.checking')}
+              </p>
+            )}
             {open === r.key && (
               <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t('settings.museSources.tagsFor', { url: r.url })}>
                 {view.tags.map((tag) => {
@@ -208,6 +245,9 @@ export default function MuseSourcesSettings() {
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button variant="primary" disabled={!dirty || busy} onClick={() => run(() => api.admin.saveMuseSources(rows))}>
           {t('common.save')}
+        </Button>
+        <Button disabled={busy || checking || !enabled} onClick={() => void checkAll()} title={t('settings.museSources.checkHint')}>
+          {checking ? <Spinner /> : <Icon name="globe" size={16} />} {t('settings.museSources.check')}
         </Button>
         {view.custom && (
           <Button disabled={busy} onClick={() => run(() => api.admin.resetMuseSources())}>

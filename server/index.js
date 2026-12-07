@@ -10,7 +10,10 @@ import { fileURLToPath } from 'node:url'
 import { handleProviderProxy, profileFromRequest, assertSafeTargetResolved, readRawBody } from './provider-proxy.js'
 import { createMuse } from './muse/index.js'
 import { createMuseRouter } from './muse/routes.js'
+import { createSiteReader } from './muse/fetch/site-reader.js'
+import { BROWSER_USER_AGENT } from './muse/fetch/fetcher.js'
 import { createImages } from './images/index.js'
+import { sampleSourceImage } from './images/providers/init.js'
 import { createVideos } from './videos/index.js'
 import { PUBLIC_VIDEO_PATH } from './videos/routes.js'
 import { VideoConfigStore, ultraSeriesRefusal } from './video/config.js'
@@ -42,6 +45,7 @@ import { cleanOwnText, ownKeysAllowed, ownTextView, usesOwnText } from './own-te
 import { cleanLibreAccess, libreAccess, libreAllowed } from './libre.js'
 import { accountStorage, allowanceBytes, bodyLimitBytes, checkAccountWrite, cleanAccountStorage, fullMessage } from './account-storage.js'
 import { CalendyStore, calendyRouter } from './calendy.js'
+import { DestinationStore, destinationsRouter } from './destinations.js'
 import { cleanProjectId, costOf, createSpendLedger, dayOf, priceKey } from './admin/spend.js'
 import { fetchPrices } from './admin/prices.js'
 import { createLockout } from './auth-lockout.js'
@@ -298,13 +302,30 @@ function textTargetFor(user, profile = 'generation') {
 }
 
 /**
- * What the instance would answer `user` with, whatever the account chose —
- * what Settings offers to go back to, and what an account on its own key
- * (server/own-text.js) is NOT using. Never a route's answer: those go through
- * `textTargetFor`, which honours the choice.
+ * What the instance answers `user` with: the free model, the one the account
+ * picked among those it is offered, or the profile's. What an account on its
+ * own key (server/own-text.js) is NOT using. Never a route's answer: those go
+ * through `textTargetFor`, which honours that choice too.
  */
 function instanceTextTarget(user, profile = 'generation') {
-  return planOf(user) === 'free' ? textConfig.target('free') : textConfig.target(profile)
+  if (planOf(user) === 'free') return textConfig.target('free')
+  return chosenTextTarget(user, profile) || textConfig.target(profile)
+}
+
+/**
+ * The model this account PICKED among those an administrator offers it
+ * (server/text/config.js, `choices`) — read at every call, so an account taken
+ * off a model's list is back on the instance's at its next one.
+ *
+ * It writes the screens. Muse keeps the inspiration profile when the instance
+ * has one — chosen for its eyes, not for its code — and follows the pick where
+ * Muse would have borrowed the generation model anyway. Never on the free plan
+ * (F1): whatever a list says, a free account reaches the free model.
+ */
+function chosenTextTarget(user, profile = 'generation') {
+  if (!user || planOf(user) === 'free') return null
+  if (profile === 'inspiration' && textConfig.hasOwnInspiration()) return null
+  return textConfig.choiceFor(user, user.textModel)
 }
 
 // ---- share links ----
@@ -318,6 +339,8 @@ const blocks = createBlockStore(DATA_DIR, { budget: diskBudget })
 const reviews = createReviewStore(DATA_DIR)
 // Each account's link to its Calendy (server/calendy.js): the token stays here.
 const calendy = new CalendyStore(DATA_DIR)
+// The applications each account sends its exports to (server/destinations.js).
+const destinations = new DestinationStore(DATA_DIR)
 const dataEvents = createDataEvents()
 const runnerAuth = createRunnerAuth()
 
@@ -890,7 +913,7 @@ app.use('/api', express.json({ limit: '25mb' }))
  * Mounted here, before the routers, for the reason the Ultra gate below gives:
  * one place, so a new route under the same path cannot forget it.
  */
-app.post(['/api/images/generate', '/api/videos/generate', '/api/video/variants'], requireUser, (req, res, next) => {
+app.post(['/api/images/generate', '/api/images/cutout', '/api/videos/generate', '/api/video/variants'], requireUser, (req, res, next) => {
   if (planOf(req.user) !== 'free') return next()
   res.status(403).json(paidRefusal(req))
 })
@@ -914,7 +937,7 @@ app.get('/api/images/providers', requireUser, (req, res, next) => {
  * whether any exists, so the composer offers the free libraries instead of a
  * button whose only outcome is a 403.
  */
-app.post(['/api/images/generate', '/api/video/variants'], requireUser, (req, res, next) => {
+app.post(['/api/images/generate', '/api/images/cutout', '/api/video/variants'], requireUser, (req, res, next) => {
   if (images.configStore.generatedImagesAccessFor(req.user)) return next()
   res.status(403).json({
     code: 'no-access',
@@ -1192,7 +1215,8 @@ app.get('/api/config', (req, res) => {
       const user = sessionUser(req)
       const t = textTargetFor(user)
       const insp = textTargetFor(user, 'inspiration')
-      const instance = instanceTextTarget(user)
+      // Without the account's pick: this is what "the instance's model" means.
+      const instance = textConfig.target(planOf(user) === 'free' ? 'free' : 'generation')
       const cfg = loadConfig()
       return {
         configured: Boolean(t),
@@ -1207,6 +1231,12 @@ app.get('/api/config', (req, res) => {
         own: usesOwnText(user, cfg),
         ownAllowed: ownKeysAllowed(cfg),
         instance: instance ? { model: instance.model, provider: instance.id } : null,
+        // The models an administrator offers this account, and the one it
+        // picked (null: the instance's own).
+        ...(() => {
+          const choices = user && planOf(user) !== 'free' ? textConfig.choicesFor(user) : []
+          return { choices, choice: choices.some((c) => c.id === user?.textModel) ? user.textModel : null }
+        })(),
       }
     })(),
   })
@@ -1734,6 +1764,16 @@ app.put('/api/admin/muse/sources', requireAdmin, (req, res) => {
   }
 })
 
+/*
+ * Can Mocky read this site? One address, past the cache, no model call: what
+ * the panel's "Check" button asks of each gallery (fetcher.js, `probe`).
+ */
+app.post('/api/admin/muse/sources/check', requireAdmin, async (req, res) => {
+  const url = typeof req.body?.url === 'string' ? req.body.url.trim().slice(0, 2048) : ''
+  if (!/^https?:\/\//i.test(url)) return res.status(400).json({ error: 'An http(s) address is required.' })
+  res.json(await muse.fetcher.probe(url))
+})
+
 app.delete('/api/admin/muse/sources', requireAdmin, (req, res) => {
   const view = muse.sources.reset()
   audit.record({ action: 'config.museSources', actor: auditActor(req.user), detail: { reset: true }, ip: clientIp(req) })
@@ -1788,6 +1828,27 @@ app.put('/api/account/text-source', requireUser, (req, res) => {
   }
   saveUsers(users)
   res.json({ own: Boolean(me.ownText) })
+})
+
+/**
+ * The model this account picks among those it is offered, or null for the
+ * instance's own. Picking one leaves the account's own key behind: the three
+ * are one choice, drawn as one list in Settings.
+ */
+app.put('/api/account/text-model', requireUser, (req, res) => {
+  const id = req.body?.id
+  if (id !== null && typeof id !== 'string') return res.status(400).json({ error: 'Expected a model id, or null.' })
+  const users = loadUsers()
+  const me = users.find((u) => u.id === req.user.id)
+  if (!me) return res.status(404).json({ error: 'No such account.' })
+  if (id !== null && (planOf(me) === 'free' || !textConfig.choiceFor(me, id))) {
+    return res.status(403).json({ code: 'no-access', error: 'This model is not offered to your account.' })
+  }
+  if (id === null) delete me.textModel
+  else me.textModel = id
+  delete me.ownText
+  saveUsers(users)
+  res.json({ choice: id })
 })
 
 /** Admin's account list — never a password, a hash or a key. */
@@ -2125,6 +2186,19 @@ app.post('/api/admin/images/test', requireAdmin, async (req, res) => {
   res.json(await images.testProvider(id, profile))
 })
 
+// Cuts a small throwaway picture out, so an administrator knows the background
+// remover answers before anybody counts on it.
+app.post('/api/admin/images/cutout-test', requireAdmin, async (req, res) => {
+  try {
+    const status = await images.cutout.status()
+    if (!status.dedicated) return res.json({ ok: false, error: 'Aucun modèle de détourage enregistré.' })
+    const out = await images.cutout.run(sampleSourceImage())
+    res.json({ ok: true, bytes: out.buffer.length })
+  } catch (err) {
+    res.json({ ok: false, error: err instanceof Error ? err.message : String(err) })
+  }
+})
+
 // Proves a stock-footage key works with one real search. Nothing is stored —
 // and the answer is the count, so the admin sees the key is not merely
 // accepted but actually returning footage.
@@ -2182,11 +2256,14 @@ app.put('/api/admin/text/config', requireAdmin, (req, res) => {
   res.json(textConfig.publicView())
 })
 
+/** What the administrator's Test and model list are about: a profile, or one of the models on offer. */
+const adminTextTarget = (body, profile) => (typeof body?.choice === 'string' ? textConfig.choice(body.choice) : textConfig.target(profile))
+
 // Sends a tiny real prompt through the configured provider (via the same
 // dialect translation the app uses) so an admin knows it truly works.
 app.post('/api/admin/text/test', requireAdmin, async (req, res) => {
   const profile = TEXT_PROFILES.includes(req.body?.profile) ? req.body.profile : 'generation'
-  const target = textConfig.target(profile)
+  const target = adminTextTarget(req.body, profile)
   if (!target) return res.json({ ok: false, error: 'Aucun fournisseur configuré.' })
   try {
     const { buildUpstream, fromOpenAiResponse } = await import('./text/dialect.js')
@@ -2255,7 +2332,7 @@ app.post('/api/admin/text/test', requireAdmin, async (req, res) => {
  */
 app.post('/api/admin/text/models', requireAdmin, authRateLimit(20, 60_000, 'text-models'), async (req, res) => {
   const profile = TEXT_PROFILES.includes(req.body?.profile) ? req.body.profile : 'generation'
-  const target = textConfig.target(profile)
+  const target = adminTextTarget(req.body, profile)
   // The listing runs against the SAVED configuration — the key never travels in
   // this request. Say so, or "no provider configured" reads as a bug when the
   // admin has just typed a key and not pressed Save.
@@ -2355,6 +2432,7 @@ function deleteUserAccount(by, id) {
   saveSessions(sessions)
   presence.forget(id)
   calendy.forget(id)
+  destinations.forget(id)
   const gone = users.find((u) => u.id === id)
   audit.record({ action: 'user.delete', actor: auditActor(by.user), target: auditActor(gone), detail: auditDetail(by, null), ip: by.ip })
   // Their share links go too. A capability URL outlives the account that minted
@@ -2868,6 +2946,9 @@ app.get('/api/data/events', (req, res) => {
 // Campaign pieces sent to Calendy as ideas (server/calendy.js). Server-side
 // because Calendy refuses a browser's foreign Origin, and the token stays here.
 app.use('/api/calendy', calendyRouter({ store: calendy, requireUser }))
+// Exports sent to a folder or a webhook. Throttled: each is up to 80 MB out of this server.
+app.use('/api/destinations', (req, res, next) => (req.method === 'POST' ? authRateLimit(20, 60_000, 'destinations')(req, res, next) : next()))
+app.use('/api/destinations', destinationsRouter({ store: destinations, requireUser }))
 app.use('/api/mcp', requireUser)
 app.use('/api/muse', requireUser)
 // A dossier is the most expensive verb in the app — up to six page fetches, a
@@ -2942,7 +3023,7 @@ app.use(
     // (Pexels: 200 requests an hour), so it is throttled with them.
     if (
       req.method === 'POST' &&
-      (req.path.startsWith('/generate') || req.path.startsWith('/upload') || req.path.startsWith('/stock/'))
+      (req.path.startsWith('/generate') || req.path === '/cutout' || req.path.startsWith('/upload') || req.path.startsWith('/stock/'))
     ) {
       return authRateLimit(30, 60_000, 'images')(req, res, next)
     }
@@ -3457,6 +3538,8 @@ const mcpRunner = createRunner({
   guard: assertSafeTargetResolved,
   config: () => ({ concurrency: 1 }),
 })
+// Muse reads its sites with the runner's Chromium (server/muse/fetch/site-reader.js).
+muse.fetcher.reader = createSiteReader({ browser: mcpRunner.browser, done: mcpRunner.browserDone, userAgent: BROWSER_USER_AGENT })
 /*
  * The picture of a LIBRE screen, taken by a real browser (ADR 002, D4).
  *

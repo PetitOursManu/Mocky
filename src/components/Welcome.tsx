@@ -3,7 +3,7 @@ import { STYLE_PRESETS } from '../lib/styles'
 import MusePanel from './MusePanel'
 import { useT } from '../i18n'
 import { Banner, Button, Icon, MockyLoader } from '../ui'
-import type { MuseConfig, MuseResult, GeneratedSlotImage, MuseVideoAvailability } from '../lib/muse'
+import type { MuseConfig, MuseRead, MuseResult, GeneratedSlotImage, MuseVideoAvailability } from '../lib/muse'
 import type { PinnedImage } from '../lib/imageLibrary'
 import type { ProjectUltra } from '../lib/project'
 import ImageSourceControl, { DocumentImageControl } from './ImageSourceControl'
@@ -22,6 +22,9 @@ import type { PageFormatId } from '../lib/pageFormats'
 import type { FoldId } from '../lib/folds'
 import FoldControl from './FoldControl'
 import BrandPicker from './BrandPicker'
+import ModelPicker from './ModelPicker'
+import MuseReads from './MuseReads'
+import type { TextModels } from '../lib/textModels'
 import { ComposerModeSwitch, OPTION_TILE, OptionTile, OptionTileAction, OptionTileChoice } from './ComposerOptions'
 import { FromMyDesigns } from './DesignModels'
 import type { ProjectTemplate } from '../lib/templates'
@@ -78,6 +81,10 @@ type Props = {
   museResult: MuseResult | null
   museImages: GeneratedSlotImage[]
   museStage: string | null
+  museReads: MuseRead[]
+  /** The models this account may pick between; nothing on offer draws nothing. */
+  textModels: TextModels
+  onPickModel: (id: string | null) => void
   onOpenLibrary: (tab?: MediaTab) => void
   pinned: PinnedImage[]
   onUnpin: (hash: string) => void
@@ -174,6 +181,9 @@ export default function Welcome({
   museResult,
   museImages,
   museStage,
+  museReads,
+  textModels,
+  onPickModel,
   onOpenLibrary,
   pinned,
   onUnpin,
@@ -334,6 +344,7 @@ export default function Welcome({
             onMode={onSiteMode}
             onRemove={onRemoveSiteShot}
           />
+          <ModelPicker models={textModels} onPick={onPickModel} disabled={busy || enhancer.running} className="mx-auto mb-3 w-full max-w-xs px-1 pt-3" />
           {/* Manual or Auto, above the options it governs: drawn only where
               the instance has a decision model (lib/composerAuto.ts). */}
           {auto && (
@@ -494,6 +505,7 @@ export default function Welcome({
               }`}
             />
           </div>
+          {busy && <MuseReads reads={museReads} className="mt-3 px-1" />}
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-line-soft px-1 pt-3">
             <PromptEnhanceButton
               enhancer={enhancer}
@@ -538,6 +550,7 @@ export default function Welcome({
               result={museResult}
               images={museImages}
               stage={museStage}
+              reads={museReads}
               busy={busy}
               onOpenLibrary={onOpenLibrary}
               pinned={pinned}

@@ -819,6 +819,15 @@ export function createRunner(d) {
       return false
     },
 
+    /**
+     * The browser itself, for the one caller that is not a job: Muse's site
+     * reader (server/muse/fetch/site-reader.js), which opens pages of the WEB
+     * through a proxy of its own and never Mocky's. Unlike a job it needs no
+     * HTTPS origin and no build — only a Chromium.
+     */
+    browser: ensureBrowser,
+    browserDone: armIdle,
+
     status: () => ({ ...availability(), running, queued: queue.length, browser: Boolean(browser?.isConnected()) }),
     async shutdown() {
       if (idleTimer) clearTimeout(idleTimer)

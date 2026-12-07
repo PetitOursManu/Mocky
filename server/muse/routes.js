@@ -198,6 +198,22 @@ export function createMuseRouter({ host, fetcher, patterns, blacklist, resolveTa
     // Every call these credentials make is counted against the account (spend.js).
     if (creds && meter) creds.onUsage = meter(req, 'inspiration')
     const llm = creds ? makeLlm(creds) : null
+    /*
+     * A caller that asks for `application/x-ndjson` is told what is happening
+     * while it happens — the stage, and each site as it is read or refused —
+     * and gets the dossier as the last line. Anyone else gets the JSON object
+     * this route always answered.
+     */
+    const live = /application\/x-ndjson/.test(String(req.headers.accept || ''))
+    const gone = new AbortController()
+    res.on('close', () => !res.writableEnded && gone.abort())
+    const say = (line) => {
+      if (live && !res.writableEnded && !gone.signal.aborted) res.write(`${JSON.stringify(line)}\n`)
+    }
+    if (live) {
+      res.status(200).set({ 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' })
+      res.flushHeaders()
+    }
     try {
       const result = await runInspiration(
         {
@@ -224,11 +240,25 @@ export function createMuseRouter({ host, fetcher, patterns, blacklist, resolveTa
           // Créatif (src/lib/creative.ts). Strictly true, or Normal.
           creative: body.creative === true,
         },
-        { fetcher, llm, patterns, blacklist, sources: sources ? () => sources.active() : undefined },
+        {
+          fetcher,
+          llm,
+          patterns,
+          blacklist,
+          sources: sources ? () => sources.active() : undefined,
+          signal: gone.signal,
+          onProgress: (stage) => say({ type: 'stage', stage }),
+          onRead: (read) => say({ type: 'read', read }),
+        },
       )
-      res.json(result)
+      if (!live) return res.json(result)
+      say({ type: 'result', result })
+      res.end()
     } catch (err) {
-      res.status(500).json({ error: err instanceof Error ? err.message : String(err) })
+      const error = err instanceof Error ? err.message : String(err)
+      if (!live) return res.status(500).json({ error })
+      say({ type: 'error', error })
+      res.end()
     }
   })
 

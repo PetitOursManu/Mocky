@@ -25,6 +25,7 @@
  * scenarios before and after the move: identical.
  */
 import { projectRulesSection, rulesMuseLine } from '../rules'
+import { characterSection } from '../characters'
 import { CREATIVE_SECTION, CREATIVE_TEMPERATURE } from '../creative'
 import { LIBRE_CAP } from '../libre'
 import { askModel, creationsSection, inlineCreations, runCreationStage, type Creation } from '../creations/stage'
@@ -70,6 +71,10 @@ import {
   buildMusePreamble,
   parseUrls,
   MUSE_LOOK_FAILED,
+  cleanRead,
+  siteName,
+  withRead,
+  type MuseRead,
   absoluteUrl,
   checkVision,
   filmToScrollSequence,
@@ -112,6 +117,29 @@ import { chosenFamilySection } from '../visuals/choose'
 import { setVisualDirection, visualPaletteOf } from '../visuals/read'
 import { parseColors, readRadius } from '../designTokens'
 import { parseDesignSpec } from '../designSpec'
+
+/** One sentence on the inspiration sites of a run: which were read, and why the others were not. */
+export function museReadsNotice(reads: MuseRead[], t: NewScreenHooks['t']): string {
+  if (!reads.length) return ''
+  // Two pages of one gallery are one name, and a site one of whose pages was read was read.
+  const bySite = new Map<string, MuseRead>()
+  for (const r of reads) {
+    const seen = bySite.get(siteName(r.url))
+    if (!seen || seen.state === 'failed') bySite.set(siteName(r.url), r)
+  }
+  const ok = [...bySite.values()].filter((r) => r.state === 'read' || r.state === 'seen')
+  const failed = [...bySite.values()].filter((r) => r.state === 'failed')
+  return [
+    ok.length
+      ? t('project.museReadOk', { list: ok.map((r) => (r.state === 'seen' ? t('project.museReadSeen', { site: siteName(r.url) }) : siteName(r.url))).join(', ') })
+      : '',
+    failed.length
+      ? t('project.museReadFailed', { list: failed.map((r) => `${siteName(r.url)} (${t(`muse.readFailure.${r.reason ?? 'unreachable'}`)})`).join(', ') })
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
 
 /** What the run is busy with, for the composer's progress line. */
 export type NewScreenPhase = 'planning' | 'generating' | 'muse' | 'design' | 'ultra' | 'site' | 'sitePictures' | 'docPicture'
@@ -320,6 +348,8 @@ export interface NewScreenHooks {
   /** A sentence added after what was already said. */
   notice(line: string): void
   setMuseResult(result: MuseResult | null): void
+  /** What becomes of each inspiration site, as it is read. Optional: only a caller with somewhere to draw it needs it. */
+  setMuseReads?(reads: MuseRead[]): void
   setMuseImages(update: ListUpdate<GeneratedSlotImage>): void
   /** `stock`: no free photo suited — not a provider failure, so the panel says so. */
   setMuseImageError(message: string | null, kind?: 'stock'): void
@@ -703,6 +733,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     if (museConfig.enabled && museAvail !== false && !reproducing && !museBlind && museForVisual) {
       try {
         hooks.setMuseResult(null)
+        hooks.setMuseReads?.([])
         hooks.setMuseImages([])
         hooks.setMuseImageError(null)
         hooks.setPhase('muse')
@@ -758,6 +789,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           else museLinkRef = linked.picture.dataUrl
         }
 
+        let reads: MuseRead[] = []
         hooks.setMuseStage(t('project.museStageDossier'))
         const res = await runMuseDossier(museBrief, {
           language: siteLang,
@@ -771,9 +803,23 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           ...(creative ? { creative: true } : {}),
           // No question about films: none is made on its own any more (see
           // the note where the screen's 3D is read, after generation).
+          onEvent: (e) => {
+            if (e.type === 'read') {
+              reads = withRead(reads, e.read)
+              hooks.setMuseReads?.(reads)
+              if (e.read.state === 'reading') hooks.setMuseStage(t('project.museStageReading', { site: siteName(e.read.url) }))
+            } else if (e.stage === 'distilling') hooks.setMuseStage(t('project.museStageDistilling'))
+            else if (e.stage === 'dossier' || e.stage === 'refining') hooks.setMuseStage(t('project.museStageDossier'))
+          },
           signal: signal,
         })
         hooks.setMuseResult(res)
+        // Said where the run is followed, not only in Muse's panel: whether the
+        // sites were read is the first thing to know about a page "inspired" by them.
+        reads = (res.reads ?? reads).map(cleanRead).filter((r): r is MuseRead => !!r)
+        hooks.setMuseReads?.(reads)
+        const readLine = museReadsNotice(reads, t)
+        if (readLine) hooks.notice(readLine)
         museLinkUsed = !!linkReference
         // Only when the generation will see the picture: the sentences say it
         // follows the picture, and without vision `museLinkNoVision` already
@@ -1439,6 +1485,10 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     if (creative && capIds.includes(VISUALS_CAP)) {
       planSection = [planSection, VISUAL_CREATIVE_SECTION].filter(Boolean).join('\n\n')
     }
+    // A character to draw: how to (lib/characters.ts). Not on a reproduction,
+    // where the figure is in the screenshot and is copied, not invented.
+    const characters = reproducing ? '' : characterSection(text)
+    if (characters) planSection = [planSection, characters].filter(Boolean).join('\n\n')
     // The person chose the diagram (G6): said last, so it outranks every
     // sentence above that would have let the model pick one.
     if (req.visualFamily) planSection = [planSection, chosenFamilySection(req.visualFamily)].filter(Boolean).join('\n\n')

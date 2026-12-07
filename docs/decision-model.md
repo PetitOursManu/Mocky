@@ -171,6 +171,14 @@ answers, the screen is made with your Manual settings. Accounts on the free plan
 or on their own key do not see Auto. The mode is remembered by the browser;
 Manual is the default.
 
+### Improve, in Auto
+
+`Improve` asks the decision model first, then writes the brief for the options it
+chose — the type, Muse, the diagrams, the flow — and shows them in the composer.
+Generating that brief as it stands keeps the same options; change a word, or the
+type, and they are decided again. In Manual, `Improve` writes for the options you
+set: the pictures' source, the brand, the project's rules, the fold and the rest.
+
 ## From an assistant
 
 An assistant connected through [MCP](mcp.md) calls `audit_project`. It uses the

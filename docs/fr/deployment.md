@@ -1,5 +1,5 @@
 ---
-source_hash: 631a96e6efae
+source_hash: fdf7bcd3087f
 ---
 
 # Déploiement
@@ -66,6 +66,10 @@ Trois décisions y sont inscrites :
   navigateur laissé dans `/root/.cache` serait illisible à l'exécution.
 - **L'échec laisse une trace.** `/app/.no-chromium` est un marqueur que le
   serveur peut signaler, au lieu d'une ligne de journal que personne ne lit.
+
+Muse lit ses sites d'inspiration directement avec ce Chromium
+([comment](muse/inspiration-engine.md#chaque-site-a-t-il-été-lu)) ; `fetcher-mcp`
+n'est que son repli.
 
 La dégradation à l'exécution reste en place dans tous les cas (M3 et M5). Sans
 Chromium, Muse retombe sur `fetch` plus Readability, puis sur la bibliothèque de

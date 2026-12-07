@@ -140,6 +140,16 @@ export interface MuseSource {
   tags: string[]
   enabled: boolean
 }
+/** Whether Mocky can read a site, tried just now (fetcher.js, `probe`). */
+export interface MuseSourceCheck {
+  url: string
+  state: 'read' | 'seen' | 'failed'
+  reason?: string
+  chars: number
+  screenshot: boolean
+  via: 'browser' | 'mcp' | null
+  ms: number
+}
 /** The list as the panel shows it: the administrator's own, or the shipped one. */
 export interface MuseSourcesView {
   sources: MuseSource[]
@@ -303,6 +313,13 @@ export interface ImagesConfig {
   /** Shorter than `providers`: only those that can take an input image. */
   editProviders: string[]
   edit: ImagesProfileConfig
+  /** The background remover (server/images/cutout.js). Absent from a server older than it. */
+  cutoutProviders?: string[]
+  cutout?: {
+    provider: string
+    fal: { model: string; hasApiKey: boolean; borrowsKey: boolean; timeoutSec: number }
+    rembg: { baseUrl: string }
+  }
   videoProviders: string[]
   video: ImagesVideoConfig
   /**
@@ -334,6 +351,7 @@ export interface ImagesConfigPatch {
   content?: ImagesProfilePatch
   inspiration?: ImagesProfilePatch
   edit?: ImagesProfilePatch
+  cutout?: { provider?: string; fal?: { model?: string; apiKey?: string | null }; rembg?: { baseUrl?: string } }
   video?: ImagesVideoPatch
   stockImages?: { access?: Partial<VideoAccessScope> }
   generatedImages?: { access?: Partial<VideoAccessScope> }
@@ -356,7 +374,23 @@ export interface TextProfileConfig {
   provider: string
   [providerId: string]: unknown
 }
+/** A model on offer beside the instance's own (server/text/config.js, `choices`). The key never comes back. */
+export interface TextChoice {
+  id: string
+  label: string
+  provider: string
+  baseUrl: string
+  model: string
+  reasoning: string
+  access: VideoAccessScope
+  hasApiKey: boolean
+  /** No key of its own, and the generation profile's is used: same provider, same address. */
+  borrowsKey: boolean
+}
+export type TextChoicePatch = Omit<TextChoice, 'hasApiKey' | 'borrowsKey'> & { apiKey?: string | null }
 export interface TextConfig {
+  choices?: TextChoice[]
+  maxChoices?: number
   providers: { id: string; label: string; group?: string }[]
   profiles: TextProfile[]
   generation: TextProfileConfig
@@ -368,6 +402,7 @@ export interface TextProfilePatch {
   [providerId: string]: unknown
 }
 export interface TextConfigPatch {
+  choices?: TextChoicePatch[]
   generation?: TextProfilePatch
   inspiration?: TextProfilePatch
   free?: TextProfilePatch
@@ -635,6 +670,9 @@ export const api = {
    */
   setTextSource: (choice: { own: true; provider: string; model: string } | { own: false }) =>
     req('/api/account/text-source', { method: 'PUT', body: JSON.stringify(choice) }) as Promise<{ own: boolean }>,
+  /** The model this account picks among those it is offered; null: the instance's own. */
+  setTextModel: (id: string | null) =>
+    req('/api/account/text-model', { method: 'PUT', body: JSON.stringify({ id }) }) as Promise<{ choice: string | null }>,
   register: (username: string, password: string) =>
     req('/api/register', { method: 'POST', body: JSON.stringify({ username, password }) }).then((d) => d.user as AuthUser),
   login: (username: string, password: string) =>
@@ -726,6 +764,9 @@ export const api = {
         ownAllowed?: boolean
         /** What the instance would answer this account with — the way back from `own`. */
         instance?: { model: string; provider: string } | null
+        /** The models an administrator offers this account, and the one it picked. */
+        choices?: { id: string; label: string; model: string; provider: string }[]
+        choice?: string | null
       }
     }>,
 
@@ -843,6 +884,8 @@ export const api = {
     museSources: () => req('/api/admin/muse/sources') as Promise<MuseSourcesView>,
     saveMuseSources: (sources: Array<Pick<MuseSource, 'url' | 'tags' | 'enabled'>>) =>
       req('/api/admin/muse/sources', { method: 'PUT', body: JSON.stringify({ sources }) }) as Promise<MuseSourcesView>,
+    /** Visit one address and say whether Mocky can read it. */
+    checkMuseSource: (url: string) => req('/api/admin/muse/sources/check', { method: 'POST', body: JSON.stringify({ url }) }) as Promise<MuseSourceCheck>,
     resetMuseSources: () => req('/api/admin/muse/sources', { method: 'DELETE' }) as Promise<MuseSourcesView>,
 
     /** Image-generation provider (Muse). */
@@ -855,12 +898,16 @@ export const api = {
         body: JSON.stringify({ provider, profile }),
       }) as Promise<ImagesTestResult>,
 
+    testCutout: () => req('/api/admin/images/cutout-test', { method: 'POST' }) as Promise<{ ok: boolean; bytes?: number; error?: string }>,
+
     /** Text (LLM) provider. */
     getTextConfig: () => req('/api/admin/text/config') as Promise<TextConfig>,
     setTextConfig: (patch: TextConfigPatch) =>
       req('/api/admin/text/config', { method: 'PUT', body: JSON.stringify(patch) }) as Promise<TextConfig>,
     testTextProvider: (profile: TextProfile = 'generation') =>
       req('/api/admin/text/test', { method: 'POST', body: JSON.stringify({ profile }) }) as Promise<TextTestResult>,
+    testTextChoice: (id: string) =>
+      req('/api/admin/text/test', { method: 'POST', body: JSON.stringify({ choice: id }) }) as Promise<TextTestResult>,
     listTextModels: (profile: TextProfile = 'generation') =>
       req('/api/admin/text/models', { method: 'POST', body: JSON.stringify({ profile }) }) as Promise<TextModelsResult>,
 

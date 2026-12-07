@@ -9,6 +9,9 @@ import crypto from 'node:crypto'
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 
+/** Where the card written from a page's SCREENSHOT is kept — as text, like everything here. */
+export const cardKey = (url) => `card:${url}`
+
 export class MuseCache {
   /**
    * @param {string} filePath  JSON file to persist to

@@ -61,6 +61,10 @@ Three decisions are encoded there:
 - **Failure leaves a marker.** `/app/.no-chromium` is something the server can
   report, instead of a log line nobody reads.
 
+Muse reads its inspiration sites with this Chromium directly
+([how](muse/inspiration-engine.md#was-each-site-read)); `fetcher-mcp` is only its
+fallback.
+
 Runtime degradation stays in place regardless (M3 and M5). Without Chromium, Muse
 falls back to `fetch` plus Readability, then to the offline pattern library.
 Bundling the browser removes the first-run install, not the fallback.

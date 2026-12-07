@@ -46,11 +46,12 @@ import { visuals } from './visuals'
 import { directions } from './directions'
 import { credits } from './credits'
 import { libre } from './libre'
+import { send } from './send'
 
-const AREAS = [app, auth, canvas, project, muse, library, design, settings, preview, audit, video, notes, migration, dashboard, composer, chime, docExport, mcp, plan, spend, frames, versions, review, flows, campaign, publication, fonts, brand, workspace, templates, translate, fill, lock, rules, blocks, responsive, analysis, decision, visuals, credits, directions, libre]
+const AREAS = [app, auth, canvas, project, muse, library, design, settings, preview, audit, video, notes, migration, dashboard, composer, chime, docExport, mcp, plan, spend, frames, versions, review, flows, campaign, publication, fonts, brand, workspace, templates, translate, fill, lock, rules, blocks, responsive, analysis, decision, visuals, credits, directions, libre, send]
 
 export const partsFr: Record<string, string> = Object.assign({}, ...AREAS.map((a) => a.fr))
 export const partsEn: Record<string, string> = Object.assign({}, ...AREAS.map((a) => a.en))
 
 /** Exposed for the parity test, which checks each area separately. */
-export const AREA_DICTS = { app, auth, canvas, project, muse, library, design, settings, preview, audit, video, notes, migration, dashboard, composer, chime, docExport, mcp, plan, spend, frames, versions, review, flows, campaign, publication, fonts, brand, workspace, translate, fill, lock, rules, blocks, responsive, analysis, decision, visuals, credits, directions, libre }
+export const AREA_DICTS = { app, auth, canvas, project, muse, library, design, settings, preview, audit, video, notes, migration, dashboard, composer, chime, docExport, mcp, plan, spend, frames, versions, review, flows, campaign, publication, fonts, brand, workspace, translate, fill, lock, rules, blocks, responsive, analysis, decision, visuals, credits, directions, libre, send }

@@ -4,6 +4,7 @@ import {
   buildEnhanceUser,
   cleanEnhanced,
   EnhanceEmptyError,
+  enhanceContextFor,
   enhancePrompt,
   ENHANCE_MAX_WORDS,
   ENHANCE_MIN_WORDS,
@@ -85,6 +86,57 @@ describe('buildEnhanceSystem — what Mocky and this run can do', () => {
     expect(buildEnhanceSystem({ flows: true })).toMatch(/working prototype/)
     expect(buildEnhanceSystem({ creative: true })).toMatch(/less expected composition/)
     expect(buildEnhanceSystem()).not.toMatch(/THIS RUN:[\s\S]*research pass/)
+  })
+})
+
+describe('enhanceContextFor — the composer buttons, as the run will use them', () => {
+  const run = { redesign: false, creative: false, muse: false, ultra: false, flows: false, diagrams: false }
+  const base = {
+    document: false,
+    hasDirection: false,
+    museAvailable: true,
+    run,
+    pictureSource: 'ai' as const,
+    pinned: 0,
+    heroVideo: false,
+    publication: false,
+    rules: [],
+    screens: [],
+  }
+
+  it('leaves the look to whoever decides it: a direction, Muse or a brand', () => {
+    expect(enhanceContextFor(base).directionDecided).toBe(false)
+    expect(enhanceContextFor({ ...base, hasDirection: true }).directionDecided).toBe(true)
+    expect(enhanceContextFor({ ...base, run: { ...run, muse: true } }).directionDecided).toBe(true)
+    expect(enhanceContextFor({ ...base, brandName: 'Four & Fils' }).directionDecided).toBe(true)
+  })
+
+  it('asks for a look when this prompt replaces the direction, unless Muse writes it', () => {
+    const asked = enhanceContextFor({ ...base, hasDirection: true, run: { ...run, redesign: true } })
+    expect(asked.directionDecided).toBe(false)
+    expect(buildEnhanceSystem(asked)).toMatch(/REPLACES the look/)
+    expect(enhanceContextFor({ ...base, hasDirection: true, run: { ...run, redesign: true, muse: true } }).directionDecided).toBe(true)
+  })
+
+  it('never describes what the shape cannot have', () => {
+    const doc = enhanceContextFor({ ...base, document: true, run: { ...run, flows: true, ultra: true, diagrams: true } })
+    expect(doc).toMatchObject({ flows: false, ultra: false, diagrams: true })
+    expect(enhanceContextFor({ ...base, run: { ...run, diagrams: true } }).diagrams).toBe(false)
+  })
+
+  it('says where the pictures come from, and that there are none', () => {
+    expect(buildEnhanceSystem(enhanceContextFor({ ...base, pictureSource: 'stock' }))).toMatch(/FREE STOCK PHOTOS/)
+    expect(enhanceContextFor({ ...base, pictureSource: null }).picturesOff).toBe(true)
+    expect(enhanceContextFor({ ...base, pictureSource: null, pinned: 2 }).picturesOff).toBe(false)
+  })
+
+  /** Q5: the rules and the names are the person's words. */
+  it('sends the rules and the screens as data, never in the instruction', () => {
+    const ctx = enhanceContextFor({ ...base, rules: ['aucun visage'], screens: ['Accueil'] })
+    expect(buildEnhanceSystem(ctx)).not.toMatch(/aucun visage|Accueil/)
+    const user = buildEnhanceUser('une page', ctx)
+    expect(user).toContain('- aucun visage')
+    expect(user).toContain('"Accueil"')
   })
 })
 

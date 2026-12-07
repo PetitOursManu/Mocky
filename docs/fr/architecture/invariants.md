@@ -1,5 +1,5 @@
 ---
-source_hash: fe4fe91ae61e
+source_hash: 06c01cb1451a
 ---
 
 # Invariants
@@ -454,6 +454,13 @@ type lu sur les octets — et la rend avec `no-store`. Rien ne l'écrit : ni la
 médiathèque, ni `MuseCache`, ni un disque. Le navigateur la garde dans la mémoire
 du passage, mesure sa palette et envoie une copie réduite à l'appel du dossier et
 à la génération, et rien ne l'affiche.
+
+La **capture d'une page d'inspiration** (`server/muse/fetch/site-reader.js`) suit la
+même règle : elle vit dans la mémoire d'un passage, va au modèle qui distille et
+nulle part ailleurs. `MuseCache` garde la fiche écrite d'après elle, en texte, et
+`distill.test.js` vérifie qu'aucune image ne l'atteint. `robots.txt` est consulté
+avant la visite : une capture n'est jamais un moyen de contourner le refus d'un site
+(M7).
 
 ### M3. Tout échec dégrade ; un passage de Muse ne peut jamais faire échouer une génération
 

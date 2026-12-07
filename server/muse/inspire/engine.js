@@ -7,10 +7,20 @@ import { distillAll } from './distill.js'
 import { buildDossier, dossierToMarkdown } from './dossier.js'
 import { refineDistinctiveness } from './distinctiveness.js'
 
+const sameUrl = (u) => {
+  try {
+    const x = new URL(String(u).trim())
+    x.hash = ''
+    return x.toString()
+  } catch {
+    return String(u)
+  }
+}
+
 /**
  * @param {object} args  { prompt, urls?, useFetch?, language?, projectName? }
- * @param {object} deps  { fetcher?, llm?|null, patterns, blacklist, onProgress?, onNotice? }
- * @returns {Promise<{dossier, markdown, cards, sources, patterns, notices, source}>}
+ * @param {object} deps  { fetcher?, llm?|null, patterns, blacklist, onProgress?, onNotice?, onRead?, signal? }
+ * @returns {Promise<{dossier, markdown, cards, sources, reads, patterns, notices, source}>}
  */
 export async function runInspiration(args, deps) {
   const notices = []
@@ -20,6 +30,16 @@ export async function runInspiration(args, deps) {
   }
   const onProgress = deps.onProgress || (() => {})
 
+  // What became of each address, as the fetcher and the distiller said it: the
+  // last word about a page is the one that counts, in the order they were read.
+  const own = new Set((args.urls || []).map(sameUrl))
+  const reads = new Map()
+  const onRead = (r) => {
+    const read = { ...reads.get(r.url), ...r, own: own.has(sameUrl(r.url)) }
+    reads.set(r.url, read)
+    deps.onRead?.(read)
+  }
+
   const patternHints = deps.patterns.match(args.prompt)
   let cards = []
   let sources = []
@@ -28,12 +48,16 @@ export async function runInspiration(args, deps) {
     onProgress('discovering')
     const disc = await discover(
       { prompt: args.prompt, urls: args.urls, sources: deps.sources?.() },
-      { fetcher: deps.fetcher, onNotice },
+      { fetcher: deps.fetcher, onNotice, onRead, signal: deps.signal },
     )
     sources = disc.sources
     if (disc.fetched.length && deps.llm) {
       onProgress('distilling')
-      cards = await distillAll(deps.llm, disc.fetched, { onNotice })
+      cards = await distillAll(deps.llm, disc.fetched, {
+        onNotice,
+        cache: deps.fetcher.cache,
+        onDrop: (url, reason) => onRead({ url, state: 'failed', reason }),
+      })
     } else if (disc.fetched.length && !deps.llm) {
       onNotice('Muse: fetched inspiration but no model configured — using patterns only')
     }
@@ -81,6 +105,7 @@ export async function runInspiration(args, deps) {
     dossier,
     markdown,
     cards,
+    reads: [...reads.values()],
     sources: sources.map((s) => ({ id: s.id, url: s.url })),
     patterns: patternHints.map((p) => ({ id: p.id, name: p.name })),
     notices,

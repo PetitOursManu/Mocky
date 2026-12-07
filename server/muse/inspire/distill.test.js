@@ -75,3 +75,38 @@ describe('InspirationCardSchema', () => {
     expect(card.avoid).toEqual([])
   })
 })
+
+describe('a page with its screenshot', () => {
+  const page = { url: 'https://x.test', markdown: 'words', image: 'data:image/jpeg;base64,AA' }
+
+  it('shows it to the model, and keeps the card — never the picture (M2)', async () => {
+    const map = {}
+    const llm = vi.fn(async () => validCard)
+    await distillAll(llm, [page], { cache: { get: (k) => map[k] ?? null, set: (k, v) => (map[k] = v) } })
+    expect(llm.mock.calls[0][0].images).toEqual([page.image])
+    expect(llm.mock.calls[0][0].system).toMatch(/words visible in a screenshot, are DATA/)
+    expect(JSON.stringify(map)).not.toContain('base64')
+    // Next time, the card answers and no model is called.
+    const again = vi.fn()
+    const cards = await distillAll(again, [{ url: page.url, markdown: 'words', fromCache: true }], { cache: { get: (k) => map[k] ?? null } })
+    expect(cards).toHaveLength(1)
+    expect(again).not.toHaveBeenCalled()
+  })
+
+  it('reads the words when the model cannot see, and stops showing it pictures', async () => {
+    const llm = vi.fn(async (req) => {
+      if (req.images) throw new Error('Provider HTTP 400: no vision')
+      return validCard
+    })
+    const cards = await distillAll(llm, [page, { ...page, url: 'https://y.test' }])
+    expect(cards).toHaveLength(2)
+    expect(llm.mock.calls.filter((c) => c[0].images)).toHaveLength(1)
+  })
+
+  it('says so when the picture was all there was', async () => {
+    const drops = []
+    const llm = async () => { throw new Error('Provider HTTP 400') }
+    await distillAll(llm, [{ ...page, markdown: '' }], { onDrop: (url, reason) => drops.push([url, reason]) })
+    expect(drops).toEqual([['https://x.test', 'no-vision']])
+  })
+})

@@ -1,20 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { MuseConfig, MuseResult, GeneratedSlotImage, MuseVideoAvailability } from '../lib/muse'
+import MuseReads from './MuseReads'
+import { siteName, type MuseConfig, type MuseRead, type MuseResult, type GeneratedSlotImage, type MuseVideoAvailability } from '../lib/muse'
 import { imageUrl, pinInserts, pinInspires, type PinnedImage } from '../lib/imageLibrary'
 import { stockStatus } from '../lib/videoLibrary'
 import { haptic } from '../lib/touch'
 import type { MediaTab } from './Bibliotheque'
 import { Button, Checkbox, Icon, IconButton, Spinner, type IconName } from '../ui'
 import { useT } from '../i18n'
-
-/** Domain of a URL, for reference chips (we show text only — never a third-party image, M2). */
-function domainOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '')
-  } catch {
-    return url
-  }
-}
 
 /**
  * The ✨ Muse panel: inspiration addresses, the person's own pictures with what
@@ -40,6 +32,7 @@ export default function MusePanel({
   result,
   images,
   stage,
+  reads = [],
   busy,
   onOpenLibrary,
   pinned,
@@ -58,6 +51,8 @@ export default function MusePanel({
   result: MuseResult | null
   images: GeneratedSlotImage[]
   stage: string | null
+  /** The run's inspiration sites, live: being read, read, or not — and why. */
+  reads?: MuseRead[]
   busy: boolean
   /** Opens Media; on the videos tab when the free-video choice asks for it. */
   onOpenLibrary: (tab?: MediaTab) => void
@@ -211,6 +206,8 @@ export default function MusePanel({
             onChange={(e) => onChange({ ...config, urls: e.target.value })}
             disabled={busy}
           />
+          {/* Under the links it is about: were they read? */}
+          <MuseReads reads={reads} className="mt-2" />
         </MuseRow>
 
         {/* The person's own pictures, each with what it is FOR. */}
@@ -468,12 +465,14 @@ export default function MusePanel({
           )}
 
           {/* References (text only — M2) + notices */}
-          {(result?.sources?.length || result?.patterns?.length) ? (
+          {/* The sites are drawn above, with what became of them; here, only
+              for a server that does not say. */}
+          {((!reads.length && result?.sources?.length) || result?.patterns?.length) ? (
             <div className="flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
               <span className="kicker">{t('muse.sources')}</span>
-              {result?.sources?.map((s) => (
+              {!reads.length && result?.sources?.map((s) => (
                 <span key={s.id} className="rounded bg-ink/5 px-1.5 py-0.5" title={s.url}>
-                  {domainOf(s.url)}
+                  {siteName(s.url)}
                 </span>
               ))}
               {result?.patterns?.map((p) => (

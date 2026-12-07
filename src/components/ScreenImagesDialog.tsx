@@ -17,6 +17,7 @@ import {
 import type { AttachedMedia } from '../lib/project'
 import { listVideoExports, type VideoExport } from '../lib/video/client'
 import { listVideos, videoPosterUrl, type LibraryVideo } from '../lib/videoLibrary'
+import { CutoutError, cutoutImage, cutoutStatus, type CutoutStatus } from '../lib/cutout'
 import { ImagePicker } from './ImagePicker'
 import { Banner, Button, Icon, Modal, Spinner } from '../ui'
 import { useT } from '../i18n'
@@ -256,6 +257,34 @@ export default function ScreenImagesDialog({
     [apply, projectId, t],
   )
 
+  /** Can this instance cut a picture out of its background (lib/cutout.ts)? */
+  const [cutter, setCutter] = useState<CutoutStatus | null>(null)
+  const [cutting, setCutting] = useState<string | null>(null)
+  useEffect(() => {
+    const ac = new AbortController()
+    cutoutStatus(ac.signal).then((s) => !ac.signal.aborted && setCutter(s))
+    return () => ac.abort()
+  }, [])
+
+  /** The picture without its background, in its place: a write of one address, like every swap here. */
+  const cutOut = useCallback(
+    async (image: ScreenImage) => {
+      if (!cutter) return
+      setNotice(null)
+      setError(null)
+      setCutting(image.hash)
+      try {
+        const made = await cutoutImage(image.hash, cutter, { project: projectId, name: t('library.cutoutName', { name: image.alt || image.hash.slice(0, 8) }) })
+        apply(image, image.spans, made.hash)
+      } catch (e) {
+        setError(e instanceof CutoutError ? t(`library.cutoutError.${e.code}`) : e instanceof Error ? e.message : String(e))
+      } finally {
+        setCutting(null)
+      }
+    },
+    [apply, cutter, projectId, t],
+  )
+
   const targeted = images?.find((i) => i.hash === target?.hash) ?? null
   const isAll = (img: ScreenImage) => target?.hash === img.hash && target.spanIndex === null
   const isSlot = (img: ScreenImage, i: number) => target?.hash === img.hash && target.spanIndex === i
@@ -330,7 +359,7 @@ export default function ScreenImagesDialog({
         <ul className="mt-4 space-y-2">
           {images.map((img) => (
             <li key={img.hash} className="border border-line-soft bg-surface">
-              <div className="flex items-center gap-3 p-2">
+              <div className="flex flex-wrap items-center gap-3 p-2">
                 <img
                   src={imageUrl(img.hash)}
                   alt=""
@@ -347,10 +376,22 @@ export default function ScreenImagesDialog({
                       : t('library.swapUsedTimes', { n: img.spans.length })}
                   </p>
                 </div>
+                {cutter?.available && (
+                  <Button
+                    size="sm"
+                    variant="quiet"
+                    disabled={cutting !== null || varying !== null}
+                    title={t(cutter.dedicated ? 'library.cutoutTitle' : 'library.cutoutTitleStandIn')}
+                    onClick={() => void cutOut(img)}
+                  >
+                    <Icon name="wand" size={15} />
+                    {cutting === img.hash ? t('library.cutoutBusy') : t('library.cutout')}
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="quiet"
-                  disabled={varying !== null}
+                  disabled={varying !== null || cutting !== null}
                   title={t('library.variantHint')}
                   onClick={() => variant(img)}
                 >

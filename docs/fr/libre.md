@@ -1,7 +1,7 @@
 ---
 description: En mode Libre, le modèle écrit ses propres styles, animations, SVG et dessins sur canvas au lieu de choisir dans les catalogues de Mocky. L’aperçu reste isolé de la même façon.
 badge: Nouveau
-source_hash: 5a5cb2c67f62
+source_hash: a9975809995c
 ---
 
 # Le mode Libre
@@ -35,6 +35,15 @@ garde la façon dont il a été fait.
   **lottie-web** (avec l’animation écrite dans la page : aucun fichier ne peut
   être téléchargé), **rough.js**, **OGL** et **Lenis**. Tout autre import est
   retiré. Chacune n’est chargée que par un écran qui l’importe.
+
+### Les personnages
+
+Quand une demande veut une personne, une mascotte ou un animal dessinés, le modèle
+reçoit une marche à suivre et un modèle dessiné dont partir : les proportions, des
+membres construits sur des articulations plutôt que tracés, l’ordre de peinture, un
+visage en cinq traits, et ce qu’il faut vérifier avant de finir. Dites *personnage*,
+*mascotte* ou *dessine un chat*, et ce que la figure est en train de faire : une
+action donne une pose, un adjectif non.
 
 ## Ce qui ne change pas
 

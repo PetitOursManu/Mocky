@@ -41,7 +41,7 @@ describe('Parcours off leaves generation unchanged (V7)', () => {
   it('passes flows from the composer only when the switch is on, and makes companions only then', () => {
     // The run's options are the composer's switches (Manual) unless Auto
     // decided them for this run (lib/composerAuto.ts, `runOptionsFor`).
-    expect(composer).toContain('          flows: flowsOn,')
+    expect(composer).toContain('    flows: flowsOn,')
     expect(composer).toContain('...(run.flows ? { flows: true } : {}),')
     // `composerPage`, not the remembered `pageFormatId`: a format remembered
     // from an earlier flyer while the type is now a web page used to skip the

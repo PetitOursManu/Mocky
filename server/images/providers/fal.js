@@ -214,6 +214,25 @@ export function createFal(opts = {}) {
       }
     },
 
+    /**
+     * One call with exactly the fields given, answered as a picture's bytes —
+     * for the endpoints that are not generators (a background remover takes
+     * `image_url` and refuses everything `generate` would add).
+     */
+    async run(body) {
+      const deadline = now() + timeoutMs
+      const queued = await submit(body)
+      const result = queued?.image || queued?.images ? queued : await awaitResult(queued, deadline, 'du résultat')
+      const first = result?.image ?? result?.images?.[0]
+      const url = typeof first === 'string' ? first : first?.url
+      if (!url) throw new Error('fal returned no image')
+      const img = await call(url, {}, 'téléchargement du résultat')
+      if (!img || !img.ok) throw new Error('fal: could not download the image')
+      const buffer = Buffer.from(await img.arrayBuffer())
+      if (!buffer.length) throw new Error('fal returned an empty image')
+      return { buffer, contentType: (typeof first === 'object' && first?.content_type) || img.headers?.get?.('content-type') || 'image/png' }
+    },
+
     async generate(req) {
       // Flux/Seedream have no negative_prompt field (and fal validates
       // strictly), so fold it into the prompt instead of sending an unknown key.

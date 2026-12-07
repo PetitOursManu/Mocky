@@ -1,7 +1,7 @@
 ---
 description: Auditer toutes les pages d’un projet selon une même grille tirée de son objectif. Un modèle de décision note les pages ; Muse explique ce que disent les notes.
 badge: Nouveau
-source_hash: 052d78738c2a
+source_hash: d7dc366a8300
 ---
 
 # Audit de projet et modèle de décision
@@ -180,6 +180,15 @@ choisit à sa place et la ligne le dit ; si aucun ne répond, l’écran est fai
 avec vos réglages manuels. Les comptes du plan gratuit ou sur leur propre clé
 ne voient pas Auto. Le mode est retenu par le navigateur ; Manuel est le mode
 par défaut.
+
+### Améliorer, en Auto
+
+`Améliorer` interroge d’abord le modèle de décision, puis écrit le brief pour les
+options choisies — le type, Muse, les schémas, le parcours — et les montre dans le
+composeur. Générer ce brief tel quel garde les mêmes options ; changez un mot, ou le
+type, et elles sont décidées à nouveau. En Manuel, `Améliorer` écrit pour les options
+que vous avez réglées : la source des images, la marque, les règles du projet, le pli
+et le reste.
 
 ## Depuis un assistant
 

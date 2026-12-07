@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: 0fe70619e70b
+source_hash: b6740f54301c
 ---
 
 # L’interface
@@ -704,7 +704,7 @@ Les boutons ont leur propre rangée, pour que le champ garde toute la largeur :
 | `Générer` | Crée un nouvel écran. | modèle |
 | `Mettre à jour ({count})` | Le même bouton, quand des écrans sont sélectionnés : il modifie ces écrans au lieu d’en créer un. | modèle |
 | `Arrêter` | Apparaît pendant le travail. Interrompt la requête. | libre |
-| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg> `Améliorer` | `Améliorer le prompt` — réécrit ce que vous avez tapé en un brief complet (sections, contenu réaliste, états), pour le format et le type choisis. Il sait ce que le passage va faire et ce que Mocky sait dessiner : un document est décrit comme un document (les faits tels que donnés, pas d’états d’application), Muse garde les textes et les images, les schémas, Motion Ultra et le Parcours sont pris en compte quand ils sont actifs, et rien n’est demandé que Mocky ne sait pas faire (du son, une carte en direct, un vrai back-end). Le texte s’écrit dans le champ ; `Arrêter` garde ce que vous aviez. Indisponible avec des captures de site, qui sont le brief. | modèle |
+| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg> `Améliorer` | `Améliorer le prompt` — réécrit ce que vous avez tapé en un brief complet (sections, contenu réaliste, états), pour le format et le type choisis. Il sait ce que le passage va faire et ce que Mocky sait dessiner : un document est décrit comme un document (les faits tels que donnés, pas d’états d’application), Muse garde les textes et les images, les schémas, Motion Ultra et le Parcours sont pris en compte quand ils sont actifs, comme la source des images, la marque, les règles et — en Auto — les options [qu’Auto choisit](decision-model.md#améliorer-en-auto), et rien n’est demandé que Mocky ne sait pas faire (du son, une carte en direct, un vrai back-end). Le texte s’écrit dans le champ ; `Arrêter` garde ce que vous aviez. Indisponible avec des captures de site, qui sont le brief. | modèle |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg> `Revenir à votre texte` | Apparaît après une amélioration : remet vos propres mots. | libre |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/></svg> | `Joindre des captures d’un site` : voir ci-dessous. Les captures arrivent aussi en les **collant** dans le champ ou en les **déposant** n’importe où sur la barre. | libre |
 

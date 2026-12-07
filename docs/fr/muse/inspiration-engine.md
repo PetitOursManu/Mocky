@@ -1,5 +1,5 @@
 ---
-source_hash: c58bea652a5a
+source_hash: bb12a77db849
 ---
 
 # Le moteur d'inspiration
@@ -201,6 +201,32 @@ Chaque source porte un champ `parser`, aujourd'hui toujours `"generic"`.
 par le chemin Readability. Le balisage d'Awwwards change souvent, et un analyseur
 sur mesure serait fragile. Le champ existe pour en ajouter plus tard sans changer
 la forme du fichier.
+
+### Chaque site a-t-il été lu ?
+
+Chaque adresse d'un passage répond pour elle-même, en direct dans le panneau de
+Muse et dans la ligne sous l'écran : **lecture en cours**, **lu**, **lu par capture
+d'écran**, ou **non lu** et pourquoi — le site interdit ou bloque les visites
+automatiques, il n'a pas répondu, sa page est vide. Un administrateur pose la même
+question à toute la liste avec **Vérifier la lecture**, dans Admin → Fournisseurs →
+Sources d'inspiration : chaque galerie est visitée une fois, sans appel au modèle.
+
+Les pages sont visitées par **le Chromium de Mocky** (`fetch/site-reader.js`), celui
+que l'image Docker installe. Une visite rapporte le texte de la page, ses couleurs
+et ses polices **mesurées** sur la page, et une capture de ses 1 800 premiers
+pixels. La capture va au modèle de Muse quand il sait voir — trois par passage au
+plus — et c'est elle qui rend une galerie utile : son texte ne dit presque rien du
+design. Elle n'est jamais conservée (M2) ; ce qui est gardé une semaine, c'est la
+fiche écrite d'après elle.
+
+Le serveur `fetcher-mcp` décrit plus haut est désormais le **repli**, quand il n'y a
+pas de Chromium pour visiter. Il était le seul lecteur, et il cherche le Chromium du
+Playwright le plus récent plutôt que celui qui est installé : sur un tel serveur,
+toutes les pages échouaient, et rien ne le disait.
+
+Le navigateur sort par un proxy de Mocky (`fetch/guard-proxy.js`) qui contrôle
+chaque connexion — redirections, cadres, images — et se connecte à l'adresse qu'il a
+contrôlée : une page publique ne peut pas le mener à une adresse privée.
 
 ### La récupération
 

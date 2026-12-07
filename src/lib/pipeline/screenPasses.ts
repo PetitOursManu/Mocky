@@ -17,6 +17,7 @@ import { auditFixComponent, editComponent, polishComponent, type GeneratedCompon
 import { capabilitiesFor, resolveCapabilities, selectCapabilities } from '../capabilities/select'
 import { documentPipeline, hintForScreen, thumbFrame } from '../documentMode'
 import { renderedFindings } from '../renderedChecks'
+import { characterSection } from '../characters'
 import { VISUALS_CAP, requestAsksForVisual } from '../visuals/families'
 import { buildDesignPreamble } from '../design'
 import { checkQuality, type QualityFinding } from '../quality'
@@ -80,7 +81,8 @@ export async function editScreen(req: {
 }): Promise<EditedScreen> {
   const { screen, designMd } = req
   // `hintForScreen`: a document keeps its page hint on every edit.
-  const extraSystem = joinSystem([designMd ? buildDesignPreamble(designMd) : undefined, hintForScreen(screen)])
+  // "Add a little baker waving" is an edit too (lib/characters.ts).
+  const extraSystem = joinSystem([designMd ? buildDesignPreamble(designMd) : undefined, hintForScreen(screen), characterSection(req.instruction) || undefined])
   const { capIds, caps } = screenCapabilities(screen, req.instruction, designMd)
   const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps)
   return {

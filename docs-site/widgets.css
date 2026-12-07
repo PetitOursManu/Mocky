@@ -55,3 +55,11 @@
 .lm-side::-webkit-scrollbar-track, .lm-toc::-webkit-scrollbar-track { background: transparent; }
 .lm-side::-webkit-scrollbar-thumb, .lm-toc::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
 .lm-side:hover::-webkit-scrollbar-thumb, .lm-toc:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--lm-fg) 22%, transparent); }
+
+/* Below 880px Lumy turns the menu into a drawer — fixed, top and bottom at 0 —
+   but leaves it the `align-self: start` of its desktop column, and a fixed box
+   that does not stretch is as tall as its content: 1,805 px in an 812 px window,
+   so nothing overflowed and the menu could not be scrolled to its last pages. */
+@media (max-width: 880px) {
+  .lm-side { align-self: stretch; height: 100vh; height: 100dvh; }
+}

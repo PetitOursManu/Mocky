@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { imageUrl, imageDownloadUrl, listLibrary, type LibraryImage } from '../lib/imageLibrary'
-import { Button, Icon } from '../ui'
+import { Button, Icon, Spinner } from '../ui'
 import { useT } from '../i18n'
+import { CutoutError, cutoutImage, cutoutStatus, type CutoutStatus } from '../lib/cutout'
 
 /**
  * Full-size view of a generated image. Thumbnails alone made it impossible to
@@ -18,6 +19,7 @@ export default function ImageLightbox({
   hash: first,
   meta,
   series,
+  project,
   onClose,
 }: {
   hash: string
@@ -28,12 +30,43 @@ export default function ImageLightbox({
    * the strip of thumbnails) instead of showing one and hiding the rest.
    */
   series?: string[]
+  /** The project a cut-out made here is filed under. */
+  project?: string
   onClose: () => void
 }) {
   const t = useT()
   const list = series && series.length > 1 ? series : [first]
   const [index, setIndex] = useState(() => Math.max(0, list.indexOf(first)))
-  const hash = list[index] ?? first
+  const shown = list[index] ?? first
+  /** The cut-out just made of a picture, by the picture it was made from: shown in its place until the viewer steps on. */
+  const [cut, setCut] = useState<{ from: string; hash: string } | null>(null)
+  const hash = cut?.from === shown ? cut.hash : shown
+  const isCut = hash !== shown
+  const [cutter, setCutter] = useState<CutoutStatus | null>(null)
+  const [cutting, setCutting] = useState(false)
+  const [cutError, setCutError] = useState<string | null>(null)
+  useEffect(() => {
+    const ac = new AbortController()
+    cutoutStatus(ac.signal).then((s) => !ac.signal.aborted && setCutter(s))
+    return () => ac.abort()
+  }, [])
+  useEffect(() => setCutError(null), [shown])
+
+  async function cutOut() {
+    if (!cutter || cutting) return
+    const from = shown
+    setCutting(true)
+    setCutError(null)
+    try {
+      const made = await cutoutImage(from, cutter, { project, name: t('library.cutoutName', { name: (infos[from]?.prompt || '').split('\n')[0].slice(0, 80) }) })
+      setInfos((prev) => ({ ...prev, [made.hash]: made }))
+      setCut({ from, hash: made.hash })
+    } catch (e) {
+      setCutError(e instanceof CutoutError ? t(`library.cutoutError.${e.code}`) : e instanceof Error ? e.message : String(e))
+    } finally {
+      setCutting(false)
+    }
+  }
   /** Library records by hash, so stepping back does not refetch. */
   const [infos, setInfos] = useState<Record<string, LibraryImage | null>>(() => (meta ? { [first]: meta } : {}))
   const info = infos[hash] ?? null
@@ -95,6 +128,34 @@ export default function ImageLightbox({
     >
       {/* Pinned actions — reachable no matter how long the prompt is. */}
       <div className="pointer-events-none sticky top-0 z-10 flex justify-end gap-2 p-3">
+        {cutter?.available && !isCut && (
+          <button
+            type="button"
+            disabled={cutting}
+            onClick={(e) => {
+              e.stopPropagation()
+              void cutOut()
+            }}
+            title={t(cutter.dedicated ? 'library.cutoutTitle' : 'library.cutoutTitleStandIn')}
+            className="pointer-events-auto inline-flex items-center gap-1.5 border border-line bg-raised px-3 py-1.5 text-body-sm text-ink transition hover:border-accent hover:text-accent-ink disabled:opacity-60"
+          >
+            {cutting ? <Spinner /> : <Icon name="wand" size={16} />}
+            {t(cutting ? 'library.cutoutBusy' : 'library.cutout')}
+          </button>
+        )}
+        {isCut && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              setCut(null)
+            }}
+            className="pointer-events-auto inline-flex items-center gap-1.5 border border-line bg-raised px-3 py-1.5 text-body-sm text-ink transition hover:bg-ink/5"
+          >
+            <Icon name="undo" size={16} />
+            {t('library.cutoutOriginal')}
+          </button>
+        )}
         <a
           href={imageDownloadUrl(hash)}
           onClick={(e) => e.stopPropagation()}
@@ -120,6 +181,10 @@ export default function ImageLightbox({
       {/* Top-aligned, never centred: centring a taller-than-viewport column
           scrolls the top out of reach in most browsers. */}
       <div className="flex flex-col items-center gap-4 px-4 pb-10 -mt-2">
+        {/* Always mounted: a live region that arrives with its text is not read out. */}
+        <p role="status" className={cutError || isCut ? `border border-line bg-raised px-3 py-1.5 text-body-sm ${cutError ? 'text-danger' : 'text-ok'}` : 'sr-only'} onClick={(e) => e.stopPropagation()}>
+          {cutError || (isCut ? t('library.cutoutDone') : '')}
+        </p>
         <div className="relative flex max-w-full items-center justify-center" onClick={(e) => e.stopPropagation()}>
           {list.length > 1 && (
             <button
@@ -135,6 +200,9 @@ export default function ImageLightbox({
             src={imageUrl(hash)}
             alt={info?.prompt || t('library.altGenerated')}
             className="max-h-[78vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
+            // The chequerboard every editor draws under transparency: without it
+            // a cut-out on this dark veil looks like a picture with a black background.
+            style={isCut ? { background: 'repeating-conic-gradient(#d4d4d4 0 25%, #fff 0 50%) 0 0 / 20px 20px' } : undefined}
           />
           {list.length > 1 && (
             <button

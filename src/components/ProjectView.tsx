@@ -89,7 +89,10 @@ import DirectionsDialog from './DirectionsDialog'
 import DiagramPicker from './DiagramPicker'
 import { appendRule, projectRulesSection, ruleList, suggestRule } from '../lib/rules'
 import { applyFill, type FillField, type FillRefusal } from '../lib/fillFields'
-import { downloadZip, downloadTsx } from '../lib/export'
+import { buildZip, downloadZip, downloadTsx } from '../lib/export'
+import { networkFor } from '../lib/destinations'
+import { sendFormatsFor, sendPictures } from '../lib/sendFormats'
+import SendDialog from './SendDialog'
 import { downloadBlob } from '../lib/docExport/files'
 import type { WebExportKind } from '../lib/docExport/web'
 import type { StackTarget } from '../lib/export/project'
@@ -103,6 +106,11 @@ import PresetPicker from './PresetPicker'
 import ScreenThemePicker from './ScreenThemePicker'
 import { EnhanceNotice, PromptEnhanceButton } from './PromptEnhancer'
 import { usePromptEnhancer } from '../lib/usePromptEnhancer'
+import { enhanceContextFor } from '../lib/enhancePrompt'
+import { characterSection } from '../lib/characters'
+import { useTextModels } from '../lib/textModels'
+import ModelPicker from './ModelPicker'
+import MuseReads from './MuseReads'
 import {
   getScreenTheme,
   isScreenThemeId,
@@ -114,7 +122,7 @@ import {
   type ScreenThemeId,
 } from '../lib/screenThemes'
 import FoldControl from './FoldControl'
-import { foldsFor, type FoldId } from '../lib/folds'
+import { foldsFor, getFold, type FoldId } from '../lib/folds'
 import { addPublicationPage, planPublication, runPublication } from '../lib/pipeline/publication'
 import { latestPublication, type Publication, type PublicationKind } from '../lib/publication'
 import DemoPlayer from './DemoPlayer'
@@ -193,8 +201,9 @@ import {
   type MuseResult,
   type GeneratedSlotImage,
   type MuseVideoAvailability,
+  type MuseRead,
 } from '../lib/muse'
-import { imageUrl, listLibrary, uploadImage, type LibraryImage, type PinnedImage } from '../lib/imageLibrary'
+import { imageUrl, listLibrary, pinInserts, uploadImage, type LibraryImage, type PinnedImage } from '../lib/imageLibrary'
 import type { PdfImportResult } from './PdfImportDialog'
 import { videoPosterUrl, type PinnedVideo } from '../lib/videoLibrary'
 import {
@@ -316,6 +325,9 @@ const MOVE_REFUSALS: Record<Exclude<MoveRefusal, 'same'>, TranslationKey> = {
 const EXAMPLE_KEYS = ['project.example1', 'project.example2', 'project.example3']
 
 /** The three export targets, as [stack, label key, hint key]. */
+/** `sendFor` when it is the project's code being sent, not one of its screens. */
+const SEND_PROJECT = '@project'
+
 const EXPORT_TARGETS: [StackTarget, string, string][] = [
   ['shadcn', 'project.exportShadcn', 'project.exportShadcnHint'],
   ['plain', 'project.exportPlain', 'project.exportPlainHint'],
@@ -626,6 +638,8 @@ export default function ProjectView({
   const [museResult, setMuseResult] = useState<MuseResult | null>(null)
   const [museImages, setMuseImages] = useState<GeneratedSlotImage[]>([])
   const [museStage, setMuseStage] = useState<string | null>(null)
+  /** The inspiration sites of the last run, and what became of each. */
+  const [museReads, setMuseReads] = useState<MuseRead[]>([])
   const [museImageError, setMuseImageError] = useState<string | null>(null)
   const [museImageKind, setMuseImageKind] = useState<'stock' | null>(null)
   /* A free photo the libraries did not have is not a broken provider: the panel
@@ -692,6 +706,8 @@ export default function ProjectView({
   const [translateFor, setTranslateFor] = useState<string | null>(null)
   // The size comparison's screen (ResponsiveCompare).
   const [responsiveFor, setResponsiveFor] = useState<string | null>(null)
+  /** What "Envoyer vers une application" is sending: a screen's id, or the project's code. */
+  const [sendFor, setSendFor] = useState<string | null>(null)
   const [fillFor, setFillFor] = useState<string | null>(null)
   /** The project's rules dialog (lib/rules.ts). */
   const [rulesOpen, setRulesOpen] = useState(false)
@@ -1632,24 +1648,130 @@ export default function ProjectView({
     })
   }, [directionMd, project.id])
 
+  /** The models this account may pick between (lib/textModels.ts). What was learnt about the old one — its vision — is asked again. */
+  const textModels = useTextModels(useCallback(() => setMuseVision(null), []))
+
+  /*
+   * ── Auto's question, asked by two buttons ───────────────────────────────
+   * "Générer" in Auto asks the decision model which options the run takes, and
+   * "Améliorer" has to ask the same thing FIRST: a brief is written for the run
+   * that will read it, and in Auto that run is not Manual's switches. One
+   * function, so the two cannot ask different questions.
+   */
+  function autoQuestion(siteNew: boolean) {
+    const hasDirection = !!activeDirection()?.trim()
+    const chooseType = !themeId && !siteNew
+    const offeredFor = (theme: ScreenThemeId | null, document: boolean) =>
+      offeredOptions({
+        document,
+        hasDirection,
+        ultraAllowed: false,
+        creative: !!onSetCreative,
+        creations: false,
+        diagrams: document && !themeDrawsVisuals(theme),
+      })
+    // With the type still open, everything either shape could use is
+    // asked; what the chosen shape cannot use is dropped in `askAuto`.
+    const asked = chooseType
+      ? [...new Set([...offeredFor(null, false), ...offeredFor(null, true)])]
+      : offeredFor(themeId, !!composerPage)
+    return { hasDirection, chooseType, offeredFor, asked }
+  }
+  async function askAuto(text: string, settings: Settings, siteNew: SiteRefMode | null, signal: AbortSignal) {
+    const { hasDirection, chooseType, offeredFor, asked } = autoQuestion(!!siteNew)
+    const decision = await decideComposerOptions(
+      {
+        text,
+        lang: getLang() === 'en' ? 'en' : 'fr',
+        screenType: themeId,
+        document: !!composerPage,
+        site: siteNew,
+        project: { name: project.name, hasDirection, screens: screens.length },
+        offered: asked,
+        ...(chooseType ? { chooseType: true } : {}),
+        // The hero's video, on a page (never a document) and only
+        // among the sources this account really has.
+        ...(!composerPage && autoVideoChoices.length ? { videoChoices: autoVideoChoices } : {}),
+      },
+      settings,
+      signal,
+    )
+    const type =
+      chooseType && decision.screenType?.on && isScreenThemeId(decision.screenType.value) ? decision.screenType.value : themeId
+    const offered = chooseType ? offeredFor(type, !!composerPageFormat(type, pageFormatId)) : asked
+    return { decision, themeId: type, offered }
+  }
+  /** Manual's switches, as one run uses them. */
+  const manualRun = (redesigning: boolean): RunOptions => ({
+    redesign: redesigning,
+    creative: !!project.creative,
+    creations: true,
+    muse: museConfig.enabled,
+    ultra: ultraActive,
+    flows: flowsOn,
+    diagrams: diagramsOn,
+  })
+  /**
+   * What Auto answered for a brief "Améliorer" just wrote. Generating that very
+   * text takes the same answer: asked again about its own 200-word rewrite, the
+   * decision model could pick another type than the one the brief was written
+   * for. A word changed in the field, or another type chosen, and it is asked.
+   */
+  const enhancedAuto = useRef<{ text: string; key: string; answer: Awaited<ReturnType<typeof askAuto>> } | null>(null)
+  const autoKey = `${project.id}|${themeId ?? ''}|${pageFormatId ?? ''}|${directionMd ? 1 : 0}`
+
   /** "Améliorer le prompt" — one state for both composers, see usePromptEnhancer. */
   const enhancer = usePromptEnhancer(prompt, setPrompt)
   function startEnhance() {
-    enhancer.start({
-      formFactor: composerPage ? pageFormatName(composerPage) : getPreset(presetId).label,
-      theme: getScreenTheme(themeId),
-      // Muse writes a direction on this run if it is on: the rewrite must not
-      // pre-empt it any more than it may contradict a DESIGN.md.
-      directionDecided: !!directionMd || (museConfig.enabled && museAvail !== false),
-      // What this run will do, so the brief is written for it (enhancePrompt.ts).
-      document: !!composerPage,
-      muse: museConfig.enabled && museAvail !== false,
-      picturesOff: runPicturesOff,
-      ultra: ultraActive && !composerPage,
-      diagrams: diagramsOn && diagramsOffered,
-      flows: flowsOn && !composerPage,
-      creative: !!project.creative,
-    })
+    const text = prompt.trim()
+    let answer: Awaited<ReturnType<typeof askAuto>> | null = null
+    enhancer.start(
+      async (signal) => {
+        if (autoMode) {
+          try {
+            answer = await askAuto(text, loadSettings(), null, signal)
+            setAutoLast({ decision: answer.decision, offered: answer.offered })
+          } catch (err) {
+            if (signal.aborted) throw err
+            // No decision: the brief is written for Manual's switches, which is
+            // what a run whose decision fails takes too.
+          }
+        }
+        const run = runOptionsFor(answer?.decision ?? null, answer?.offered ?? [], manualRun(redesign))
+        const type = answer?.themeId ?? themeId
+        const page = answer ? composerPageFormat(type, pageFormatId) : composerPage
+        const video = answer?.decision.video?.value
+        return enhanceContextFor({
+          formFactor: page ? pageFormatName(page) : getPreset(presetId).label,
+          theme: getScreenTheme(type),
+          document: !!page,
+          hasDirection: !!directionMd,
+          museAvailable: museAvail !== false,
+          run: { ...run, ultra: ultraActive && !promptRefusesUltra(text) },
+          pictureSource: page
+            ? autoMode
+              ? documentPictureSource(autoDocImageShown, docImageDoors)
+              : docPictureSource
+            : autoMode
+              ? autoImageShown === 'none'
+                ? null
+                : autoImageShown
+              : runPicturesOff
+                ? null
+                : effectiveImageSource,
+          pinned: pinnedImages.filter(pinInserts).length,
+          heroVideo: video ? video !== 'none' : !!(museConfig.video || museConfig.videoPin || museConfig.videoMotion || museConfig.videoFind),
+          fold: composerFold ? getFold(composerFold).name : undefined,
+          publication: !!page && themePublication(type),
+          brandName: projectBrand()?.name || (projectBrand() ? project.name : undefined),
+          rules: ruleList(project.rules),
+          screens: screens.map((s) => s.name).filter(Boolean),
+        })
+      },
+      (result) => {
+        enhancedAuto.current = answer ? { text: result.trim(), key: autoKey, answer } : null
+      },
+    )
   }
   /** A type chosen on an empty field brings its starter prompt; typed words are never replaced. */
   function chooseTheme(id: ScreenThemeId | null) {
@@ -2349,6 +2471,7 @@ export default function ProjectView({
     setBusy(true)
     setError(null)
     setNotice(null) // a verdict about the previous screen does not survive a new one
+    setMuseReads([])
     retryRefs.current = {} // reset retry counters for new generation
     /**
      * A redesign only means anything when creating a screen.
@@ -2459,15 +2582,7 @@ export default function ProjectView({
          * that fails costs the run nothing but the notice — Manual's values
          * stand in (Q1's rule: degrade, never fail).
          */
-        const manual: RunOptions = {
-          redesign: redesigning,
-          creative: !!project.creative,
-          creations: true,
-          muse: museConfig.enabled,
-          ultra: ultraActive,
-          flows: flowsOn,
-          diagrams: diagramsOn,
-        }
+        const manual = manualRun(redesigning)
         let run = manual
         /** Auto's answer for the hero video, once the person confirmed a paid one. */
         let runVideo: AutoVideo | null = null
@@ -2476,42 +2591,14 @@ export default function ProjectView({
         // decide the shape themselves). For THIS run only, like every Auto answer.
         let runThemeId = themeId
         if (autoMode) {
-          const chooseType = !themeId && !siteNew
-          const offeredFor = (theme: ScreenThemeId | null, document: boolean) =>
-            offeredOptions({
-              document,
-              hasDirection: !!designMd?.trim(),
-              ultraAllowed: false,
-              creative: !!onSetCreative,
-              creations: false,
-              diagrams: document && !themeDrawsVisuals(theme),
-            })
-          // With the type still open, everything either shape could use is
-          // asked; what the chosen shape cannot use is dropped below.
-          const asked = chooseType
-            ? [...new Set([...offeredFor(null, false), ...offeredFor(null, true)])]
-            : offeredFor(themeId, !!composerPage)
           setPhase('auto')
           try {
-            const decision = await decideComposerOptions(
-              {
-                text,
-                lang: getLang() === 'en' ? 'en' : 'fr',
-                screenType: themeId,
-                document: !!composerPage,
-                site: siteNew ? site.mode : null,
-                project: { name: project.name, hasDirection: !!designMd?.trim(), screens: screens.length },
-                offered: asked,
-                ...(chooseType ? { chooseType: true } : {}),
-                // The hero's video, on a page (never a document) and only
-                // among the sources this account really has.
-                ...(!composerPage && autoVideoChoices.length ? { videoChoices: autoVideoChoices } : {}),
-              },
-              settings,
-              ac.signal,
-            )
-            if (chooseType && decision.screenType?.on && isScreenThemeId(decision.screenType.value)) runThemeId = decision.screenType.value
-            const offered = chooseType ? offeredFor(runThemeId, !!composerPageFormat(runThemeId, pageFormatId)) : asked
+            const kept = enhancedAuto.current
+            const { decision, themeId: type, offered } =
+              !siteNew && kept && kept.text === text && kept.key === autoKey
+                ? kept.answer
+                : await askAuto(text, settings, siteNew ? site.mode : null, ac.signal)
+            runThemeId = type
             run = runOptionsFor(decision, offered, manual)
             setAutoLast({ decision, offered })
             if (decision.video) {
@@ -2535,7 +2622,7 @@ export default function ProjectView({
             )
           } catch (err) {
             if (err instanceof Error && err.name === 'AbortError') throw err
-            setAutoLast({ decision: null, offered: asked })
+            setAutoLast({ decision: null, offered: autoQuestion(siteNew).asked })
             setNotice(t('project.autoFailed', { error: err instanceof Error ? err.message : String(err) }))
           }
         }
@@ -2621,6 +2708,7 @@ export default function ProjectView({
             replaceNotice: (line) => setNotice(line),
             notice: (line) => setNotice((prev) => (prev ? `${prev} ${line}` : line)),
             setMuseResult,
+            setMuseReads,
             setMuseImages,
             setMuseImageError: reportMuseImage,
             setImageGenOk,
@@ -2747,6 +2835,19 @@ export default function ProjectView({
     setBusy(false)
   }
 
+  /** What an export of the project's code is made with, saved or sent. */
+  const zipOptions = (stack: StackTarget) => ({
+    stack,
+    designMarkdown: activeDirection(),
+    projectName: project.name,
+    // The interface language, which is the language the project was briefed
+    // and written in. `lang` is what tells a screen reader how to pronounce
+    // the page, so a hardcoded "en" made every French export unreadable
+    // aloud — it is not a cosmetic default.
+    lang: getLang(),
+    description: project.productName ? `${project.productName} — ${project.name}` : undefined,
+  })
+
   async function handleExport(stack: StackTarget) {
     setExportMenu(false)
     // Below md the export dropdown is reached through "Plus", which stays open
@@ -2769,17 +2870,7 @@ export default function ProjectView({
     }
     if (appScreens.length < screens.length) setNotice(t('project.exportDocsSkipped'))
     try {
-      await downloadZip(appScreens, {
-        stack,
-        designMarkdown: activeDirection(),
-        projectName: project.name,
-        // The interface language, which is the language the project was briefed
-        // and written in. `lang` is what tells a screen reader how to pronounce
-        // the page, so a hardcoded "en" made every French export unreadable
-        // aloud — it is not a cosmetic default.
-        lang: getLang(),
-        description: project.productName ? `${project.productName} — ${project.name}` : undefined,
-      })
+      await downloadZip(appScreens, zipOptions(stack))
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     }
@@ -3105,6 +3196,7 @@ export default function ProjectView({
       replaceNotice: (line) => setNotice(line),
       notice: (line) => setNotice((prev) => (prev ? `${prev} ${line}` : line)),
       setMuseResult,
+      setMuseReads,
       setMuseImages,
       setMuseImageError: reportMuseImage,
       setImageGenOk,
@@ -3236,6 +3328,7 @@ export default function ProjectView({
       replaceNotice: (line) => setNotice(line),
       notice: (line) => setNotice((prev) => (prev ? `${prev} ${line}` : line)),
       setMuseResult,
+      setMuseReads,
       setMuseImages,
       setMuseImageError: reportMuseImage,
       setImageGenOk,
@@ -3701,6 +3794,7 @@ export default function ProjectView({
         replaceNotice: (line) => setNotice(line),
         notice: (line) => setNotice(line),
         setMuseResult,
+        setMuseReads,
         setMuseImages,
         setMuseImageError: reportMuseImage,
         setImageGenOk,
@@ -4350,7 +4444,7 @@ export default function ProjectView({
     try {
       const designMd = activeDirection()
       const designPreamble = designMd ? buildDesignPreamble(designMd) : undefined
-      const extraSystem = joinSystem([designPreamble, hintForScreen(screen)])
+      const extraSystem = joinSystem([designPreamble, hintForScreen(screen), characterSection(change) || undefined])
       // Identity off a document; on one, only what paper can hold is offered.
       const pipeEl = documentPipeline(screen.page)
       let capIds = pipeEl.caps(
@@ -5046,6 +5140,7 @@ export default function ProjectView({
         <ImageLightbox
           hash={lightboxHash}
           series={lightboxSeries}
+          project={project.id}
           onClose={() => {
             setLightboxHash(null)
             setLightboxSeries(undefined)
@@ -5410,6 +5505,9 @@ export default function ProjectView({
         museResult={museResult}
         museImages={museImages}
         museStage={museStage}
+        museReads={museReads}
+        textModels={textModels}
+        onPickModel={textModels.pick}
         onOpenLibrary={(tab) => {
                       // Back to images unless a tab was asked for. `libraryTab`
                       // is sticky so that "see it in Media" can land on the cut;
@@ -5665,6 +5763,16 @@ export default function ProjectView({
                       />
                     ))}
                     <BarMenuItem
+                      icon="upload"
+                      label={t('send.menu')}
+                      hint={t('send.menuHintProject')}
+                      disabled={!screens.some((s) => !s.page)}
+                      onClick={() => {
+                        close()
+                        setSendFor(SEND_PROJECT)
+                      }}
+                    />
+                    <BarMenuItem
                       icon="template"
                       label={t('templates.saveAs')}
                       hint={t('templates.templatesHint')}
@@ -5710,6 +5818,18 @@ export default function ProjectView({
                           }}
                         />
                       </>
+                    )}
+                    {one && (
+                      <BarMenuItem
+                        icon="upload"
+                        label={t('send.menu')}
+                        hint={one.name}
+                        disabled={unexportable}
+                        onClick={() => {
+                          close()
+                          setSendFor(one.id)
+                        }}
+                      />
                     )}
                     {one && (
                       <BarMenuItem
@@ -6606,10 +6726,12 @@ export default function ProjectView({
            * from the action never having run.
            */}
           {notice && !error && (
-            <div className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-line bg-raised px-3 py-2 text-body-sm text-ink-muted">
-              <span className="flex min-w-0 items-center gap-2">
-                <Icon name="sparkle" size={16} />
-                <span className="truncate" title={notice}>{notice}</span>
+            /* Whole, like the error above: one line of a 300 px column cut "Sites
+               d’inspiration lus : la…" before the one thing it had to say. */
+            <div className="mb-2 flex items-start justify-between gap-3 rounded-lg border border-line bg-raised px-3 py-2 text-body-sm text-ink-muted">
+              <span className="flex min-w-0 items-start gap-2">
+                <Icon name="sparkle" size={16} className="mt-0.5 shrink-0" />
+                <span className="max-h-40 overflow-y-auto break-words">{notice}</span>
               </span>
               <button
                 type="button"
@@ -6798,6 +6920,7 @@ export default function ProjectView({
                     result={museResult}
                     images={museImages}
                     stage={museStage}
+                    reads={museReads}
                     busy={busy}
                     onOpenLibrary={(tab) => {
                       // Back to images unless a tab was asked for. `libraryTab`
@@ -6976,6 +7099,7 @@ export default function ProjectView({
               </button>
             </div>
           </div>
+          {busy && <MuseReads reads={museReads} className="mt-3" />}
           {/* HOW the screen is made, in three named groups of rows — what it
               follows, what helps write it, where its pictures come from. They
               were chips, and the column's line breaks decided where a group
@@ -6988,6 +7112,10 @@ export default function ProjectView({
                 edit reworks what a direction produced, and letting it rewrite
                 that direction would reattribute every other screen in the
                 project to a document written for a change to one of them. */}
+            {/* Which model writes, among those the administrator offers. For an
+                edit as much as for a new screen. */}
+            <ModelPicker models={textModels} onPick={textModels.pick} disabled={busy || enhancer.running} className="px-1" />
+            {textModels.error && <p className="px-1 text-caption text-danger">{textModels.error}</p>}
             {/* Manual or Auto (lib/composerAuto.ts): only where a decision
                 model is, and only for new screens; an edit keeps its own. */}
             {!editing && autoAvail && (
@@ -7639,6 +7767,10 @@ export default function ProjectView({
           <DocumentDownloadDialog
             screen={doc}
             onClose={() => setDownloadDocId(null)}
+            onSend={() => {
+              setDownloadDocId(null)
+              setSendFor(doc.id)
+            }}
             onFit={
               busy
                 ? undefined
@@ -7650,6 +7782,38 @@ export default function ProjectView({
           />
         ) : null
       })()}
+
+      {/* An export sent to another application instead of downloaded. */}
+      {sendFor &&
+        (() => {
+          if (sendFor === SEND_PROJECT) {
+            const appScreens = screens.filter((s) => !s.page)
+            return (
+              <SendDialog
+                name={project.name}
+                projectName={project.name}
+                formats={EXPORT_TARGETS.map(([stack, labelKey]) => ({
+                  id: stack,
+                  label: `${t(labelKey)} (.zip)`,
+                  make: () => buildZip(appScreens, zipOptions(stack)),
+                }))}
+                onClose={() => setSendFor(null)}
+              />
+            )
+          }
+          const s = screens.find((x) => x.id === sendFor)
+          return s ? (
+            <SendDialog
+              key={s.id}
+              name={s.name}
+              projectName={project.name}
+              formats={sendFormatsFor(s, t)}
+              pictures={(signal) => sendPictures(s, signal)}
+              network={networkFor(s)}
+              onClose={() => setSendFor(null)}
+            />
+          ) : null
+        })()}
 
       {responsiveFor &&
         (() => {
@@ -7700,6 +7864,7 @@ export default function ProjectView({
                         <MenuItem icon="image" label={t('project.webExportPng')} disabled={unexportable} onClick={() => { close(); void exportWeb(s.id, 'png') }} />
                         <MenuItem icon="download" label={t('project.webExportPptx')} disabled={unexportable} onClick={() => { close(); void exportWeb(s.id, 'pptx') }} />
                         <MenuItem icon="code" label={t('canvas.download')} onClick={() => { close(); downloadTsx(s) }} />
+                        <MenuItem icon="upload" label={t('send.menu')} disabled={unexportable} onClick={() => { close(); setSendFor(s.id) }} />
                       </>
                     )
                   return (
@@ -7828,6 +7993,7 @@ export default function ProjectView({
                           </>
                         )}
                         <MenuItem icon="code" label={t('canvas.download')} onClick={() => { close(); downloadTsx(s) }} />
+                        <MenuItem icon="upload" label={t('send.menu')} disabled={unexportable} onClick={() => { close(); setSendFor(s.id) }} />
                       </SubMenu>
                       <MenuItem icon="link" label={t('share.menu')} onClick={() => { close(); setShareScreenId(s.id) }} />
 

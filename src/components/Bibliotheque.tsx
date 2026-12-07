@@ -244,7 +244,16 @@ export default function Bibliotheque({
   /** Standalone page has no parent to host the lightbox — it hosts its own. */
   const [ownLightbox, setOwnLightbox] = useState<string | null>(null)
   const openImage = (hash: string) => (onOpenImage ? onOpenImage(hash) : setOwnLightbox(hash))
-  const lightbox = ownLightbox ? <ImageLightbox hash={ownLightbox} onClose={() => setOwnLightbox(null)} /> : null
+  // Read again on closing: a picture cut out in the viewer is a new one here.
+  const lightbox = ownLightbox ? (
+    <ImageLightbox
+      hash={ownLightbox}
+      onClose={() => {
+        setOwnLightbox(null)
+        void refresh()
+      }}
+    />
+  ) : null
   // Mounted in both branches, like the lightbox: the Media page and the Muse
   // modal render the same video grid, so a clip must play from either.
   const player = playing ? (

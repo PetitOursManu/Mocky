@@ -117,6 +117,19 @@ export const muse = {
 
     // dossier
     'muse.offlinePatterns': 'patterns (hors-ligne)',
+    'muse.readState.reading': 'lecture en cours…',
+    'muse.readState.read': 'lu',
+    'muse.readState.seen': 'lu par capture d’écran',
+    'muse.readState.cached': 'lu cette semaine',
+    'muse.readFailure.refused': 'adresse refusée',
+    'muse.readFailure.robots': 'le site interdit la lecture automatique',
+    'muse.readFailure.blocked': 'le site bloque les visites automatiques',
+    'muse.readFailure.empty': 'page vide',
+    'muse.readFailure.unreachable': 'site injoignable',
+    'muse.readFailure.picture': 'image illisible',
+    'muse.readFailure.no-reader': 'aucun navigateur sur le serveur',
+    'muse.readFailure.no-vision': 'le modèle ne voit pas les images',
+    'muse.readFailure.not-understood': 'le modèle n’a pas su l’analyser',
     'muse.downloadImage': 'Télécharger l’image {slot}',
 
     // format presets
@@ -232,6 +245,19 @@ export const muse = {
 
     // dossier
     'muse.offlinePatterns': 'patterns (offline)',
+    'muse.readState.reading': 'reading…',
+    'muse.readState.read': 'read',
+    'muse.readState.seen': 'read by screenshot',
+    'muse.readState.cached': 'read this week',
+    'muse.readFailure.refused': 'address refused',
+    'muse.readFailure.robots': 'the site forbids automated reading',
+    'muse.readFailure.blocked': 'the site blocks automated visits',
+    'muse.readFailure.empty': 'empty page',
+    'muse.readFailure.unreachable': 'site unreachable',
+    'muse.readFailure.picture': 'unreadable picture',
+    'muse.readFailure.no-reader': 'no browser on the server',
+    'muse.readFailure.no-vision': 'the model cannot see pictures',
+    'muse.readFailure.not-understood': 'the model could not analyse it',
     'muse.downloadImage': 'Download the {slot} image',
 
     // format presets

@@ -51,7 +51,9 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
   { id: 'system-worker', section: 'system', label: 'dashboard.system.worker', keywords: 'gpu vram carte graphique nvidia worker rendu render' },
   // Providers
   { id: 'text-models', section: 'providers', label: 'settings.textModelsTitle', detail: 'settings.textProfileGeneration', keywords: 'llm modèle texte text model génération generation inspiration muse openai anthropic claude ollama openrouter groq mistral gemini deepseek clé api key raisonnement reasoning fournisseur provider gratuit free' },
+  { id: 'text-choices', section: 'providers', label: 'settings.choices.title', keywords: 'llm modèles models choix choice choisir pick utilisateurs users accès access plusieurs several claude gpt gemini mistral' },
   { id: 'images', section: 'providers', label: 'settings.imagesSectionTitle', keywords: 'image images génération generation fal replicate cloudflare stable diffusion flux modèle model clé api key' },
+  { id: 'cutout', section: 'providers', label: 'settings.cutoutTitle', keywords: 'détourage détourer cutout fond background remove supprimer transparent png rembg birefnet rmbg bria' },
   { id: 'stock-photos', section: 'providers', label: 'settings.stockTitle', keywords: 'pexels pixabay photos libres free stock clé api key' },
   { id: 'generated-images', section: 'providers', label: 'settings.generatedImagesTitle', keywords: 'images ia ai générées generated génération accès access comptes accounts' },
   { id: 'stock-images', section: 'providers', label: 'settings.stockImagesTitle', keywords: 'images gratuites free photos accès access composer' },

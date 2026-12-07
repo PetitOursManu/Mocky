@@ -1900,6 +1900,43 @@ measured before it is kept. Three things:
    the viewport, by `cssPath`, which names the same element at every width
    because it is the same code.
 
+## Muse reads sites with Mocky's own Chromium
+
+`server/muse/fetch/`: `site-reader.js` (one visit: text, MEASURED colours and
+fonts, a screenshot), `guard-proxy.js`, `fetcher.js` (`onRead`, `probe`). User doc
+`docs/muse/inspiration-engine.md`. Three things:
+
+1. **`fetcher-mcp` is the fallback, not the reader.** Its Playwright is the newest
+   one, the image's Chromium is 1.49.1's: every page failed, silently, and the
+   dossier was written from the request alone.
+2. **The browser goes out through `guard-proxy.js`**, because Playwright's
+   `route` is not offered a redirect's hops: the SSRF guard there alone would let
+   a public page walk the reader into a private address.
+3. **The screenshot is never kept** (M2) and never precedes `robots.txt` (M7).
+   What is cached is the card, as text (`cardKey`). `POST /api/muse/dossier`
+   answers NDJSON when asked (`accept: application/x-ndjson`) — that is how the
+   panel says which site is being read.
+
+## Models to choose from, background removal, sending an export
+
+- **`choices` in `server/text/config.js`** — up to four models with an access
+  list that fails CLOSED. The pick is `user.textModel`, read by
+  `chosenTextTarget` in index.js, inside `textTargetFor`: nothing else knows.
+  Never on the free plan (F1). A borrowed key goes to the same address only.
+- **`server/images/cutout.js`** — a matting model (fal, rembg), else the image
+  model asked for a flat key colour that `src/lib/cutout.ts` turns into
+  transparency in the browser (the server cannot decode a picture). Bytes come
+  back; the browser files them as an upload.
+- **`server/destinations.js`** (`SendDialog.tsx`) — a WebDAV folder or a webhook
+  per account; Calendy keeps its own link. NOT an SSRF bypass, no redirect, and a
+  file is never written over one that is there.
+- **`src/lib/characters.ts`** — the drawing guide, sent only when the request asks
+  for a figure. The rig in it was rendered and looked at; change its numbers only
+  the same way.
+- **`Améliorer` asks Auto's question first** (`askAuto` in ProjectView, shared with
+  Générer), and generating the untouched brief reuses that answer (`enhancedAuto`).
+  `enhanceContextFor` is the one reading of the buttons.
+
 ## Template sections and pictures
 
 `lib/templates.ts` (`templateSections`, `mergeTemplates`), `lib/templateThumbs.ts`,

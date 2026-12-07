@@ -61,8 +61,11 @@ administrator can edit in Admin → Providers), and any
 URLs the user pasted are added. **The user's URLs come first**: their own
 references always get a slot in the quota.
 
-Pages are fetched through a **local, free MCP server** — `fetcher-mcp`, which is
-Playwright plus Readability.
+Pages are visited by **Mocky's own Chromium**, which brings back their text, their
+measured colours and typefaces, and a screenshot for a model that can see. The
+panel says of each site whether it was read, and why not
+([details](inspiration-engine.md#was-each-site-read)). `fetcher-mcp`, a local MCP
+server, stands in where there is no Chromium.
 
 This stage is **not a choice any more**: it runs whenever Muse runs. It used to
 wait for a "live inspiration" box that was off by default, so a run nobody had

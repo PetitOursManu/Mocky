@@ -275,6 +275,21 @@ pictures, so add them to the library and put them in the document. A picture in
 a shape that could not be read back is said too: it stays in the page's picture,
 right but not a frame of its own.
 
+### Sending to an application
+
+`Send to an application…` — in this dialog, in a screen's Export submenu and in the
+toolbar's Export menu — hands the file to another tool instead of downloading it. You
+connect an application once, in that dialog:
+
+| Application | What arrives | What it asks |
+|---|---|---|
+| **Calendy** | A post with its title, its date and one picture per page, as an **idea to validate**. Nothing is published. | Your Calendy's address and a token — the same link as [the campaign calendar](campaign.md#editorial-calendar). |
+| **Online folder** (Nextcloud, ownCloud, kDrive, Synology…) | The file you choose. A file of the same name is never replaced: the new one is called `flyer (2).pdf`. | The folder's WebDAV address, a username and an app password. |
+| **Automation** (n8n, Make, Zapier, any webhook) | The file, in the form field `file`, with `filename`, `type`, `title`, `project` and `sentAt`. | The webhook's address, and a token if it wants one. |
+
+Passwords and tokens stay on the server and are never shown again. The address must
+be reachable on the Internet: Mocky does not send to a private one.
+
 ### Checking before you export
 
 :::why

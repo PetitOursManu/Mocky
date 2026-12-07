@@ -422,6 +422,12 @@ Nothing writes it: not the library, not `MuseCache`, not a disk. The browser
 keeps it in the run's memory, measures its palette and sends a downscaled copy
 to the dossier call and the generation, and nothing displays it.
 
+A **screenshot of an inspiration page** (`server/muse/fetch/site-reader.js`) is
+held to the same rule: it lives in the memory of one run, goes to the distiller's
+model and nowhere else. `MuseCache` keeps the card written from it, as text, and
+`distill.test.js` checks that no picture reaches it. `robots.txt` is asked before
+the visit, so a screenshot is never a way around a site's refusal (M7).
+
 ### M3. Every failure degrades; a Muse run can never fail a generation
 
 The pattern is the same everywhere, and it is the one `plan.ts` already

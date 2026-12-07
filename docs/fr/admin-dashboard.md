@@ -1,5 +1,5 @@
 ---
-source_hash: 83aea1a2c63c
+source_hash: e8fa0dd06b0a
 ---
 
 # Le tableau de bord d’administration
@@ -171,6 +171,40 @@ jusqu’au premier octet, durée médiane et au 95e centile, dernier événement
 
 Un fournisseur qui échoue sur au moins 20 % de ses appels, au moins deux fois, met
 son entrée du menu en rouge et obtient une ligne dans la vue d’ensemble.
+
+## Les modèles au choix
+
+Admin → Fournisseurs, sous les modèles de texte : jusqu’à **quatre modèles** proposés
+en plus du modèle de génération, chacun avec un nom, son fournisseur, son modèle et
+**qui peut le choisir** — tout le monde, ou les comptes que vous cochez. Un modèle
+n’est d’abord proposé à personne, puisque ses appels sont facturés à l’instance.
+
+Un compte autorisé choisit son modèle dans le composeur ou dans Réglages. Il écrit
+alors les écrans, les retouches et les corrections de ce compte, sur tous ses
+appareils et pour un assistant connecté par MCP. Muse garde son modèle quand vous en
+avez réglé un. Retirez un compte de la liste et son prochain appel revient au modèle
+de l’instance ; un compte au forfait gratuit reste sur le modèle gratuit, quoi que
+dise la liste.
+
+Un second modèle du fournisseur qu’utilise déjà le profil de génération n’a pas
+besoin de clé : celle de ce profil sert, à la même adresse seulement.
+
+## Retirer un fond
+
+Admin → Fournisseurs → Images → **Détourage** règle le modèle du bouton **Détourer**
+des images, dans la visionneuse de la bibliothèque et dans `Changer les médias…` d’un
+écran. L’image détourée est une nouvelle image ; l’original reste.
+
+- **fal.ai** (BiRefNet par défaut, Bria RMBG…) : un modèle fait pour cela, qui garde
+  les pixels du sujet et rend une vraie transparence. La clé fal d’un profil d’images
+  sert aussi ici.
+- **rembg**, sur une machine à vous : le même genre de modèle, gratuit. Lancez
+  `rembg s` là où Mocky peut le joindre.
+- **Aucun** (par défaut) : le modèle d’images de l’instance fait de son mieux — celui
+  d’édition, ou celui du contenu s’il accepte une image. Il repeint le sujet sur une
+  couleur unie que Mocky rend ensuite transparente ; il peut donc retoucher un détail.
+
+Le détourage suit la liste des comptes autorisés à générer des images.
 
 ## Les sessions
 

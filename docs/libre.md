@@ -32,6 +32,14 @@ they fit. A screen made before keeps the way it was made.
   **OGL** and **Lenis**. Any other import is removed. Each is loaded only by a
   screen that imports it.
 
+### Characters
+
+When a request asks for a person, a mascot or an animal to be drawn, the model is
+given a method and a drawn model to start from: proportions, limbs built on joints
+rather than traced, the order of painting, a face in five marks, and what to check
+before finishing. Say *character*, *mascot*, or *draw a cat*, and what the figure
+is doing: an action gives a pose, an adjective does not.
+
 ## What stays the same
 
 The preview is isolated exactly as for any other screen: a sandboxed frame with

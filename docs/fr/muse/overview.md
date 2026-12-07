@@ -1,5 +1,5 @@
 ---
-source_hash: 8c6e226348ef
+source_hash: 0be5300de6f9
 ---
 
 # Vue d'ensemble de Muse
@@ -70,8 +70,11 @@ et les URL collées par l'utilisateur s'y ajoutent. **Les URL de
 l'utilisateur passent en premier** : ses propres références obtiennent toujours
 une place dans le quota.
 
-Les pages sont récupérées par un **serveur MCP local et gratuit** :
-`fetcher-mcp`, qui est du Playwright plus Readability.
+Les pages sont visitées par **le Chromium de Mocky**, qui rapporte leur texte, leurs
+couleurs et leurs polices mesurées, et une capture pour un modèle qui sait voir. Le
+panneau dit de chaque site s'il a été lu, et sinon pourquoi
+([détails](inspiration-engine.md#chaque-site-a-t-il-été-lu)). `fetcher-mcp`, un
+serveur MCP local, prend le relais là où il n'y a pas de Chromium.
 
 Cette étape **n'est plus un choix** : elle tourne chaque fois que Muse tourne.
 Elle attendait une case « inspiration live », désactivée par défaut, si bien
