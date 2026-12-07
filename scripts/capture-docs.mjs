@@ -45,6 +45,8 @@ const VIEW = { width: 1440, height: 900 }
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1]
 const LANGS = arg('lang') ? [arg('lang')] : ['en', 'fr']
 const ONLY = arg('only') ? new Set(arg('only').split(',')) : null
+/** Thrown once every picture `--only` asked for is taken: the rest of the tour is minutes spent for nothing. */
+const ALL_TAKEN = new Error('every requested picture is taken')
 
 // ---------------------------------------------------------------- dictionaries
 
@@ -200,6 +202,7 @@ async function shoot(ctx, name, { clip = null, pad = 0, spots }) {
   fs.writeFileSync(path.join(dir, `${name}.webp`), await toWebp(convert, png))
   measured[lang][name] = coords
   console.log(`  ${lang}/${name}.webp  ${Math.round(rect.width * 2)}×${Math.round(rect.height * 2)}  ${coords.length} points`)
+  if (ONLY && [...ONLY].every((n) => measured[lang][n])) throw ALL_TAKEN
 }
 
 /** Let the previews draw: fonts, the Tailwind runtime, the kits. */
@@ -278,6 +281,8 @@ async function run(lang) {
     await types.evaluate((el) => {
       for (const child of el.children) child.style.maxHeight = 'none'
     })
+    // Its opening grows it: framed before the end, the picture was cut on two sides.
+    await types.evaluate((el) => Promise.all(el.getAnimations().map((anim) => anim.finished.catch(() => {}))))
     await shoot(ctx, 'types', {
       clip: types,
       spots: [
@@ -533,6 +538,8 @@ async function run(lang) {
     )
     await settle(page, 1500)
     await shoot(ctx, 'readme-welcome', { spots: [] })
+  } catch (e) {
+    if (e !== ALL_TAKEN) throw e
   } finally {
     await browser.close()
     server.stop()
