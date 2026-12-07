@@ -21,6 +21,7 @@ import type { Screen } from './project'
 import type { Settings } from './settings'
 import { checkVision } from './muse'
 import { proxyFetch } from './proxy'
+import { patient } from './patience'
 import { stripDataUrl } from './generate'
 import { thumbFrame } from './documentMode'
 import { visitScreen, type Visit } from './visit'
@@ -202,7 +203,7 @@ export function picturesFor(visit: Visit, problems: VisualProblem[]): string[] {
 /** Ask the model. Null when it did not answer; rejects only on the person's own cancel. */
 export async function judgeVisit(s: Settings, visit: Visit, ctx: JudgeContext, signal?: AbortSignal): Promise<VisualProblem[] | null> {
   const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), JUDGE_TIMEOUT_MS)
+  const timer = setTimeout(() => ctrl.abort(), patient(JUDGE_TIMEOUT_MS))
   const onAbort = () => ctrl.abort()
   signal?.addEventListener('abort', onAbort)
   try {

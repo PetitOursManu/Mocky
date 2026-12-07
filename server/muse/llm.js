@@ -95,7 +95,8 @@ export async function museChat(creds, req) {
   let plan = upstreamFor(body)
 
   const ctrl = new AbortController()
-  const timeoutMs = req.timeoutMs ?? 40000
+  // `patience`: the profile's own allowance for a slow model (server/text/config.js).
+  const timeoutMs = (req.timeoutMs ?? 40000) * (creds.patience || 1)
   let late = false
   const timer = setTimeout(() => {
     late = true

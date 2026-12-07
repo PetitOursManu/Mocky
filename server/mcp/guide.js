@@ -33,6 +33,7 @@ export const GUIDED_TOOLS = [
   'export_screen',
   'list_templates',
   'search_free_images',
+  'search_sprixy_assets',
   'add_image',
   'edit_design',
   'polish_design',
@@ -119,6 +120,7 @@ write access. Talk to the person in THEIR language.
 | \`list_visual_families\` | The shapes a Mocky visual can take, and what each is for. |
 | \`suggest_visual_families\` | The diagrams a text could be drawn as, ranked, most relevant first — to put to the person. Changes nothing. |
 | \`search_free_images\` | Free photos (Pexels, Pixabay) as thumbnails to look at — to suggest, not to add. |
+| \`search_sprixy_assets\` | Game assets (pixel-art sprites, icons, tiles) from the person's own Sprixy, as thumbnails to look at — to suggest, not to add. |
 
 ## Never
 
@@ -160,6 +162,11 @@ language, except free-photo searches, which work best in English.
    person asks for an image:
    - \`search_free_images\` with a few English words → look at the thumbnails →
      \`add_image\` with the chosen \`free_image_id\`;
+   - for a game, retro or pixel-art screen, or when the person mentions their
+     Sprixy: \`search_sprixy_assets\` → look → \`add_image\` with the chosen
+     \`sprixy_asset_id\`. Mocky shows these sprites whole and with crisp pixels;
+     if the search says Sprixy is not connected, tell the person (Settings →
+     Sprixy in Mocky) rather than inventing a sprite;
    - or a picture from this conversation (one you generated, one the person
      attached) → \`add_image\` with \`image_file\`;
    - or a public address → \`add_image\` with \`image_url\`.
@@ -254,7 +261,9 @@ meant, ask which one in one short question). Then:
   \`design\` (the whole new DESIGN.md — read the current one first with
   \`get_project\` and \`direction: true\`, and change only what was asked) or
   \`rules\` (the whole list, one per line). Screens already made keep their look:
-  to bring one in line with the new direction, \`edit_design\` it afterwards.
+  to bring one in line with the new direction, \`edit_design\` it afterwards
+  with an instruction that says so ("apply the project's art direction to this
+  screen"): Mocky then restyles it whole, colours included.
 - **"Rename this screen"** → \`rename_screen\`. **"Make a copy to try something"**
   → \`duplicate_screen\`, then work on the copy.
 - **"Delete this screen"** → \`delete_screen\`, ONLY when the person asked for it:
@@ -299,6 +308,13 @@ made it, or \`get_project\`), and pick the ONE tool that matches what they ask:
 - **"Change this…"** → \`edit_design\` with the change in \`instruction\`, in their
   words: "make the header dark green", "add a testimonials section", "put it in
   English". Only the change — the rest of the screen is kept.
+- **"A completely different look", "a new art direction", colours included** →
+  \`edit_design\` with their words as they are ("a completely different visual
+  theme, colours included"). Mocky writes a new art direction from them,
+  restyles the screen under it and makes it the project's direction for what
+  comes next. Do not soften the request into "change the colours of…": an
+  ordinary edit keeps the direction in force, and the screen comes back in the
+  same palette.
 - **"Make it better", "clean it up", "is it any good?"** → \`polish_design\`:
   Mocky's quality pass, which corrects generic, machine-made patterns and scores
   the screen out of 20. It may restyle details; that is its job.
@@ -374,6 +390,7 @@ a rule.
 | \`export_screen\` | A screen as a file to download: \`png\`, \`pptx\`, \`pptx-edit\` (Canva, taken apart) or \`pdf\`. |
 | \`list_templates\` | The account's project templates, to start a new project from one (\`template_id\`) or to change one (\`edit_template\`). |
 | \`search_free_images\` | Free photos (Pexels, Pixabay) as thumbnails to look at. |
+| \`search_sprixy_assets\` | Game assets (pixel-art sprites, icons, tiles) from the person's own Sprixy, as thumbnails to look at. |
 | \`add_image\` | Put one picture in the account's library, to pass to a design. |
 | \`edit_design\` | Change an existing screen as the person asks. |
 | \`polish_design\` | Mocky's quality pass on a screen: corrections and a score out of 20. |

@@ -239,6 +239,10 @@ export const project = {
 
     // ---- Motion Ultra (réglage projet, pause dans le composer) ----
     'project.designFollowed': 'La direction suit la modification : {changes}. Le panneau Design System et les prochains écrans utilisent ces couleurs.',
+    // ---- nouvelle direction en cours de route (lib/redirection.ts) ----
+    'project.redirectWriting': 'Nouvelle direction artistique en cours d’écriture, puis l’écran est restylé…',
+    'project.redirectDone': 'Nouvelle direction artistique appliquée à {count} écran(s) et enregistrée pour le projet : les prochains écrans la suivront. Le panneau Design System peut remettre l’ancienne.',
+    'project.redirectClose': 'Nouvelle direction appliquée à {count} écran(s), mais sa palette reste proche de l’ancienne. Précisez les couleurs voulues (« fond noir, accent jaune ») pour aller plus loin.',
     // ---- token propagation (lib/tokenPropagate.ts) ----
     'project.tokens.offer': '{n} écran(s) utilisent encore l’ancienne valeur : {changes}.',
     'project.tokens.color': '{label} {from} → {to}',
@@ -715,6 +719,10 @@ export const project = {
 
     // ---- Motion Ultra (project setting, paused from the composer) ----
     'project.designFollowed': 'The direction follows the change: {changes}. The Design System panel and the next screens use these colours.',
+    // ---- a new direction mid-project (lib/redirection.ts) ----
+    'project.redirectWriting': 'Writing a new art direction, then restyling the screen…',
+    'project.redirectDone': 'New art direction applied to {count} screen(s) and saved for the project: the next screens will follow it. The Design System panel can put the old one back.',
+    'project.redirectClose': 'New direction applied to {count} screen(s), but its palette stays close to the old one. Name the colours you want ("black ground, yellow accent") to go further.',
     // ---- token propagation (lib/tokenPropagate.ts) ----
     'project.tokens.offer': '{n} screen(s) still use the old value: {changes}.',
     'project.tokens.color': '{label} {from} → {to}',

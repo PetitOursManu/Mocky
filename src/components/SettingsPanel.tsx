@@ -17,6 +17,7 @@ import ChimeSetting from './ChimeSetting'
 import BrandSection from './BrandSection'
 import type { TextModelChoice } from '../lib/textModels'
 import KosmyBoardLink from './KosmyBoardLink'
+import SprixyLink from './SprixyLink'
 import CreditsSection from './CreditsSection'
 
 type TestState =
@@ -535,6 +536,7 @@ export default function SettingsPanel() {
         <PasswordSection account={account} onChanged={setAccount} />
         <KosmyBoardLink account={account} onChanged={setAccount} />
         {account && <AssistantConnections />}
+        {account && <SprixyLink />}
 
         <section>
           <div className="section-head">

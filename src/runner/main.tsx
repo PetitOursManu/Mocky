@@ -61,7 +61,7 @@ import type { PackCaption, PackNetwork } from '../lib/publicationPack'
 import { isPublicationKind, latestPublication, upsertPublication, type Publication } from '../lib/publication'
 import { buildGenerationMessages, detectComponentName, finishGeneratedCode } from '../lib/generate'
 import { isEnvironmentError, MAX_FIX_ATTEMPTS } from '../lib/previewErrors'
-import { editScreen, fixScreenAudit, polishScreenCode } from '../lib/pipeline/screenPasses'
+import { editScreen, fixScreenAudit, polishScreenCode, resolveEditDirection } from '../lib/pipeline/screenPasses'
 import { auditScreen, type AuditReport } from '../lib/audit'
 import { isScreenThemeId } from '../lib/screenThemes'
 import { canvasScale, isPageFormat } from '../lib/pageFormats'
@@ -114,7 +114,7 @@ export interface RunnerJob {
   /** A document's page size (PageFormatId), when the request named one; else the type's own. */
   pageFormat?: string
   /** Library hashes the server has checked belong to this account, with what each is for. */
-  pictures?: Array<{ hash: string; use: string }>
+  pictures?: Array<{ hash: string; use: string; pixelArt?: boolean }>
   /** Where Mocky finds a picture itself when none was supplied: the composer's "Images" choice. */
   pictureSource?: 'auto' | 'free' | 'generated' | 'none'
   /** What Mocky's own picture should show, in the assistant's words (English works best). */
@@ -355,7 +355,7 @@ async function run(job: RunnerJob): Promise<RunnerResult> {
    */
   const provided = (job.pictures || [])
     .filter((p) => /^[a-f0-9]{64}$/.test(String(p?.hash)))
-    .map((p) => ({ hash: p.hash, url: absoluteUrl(imageUrl(p.hash)), use: String(p.use || '') }))
+    .map((p) => ({ hash: p.hash, url: absoluteUrl(imageUrl(p.hash)), use: String(p.use || ''), ...(p.pixelArt === true ? { pixelArt: true } : {}) }))
   const stockOk = stockUsable(await stockImageStatus().catch(() => null))
   const generationOk = await imageGenerationAvailable().catch(() => false)
   const wanted = job.pictureSource || 'auto'
@@ -800,6 +800,8 @@ async function runOnScreen(job: RunnerJob): Promise<RunnerResult> {
   const codeAtStart = screen.code
   const notices: string[] = []
   let patch: Partial<Screen> | null = null
+  /** What the pass changes on the PROJECT: only a new art direction, today. */
+  let projectPatch: Partial<Project> | null = null
   /** New screens a pass makes BESIDE the one it read (a translation, filled copies), in order. */
   const copies: Screen[] = []
   const result: Partial<RunnerResult> = { kind }
@@ -868,9 +870,26 @@ async function runOnScreen(job: RunnerJob): Promise<RunnerResult> {
   } else if (kind === 'edit') {
     const instruction = String(job.instruction || '').trim()
     if (!instruction) throw new Error('empty instruction')
+    // "Un thème complètement différent" from an assistant is the composer's
+    // request too (lib/redirection.ts): a new direction first, the screen
+    // restyled under it, and the project's direction replaced on save.
+    const plan = await resolveEditDirection({
+      settings,
+      instruction,
+      direction: projectDirection,
+      code: screen.code,
+      wrap: (md) => [md, brandText, rulesText].filter(Boolean).join('\n\n') || undefined,
+      signal,
+    })
     progress('editing')
-    const res = await editScreen({ settings, instruction, screen, designMd, signal })
+    const res = await editScreen({ settings, instruction, screen, designMd: plan.designMd, restyle: plan.restyle, signal })
     patch = { code: res.code, componentName: res.componentName, previousCode: codeAtStart, caps: res.caps }
+    if (plan.newDirection) {
+      patch.design = plan.newDirection
+      const productName = extractProductName(plan.newDirection)
+      projectPatch = { design: plan.newDirection, ...(productName ? { productName } : {}) }
+      notices.push(t(plan.left ? 'project.redirectDone' : 'project.redirectClose', { count: 1 }))
+    }
     // A Motion Ultra screen can lose its pictures or its kit to an edit about
     // one line (U5). Said, not undone: Revert is one click away in Mocky.
     if (res.loss) {
@@ -959,6 +978,7 @@ async function runOnScreen(job: RunnerJob): Promise<RunnerResult> {
     if (copies.length) saved = screens.find((s) => s.id === copies[0].id) as Screen
     const working: Project = {
       ...fresh.project,
+      ...(projectPatch || {}),
       screens,
       updatedAt: Date.now(),
     }

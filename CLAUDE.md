@@ -153,6 +153,15 @@ same for Mocky's own screens, through the same copy (`lib/stillCopy.ts`): the li
 frame is `allow-scripts`, the frame the exports walk is `allow-same-origin`, and
 no frame is ever both.
 
+**An edit that asks for a whole new look** (`lib/redirection.ts`, read with no
+model) does not run EDIT_RULES: the direction in force ("authoritative") and
+"keep every colour byte-for-byte" both beat the request, and the screen came
+back in the same palette. `resolveEditDirection` (screenPasses.ts) writes a new
+direction first (`writeNewDirection`, palette departure MEASURED by
+`paletteLeft`), once for every selected screen, then the edit runs
+`RESTYLE_RULES` under it and the caller stores it as the project's direction —
+ProjectView and the MCP runner alike.
+
 **Locked elements** (`lib/locks.ts`): a lock is the attribute
 `data-mocky-lock` IN the code, so copies, versions, templates and direct
 writes carry it with no bookkeeping. `keepLocks` in `generate.ts` runs in the
@@ -2016,6 +2025,20 @@ Calendy is a public site — and no redirect is followed. Everything sent is an
 idea (`statut: "idee"`): never validate, schedule or publish for the person.
 One post per piece: Calendy's Instagram + Facebook visual is ONE shared
 carousel, and a campaign's 4:5 post and 1.91:1 Facebook visual are two pictures.
+
+## Sprixy (the person's game assets)
+
+`server/sprixy.js`: shaped like Calendy — a per-account link in `sprixy.json`,
+the token never sent back, every call through the SSRF guard, no redirect.
+Only a READ-ONLY catalog token is kept: connecting checks against Sprixy that
+`/api/v1/projects` is refused, because a full token can spend the person's
+provider credit and would sit in a plain file. What may be used is decided in
+Sprixy ("Share with apps", per project), not here. Assets arrive as PNGs Sprixy
+already enlarged by a whole number (`ingestSprixy`, tags `sprixy` + `pixel-art`);
+the MCP job marks them `pixelArt` and `providedPictures.ts` asks for
+`object-contain [image-rendering:pixelated]` and no crop — `object-cover` cut the
+edges off sprites. `search_sprixy_assets` is a READ tool; the import is
+`add_image` with `sprixy_asset_id`. Doc: `docs/sprixy.md`.
 
 ## Conventions
 

@@ -46,6 +46,7 @@ import { cleanLibreAccess, libreAccess, libreAllowed } from './libre.js'
 import { accountStorage, allowanceBytes, bodyLimitBytes, checkAccountWrite, cleanAccountStorage, fullMessage } from './account-storage.js'
 import { CalendyStore, calendyRouter } from './calendy.js'
 import { DestinationStore, destinationsRouter } from './destinations.js'
+import { SprixyStore, sprixyRouter, createSprixyClient } from './sprixy.js'
 import { cleanProjectId, costOf, createSpendLedger, dayOf, priceKey } from './admin/spend.js'
 import { fetchPrices } from './admin/prices.js'
 import { createLockout } from './auth-lockout.js'
@@ -341,6 +342,9 @@ const reviews = createReviewStore(DATA_DIR)
 const calendy = new CalendyStore(DATA_DIR)
 // The applications each account sends its exports to (server/destinations.js).
 const destinations = new DestinationStore(DATA_DIR)
+// Each account's link to its own Sprixy (server/sprixy.js): a read-only catalog token, kept here.
+const sprixy = new SprixyStore(DATA_DIR)
+const sprixyClient = createSprixyClient()
 const dataEvents = createDataEvents()
 const runnerAuth = createRunnerAuth()
 
@@ -1224,6 +1228,9 @@ app.get('/api/config', (req, res) => {
         provider: t ? t.id : null,
         // Only advertise a distinct inspiration model when it really differs.
         inspirationModel: insp && (!t || insp.model !== t.model) ? insp.model : null,
+        // How much longer the browser's own stages wait for this model
+        // (server/text/config.js, PATIENCE_FACTORS): 1 on a person's own key.
+        patience: t?.patience || 1,
         plan: planOf(user),
         // The account's own key over the instance's model (server/own-text.js):
         // whether it is on, whether the administrator allows it, and what the
@@ -2433,6 +2440,7 @@ function deleteUserAccount(by, id) {
   presence.forget(id)
   calendy.forget(id)
   destinations.forget(id)
+  sprixy.forget(id)
   const gone = users.find((u) => u.id === id)
   audit.record({ action: 'user.delete', actor: auditActor(by.user), target: auditActor(gone), detail: auditDetail(by, null), ip: by.ip })
   // Their share links go too. A capability URL outlives the account that minted
@@ -2949,6 +2957,8 @@ app.use('/api/calendy', calendyRouter({ store: calendy, requireUser }))
 // Exports sent to a folder or a webhook. Throttled: each is up to 80 MB out of this server.
 app.use('/api/destinations', (req, res, next) => (req.method === 'POST' ? authRateLimit(20, 60_000, 'destinations')(req, res, next) : next()))
 app.use('/api/destinations', destinationsRouter({ store: destinations, requireUser }))
+// The person's Sprixy game assets (server/sprixy.js): connected in Settings, used by the MCP tools.
+app.use('/api/sprixy', sprixyRouter({ store: sprixy, requireUser, client: sprixyClient }))
 app.use('/api/mcp', requireUser)
 app.use('/api/muse', requireUser)
 // A dossier is the most expensive verb in the app — up to six page fetches, a
@@ -3693,6 +3703,7 @@ const mcpServer = createMcpServerRoutes({
     budget: diskBudget,
     stockAccessFor: (user) => images.configStore.stockImagesAccessFor(user),
     guard: assertSafeTargetResolved,
+    sprixy: { store: sprixy, client: sprixyClient },
   }),
   dataDir: DATA_DIR,
   origin: MOCKY_ORIGIN,
