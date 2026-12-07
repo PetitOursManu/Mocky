@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ADMIN_SETTINGS, fold, searchSettings } from './settingsIndex'
+import { SECTIONS, SECTION_GROUPS } from './sections'
 import { translate } from '../../i18n'
 
 /**
@@ -46,6 +47,17 @@ describe('the index of Admin settings', () => {
   })
 })
 
+describe('the Admin menu', () => {
+  it('names every section and every group in both languages, each section once', () => {
+    expect(new Set(SECTIONS.map((s) => s.id)).size).toBe(SECTIONS.length)
+    const keys = [
+      ...SECTIONS.map((s) => `dashboard.nav.${s.id}`),
+      ...SECTION_GROUPS.flatMap((g) => (g.id ? [`dashboard.group.${g.id}`] : [])),
+    ]
+    for (const lang of ['fr', 'en'] as const) for (const key of keys) expect(translate(lang, key), key).not.toBe(key)
+  })
+})
+
 describe('searching the settings', () => {
   const first = (q: string, lang: 'fr' | 'en' = 'fr') => searchSettings(q, lang)[0]?.setting.id
 
@@ -59,7 +71,7 @@ describe('searching the settings', () => {
     const hit = searchSettings('signups', 'fr')[0]
     expect(hit.setting.id).toBe('signups')
     expect(hit.label).toBe(translate('fr', 'admin.allowSignups'))
-    expect(hit.sectionLabel).toBe(translate('fr', 'dashboard.nav.users'))
+    expect(hit.sectionLabel).toBe(translate('fr', 'dashboard.nav.access'))
   })
 
   it('ignores accents and case, and matches the start of words only', () => {

@@ -1,5 +1,5 @@
 ---
-source_hash: "330735122089"
+source_hash: e0146dd318a3
 ---
 
 # Vue d'ensemble de Muse
@@ -65,7 +65,7 @@ La demande est classée en étiquettes — `landing`, `saas`, `restaurant`,
 modèle**, donc c'est testable et ça marche hors ligne.
 
 Ces étiquettes sélectionnent des galeries dans un registre choisi à la main
-(`sources.json`, qu'un administrateur peut modifier dans Admin → Fournisseurs),
+(`sources.json`, qu'un administrateur peut modifier dans Admin → Sources d'inspiration),
 et les URL collées par l'utilisateur s'y ajoutent. **Les URL de
 l'utilisateur passent en premier** : ses propres références obtiennent toujours
 une place dans le quota.
@@ -513,7 +513,7 @@ Dans le panneau Muse, le clip est un **choix**, pas une case et un lien :
 vers la voie gratuite, et une personne qui ne pensait pas à cliquer dessus ne
 savait jamais qu'elle existait. *Gratuite* ouvre Média sur l'onglet Vidéos, là où
 se trouve la recherche. Les options qu'un compte voit sont la décision de
-l'administrateur (Admin → Vidéos (Muse) → Accès aux vidéos) : une liste pour les clips
+l'administrateur (Admin → Vidéos → Accès aux vidéos) : une liste pour les clips
 générés, qui coûtent à chaque usage, une pour les gratuits, chacune « tout le
 monde » ou des comptes nommés, avec le contrôle de Motion Ultra. Un compte qui n'a ni
 l'un ni l'autre ne voit aucune option vidéo, et le serveur le refuse sur

@@ -11,6 +11,7 @@ import { setMaintenance as publishMaintenance, type MaintenanceState } from '../
 import { splitBytes, type ByteUnit } from '../lib/bytes'
 import { Banner, Button, Field, Input } from '../ui'
 import { useT } from '../i18n'
+import { SectionHead, SettingCard, SettingGroup } from './admin/parts'
 
 const UNIT_KEY: Record<ByteUnit, string> = {
   b: 'admin.unitB',
@@ -51,17 +52,14 @@ export default function MigrationSettings() {
   }
   return (
     <section>
-      <div className="section-head">
-        <span className="kicker">{t('migration.heading')}</span>
-      </div>
-      <p className="measure text-body text-ink-muted">{t('migration.blurb')}</p>
-
-      <MaintenanceBlock />
-
-      <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-2">
+      <SectionHead section="maintenance" />
+      <SettingGroup>
+        <MaintenanceBlock />
+      </SettingGroup>
+      <SettingGroup title={t('migration.group')} blurb={t('migration.blurb')}>
         <SourceBlock size={size} />
         <ImportBlock size={size} />
-      </div>
+      </SettingGroup>
     </section>
   )
 }
@@ -101,45 +99,53 @@ function MaintenanceBlock() {
   }
 
   return (
-    <div data-admin-setting="maintenance" className="mt-6 space-y-3 border border-line-soft bg-ink/5 p-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="kicker">{t('migration.maintenance.title')}</span>
-        {state?.on && (
-          <span className="rounded-full bg-warn/15 px-2 py-0.5 text-caption font-semibold uppercase text-warn">
-            {t('migration.maintenance.activeSince', { time: state.since ? new Date(state.since).toLocaleString() : '—' })}
-          </span>
-        )}
-      </div>
-      <p className="measure text-body-sm text-ink-muted">{t('migration.maintenance.help')}</p>
-      <Field label={t('migration.maintenance.messageLabel')} hint={t('migration.maintenance.messageHint')}>
-        {(p) => (
-          <Input
-            {...p}
-            value={message}
-            maxLength={500}
-            placeholder={t('migration.maintenance.messagePlaceholder')}
-            onChange={(e) => setMessage(e.currentTarget.value)}
-          />
-        )}
-      </Field>
-      {error && <Banner tone="danger">{error}</Banner>}
-      <div className="flex flex-wrap gap-2">
-        {state?.on ? (
-          <>
-            <Button variant="primary" disabled={busy} onClick={() => save(false)}>
-              {t('migration.maintenance.turnOff')}
+    <SettingCard
+      data-admin-setting="maintenance"
+      // Always open: it is one field and one button, and it is what people come for.
+      open
+      title={t('migration.maintenance.title')}
+      summary={t('dashboard.card.maintenance')}
+      status={
+        state?.on
+          ? {
+              tone: 'warn',
+              text: t('migration.maintenance.activeSince', { time: state.since ? new Date(state.since).toLocaleString() : '—' }),
+            }
+          : state && { tone: 'off', text: t('dashboard.status.off') }
+      }
+    >
+      <div className="space-y-4">
+        <p className="measure text-body-sm text-ink-muted">{t('migration.maintenance.help')}</p>
+        <Field label={t('migration.maintenance.messageLabel')} hint={t('migration.maintenance.messageHint')}>
+          {(p) => (
+            <Input
+              {...p}
+              value={message}
+              maxLength={500}
+              placeholder={t('migration.maintenance.messagePlaceholder')}
+              onChange={(e) => setMessage(e.currentTarget.value)}
+            />
+          )}
+        </Field>
+        {error && <Banner tone="danger">{error}</Banner>}
+        <div className="flex flex-wrap gap-2">
+          {state?.on ? (
+            <>
+              <Button variant="primary" disabled={busy} onClick={() => save(false)}>
+                {t('migration.maintenance.turnOff')}
+              </Button>
+              <Button disabled={busy || message === state.message} onClick={() => save(true)}>
+                {t('migration.maintenance.saveMessage')}
+              </Button>
+            </>
+          ) : (
+            <Button variant="danger" disabled={busy || !state} onClick={() => save(true)}>
+              {t('migration.maintenance.turnOn')}
             </Button>
-            <Button disabled={busy || message === state.message} onClick={() => save(true)}>
-              {t('migration.maintenance.saveMessage')}
-            </Button>
-          </>
-        ) : (
-          <Button variant="danger" disabled={busy || !state} onClick={() => save(true)}>
-            {t('migration.maintenance.turnOn')}
-          </Button>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+    </SettingCard>
   )
 }
 
@@ -198,9 +204,13 @@ function SourceBlock({ size }: { size: (n: number) => string }) {
   }
 
   return (
-    <div data-admin-setting="migration-source">
-      <h3 className="text-h3 text-ink">{t('migration.source.title')}</h3>
-      <p className="measure mt-1 text-body-sm text-ink-muted">{t('migration.source.help')}</p>
+    <SettingCard
+      data-admin-setting="migration-source"
+      title={t('migration.source.title')}
+      summary={t('dashboard.card.migrationSource')}
+      status={status?.active ? { tone: 'warn', text: t('dashboard.status.codeActive') } : null}
+    >
+      <p className="measure text-body-sm text-ink-muted">{t('migration.source.help')}</p>
       {error && (
         <Banner tone="danger" className="mt-3">
           {error}
@@ -208,7 +218,7 @@ function SourceBlock({ size }: { size: (n: number) => string }) {
       )}
 
       {status?.active ? (
-        <div className="mt-3 space-y-3 border border-line-soft bg-ink/5 p-3">
+        <div className="mt-3 space-y-3 rounded-lg border border-line-soft bg-ink/5 p-3">
           {code ? (
             <>
               <p className="text-body-sm text-ink">{t('migration.source.codeOnce')}</p>
@@ -255,7 +265,7 @@ function SourceBlock({ size }: { size: (n: number) => string }) {
           </Button>
         </div>
       ) : (
-        <form onSubmit={create} className="mt-3 space-y-3 border border-line-soft bg-ink/5 p-3">
+        <form onSubmit={create} className="mt-3 space-y-3 rounded-lg border border-line-soft bg-ink/5 p-3">
           <Banner tone="warn">{t('migration.source.warning')}</Banner>
           <Field label={t('migration.confirmPassword')} hint={t('migration.confirmPasswordHint')}>
             {(p) => (
@@ -273,7 +283,7 @@ function SourceBlock({ size }: { size: (n: number) => string }) {
           </Button>
         </form>
       )}
-    </div>
+    </SettingCard>
   )
 }
 
@@ -345,24 +355,29 @@ function ImportBlock({ size }: { size: (n: number) => string }) {
 
   if (restarting) {
     return (
-      <div>
-        <h3 className="text-h3 text-ink">{t('migration.import.title')}</h3>
+      <SettingCard open title={t('migration.import.title')}>
         <Banner tone="ok" title={t('migration.import.doneTitle')} className="mt-3">
           {t('migration.import.doneBody')}
         </Banner>
         <Button className="mt-3" variant="primary" onClick={() => window.location.reload()}>
           {t('migration.import.reload')}
         </Button>
-      </div>
+      </SettingCard>
     )
   }
 
   const pass = status?.pass
 
   return (
-    <div data-admin-setting="migration-import">
-      <h3 className="text-h3 text-ink">{t('migration.import.title')}</h3>
-      <p className="measure mt-1 text-body-sm text-ink-muted">{t('migration.import.help')}</p>
+    <SettingCard
+      wide
+      data-admin-setting="migration-import"
+      title={t('migration.import.title')}
+      summary={t('dashboard.card.migrationImport')}
+      status={status?.connected ? { tone: 'ok', text: status.source || t('dashboard.status.connected') } : null}
+      open={status?.connected || undefined}
+    >
+      <p className="measure text-body-sm text-ink-muted">{t('migration.import.help')}</p>
       {error && (
         <Banner tone="danger" className="mt-3">
           {error}
@@ -370,7 +385,7 @@ function ImportBlock({ size }: { size: (n: number) => string }) {
       )}
 
       {status?.report && !status.connected && (
-        <div className="mt-3 space-y-2 border border-line-soft bg-ink/5 p-3">
+        <div className="mt-3 space-y-2 rounded-lg border border-line-soft bg-ink/5 p-3">
           <p className="text-body-sm text-ink">
             {t('migration.import.lastReport', {
               time: new Date(status.report.finishedAt).toLocaleString(),
@@ -396,7 +411,7 @@ function ImportBlock({ size }: { size: (n: number) => string }) {
 
       {!status?.connected ? (
         <form
-          className="mt-3 space-y-3 border border-line-soft bg-ink/5 p-3"
+          className="mt-3 space-y-3 rounded-lg border border-line-soft bg-ink/5 p-3"
           onSubmit={(e) => {
             e.preventDefault()
             void act(() => api.admin.connectMigration(url, code))
@@ -431,7 +446,7 @@ function ImportBlock({ size }: { size: (n: number) => string }) {
           </Button>
         </form>
       ) : (
-        <div className="mt-3 space-y-4 border border-line-soft bg-ink/5 p-3">
+        <div className="mt-3 space-y-4 rounded-lg border border-line-soft bg-ink/5 p-3">
           <p className="text-body-sm text-ink">
             {t('migration.import.connectedTo', { source: status.source || '' })}
           </p>
@@ -518,7 +533,7 @@ function ImportBlock({ size }: { size: (n: number) => string }) {
           )}
         </div>
       )}
-    </div>
+    </SettingCard>
   )
 }
 

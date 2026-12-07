@@ -77,12 +77,6 @@ export default function RunnerPanel({ status, onChanged }: { status: RunnerStatu
 
   return (
     <div className="space-y-4">
-      <div className="section-head">
-        <span className="kicker">{t('mcp.runner.title')}</span>
-        <span className={`ml-auto font-mono text-caption ${status.available ? 'text-ok' : 'text-danger'}`}>
-          {status.available ? t('mcp.runner.available') : t('mcp.runner.unavailable')}
-        </span>
-      </div>
       <p className="measure text-body-sm text-ink-muted">{t('mcp.runner.blurb')}</p>
       {!status.available && <Banner tone="warn">{reason(status.reason)}</Banner>}
 

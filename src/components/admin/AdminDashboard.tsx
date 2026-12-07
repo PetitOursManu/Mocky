@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Banner, Button, Icon, type IconName } from '../../ui'
+import { Banner, Button, Icon } from '../../ui'
 import { useT } from '../../i18n'
 import type { AuthUser } from '../../lib/api'
 import { useDashboard, type LiveStatus } from './useDashboard'
@@ -13,36 +13,15 @@ import AuditSection from './AuditSection'
 import AnnouncementSection from './AnnouncementSection'
 import AssistantsSection from './AssistantsSection'
 import SpendSection from './SpendSection'
+import AccessSection from './AccessSection'
+import TextProviderSettings from '../TextProviderSettings'
+import { ImagesSection, VideosSection } from '../ImageProviderSettings'
+import VideoExportSettings from '../VideoExportSettings'
+import MuseSourcesSettings from './MuseSourcesSettings'
 import MigrationSettings from '../MigrationSettings'
 import AdminSearch from './AdminSearch'
 import type { AdminSetting } from './settingsIndex'
-
-export type SectionId =
-  | 'overview'
-  | 'activity'
-  | 'users'
-  | 'sessions'
-  | 'system'
-  | 'providers'
-  | 'spend'
-  | 'audit'
-  | 'announcement'
-  | 'assistants'
-  | 'maintenance'
-
-const SECTIONS: Array<{ id: SectionId; icon: IconName }> = [
-  { id: 'overview', icon: 'grid' },
-  { id: 'activity', icon: 'pulse' },
-  { id: 'users', icon: 'user' },
-  { id: 'sessions', icon: 'key' },
-  { id: 'system', icon: 'cpu' },
-  { id: 'providers', icon: 'plug' },
-  { id: 'spend', icon: 'coins' },
-  { id: 'audit', icon: 'list' },
-  { id: 'announcement', icon: 'megaphone' },
-  { id: 'assistants', icon: 'link' },
-  { id: 'maintenance', icon: 'settings' },
-]
+import { SECTIONS, SECTION_GROUPS, type SectionId } from './sections'
 
 /** Remembered per browser: an admin who lives on "System" should land there. */
 const SECTION_KEY = 'mocky.admin.section'
@@ -68,8 +47,8 @@ function loadSection(): SectionId {
  *
  * One page still: the sections are views of the SAME live stream, opened once
  * here and handed down, so moving between them costs no request and loses no
- * history. The settings blocks (providers, Motion Ultra, maintenance) are the
- * components that were already there, mounted unchanged.
+ * history. What the sections are, and how the menu groups them, is sections.ts;
+ * the heading and the folded cards they are all made of, parts.tsx.
  */
 export default function AdminDashboard({
   currentUsername,
@@ -122,8 +101,10 @@ export default function AdminDashboard({
       const el = rootRef.current?.querySelector<HTMLElement>(`[data-admin-setting="${CSS.escape(target.id)}"]`)
       if (el) {
         seeking.current = false
+        // A setting is a folded card (parts.tsx), or sits inside one.
+        for (let d = el.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true
         const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        el.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
+        el.scrollIntoView({ block: el.tagName === 'DETAILS' ? 'start' : 'center', behavior: still ? 'auto' : 'smooth' })
         el.classList.add('ring-2', 'ring-accent', 'ring-offset-2', 'ring-offset-surface')
         timer = window.setTimeout(() => el.classList.remove('ring-2', 'ring-accent', 'ring-offset-2', 'ring-offset-surface'), 2400)
         return
@@ -176,45 +157,54 @@ export default function AdminDashboard({
     }
   }
 
-  /** The menu's rows: the column from md, the phone's dropdown below it. */
+  /** The menu's rows, by group: the column from md, the phone's dropdown below it. */
   const navRows = (pick: (id: SectionId) => void) =>
-    SECTIONS.map((s) => {
-      const active = s.id === section
-      const b = badge(s.id)
-      return (
-        <li key={s.id} className="shrink-0">
-          <button
-            type="button"
-            aria-current={active ? 'page' : undefined}
-            onClick={() => pick(s.id)}
-            className={
-              // A rounded row, as the inspector's tabs and the screen menu draw theirs.
-              'tap-target mx-2 flex w-[calc(100%-1rem)] items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-left text-body-sm transition ' +
-              (active ? 'bg-selected text-on-selected' : 'text-ink-muted hover:bg-ink/5 hover:text-ink')
-            }
-          >
-            <Icon name={s.icon} size={18} />
-            <span className="flex-1">{t(`dashboard.nav.${s.id}`)}</span>
-            {b && (
-              <span
-                className={
-                  'min-w-5 px-1.5 text-center font-mono text-caption ' +
-                  (active
-                    ? 'bg-surface text-ink'
-                    : b.tone === 'danger'
-                      ? 'bg-danger text-on-danger'
-                      : b.tone === 'warn'
-                        ? 'bg-warn/15 text-warn'
-                        : 'bg-accent/10 text-accent-ink')
-                }
-              >
-                {b.text}
-              </span>
-            )}
-          </button>
-        </li>
-      )
-    })
+    SECTION_GROUPS.map((g) => (
+      <li key={g.id ?? 'top'} className="pb-1.5">
+        {g.id && (
+          <span id={`admin-group-${g.id}`} className="kicker block px-5 pb-1 pt-2.5">
+            {t(`dashboard.group.${g.id}`)}
+          </span>
+        )}
+        <ul aria-labelledby={g.id ? `admin-group-${g.id}` : undefined}>
+          {g.sections.map((s) => {
+            const active = s.id === section
+            const b = badge(s.id)
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => pick(s.id)}
+                  className={
+                    // A rounded row, as the inspector's tabs and the screen menu draw theirs.
+                    'tap-target mx-2 flex w-[calc(100%-1rem)] items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-1.5 text-left text-body-sm transition ' +
+                    (active ? 'bg-selected font-medium text-on-selected' : 'text-ink-muted hover:bg-ink/5 hover:text-ink')
+                  }
+                >
+                  <Icon name={s.icon} size={17} className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{t(`dashboard.nav.${s.id}`)}</span>
+                  {b && (
+                    <span
+                      className={
+                        'min-w-5 rounded-full px-1.5 text-center font-mono text-caption ' +
+                        (b.tone === 'danger'
+                          ? 'bg-danger text-on-danger'
+                          : b.tone === 'warn'
+                            ? 'bg-warn/15 text-warn'
+                            : 'bg-accent/10 text-accent-ink')
+                      }
+                    >
+                      {b.text}
+                    </span>
+                  )}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </li>
+    ))
 
   const current = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0]
   const currentBadge = badge(current.id)
@@ -226,13 +216,25 @@ export default function AdminDashboard({
       case 'activity':
         return <ActivitySection live={live} />
       case 'users':
-        return <UsersSection live={live} currentUsername={currentUsername} onAccountChange={onAccountChange} />
+        return <UsersSection live={live} currentUsername={currentUsername} />
       case 'sessions':
         return <SessionsSection />
       case 'system':
         return <SystemSection live={live} />
       case 'providers':
         return <ProvidersSection live={live} />
+      case 'access':
+        return <AccessSection onAccountChange={onAccountChange} />
+      case 'text':
+        return <TextProviderSettings />
+      case 'images':
+        return <ImagesSection />
+      case 'videos':
+        return <VideosSection />
+      case 'inspiration':
+        return <MuseSourcesSettings />
+      case 'motion':
+        return <VideoExportSettings />
       case 'spend':
         return <SpendSection />
       case 'audit':
@@ -249,7 +251,7 @@ export default function AdminDashboard({
   return (
     // Clipped from md only: below it the panel dropdown hangs out of the nav, and
     // on a short panel the card's clip cut the list off half way.
-    <div ref={rootRef} className="rounded-2xl border border-line bg-surface md:grid md:grid-cols-[13.5rem_minmax(0,1fr)] md:overflow-clip">
+    <div ref={rootRef} className="rounded-2xl border border-line bg-surface md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:overflow-clip">
       {/* Below md the nav is a bar that STICKS to the top of the window while
           a panel scrolls under it. It was a strip of tabs at the top of the
           card: scroll a long panel and the only way to the other ten was to
@@ -279,7 +281,7 @@ export default function AdminDashboard({
               {currentBadge && <span className="font-mono text-caption text-accent-ink">{currentBadge.text}</span>}
               <Icon name="chevronDown" size={16} className={`shrink-0 text-ink-faint transition-transform ${navOpen ? 'rotate-180' : ''}`} />
             </button>
-            <LiveBadge status={live.status} compact />
+            <LiveBadge status={live.status} />
           </div>
           <div className="px-3 pb-2">
             <AdminSearch onPick={goTo} compact />
@@ -296,18 +298,20 @@ export default function AdminDashboard({
             </>
           )}
         </div>
-        <div className="hidden md:sticky md:top-0 md:block">
-          <header className="hidden px-4 pb-3 pt-5 md:block">
-            <span className="kicker">{t('nav.admin')}</span>
-            <h2 className="mt-1 text-h3 text-ink">{t('dashboard.title')}</h2>
+        {/* The list scrolls on its own under the search bar: seventeen rows are
+            taller than a laptop's window, and a sticky column that runs past the
+            bottom of it hides its last group for good. */}
+        <div className="hidden md:sticky md:top-0 md:flex md:max-h-dvh md:flex-col">
+          <header className="flex items-baseline gap-3 px-5 pb-3 pt-5">
+            <h2 className="min-w-0 flex-1 truncate text-h4 text-ink">{t('dashboard.title')}</h2>
             <LiveBadge status={live.status} />
           </header>
           <AdminSearch onPick={goTo} />
-          <ul className="md:block md:border-t md:border-line-soft md:py-2">{navRows(setSection)}</ul>
+          <ul className="min-h-0 flex-1 overflow-y-auto border-t border-line-soft py-2">{navRows(setSection)}</ul>
         </div>
       </nav>
 
-      <div className="min-w-0 px-3 py-4 sm:px-6 sm:py-5">
+      <div className="min-w-0 px-3 py-5 sm:px-8 sm:py-7">
         {live.status === 'error' && (
           <Banner
             tone="danger"
@@ -335,44 +339,17 @@ export default function AdminDashboard({
 }
 
 /** Whether the numbers on screen are moving. Text beside the mark, always. */
-function LiveBadge({ status, compact = false }: { status: LiveStatus; compact?: boolean }) {
+function LiveBadge({ status }: { status: LiveStatus }) {
   const t = useT()
   const dot =
     status === 'live' ? 'bg-ok' : status === 'reconnecting' || status === 'loading' ? 'bg-warn' : 'bg-danger'
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 text-caption text-ink-muted ${compact ? '' : 'mt-2'}`}
+      className="inline-flex shrink-0 items-center gap-1.5 text-caption text-ink-muted"
       role="status"
     >
-      <span aria-hidden className={`h-2 w-2 ${dot} ${status === 'live' ? 'animate-pulse motion-reduce:animate-none' : ''}`} />
+      <span aria-hidden className={`h-2 w-2 rounded-full ${dot} ${status === 'live' ? 'animate-pulse motion-reduce:animate-none' : ''}`} />
       {t(`dashboard.live.${status}`)}
     </span>
-  )
-}
-
-/** The heading every section opens with: kicker, title, one sentence, actions. */
-export function SectionHead({
-  kicker,
-  title,
-  blurb,
-  actions,
-  'data-admin-setting': adminSetting,
-}: {
-  kicker?: string
-  title: string
-  blurb?: string
-  actions?: React.ReactNode
-  /** Where the Admin search lands for this section (settingsIndex.ts). */
-  'data-admin-setting'?: string
-}) {
-  return (
-    <header data-admin-setting={adminSetting} className="rule-thin mb-5 flex flex-wrap items-end gap-x-4 gap-y-2 pb-3">
-      <div className="min-w-0 flex-1">
-        {kicker && <span className="kicker">{kicker}</span>}
-        <h2 className="mt-1 text-h2 text-ink">{title}</h2>
-        {blurb && <p className="measure mt-1.5 text-body text-ink-muted">{blurb}</p>}
-      </div>
-      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
-    </header>
   )
 }

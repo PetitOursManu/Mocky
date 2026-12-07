@@ -1,5 +1,5 @@
 ---
-source_hash: bb12a77db849
+source_hash: be8ea989def2
 ---
 
 # Le moteur d'inspiration
@@ -167,7 +167,7 @@ La correspondance se fait par sous-chaîne, sur le texte en minuscules.
 
 `sources.json` liste six pages d'index stables et faciles à récupérer. C'est la
 liste **par défaut** : un administrateur peut la remplacer dans **Admin →
-Fournisseurs → Sources d'inspiration** — ajouter une galerie par son adresse, en
+Sources d'inspiration** — ajouter une galerie par son adresse, en
 désactiver une, choisir ses étiquettes dans le vocabulaire ci-dessous (une
 étiquette qu'aucune demande ne produit ferait une source jamais choisie, donc
 aucune autre n'est proposée), ou revenir à la liste fournie. La liste modifiée
@@ -208,8 +208,8 @@ Chaque adresse d'un passage répond pour elle-même, en direct dans le panneau d
 Muse et dans la ligne sous l'écran : **lecture en cours**, **lu**, **lu par capture
 d'écran**, ou **non lu** et pourquoi — le site interdit ou bloque les visites
 automatiques, il n'a pas répondu, sa page est vide. Un administrateur pose la même
-question à toute la liste avec **Vérifier la lecture**, dans Admin → Fournisseurs →
-Sources d'inspiration : chaque galerie est visitée une fois, sans appel au modèle.
+question à toute la liste avec **Vérifier la lecture**, dans Admin → Sources
+d'inspiration : chaque galerie est visitée une fois, sans appel au modèle.
 
 Les pages sont visitées par **le Chromium de Mocky** (`fetch/site-reader.js`), celui
 que l'image Docker installe. Une visite rapporte le texte de la page, ses couleurs

@@ -31,9 +31,9 @@ export const migration = {
     'migration.maintenance.saveMessage': 'Mettre à jour le message',
 
     // ---- migration: shared ----
-    'migration.heading': 'Maintenance et migration',
+    'migration.group': 'Changer de serveur',
     'migration.blurb':
-      'Pour changer de serveur : générez un code sur l’ancien, saisissez-le sur le nouveau, faites un premier passage pendant que l’ancien tourne encore, activez la maintenance sur l’ancien, faites le passage final, puis remplacez. Tout ce qui circule est chiffré de bout en bout avec le code. Les sessions ne sont pas transférées : chacun se reconnecte une fois.',
+      'Générez un code sur l’ancien, saisissez-le sur le nouveau, faites un premier passage pendant que l’ancien tourne encore, activez la maintenance sur l’ancien, faites le passage final, puis remplacez. Tout ce qui circule est chiffré de bout en bout avec le code. Les sessions ne sont pas transférées : chacun se reconnecte une fois.',
     'migration.confirmPassword': 'Votre mot de passe',
     'migration.confirmPasswordHint': 'Demandé à nouveau : cette action concerne toute l’instance.',
     'migration.status.ok': 'OK',
@@ -184,9 +184,9 @@ export const migration = {
     'migration.maintenance.saveMessage': 'Update the message',
 
     // ---- migration: shared ----
-    'migration.heading': 'Maintenance and migration',
+    'migration.group': 'Move to another server',
     'migration.blurb':
-      'To move to another server: create a code on the old one, enter it on the new one, run a first pass while the old one is still running, turn maintenance on on the old one, run the final pass, then replace. Everything in transit is end-to-end encrypted with the code. Sessions are not transferred: everyone signs in again once.',
+      'Create a code on the old one, enter it on the new one, run a first pass while the old one is still running, turn maintenance on on the old one, run the final pass, then replace. Everything in transit is end-to-end encrypted with the code. Sessions are not transferred: everyone signs in again once.',
     'migration.confirmPassword': 'Your password',
     'migration.confirmPasswordHint': 'Asked again: this action affects the whole instance.',
     'migration.status.ok': 'OK',

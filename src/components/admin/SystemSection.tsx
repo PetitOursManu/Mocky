@@ -1,6 +1,6 @@
 import { useT } from '../../i18n'
 import type { GpuState, Overview } from '../../lib/dashboard'
-import { SectionHead } from './AdminDashboard'
+import { SectionHead } from './parts'
 import { Meter, TimeChart } from './charts'
 import { ChartCard } from './OverviewSection'
 import { useFmt, type Fmt } from './format'
@@ -28,7 +28,7 @@ export default function SystemSection({ live }: { live: Live }) {
 
   return (
     <section>
-      <SectionHead data-admin-setting="system-machine" kicker={t('dashboard.nav.system')} title={t('dashboard.system.title')} blurb={t('dashboard.system.blurb')} />
+      <SectionHead data-admin-setting="system-machine" section="system" blurb={t('dashboard.system.blurb')} />
 
       <InfoStrip d={d} f={f} />
 

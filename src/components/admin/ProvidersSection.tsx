@@ -1,11 +1,6 @@
 import { useT } from '../../i18n'
 import type { HealthRow, Outcome } from '../../lib/dashboard'
-import ImageProviderSettings from '../ImageProviderSettings'
-import TextProviderSettings from '../TextProviderSettings'
-import VideoExportSettings from '../VideoExportSettings'
-import MuseSourcesSettings from './MuseSourcesSettings'
-import DecisionModelSettings from './DecisionModelSettings'
-import { SectionHead } from './AdminDashboard'
+import { SectionHead } from './parts'
 import { ProviderName } from './ActivitySection'
 import { useFmt } from './format'
 import type { useDashboard } from './useDashboard'
@@ -13,18 +8,15 @@ import type { useDashboard } from './useDashboard'
 type Live = ReturnType<typeof useDashboard>
 
 /**
- * How the providers are answering, then how they are configured.
- *
- * The health table comes first because it is what an admin opens this screen
- * about when something is wrong; the three settings blocks below are the ones
- * the old Admin page had, mounted unchanged, and the galleries Muse reads.
+ * How the providers are answering: what an administrator opens when something
+ * is wrong. Where each one is SET is under "Models and media" in the menu.
  */
 export default function ProvidersSection({ live }: { live: Live }) {
   const t = useT()
   const rows = live.data?.health || []
   return (
     <section>
-      <SectionHead kicker={t('dashboard.nav.providers')} title={t('dashboard.providers.title')} blurb={t('dashboard.providers.blurb')} />
+      <SectionHead data-admin-setting="provider-health" section="providers" blurb={t('dashboard.providers.blurb')} />
 
       <div className="section-head">
         <span className="kicker">{t('dashboard.providers.health')}</span>
@@ -56,20 +48,6 @@ export default function ProvidersSection({ live }: { live: Live }) {
         </div>
       )}
       <p className="measure mt-3 text-caption text-ink-muted">{t('dashboard.providers.footnote')}</p>
-
-      <div className="mt-10 space-y-10 border-t border-line pt-8">
-        <TextProviderSettings />
-        <ImageProviderSettings />
-      </div>
-      <div className="mt-10 border-t border-line pt-8">
-        <DecisionModelSettings />
-      </div>
-      <div className="mt-10 border-t border-line pt-8">
-        <MuseSourcesSettings />
-      </div>
-      <div className="mt-10 border-t border-line pt-8">
-        <VideoExportSettings />
-      </div>
     </section>
   )
 }

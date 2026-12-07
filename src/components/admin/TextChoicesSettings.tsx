@@ -6,6 +6,7 @@ import { Button, Field, Icon, IconButton, Input, Select } from '../../ui'
 import { useT } from '../../i18n'
 import ReasoningSelect from '../ReasoningSelect'
 import { AccountScope } from '../VideoExportSettings'
+import { SettingCard } from './parts'
 
 type Row = Omit<TextChoice, 'hasApiKey' | 'borrowsKey'> & {
   /** '' keeps the stored key, null clears it, anything else replaces it. */
@@ -21,7 +22,7 @@ const toRows = (cfg: TextConfig): Row[] => (cfg.choices ?? []).map((c) => ({ ...
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('')
 
 /**
- * Admin → Providers → Models to choose from (server/text/config.js, `choices`).
+ * Admin → Text models → Models to choose from (server/text/config.js, `choices`).
  *
  * Up to four models offered beside the instance's own, each to everybody or to
  * the accounts ticked. Saved as a whole — it is one list — so Save is one
@@ -116,15 +117,24 @@ export default function TextChoicesSettings({ cfg, onConfig }: { cfg: TextConfig
     )
 
   return (
-    <div className="mt-6 border border-line-soft p-4" data-admin-setting="text-choices">
-      <h4 className="text-h4 text-ink">{t('settings.choices.title')}</h4>
-      <p className="measure mt-1 text-body-sm text-ink-muted">{t('settings.choices.blurb', { max })}</p>
+    <SettingCard
+      wide
+      data-admin-setting="text-choices"
+      title={t('settings.choices.title')}
+      summary={t('dashboard.card.choices')}
+      status={
+        cfg.choices?.length
+          ? { tone: 'ok', text: t('dashboard.status.models', { n: cfg.choices.length }) }
+          : { tone: 'off', text: t('dashboard.status.none') }
+      }
+    >
+      <p className="measure text-body-sm text-ink-muted">{t('settings.choices.blurb', { max })}</p>
 
       <ul className="mt-4 grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         {rows.map((r, i) => {
           const result = tests[r.id]
           return (
-            <li key={r.id} className="border border-line-soft bg-ink/5 p-4">
+            <li key={r.id} className="rounded-lg border border-line-soft bg-ink/5 p-4">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="kicker">{t('settings.choices.one', { n: i + 1 })}</span>
                 <IconButton
@@ -268,6 +278,6 @@ export default function TextChoicesSettings({ cfg, onConfig }: { cfg: TextConfig
         {saved && !dirty && <span className="text-body-sm text-ok">{t('settings.savedLower')}</span>}
         {error && <span className="text-body-sm text-danger">{error}</span>}
       </div>
-    </div>
+    </SettingCard>
   )
 }

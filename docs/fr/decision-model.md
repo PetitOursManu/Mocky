@@ -1,7 +1,7 @@
 ---
 description: Auditer toutes les pages d’un projet selon une même grille tirée de son objectif. Un modèle de décision note les pages ; Muse explique ce que disent les notes.
 badge: Nouveau
-source_hash: d7dc366a8300
+source_hash: d513cd802be3
 ---
 
 # Audit de projet et modèle de décision
@@ -86,7 +86,7 @@ TypeSafe le vend, ainsi que des passerelles qui le revendent avec la même API :
 | [Opper](https://opper.ai/typesafe/jev-1-14-0) | votre clé Opper (Jev y est « premium » : une carte doit être enregistrée) | `typesafe/jev-1.14.0` |
 | Autre passerelle compatible System One | la clé de cette passerelle | à remplir, avec son adresse |
 
-Configurez-le dans **Admin → Fournisseurs → Modèle de décision**. Choisissez le
+Configurez-le dans **Admin → Modèles de texte → Modèle de décision**. Choisissez le
 fournisseur, collez sa clé d’API, enregistrez, puis **Testez**. Chaque
 fournisseur garde sa propre adresse, son modèle et sa clé : passer de l’un à
 l’autre ne fait rien perdre. Une clé ne quitte jamais le serveur et n’est plus

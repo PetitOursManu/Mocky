@@ -227,16 +227,16 @@ generation finishes while you are in another tab:
 
 ### Mode B — instance-wide (administrator)
 
-Go to **Admin → Providers**, section *Text models*. The key is stored on the server in
+Go to **Admin → Text models**. The key is stored on the server in
 `server/data/text-config.json`, used by every account, and each user's personal
 Settings are then ignored.
 
 `server/text/config.js` declares sixteen providers.
 
-:::hotspots src=assets/ui/admin.webp alt="Admin → Providers: the dashboard menu and the instance-wide text models"
-- 9.2,307 **The dashboard**: Overview, live activity, users, sessions, system, providers, audit log, announcement, maintenance. See [The admin dashboard](admin-dashboard.md).
+:::hotspots src=assets/ui/admin.webp alt="Admin → Text models: the dashboard menu and the instance-wide text models"
+- 9.2,307 **The dashboard**: The overview, then four groups: accounts, models and media, monitoring, instance. See [The admin dashboard](admin-dashboard.md).
 - 37.7,77.9 **Screen generation**: A provider set here is used by every account, and personal Settings are ignored. `None` keeps each user on their own key.
-- 77.3,77.9 **Muse — design dossier**: An optional second, cheaper model for Muse; `None` reuses the generation model.
+- 77.3,77.9 **Inspiration (Muse)**: An optional second, cheaper model for Muse; `None` reuses the generation model.
 :::
 
 *Admin. A model set here is used by every account on the instance, and each user’s personal Settings are ignored.*
@@ -247,7 +247,7 @@ provider and key*. The second brings back the form of Mode A: the key stays in t
 browser, the calls are not billed to the instance and do not count against the
 [free plan](free-plan.md)'s daily limit, and the administrator sees the provider
 and the model the account declared — the **API perso** badge in Admin → Users and
-in the activity — never the key. **Admin → Users → Personal API keys** closes the
+in the activity — never the key. **Admin → Access and plans → Personal API keys** closes the
 option for everybody; an account that had chosen it is back on the instance's
 model at its next call, and finds its choice again if the option reopens. An
 account on its own key cannot use Mocky from an assistant (MCP): the server's
@@ -384,7 +384,7 @@ walk straight around it.
 
 Each text model has a **Thinking level**: `Auto`, `Off`, `Low`, `Medium` or
 `High`. **Who decides follows who pays**: on the instance's model, the
-administrator's level for that profile (Admin → Providers, one per model:
+administrator's level for that profile (Admin → Text models, one per model:
 generation, Muse, free plan); on a person's own key, the level in their
 Settings. A person cannot raise the level of a model an administrator pays for.
 
@@ -418,7 +418,7 @@ factor of the model that serves it from `/api/config` (`src/lib/patience.ts`).
 
 ## Configure image generation
 
-Go to **Admin → Image generation (Muse)**. Keys are stored on the server and
+Go to **Admin → Images**. Keys are stored on the server and
 never sent back to the browser: `publicView()` replaces each one with a
 `hasApiKey` or `hasToken` boolean.
 
@@ -473,7 +473,7 @@ a text-to-image test passes against a model that cannot edit at all.
 
 ## Scroll-driven video
 
-Two independent prerequisites. **Admin → Image generation → Video** reports them
+Two independent prerequisites. **Admin → Videos** reports them
 separately, because they are fixed in completely different places.
 
 | Prerequisite | Detail |

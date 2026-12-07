@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useT } from '../../i18n'
 import { WORK_KINDS, type Outcome, type Person, type Work, type WorkEvent, type WorkKind } from '../../lib/dashboard'
 import { Banner } from '../../ui'
-import { SectionHead } from './AdminDashboard'
+import { SectionHead } from './parts'
 import { MinuteColumns } from './charts'
 import { useFmt } from './format'
 import type { useDashboard } from './useDashboard'
@@ -36,7 +36,7 @@ export default function ActivitySection({ live }: { live: Live }) {
 
   return (
     <section>
-      <SectionHead kicker={t('dashboard.nav.activity')} title={t('dashboard.activity.title')} blurb={t('dashboard.activity.blurb')} />
+      <SectionHead section="activity" blurb={t('dashboard.activity.blurb')} />
 
       {import.meta.env.DEV && (
         <Banner tone="info" title={t('dashboard.activity.devTitle')} className="mb-5">
@@ -185,10 +185,10 @@ export default function ActivitySection({ live }: { live: Live }) {
 export function StateMark({ state, mcp }: { state: Person['state']; mcp?: boolean }) {
   const t = useT()
   const mark =
-    state === 'active' ? 'bg-ok' : state === 'idle' ? 'border border-ink-muted bg-transparent' : 'border border-line-soft bg-transparent'
+    state === 'active' ? 'bg-ok' : state === 'idle' ? 'border border-ink-muted bg-transparent' : 'border border-ink-faint bg-transparent'
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <span aria-hidden className={`inline-block h-2 w-2 ${mark}`} />
+      <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${mark}`} />
       <span className={state === 'offline' ? 'text-ink-faint' : 'text-ink'}>{t(`dashboard.state.${state}`)}</span>
       {/* Through Claude, ChatGPT… (server/admin/presence.js `touchMcp`). A word, not a colour: the dot already is one. */}
       {mcp && (

@@ -1,10 +1,10 @@
 import { translate, type Lang } from '../../i18n'
-import type { SectionId } from './AdminDashboard'
+import type { SectionId } from './sections'
 
 /**
  * Every setting of the Admin page, for its search bar.
  *
- * Admin is eleven sections and some sixty blocks, and the one an administrator
+ * Admin is seventeen sections and some forty settings, and the one an administrator
  * wants is a word they remember — "Pexels", "inscriptions", "clé OpenRouter" —
  * not the section it was filed under. So each block is listed here once: the
  * section that holds it, its label (an i18n key, the words the page itself
@@ -35,40 +35,53 @@ export interface AdminSetting {
 
 export const ADMIN_SETTINGS: AdminSetting[] = [
   // Users
-  { id: 'signups', section: 'users', label: 'admin.allowSignups', detail: 'settings.allowSignupsHelp', keywords: 'inscription inscriptions signup register registration ouvrir fermer accès access' },
-  { id: 'own-keys', section: 'users', label: 'settings.ownKeysAllow', detail: 'settings.ownKeysAllowHelp', keywords: 'clé personnelle own key byok propre clé' },
-  { id: 'kosmy-board', section: 'users', label: 'auth.kosmy.admin.title', keywords: 'kosmy board sso oidc openid connect connexion unique single sign-on secret client' },
   { id: 'add-user', section: 'users', label: 'admin.addUser', keywords: 'créer compte create account utilisateur user mot de passe password rôle role' },
   { id: 'user-list', section: 'users', label: 'admin.users', keywords: 'comptes accounts utilisateurs users rôle role supprimer delete réinitialiser reset mot de passe password plan admin' },
-  { id: 'free-plan', section: 'users', label: 'plan.adminHeading', keywords: 'plan gratuit free plan quota limite quotidienne daily limit nouveaux comptes new accounts' },
-  { id: 'test-plan', section: 'users', label: 'plan.testHeading', keywords: 'tester test plan gratuit free essayer try' },
-  { id: 'account-storage', section: 'users', label: 'admin.storageHeading', detail: 'admin.storageBlurb', keywords: 'espace stockage storage quota projets projects compte account mo mb limite limit allouer allocate serveur server' },
+  // Access and plans
+  { id: 'signups', section: 'access', label: 'admin.allowSignups', detail: 'settings.allowSignupsHelp', keywords: 'inscription inscriptions signup register registration ouvrir fermer accès access' },
+  { id: 'own-keys', section: 'access', label: 'settings.ownKeysAllow', detail: 'settings.ownKeysAllowHelp', keywords: 'clé personnelle own key byok propre clé' },
+  { id: 'kosmy-board', section: 'access', label: 'auth.kosmy.admin.title', keywords: 'kosmy board sso oidc openid connect connexion unique single sign-on secret client' },
+  { id: 'free-plan', section: 'access', label: 'plan.adminHeading', keywords: 'plan gratuit free plan quota limite quotidienne daily limit nouveaux comptes new accounts' },
+  { id: 'test-plan', section: 'access', label: 'plan.testHeading', keywords: 'tester test plan gratuit free essayer try' },
+  { id: 'account-storage', section: 'access', label: 'admin.storageHeading', detail: 'admin.storageBlurb', keywords: 'espace stockage storage quota projets projects compte account mo mb limite limit allouer allocate serveur server' },
   // Sessions
   { id: 'sessions', section: 'sessions', label: 'dashboard.nav.sessions', keywords: 'session sessions révoquer revoke déconnecter sign out appareil device navigateur browser' },
   // System
-  { id: 'system-machine', section: 'system', label: 'dashboard.system.title', keywords: 'cpu processeur ram mémoire memory boucle event loop charge load' },
+  { id: 'system-machine', section: 'system', label: 'dashboard.nav.system', keywords: 'cpu processeur ram mémoire memory boucle event loop charge load' },
   { id: 'system-storage', section: 'system', label: 'dashboard.system.storage', keywords: 'disque disk stockage storage budget espace space volume' },
   { id: 'system-worker', section: 'system', label: 'dashboard.system.worker', keywords: 'gpu vram carte graphique nvidia worker rendu render' },
-  // Providers
-  { id: 'text-models', section: 'providers', label: 'settings.textModelsTitle', detail: 'settings.textProfileGeneration', keywords: 'llm modèle texte text model génération generation inspiration muse openai anthropic claude ollama openrouter groq mistral gemini deepseek clé api key raisonnement reasoning fournisseur provider gratuit free' },
-  { id: 'text-choices', section: 'providers', label: 'settings.choices.title', keywords: 'llm modèles models choix choice choisir pick utilisateurs users accès access plusieurs several claude gpt gemini mistral' },
-  { id: 'images', section: 'providers', label: 'settings.imagesSectionTitle', keywords: 'image images génération generation fal replicate cloudflare stable diffusion flux modèle model clé api key' },
-  { id: 'cutout', section: 'providers', label: 'settings.cutoutTitle', keywords: 'détourage détourer cutout fond background remove supprimer transparent png rembg birefnet rmbg bria' },
-  { id: 'stock-photos', section: 'providers', label: 'settings.stockTitle', keywords: 'pexels pixabay photos libres free stock clé api key' },
-  { id: 'generated-images', section: 'providers', label: 'settings.generatedImagesTitle', keywords: 'images ia ai générées generated génération accès access comptes accounts' },
-  { id: 'stock-images', section: 'providers', label: 'settings.stockImagesTitle', keywords: 'images gratuites free photos accès access composer' },
-  { id: 'videos', section: 'providers', label: 'settings.videosSectionTitle', keywords: 'vidéo video clip séquence sequence scroll frames images par seconde fps' },
-  { id: 'muse-sources', section: 'providers', label: 'settings.museSources.title', keywords: 'galeries galleries sources inspiration sites muse références references' },
-  { id: 'video-export', section: 'providers', label: 'video.sectionTitle', keywords: 'motion ultra film films export remotion worker licence license adresse url' },
-  { id: 'video-tier', section: 'providers', label: 'video.tierTitle', keywords: 'niveau tier full 3d monde world particules particles' },
-  { id: 'decision-model', section: 'providers', label: 'decision.admin.title', keywords: 'jev typesafe openrouter vercel opper décision decision audit system one clé api key' },
+  // Provider status
+  { id: 'provider-health', section: 'providers', label: 'dashboard.nav.providers', keywords: 'santé health erreurs errors latence latency lent slow panne down' },
+  // Text models
+  { id: 'text-models', section: 'text', label: 'settings.textProfileGeneration', keywords: 'fournisseur écrans screens principal main llm modèle texte text model génération generation openai anthropic claude ollama openrouter groq mistral gemini deepseek clé api key raisonnement reasoning fournisseur provider' },
+  { id: 'text-inspiration', section: 'text', label: 'settings.textProfileInspiration', keywords: 'llm modèle texte text model muse dossier direction artistique vision' },
+  { id: 'text-free', section: 'text', label: 'plan.textProfile', keywords: 'llm modèle texte text model gratuit free groq cerebras gemini ollama openrouter' },
+  { id: 'text-choices', section: 'text', label: 'settings.choices.title', keywords: 'llm modèles models choix choice choisir pick utilisateurs users accès access plusieurs several claude gpt gemini mistral' },
+  { id: 'decision-model', section: 'text', label: 'decision.admin.title', keywords: 'jev typesafe openrouter vercel opper décision decision audit system one clé api key' },
+  // Images
+  { id: 'images', section: 'images', label: 'settings.imgProfileContent', keywords: 'image images génération generation fal replicate cloudflare stable diffusion flux modèle model clé api key' },
+  { id: 'image-inspiration', section: 'images', label: 'settings.imgProfileInspiration', keywords: 'image muse maquette mockup référence reference modèle model' },
+  { id: 'image-edit', section: 'images', label: 'settings.imgProfileEdit', keywords: 'image édition édit edit retouche img2img image-to-image modèle model' },
+  { id: 'cutout', section: 'images', label: 'settings.cutoutTitle', keywords: 'détourage détourer cutout fond background remove supprimer transparent png rembg birefnet rmbg bria' },
+  { id: 'stock-photos', section: 'images', label: 'settings.stockTitle', keywords: 'pexels pixabay photos libres free stock clé api key' },
+  { id: 'generated-images', section: 'images', label: 'settings.generatedImagesTitle', keywords: 'images ia ai générées generated génération accès access comptes accounts' },
+  { id: 'stock-images', section: 'images', label: 'settings.stockImagesTitle', keywords: 'images gratuites free photos accès access composer' },
+  // Videos
+  { id: 'videos', section: 'videos', label: 'settings.videoTitle', keywords: 'vidéo video clip séquence sequence scroll frames images par seconde fps' },
+  { id: 'video-access', section: 'videos', label: 'settings.videoAccessTitle', keywords: 'vidéo video accès access comptes accounts générées generated gratuites free' },
+  // Motion Ultra
+  { id: 'video-export', section: 'motion', label: 'video.enable', keywords: 'motion ultra film films export remotion worker licence license adresse url' },
+  { id: 'video-tier', section: 'motion', label: 'video.tierTitle', keywords: 'niveau tier full 3d monde world particules particles' },
+  { id: 'video-worker', section: 'motion', label: 'dashboard.motion.worker', keywords: 'remotion hyperframes worker rendu render adresse url licence license clé key' },
+  // Inspiration sources
+  { id: 'muse-sources', section: 'inspiration', label: 'settings.museSources.title', keywords: 'galeries galleries sources inspiration sites muse références references' },
   // Spending
-  { id: 'spend', section: 'spend', label: 'spend.title', keywords: 'dépenses spending coût cost tokens jetons budget projet project' },
+  { id: 'spend', section: 'spend', label: 'dashboard.nav.spend', keywords: 'dépenses spending coût cost tokens jetons budget projet project' },
   { id: 'prices', section: 'spend', label: 'spend.prices', keywords: 'prix price prices tarif tarifs pricing importer import' },
   // Audit log
   { id: 'audit-log', section: 'audit', label: 'dashboard.nav.audit', keywords: 'journal log historique history actions qui who' },
   // Announcement
-  { id: 'announcement', section: 'announcement', label: 'dashboard.announce.title', keywords: 'annonce announcement bannière banner message planifier schedule maintenance prévue' },
+  { id: 'announcement', section: 'announcement', label: 'dashboard.nav.announcement', keywords: 'annonce announcement bannière banner message planifier schedule maintenance prévue' },
   // Assistants (MCP)
   { id: 'mcp', section: 'assistants', label: 'mcp.admin.enabled', keywords: 'mcp claude chatgpt assistant assistants activer enable connecteur connector https' },
   { id: 'mcp-keys', section: 'assistants', label: 'mcp.admin.keys', keywords: 'clés assistant keys clé key lecture read écriture write' },

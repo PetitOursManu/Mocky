@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { api } from '../../lib/api'
 import { Button, Field, Input } from '../../ui'
 import { useT } from '../../i18n'
+import { SettingCard } from './parts'
 
 /** Mirrors MAX_ACCOUNT_MB in server/account-storage.js; the server refuses anything above. */
 const MAX_MB = 400
 
 /**
- * Admin → Accounts → the room each account's projects may take on the server.
+ * Admin → Access and plans → the room each account's projects may take on the server.
  *
  * The projects live on the server since 2026-11-29 (lib/sync.ts): the browser's
  * five megabytes stopped being the ceiling, so the ceiling is a figure the
@@ -16,6 +17,8 @@ const MAX_MB = 400
 export default function AccountStorageSettings({ initial, onError }: { initial: number; onError: (message: string) => void }) {
   const t = useT()
   const [value, setValue] = useState(String(initial))
+  /** What the server holds, which is what the card says while a new figure is typed. */
+  const [stored, setStored] = useState(initial)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const mb = Number(value)
@@ -27,7 +30,10 @@ export default function AccountStorageSettings({ initial, onError }: { initial: 
     setSaved(false)
     try {
       const cfg = await api.admin.setAccountStorage(mb)
-      if (cfg.storage) setValue(String(cfg.storage.perAccountMb))
+      if (cfg.storage) {
+        setValue(String(cfg.storage.perAccountMb))
+        setStored(cfg.storage.perAccountMb)
+      }
       setSaved(true)
     } catch (e) {
       onError(e instanceof Error ? e.message : String(e))
@@ -37,10 +43,14 @@ export default function AccountStorageSettings({ initial, onError }: { initial: 
   }
 
   return (
-    <div data-admin-setting="account-storage" className="mt-4 rounded-lg border border-line-soft bg-ink/5 p-3">
-      <div className="kicker">{t('admin.storageHeading')}</div>
-      <p className="measure mt-1 text-body-sm text-ink-muted">{t('admin.storageBlurb')}</p>
-      <div className="mt-3 flex flex-wrap items-end gap-3">
+    <SettingCard
+      data-admin-setting="account-storage"
+      title={t('admin.storageHeading')}
+      summary={t('dashboard.card.storage')}
+      status={{ tone: stored ? 'ok' : 'off', text: stored ? t('dashboard.status.mb', { n: stored }) : t('dashboard.status.unlimited') }}
+    >
+      <p className="measure text-body-sm text-ink-muted">{t('admin.storageBlurb')}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
         <Field label={t('admin.storagePerAccount')} hint={t('admin.storageHelp', { max: MAX_MB })} className="w-72">
           {(p) => (
             <Input
@@ -63,6 +73,6 @@ export default function AccountStorageSettings({ initial, onError }: { initial: 
         </Button>
         {saved && <span className="text-body-sm text-ok">{t('settings.saved')}</span>}
       </div>
-    </div>
+    </SettingCard>
   )
 }

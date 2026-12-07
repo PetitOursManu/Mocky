@@ -1,30 +1,64 @@
 ---
-source_hash: e8fa0dd06b0a
+source_hash: 4dc629b3cf10
 ---
 
 # Le tableau de bord d’administration
 
-L’administration tient sur une seule page, avec un menu à gauche. Dix sections,
-un seul flux en direct : tout ce qui bouge — qui est connecté, ce qui tourne, le
-processeur, la mémoire, la carte graphique — se met à jour toutes les deux
-secondes sans recharger, et passer d’une section à l’autre ne coûte aucune requête.
+L’administration tient sur une seule page, avec un menu à gauche : la vue
+d’ensemble, puis quatre groupes. Un seul flux en direct l’alimente : tout ce qui
+bouge — qui est connecté, ce qui tourne, le processeur, la mémoire, la carte
+graphique — se met à jour toutes les deux secondes sans recharger, et passer d’une
+section à l’autre ne coûte aucune requête.
 
 | Section | Ce qu’elle dit |
 |---|---|
 | **Vue d’ensemble** | Qui est là, ce qui tourne, si la machine et les fournisseurs vont bien — et, en phrases, les quelques points qui demandent une décision. |
-| **Activité en direct** | Chaque compte, connecté ou non : état, où il se trouve, ce qu’il fait maintenant, ce qu’il a fait dans l’heure. Un graphique par type et un fil des travaux terminés. |
-| **Utilisateurs** | Inscriptions publiques, création de compte, réinitialisation de mot de passe, suppression, rapport d’utilisation — comme avant, avec désormais les projets de chaque compte face à leur espace — **Espace des projets** (combien de Mo les projets de chaque compte peuvent prendre sur le serveur, 0 pour aucune limite ; un compte plein peut toujours supprimer), plus la présence de chaque compte et **Déconnecter** (tous les appareils, mot de passe inchangé), et le [forfait gratuit](free-plan.md) : le forfait des nouveaux comptes, le plafond quotidien, **Passer en gratuit / standard** sur chaque compte, et **Tester avec mon compte** pour essayer le forfait gratuit vous-même. Un compte sur sa propre clé porte le badge **API perso** avec le fournisseur et le modèle qu’il a déclarés (jamais la clé), et **Clés API personnelles** autorise ou interdit ce choix pour tout le monde. |
+
+**Comptes**
+
+| Section | Ce qu’elle dit |
+|---|---|
+| **Utilisateurs** | Chaque compte, avec sa présence. **Ajouter un compte** est en haut ; **Gérer**, sur une ligne, contient tout ce qui change ce compte : son forfait, son mot de passe, **Déconnecter** (tous les appareils, mot de passe inchangé), sa suppression. En dessous, le rapport d’utilisation : les projets de chaque compte face à leur espace. Un compte sur sa propre clé porte le badge **API perso** avec le fournisseur et le modèle qu’il a déclarés (jamais la clé). |
+| **Accès et forfaits** | Les règles communes à tous les comptes. Connexion : inscriptions publiques, **Clés API personnelles**, [Kosmy Board](deployment.md). Limites : le [forfait gratuit](free-plan.md) (forfait des nouveaux comptes, plafond quotidien), **Tester avec mon compte** pour l’essayer vous-même, et **Espace des projets** (combien de Mo les projets de chaque compte peuvent prendre sur le serveur, 0 pour aucune limite ; un compte plein peut toujours supprimer). |
 | **Sessions** | Chaque navigateur connecté : compte, appareil, adresse, ouverture, dernière utilisation. Chacun peut être fermé. |
-| **Système** | Processeur, mémoire, retard de la boucle d’événements, carte graphique, disque, worker de rendu des films. |
-| **Fournisseurs** | Comment les fournisseurs de texte, d’images et de vidéo ont répondu sur la dernière heure, puis leurs réglages (les trois blocs de l’ancienne page), et les [sources d’inspiration](muse/inspiration-engine.md#le-registre) que Muse lit. |
+
+**Modèles et médias**
+
+| Section | Ce qu’elle dit |
+|---|---|
+| **Modèles de texte** | Le modèle qui écrit les écrans, celui de Muse, celui du forfait gratuit, les [modèles au choix](#les-modèles-au-choix) et le [modèle de décision](decision-model.md). |
+| **Images** | Les modèles d’images, le détourage, les clés Pexels et Pixabay, et qui peut utiliser les images générées ou libres. |
+| **Vidéos** | Le modèle qui fabrique les clips au défilement, leur découpage, et qui peut en utiliser. |
+| **Motion Ultra** | Films et séries d’images : l’interrupteur, qui a droit à quoi, la puissance de rendu et le worker. Voir [Motion Ultra](motion-ultra.md). |
+| **Sources d’inspiration** | Les [galeries que Muse lit](muse/inspiration-engine.md#le-registre). |
+
+**Suivi**
+
+| Section | Ce qu’elle dit |
+|---|---|
+| **Activité en direct** | Chaque compte, connecté ou non : état, où il se trouve, ce qu’il fait maintenant, ce qu’il a fait dans l’heure. Un graphique par type et un fil des travaux terminés. |
+| **État des fournisseurs** | Comment les fournisseurs de texte, d’images et de vidéo ont répondu sur la dernière heure. Leurs réglages sont sous *Modèles et médias*. |
 | **Dépenses** | Ce que coûtent les modèles de texte, par jour, mois, compte, projet, modèle ou fournisseur ; les modèles de chaque projet ; le tableau des prix. Voir [Dépenses](#dépenses). |
+| **Système** | Processeur, mémoire, retard de la boucle d’événements, carte graphique, disque, worker de rendu des films. |
 | **Journal d’audit** | Qui a fait quoi : connexions et échecs, comptes, sessions, réglages, maintenance, annonces, migrations. |
-| **Annonce** | Un message affiché à tout le monde sous l’en-tête, tout de suite ou à partir d’une date programmée, avec une fin facultative — et des dates dans le texte affichées dans le fuseau de chaque lecteur. |
+
+**Instance**
+
+| Section | Ce qu’elle dit |
+|---|---|
 | **Assistants (MCP)** | Si Claude, ChatGPT ou un autre client MCP peut agir dans Mocky au nom d’un compte : les prérequis HTTPS, l’interrupteur, qui peut se connecter, si les comptes peuvent créer des clés d’assistant, et chaque connexion active et chaque clé d’assistant avec de quoi la couper — voir [Connecter un assistant](mcp.md). |
-| **Maintenance et migration** | Inchangée — voir [Maintenance et migration](migration.md). |
+| **Annonce** | Un message affiché à tout le monde sous l’en-tête, tout de suite ou à partir d’une date programmée, avec une fin facultative — et des dates dans le texte affichées dans le fuseau de chaque lecteur. |
+| **Maintenance et migration** | La lecture seule, et le passage à un autre serveur — voir [Maintenance et migration](migration.md). |
+
+Un réglage est une **carte repliée** : son nom, à quoi il sert, et à droite ce qui
+est réglé en ce moment. Une section se lit donc comme une liste de réponses ;
+cliquez sur une carte pour ouvrir son formulaire. Un point vert veut dire réglé, un
+point vide laissé vide exprès, un point orange à regarder. Refermer une carte garde
+ce que vous avez tapé.
 
 Le code est dans `server/admin/` (un fichier par magasin, chacun s’explique en
-tête) et `src/components/admin/`.
+tête) et `src/components/admin/` (`sections.ts` est le menu, `parts.tsx` le titre
+et les cartes).
 
 ## Rechercher un réglage
 
@@ -38,8 +72,8 @@ n’importe où sur la page pour y placer le curseur.
   trouve **Inscriptions**. Les accents et les majuscules ne comptent pas.
 - **Chaque mot doit correspondre**, au début d’un mot : « clé openrouter »
   trouve les modèles de texte et le modèle de décision.
-- **Choisir un résultat** ouvre sa section, fait défiler jusqu’au bloc et
-  l’entoure un instant. Les flèches parcourent les résultats, Entrée en ouvre
+- **Choisir un résultat** ouvre sa section et sa carte, fait défiler jusqu’à elle
+  et l’entoure un instant. Les flèches parcourent les résultats, Entrée en ouvre
   un, Échap efface.
 
 La liste des réglages est dans `src/components/admin/settingsIndex.ts`. Un test
@@ -174,7 +208,7 @@ son entrée du menu en rouge et obtient une ligne dans la vue d’ensemble.
 
 ## Les modèles au choix
 
-Admin → Fournisseurs, sous les modèles de texte : jusqu’à **quatre modèles** proposés
+Admin → Modèles de texte → Modèles au choix : jusqu’à **quatre modèles** proposés
 en plus du modèle de génération, chacun avec un nom, son fournisseur, son modèle et
 **qui peut le choisir** — tout le monde, ou les comptes que vous cochez. Un modèle
 n’est d’abord proposé à personne, puisque ses appels sont facturés à l’instance.
@@ -191,7 +225,7 @@ besoin de clé : celle de ce profil sert, à la même adresse seulement.
 
 ## Retirer un fond
 
-Admin → Fournisseurs → Images → **Détourage** règle le modèle du bouton **Détourer**
+Admin → Images → **Détourage** règle le modèle du bouton **Détourer**
 des images, dans la visionneuse de la bibliothèque et dans `Changer les médias…` d’un
 écran. L’image détourée est une nouvelle image ; l’original reste.
 

@@ -11,6 +11,7 @@ import {
   type VideoAccessScope,
 } from '../lib/api'
 import { AccountScope } from './VideoExportSettings'
+import { SectionHead, SettingCard, SettingGroup, useScopeStatus, type SettingStatus } from './admin/parts'
 import { checkVideoAvailability, type MuseVideoAvailability } from '../lib/muse'
 import { STOCK_LABELS, STOCK_PROVIDERS, type StockProvider } from '../lib/videoLibrary'
 import { Button, Field, Icon, Input, Select } from '../ui'
@@ -46,6 +47,7 @@ type SecretName = 'pollinations' | 'fal' | 'openai' | 'cloudflare'
 function ProfileForm({
   profile,
   title,
+  summary,
   blurb,
   emptyLabel,
   emptyHint,
@@ -53,9 +55,12 @@ function ProfileForm({
   restriction,
   cfg,
   onConfig,
+  'data-admin-setting': adminSetting,
 }: {
   profile: ImageProfile
   title: string
+  /** One sentence for the folded card; `blurb` is the whole explanation, inside. */
+  summary: string
   blurb: React.ReactNode
   /** Non-empty only for an optional profile. What "" means differs per profile:
    *  inspiration inherits content, edit turns the feature off. */
@@ -68,6 +73,7 @@ function ProfileForm({
   restriction?: string
   cfg: ImagesConfig
   onConfig: (c: ImagesConfig) => void
+  'data-admin-setting': string
 }) {
   const t = useT()
   const section: ImagesProfileConfig = cfg[profile]
@@ -197,10 +203,23 @@ function ProfileForm({
       <span className="text-caption text-ink-faint">{t('settings.noKeyStored')}</span>
     )
 
+  // What is SAVED, not the draft in the form.
+  const savedModel: Record<string, string> = {
+    fal: section.fal.model,
+    'openai-image': section.openai.model,
+    'cloudflare-workers-ai': section.cloudflare.model,
+  }
+  const status: SettingStatus =
+    section.provider && section.provider !== 'none'
+      ? {
+          tone: 'ok',
+          text: savedModel[section.provider] || (LABEL_KEYS[section.provider] ? t(LABEL_KEYS[section.provider]) : section.provider),
+        }
+      : { tone: 'off', text: section.provider === 'none' ? t(LABEL_KEYS.none) : (emptyLabel ?? t('dashboard.status.none')) }
+
   return (
-    <div className="border border-line-soft bg-ink/5 p-4">
-      <h4 className="kicker text-ink">{title}</h4>
-      <p className="measure mb-3 mt-1.5 text-caption leading-relaxed text-ink-muted">{blurb}</p>
+    <SettingCard data-admin-setting={adminSetting} title={title} summary={summary} status={status}>
+      <p className="measure mb-4 text-body-sm text-ink-muted">{blurb}</p>
 
       {error && <div className="mb-3 border border-danger/50 bg-danger/10 p-2 text-body-sm text-danger">{error}</div>}
 
@@ -215,7 +234,7 @@ function ProfileForm({
           ))}
         </select>
       </label>
-      <p className="mt-1.5 text-caption text-ink-faint">
+      <p className="mt-1.5 text-caption text-ink-muted">
         {provider === '' && emptyHint ? emptyHint : HINT_KEYS[provider] ? t(HINT_KEYS[provider]) : ''}
       </p>
       {/* Absence needs a reason. A shorter list with no explanation reads as a
@@ -396,7 +415,7 @@ function ProfileForm({
           </span>
         )}
       </div>
-    </div>
+    </SettingCard>
   )
 }
 
@@ -475,9 +494,17 @@ function VideoForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: ImagesC
   }
 
   return (
-    <div className="border border-line-soft p-4">
-      <h4 className="text-h4 text-ink">{t('settings.videoTitle')}</h4>
-      <p className="measure mt-1 text-body-sm text-ink-muted">{t('settings.videoBlurb')}</p>
+    <SettingCard
+      data-admin-setting="videos"
+      title={t('settings.videoTitle')}
+      summary={t('dashboard.card.video')}
+      status={
+        section.provider && section.provider !== 'none'
+          ? { tone: 'ok', text: section.fal.model }
+          : { tone: 'off', text: t('settings.videoProviderOff') }
+      }
+    >
+      <p className="measure text-body-sm text-ink-muted">{t('settings.videoBlurb')}</p>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Field label={t('settings.videoProvider')}>
@@ -616,7 +643,7 @@ function VideoForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: ImagesC
           </li>
         </ul>
       )}
-    </div>
+    </SettingCard>
   )
 }
 
@@ -666,9 +693,19 @@ function CutoutForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: Images
     })
 
   return (
-    <div className="border border-line-soft bg-ink/5 p-4" data-admin-setting="cutout">
-      <h4 className="kicker text-ink">{t('settings.cutoutTitle')}</h4>
-      <p className="measure mb-3 mt-1.5 text-caption leading-relaxed text-ink-muted">{t('settings.cutoutBlurb')}</p>
+    <SettingCard
+      data-admin-setting="cutout"
+      title={t('settings.cutoutTitle')}
+      summary={t('dashboard.card.cutout')}
+      status={
+        section.provider === 'fal'
+          ? { tone: 'ok', text: section.fal.model || 'fal.ai' }
+          : section.provider === 'rembg'
+            ? { tone: 'ok', text: t('settings.cutoutRembg') }
+            : { tone: 'off', text: t('settings.cutoutNone') }
+      }
+    >
+      <p className="measure mb-4 text-body-sm text-ink-muted">{t('settings.cutoutBlurb')}</p>
       <Field label={t('settings.provider')} hint={t(provider === 'fal' ? 'settings.cutoutHintFal' : provider === 'rembg' ? 'settings.cutoutHintRembg' : 'settings.cutoutHintNone')}>
         {(p) => (
           <Select {...p} value={provider} onChange={(e) => setProvider(e.currentTarget.value)}>
@@ -708,7 +745,7 @@ function CutoutForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: Images
         )}
         {message && <span className={`text-body-sm ${message.ok ? 'text-ok' : 'text-danger'}`}>{message.text}</span>}
       </div>
-    </div>
+    </SettingCard>
   )
 }
 
@@ -724,6 +761,7 @@ function CutoutForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: Images
 function StockForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: ImagesConfig) => void }) {
   const t = useT()
   const stock = cfg.video.stock ?? { pexels: { hasApiKey: false }, pixabay: { hasApiKey: false } }
+  const keyed = STOCK_PROVIDERS.filter((p) => stock[p].hasApiKey)
   const [keys, setKeys] = useState<Record<StockProvider, string>>({ pexels: '', pixabay: '' })
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -775,9 +813,17 @@ function StockForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: ImagesC
   }
 
   return (
-    <div data-admin-setting="stock-photos" className="border border-line-soft p-4">
-      <h4 className="text-h4 text-ink">{t('settings.stockTitle')}</h4>
-      <p className="measure mt-1 text-body-sm text-ink-muted">{t('settings.stockBlurb')}</p>
+    <SettingCard
+      data-admin-setting="stock-photos"
+      title={t('settings.stockTitle')}
+      summary={t('dashboard.card.stockKeys')}
+      status={
+        keyed.length
+          ? { tone: 'ok', text: keyed.map((p) => STOCK_LABELS[p]).join(', ') }
+          : { tone: 'off', text: t('dashboard.status.noKey') }
+      }
+    >
+      <p className="measure text-body-sm text-ink-muted">{t('settings.stockBlurb')}</p>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {STOCK_PROVIDERS.map((p) => {
@@ -835,7 +881,7 @@ function StockForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: ImagesC
         {saved && <span className="text-body-sm text-ok">{t('settings.saved')}</span>}
         {error && <span className="text-body-sm text-danger">{error}</span>}
       </div>
-    </div>
+    </SettingCard>
   )
 }
 
@@ -853,6 +899,9 @@ function VideoAccessForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: I
     stock: { mode: 'all' as const, userIds: [] },
   }
   const modes = cfg.video.accessModes ?? (['all', 'allowlist'] as VideoAccessMode[])
+  const scopeStatus = useScopeStatus()
+  // Two scopes, one line: said as one only when they are.
+  const sameScope = JSON.stringify(current.generated) === JSON.stringify(current.stock)
   const [users, setUsers] = useState<AdminUser[]>([])
   const [generated, setGenerated] = useState<VideoAccessScope>(current.generated)
   const [stock, setStock] = useState<VideoAccessScope>(current.stock)
@@ -888,9 +937,13 @@ function VideoAccessForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: I
   }
 
   return (
-    <div className="border border-line-soft p-4">
-      <h4 className="text-h4 text-ink">{t('settings.videoAccessTitle')}</h4>
-      <p className="measure mt-1 text-body-sm text-ink-muted">{t('settings.videoAccessBlurb')}</p>
+    <SettingCard
+      data-admin-setting="video-access"
+      title={t('settings.videoAccessTitle')}
+      summary={t('dashboard.card.videoAccess')}
+      status={sameScope ? scopeStatus(current.generated.mode, current.generated.userIds) : { tone: 'ok', text: t('dashboard.status.perKind') }}
+    >
+      <p className="measure text-body-sm text-ink-muted">{t('settings.videoAccessBlurb')}</p>
 
       <AccountScope
         modes={modes}
@@ -937,7 +990,7 @@ function VideoAccessForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: I
         {saved && <span className="text-body-sm text-ok">{t('settings.saved')}</span>}
         {error && <span className="text-body-sm text-danger">{error}</span>}
       </div>
-    </div>
+    </SettingCard>
   )
 }
 
@@ -954,33 +1007,33 @@ function VideoAccessForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: I
 function StockImagesForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: ImagesConfig) => void }) {
   const t = useT()
   const keyed = STOCK_PROVIDERS.filter((p) => cfg.video.stock?.[p]?.hasApiKey)
-  // The anchor stays a literal here: the settings index's test reads the
-  // sources for it (settingsIndex.test.ts).
   return (
-    <div data-admin-setting="stock-images">
-      <ImageScopeForm
-        cfg={cfg}
-        onConfig={onConfig}
-        field="stockImages"
-        title="settings.stockImagesTitle"
-        blurb="settings.stockImagesBlurb"
-        status={
-          <p className={`mt-2 text-body-sm ${keyed.length ? 'text-ok' : 'text-warn'}`}>
-            {keyed.length
-              ? t('settings.stockImagesKeys', { names: keyed.map((p) => STOCK_LABELS[p]).join(', ') })
-              : t('settings.stockImagesNoKey')}
-          </p>
-        }
-        labels={{
-          title: 'settings.stockImagesAccess',
-          help: 'settings.stockImagesAccessHelp',
-          listTitle: 'settings.stockImagesAccessList',
-          empty: 'settings.videoAccessEmpty',
-          allNote: 'settings.videoAccessAllNote',
-        }}
-        footnote="settings.stockImagesNote"
-      />
-    </div>
+    <ImageScopeForm
+      data-admin-setting="stock-images"
+      cfg={cfg}
+      onConfig={onConfig}
+      field="stockImages"
+      title="settings.stockImagesTitle"
+      summary="dashboard.card.stockImages"
+      blurb="settings.stockImagesBlurb"
+      // An access list over a feature with no key opens nothing.
+      off={keyed.length ? undefined : t('dashboard.status.noKey')}
+      status={
+        <p className={`mt-2 text-body-sm ${keyed.length ? 'text-ok' : 'text-warn'}`}>
+          {keyed.length
+            ? t('settings.stockImagesKeys', { names: keyed.map((p) => STOCK_LABELS[p]).join(', ') })
+            : t('settings.stockImagesNoKey')}
+        </p>
+      }
+      labels={{
+        title: 'settings.stockImagesAccess',
+        help: 'settings.stockImagesAccessHelp',
+        listTitle: 'settings.stockImagesAccessList',
+        empty: 'settings.videoAccessEmpty',
+        allNote: 'settings.videoAccessAllNote',
+      }}
+      footnote="settings.stockImagesNote"
+    />
   )
 }
 
@@ -994,23 +1047,23 @@ function StockImagesForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: I
  */
 function GeneratedImagesForm({ cfg, onConfig }: { cfg: ImagesConfig; onConfig: (c: ImagesConfig) => void }) {
   return (
-    <div data-admin-setting="generated-images">
-      <ImageScopeForm
-        cfg={cfg}
-        onConfig={onConfig}
-        field="generatedImages"
-        title="settings.generatedImagesTitle"
-        blurb="settings.generatedImagesBlurb"
-        labels={{
-          title: 'settings.generatedImagesAccess',
-          help: 'settings.generatedImagesAccessHelp',
-          listTitle: 'settings.generatedImagesAccessList',
-          empty: 'settings.videoAccessEmpty',
-          allNote: 'settings.videoAccessAllNote',
-        }}
-        footnote="settings.generatedImagesNote"
-      />
-    </div>
+    <ImageScopeForm
+      data-admin-setting="generated-images"
+      cfg={cfg}
+      onConfig={onConfig}
+      field="generatedImages"
+      title="settings.generatedImagesTitle"
+      summary="dashboard.card.generatedImages"
+      blurb="settings.generatedImagesBlurb"
+      labels={{
+        title: 'settings.generatedImagesAccess',
+        help: 'settings.generatedImagesAccessHelp',
+        listTitle: 'settings.generatedImagesAccessList',
+        empty: 'settings.videoAccessEmpty',
+        allNote: 'settings.videoAccessAllNote',
+      }}
+      footnote="settings.generatedImagesNote"
+    />
   )
 }
 
@@ -1020,21 +1073,29 @@ function ImageScopeForm({
   onConfig,
   field,
   title,
+  summary,
   blurb,
   status,
+  off,
   labels,
   footnote,
+  'data-admin-setting': adminSetting,
 }: {
   cfg: ImagesConfig
   onConfig: (c: ImagesConfig) => void
   field: 'stockImages' | 'generatedImages'
   title: string
+  summary: string
   blurb: string
   status?: ReactNode
+  /** Why the feature is closed to everyone, whatever the list says. */
+  off?: string
   labels: ComponentProps<typeof AccountScope>['labels']
   footnote: string
+  'data-admin-setting': string
 }) {
   const t = useT()
+  const scopeStatus = useScopeStatus()
   const modes = cfg.video.accessModes ?? (['all', 'allowlist'] as VideoAccessMode[])
   const [users, setUsers] = useState<AdminUser[]>([])
   const [scope, setScope] = useState<VideoAccessScope>(cfg[field]?.access ?? { mode: 'all', userIds: [] })
@@ -1064,27 +1125,34 @@ function ImageScopeForm({
   }
 
   return (
-    <div className="border border-line-soft p-4">
-      <h4 className="text-h4 text-ink">{t(title)}</h4>
-      <p className="measure mt-1 text-body-sm text-ink-muted">{t(blurb)}</p>
+    <SettingCard
+      data-admin-setting={adminSetting}
+      title={t(title)}
+      summary={t(summary)}
+      status={off ? { tone: 'off', text: off } : scopeStatus(cfg[field]?.access?.mode, cfg[field]?.access?.userIds)}
+    >
+      <p className="measure text-body-sm text-ink-muted">{t(blurb)}</p>
       {status}
 
-      <AccountScope
-        modes={modes}
-        access={scope.mode}
-        onAccess={(mode) => {
-          setScope((s) => ({ ...s, mode }))
-          setSaved(false)
-        }}
-        allowed={scope.userIds}
-        onToggle={(id) => {
-          setSaved(false)
-          setScope((s) => ({ ...s, userIds: s.userIds.includes(id) ? s.userIds.filter((x) => x !== id) : [...s.userIds, id] }))
-        }}
-        users={users}
-        labels={labels}
-        footnote={footnote}
-      />
+      <div className="mt-4">
+        <AccountScope
+          bare
+          modes={modes}
+          access={scope.mode}
+          onAccess={(mode) => {
+            setScope((s) => ({ ...s, mode }))
+            setSaved(false)
+          }}
+          allowed={scope.userIds}
+          onToggle={(id) => {
+            setSaved(false)
+            setScope((s) => ({ ...s, userIds: s.userIds.includes(id) ? s.userIds.filter((x) => x !== id) : [...s.userIds, id] }))
+          }}
+          users={users}
+          labels={labels}
+          footnote={footnote}
+        />
+      </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Button variant="primary" size="sm" onClick={() => void save()} disabled={saving}>
@@ -1093,7 +1161,7 @@ function ImageScopeForm({
         {saved && <span className="text-body-sm text-ok">{t('settings.saved')}</span>}
         {error && <span className="text-body-sm text-danger">{error}</span>}
       </div>
-    </div>
+    </SettingCard>
   )
 }
 
@@ -1103,118 +1171,127 @@ const STOCK_KEY_PAGE: Record<StockProvider, string> = {
   pixabay: 'https://pixabay.com/api/docs/',
 }
 
-/**
- * Admin settings for Muse's image generation. Three profiles, because the three
- * jobs need different models: the art-direction reference must render a
- * convincing site/app layout (slower, stronger model), hero/product pictures
- * want to be fast and cheap, and image-to-image is a different endpoint that
- * most text-to-image ids do not have at all. Secrets are stored server-side and
- * never returned.
- */
-export default function ImageProviderSettings() {
-  const t = useT()
+/** The images config both pages edit: one document on the server, two subjects on screen. */
+function useImagesConfig() {
   const [cfg, setCfg] = useState<ImagesConfig | null>(null)
   const [error, setError] = useState<string | null>(null)
-
   useEffect(() => {
     api.admin
       .getImagesConfig()
       .then(setCfg)
       .catch((e) => setError(e instanceof Error ? e.message : String(e)))
   }, [])
+  return { cfg, setCfg, error }
+}
 
-  if (!cfg) {
-    return (
-      <section>
-        <header className="rule-thin mb-4 border-accent/40 pb-2">
-          <span className="kicker">{t('settings.instance')}</span>
-          <h3 className="mt-1 text-h3 text-ink">{t('settings.imagesSectionTitle')}</h3>
-        </header>
-        <p className="text-body text-ink-faint">{error || t('common.loading')}</p>
-      </section>
-    )
-  }
-
+/**
+ * Admin → Images. Three profiles, because the three jobs need different models:
+ * the art-direction reference must render a convincing site/app layout (slower,
+ * stronger model), hero/product pictures want to be fast and cheap, and
+ * image-to-image is a different endpoint that most text-to-image ids do not
+ * have at all. Then the pictures that are found rather than made, and who may
+ * use either. Secrets are stored server-side and never returned.
+ */
+export function ImagesSection() {
+  const t = useT()
+  const { cfg, setCfg, error } = useImagesConfig()
   return (
-    <section data-admin-setting="images">
-      <header className="rule-thin mb-4 border-accent/40 pb-2">
-        <span className="kicker">{t('settings.instance')}</span>
-        <h3 className="mt-1 text-h3 text-ink">{t('settings.imagesSectionTitle')}</h3>
-      </header>
+    <section>
+      <SectionHead
+        section="images"
+        blurb={
+          <>
+            {t('settings.imagesBlurb1')} <strong>{t('settings.imagesBlurbStrong')}</strong>
+            {t('settings.imagesBlurb2')}
+          </>
+        }
+      />
+      {!cfg ? (
+        <p className="text-body text-ink-faint">{error || t('common.loading')}</p>
+      ) : (
+        <>
+          <SettingGroup title={t('dashboard.images.models')}>
+            <ProfileForm
+              data-admin-setting="images"
+              profile="content"
+              title={t('settings.imgProfileContent')}
+              summary={t('dashboard.card.imgContent')}
+              blurb={
+                <>
+                  {t('settings.imgContent1')} <strong>{t('settings.imgContentEmbedded')}</strong>
+                  {t('settings.imgContent2')} <strong>{t('settings.imgContentFastCheap')}</strong>.
+                </>
+              }
+              cfg={cfg}
+              onConfig={setCfg}
+            />
+            <ProfileForm
+              data-admin-setting="image-inspiration"
+              profile="inspiration"
+              title={t('settings.imgProfileInspiration')}
+              summary={t('dashboard.card.imgInspiration')}
+              blurb={
+                <>
+                  {t('settings.imgInsp1')} <strong>{t('settings.imgInspRef')}</strong> {t('settings.imgInsp2')} {t('settings.imgInspFaint')}
+                </>
+              }
+              emptyLabel={t('settings.imgEmptyInspiration')}
+              cfg={cfg}
+              onConfig={setCfg}
+            />
+            <ProfileForm
+              data-admin-setting="image-edit"
+              profile="edit"
+              title={t('settings.imgProfileEdit')}
+              summary={t('dashboard.card.imgEdit')}
+              blurb={
+                <>
+                  {t('settings.imgEdit1')} <strong>{t('settings.imgEditFromImage')}</strong>
+                  {t('settings.imgEdit2')} {t('settings.imgEditFaint')}
+                </>
+              }
+              emptyLabel={t('settings.imgEmptyEdit')}
+              emptyHint={t('settings.imgHintEditOff')}
+              providerIds={cfg.editProviders}
+              restriction={t('settings.imgEditRestriction')}
+              cfg={cfg}
+              onConfig={setCfg}
+            />
+            <CutoutForm cfg={cfg} onConfig={setCfg} />
+          </SettingGroup>
 
-      <p className="measure mb-4 text-body-sm text-ink-muted">
-        {t('settings.imagesBlurb1')} <strong>{t('settings.imagesBlurbStrong')}</strong>
-        {t('settings.imagesBlurb2')}
-      </p>
+          {/* The free libraries' keys sit with the pictures although clips use
+              them too: pasted under Videos, nobody looking for free photos
+              found them. */}
+          <SettingGroup title={t('dashboard.images.free')}>
+            <StockForm cfg={cfg} onConfig={setCfg} />
+          </SettingGroup>
 
-      {/* Three columns from xl: the three profiles are siblings, read side by
-          side, and a card is taller than it is wide only when it is stacked. */}
-      <div className="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <ProfileForm
-          profile="inspiration"
-          title={t('settings.imgProfileInspiration')}
-          blurb={
-            <>
-              {t('settings.imgInsp1')} <strong>{t('settings.imgInspRef')}</strong>{' '}
-              {t('settings.imgInsp2')}{' '}
-              <span className="text-ink-faint">{t('settings.imgInspFaint')}</span>
-            </>
-          }
-          emptyLabel={t('settings.imgEmptyInspiration')}
-          cfg={cfg}
-          onConfig={setCfg}
-        />
-        <ProfileForm
-          profile="content"
-          title={t('settings.imgProfileContent')}
-          blurb={
-            <>
-              {t('settings.imgContent1')} <strong>{t('settings.imgContentEmbedded')}</strong>
-              {t('settings.imgContent2')} <strong>{t('settings.imgContentFastCheap')}</strong>.
-            </>
-          }
-          cfg={cfg}
-          onConfig={setCfg}
-        />
-        <ProfileForm
-          profile="edit"
-          title={t('settings.imgProfileEdit')}
-          blurb={
-            <>
-              {t('settings.imgEdit1')} <strong>{t('settings.imgEditFromImage')}</strong>
-              {t('settings.imgEdit2')}{' '}
-              <span className="text-ink-faint">{t('settings.imgEditFaint')}</span>
-            </>
-          }
-          emptyLabel={t('settings.imgEmptyEdit')}
-          emptyHint={t('settings.imgHintEditOff')}
-          providerIds={cfg.editProviders}
-          restriction={t('settings.imgEditRestriction')}
-          cfg={cfg}
-          onConfig={setCfg}
-        />
-        <CutoutForm cfg={cfg} onConfig={setCfg} />
-        {/* Found rather than made: the free alternative to the three profiles
-            above, which is why it sits beside them and not under Videos. */}
-        <GeneratedImagesForm cfg={cfg} onConfig={setCfg} />
-        <StockImagesForm cfg={cfg} onConfig={setCfg} />
-      </div>
+          <SettingGroup title={t('dashboard.images.access')}>
+            <GeneratedImagesForm cfg={cfg} onConfig={setCfg} />
+            <StockImagesForm cfg={cfg} onConfig={setCfg} />
+          </SettingGroup>
+        </>
+      )}
+    </section>
+  )
+}
 
-      {/* Videos get a heading of their own: generated clips, free ones and who
-          may use which are one subject, and they were three more cards at the
-          foot of a column of image profiles. Generation on one side, the free
-          libraries and the access lists on the other — about the same height. */}
-      <header data-admin-setting="videos" className="rule-thin mb-4 mt-10 border-accent/40 pb-2">
-        <span className="kicker">{t('settings.instance')}</span>
-        <h3 className="mt-1 text-h3 text-ink">{t('settings.videosSectionTitle')}</h3>
-      </header>
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        <VideoForm cfg={cfg} onConfig={setCfg} />
-        <div className="space-y-4">
-          <StockForm cfg={cfg} onConfig={setCfg} />
+/** Admin → Videos: the clips a page scrolls through, and who may use them. */
+export function VideosSection() {
+  const t = useT()
+  const { cfg, setCfg, error } = useImagesConfig()
+  return (
+    <section>
+      <SectionHead section="videos" blurb={t('dashboard.videos.blurb')} />
+      {!cfg ? (
+        <p className="text-body text-ink-faint">{error || t('common.loading')}</p>
+      ) : (
+        <SettingGroup>
+          <VideoForm cfg={cfg} onConfig={setCfg} />
           <VideoAccessForm cfg={cfg} onConfig={setCfg} />
-        </div>
-      </div>
+        </SettingGroup>
+      )}
     </section>
   )
 }

@@ -1,5 +1,5 @@
 ---
-source_hash: fdf7bcd3087f
+source_hash: 135d15dc8fb0
 ---
 
 # Déploiement
@@ -579,8 +579,8 @@ flux par code d'autorisation, PKCE et un secret client. Il s'ajoute à la
 connexion par mot de passe et à Dashy, sans rien changer à l'un ni à l'autre.
 
 **Rien à mettre dans `.env`.** Les réglages sont dans `config.json`, sous
-`kosmyBoard`, et un administrateur les modifie depuis **Admin → Utilisateurs →
-Connexion avec Kosmy Board**. Le secret client est en écriture seule : l'API ne
+`kosmyBoard`, et un administrateur les modifie depuis **Admin → Accès et forfaits
+→ Connexion avec Kosmy Board**. Le secret client est en écriture seule : l'API ne
 le renvoie jamais, et un champ vide à l'enregistrement garde celui en place.
 
 ### L'activer

@@ -12,6 +12,8 @@ import { groupProviders, providerGroupKey } from '../lib/providerGroups'
 import { useT } from '../i18n'
 import ReasoningSelect from './ReasoningSelect'
 import TextChoicesSettings from './admin/TextChoicesSettings'
+import DecisionModelSettings from './admin/DecisionModelSettings'
+import { SectionHead, SettingCard, SettingGroup, type SettingStatus } from './admin/parts'
 import { readReasoning, type ReasoningLevel } from '../lib/reasoning'
 
 /** Mirrors PATIENCE_FACTORS in server/text/config.js, which reads it strictly. */
@@ -86,17 +88,22 @@ const EMPTY_ENTRY: TextProviderEntry = { baseUrl: '', model: '', hasApiKey: fals
 function ProfileForm({
   profile,
   title,
+  summary,
   blurb,
   emptyLabel,
   cfg,
   onConfig,
+  'data-admin-setting': adminSetting,
 }: {
   profile: TextProfile
   title: string
+  /** One sentence for the folded card; `blurb` is the whole explanation, inside. */
+  summary: string
   blurb: React.ReactNode
   emptyLabel: string
   cfg: TextConfig
   onConfig: (c: TextConfig) => void
+  'data-admin-setting': string
 }) {
   const t = useT()
   const section: TextProfileConfig = cfg[profile]
@@ -207,10 +214,20 @@ function ProfileForm({
 
   const current = provider ? entry(section, provider) : null
 
+  // What is SAVED, not what is being typed: the folded card answers "which model
+  // is it?" and an unsaved draft is not the answer.
+  const status: SettingStatus = section.provider
+    ? {
+        tone: 'ok',
+        text: [cfg.providers.find((p) => p.id === section.provider)?.label ?? section.provider, entry(section, section.provider).model]
+          .filter(Boolean)
+          .join(' · '),
+      }
+    : { tone: 'off', text: emptyLabel }
+
   return (
-    <div className="border border-line-soft bg-ink/5 p-4">
-      <h4 className="kicker text-ink">{title}</h4>
-      <p className="measure mb-3 mt-1.5 text-caption leading-relaxed text-ink-muted">{blurb}</p>
+    <SettingCard data-admin-setting={adminSetting} title={title} summary={summary} status={status}>
+      <p className="measure mb-4 text-body-sm text-ink-muted">{blurb}</p>
 
       {error && <div className="mb-3 border border-danger/50 bg-danger/10 p-2 text-body-sm text-danger">{error}</div>}
 
@@ -229,7 +246,7 @@ function ProfileForm({
           ))}
         </select>
       </label>
-      <p className="mt-1.5 text-caption text-ink-faint">
+      <p className="mt-1.5 text-caption text-ink-muted">
         {HINT_KEYS[provider] ? t(HINT_KEYS[provider]) : ''}
       </p>
 
@@ -381,7 +398,7 @@ function ProfileForm({
           </span>
         )}
       </div>
-    </div>
+    </SettingCard>
   )
 }
 
@@ -408,89 +425,76 @@ export default function TextProviderSettings() {
       .catch((e) => setError(e instanceof Error ? e.message : String(e)))
   }, [])
 
-  if (!cfg) {
-    return (
-      <section>
-        <header className="rule-thin mb-4 border-accent/40 pb-2">
-          <span className="kicker">{t('settings.instance')}</span>
-          <h3 className="mt-1 text-h3 text-ink">{t('settings.textModelsTitle')}</h3>
-        </header>
-        <p className="text-body text-ink-faint">{error || t('common.loading')}</p>
-      </section>
-    )
-  }
-
   return (
-    <section data-admin-setting="text-models">
-      <header className="rule-thin mb-4 border-accent/40 pb-2">
-        <span className="kicker">{t('settings.instance')}</span>
-        <h3 className="mt-1 text-h3 text-ink">{t('settings.textModelsTitle')}</h3>
-      </header>
-
-      <p className="measure mb-3 text-body-sm text-ink-muted">
-        {t('settings.textModelsBlurb1')} <strong>{t('settings.textModelsBlurbStrong1')}</strong>
-        {t('settings.textModelsBlurb2')} <strong>{t('settings.textModelsBlurbStrong2')}</strong>{' '}
-        {t('settings.textModelsBlurb3')}
-      </p>
-      <p className="mb-3 flex items-start gap-2 border border-line-soft bg-ink/5 px-2.5 py-2 text-caption text-ink-muted">
-        <Icon name="image" size={16} />
-        <span>
-          <strong>{t('settings.imageNotHereLead')}</strong> {t('settings.imageNotHereBody1')}{' '}
-          <em>{t('settings.imageNotHereMakes')}</em> {t('settings.imageNotHereBody2')}{' '}
-          <strong>{t('settings.imagesSectionTitle')}</strong>
-          {t('settings.imageFlow1')} <em>{t('settings.imageFlowLooks')}</em>{' '}
-          {t('settings.imageFlow2')}
-        </span>
-      </p>
-
-      <div className="mb-4 flex items-start gap-2 border border-warn/40 bg-warn/10 px-2.5 py-2 text-caption text-warn">
-        <Icon name="warning" size={16} />
-        <span>
-          {t('settings.keyOnServer1')} <strong>{t('settings.keyOnServerStrong')}</strong>{' '}
-          {t('settings.keyOnServer2')}
-        </span>
-      </div>
-
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        <ProfileForm
-          profile="generation"
-          title={t('settings.textProfileGeneration')}
-          blurb={t('settings.textProfileGenerationBlurb')}
-          emptyLabel={t('settings.textEmptyGeneration')}
-          cfg={cfg}
-          onConfig={setCfg}
-        />
-        <ProfileForm
-          profile="inspiration"
-          title={t('settings.textProfileInspiration')}
-          blurb={
-            <>
-              {t('settings.textInsp1')} <strong>{t('settings.textInspWrites')}</strong>{' '}
-              {t('settings.textInsp2')} <strong>{t('settings.textInspLooks')}</strong>{' '}
-              {t('settings.textInsp3')} <em>{t('muse.modeInspiration')}</em>{' '}
-              {t('settings.textInsp4')} <strong>{t('settings.textInspVision')}</strong>.{' '}
-              <span className="text-ink-faint">{t('settings.textInspFaint')}</span>
-            </>
-          }
-          emptyLabel={t('settings.textEmptyInspiration')}
-          cfg={cfg}
-          onConfig={setCfg}
-        />
-        <ProfileForm
-          profile="free"
-          title={t('plan.textProfile')}
-          blurb={
-            <>
-              {t('plan.textProfileBlurb1')} <strong>{t('plan.textProfileBlurbAnd')}</strong> {t('plan.textProfileBlurb2')}{' '}
-              <span className="text-ink-faint">{t('plan.textProfileNoFallback')}</span>
-            </>
-          }
-          emptyLabel={t('plan.textEmpty')}
-          cfg={cfg}
-          onConfig={setCfg}
-        />
-      </div>
-      <TextChoicesSettings cfg={cfg} onConfig={setCfg} />
+    <section>
+      <SectionHead
+        section="text"
+        blurb={
+          <>
+            {t('settings.textModelsBlurb1')} <strong>{t('settings.textModelsBlurbStrong1')}</strong>
+            {t('settings.textModelsBlurb2')} <strong>{t('settings.textModelsBlurbStrong2')}</strong> {t('settings.textModelsBlurb3')}
+          </>
+        }
+      />
+      {!cfg ? (
+        <p className="text-body text-ink-faint">{error || t('common.loading')}</p>
+      ) : (
+        <>
+          <SettingGroup>
+            <ProfileForm
+              data-admin-setting="text-models"
+              profile="generation"
+              title={t('settings.textProfileGeneration')}
+              summary={t('dashboard.card.textGeneration')}
+              blurb={t('settings.textProfileGenerationBlurb')}
+              emptyLabel={t('settings.textEmptyGeneration')}
+              cfg={cfg}
+              onConfig={setCfg}
+            />
+            <ProfileForm
+              data-admin-setting="text-inspiration"
+              profile="inspiration"
+              title={t('settings.textProfileInspiration')}
+              summary={t('dashboard.card.textInspiration')}
+              blurb={
+                <>
+                  {t('settings.textInsp1')} <strong>{t('settings.textInspWrites')}</strong> {t('settings.textInsp2')}{' '}
+                  <strong>{t('settings.textInspLooks')}</strong> {t('settings.textInsp3')} <em>{t('muse.modeInspiration')}</em>{' '}
+                  {t('settings.textInsp4')} <strong>{t('settings.textInspVision')}</strong>. {t('settings.textInspFaint')}
+                </>
+              }
+              emptyLabel={t('settings.textEmptyInspiration')}
+              cfg={cfg}
+              onConfig={setCfg}
+            />
+            <ProfileForm
+              data-admin-setting="text-free"
+              profile="free"
+              title={t('plan.textProfile')}
+              summary={t('dashboard.card.textFree')}
+              blurb={
+                <>
+                  {t('plan.textProfileBlurb1')} <strong>{t('plan.textProfileBlurbAnd')}</strong> {t('plan.textProfileBlurb2')}{' '}
+                  {t('plan.textProfileNoFallback')}
+                </>
+              }
+              emptyLabel={t('plan.textEmpty')}
+              cfg={cfg}
+              onConfig={setCfg}
+            />
+          </SettingGroup>
+          <SettingGroup title={t('dashboard.text.more')}>
+            <TextChoicesSettings cfg={cfg} onConfig={setCfg} />
+            <DecisionModelSettings />
+          </SettingGroup>
+          <p className="measure mt-6 flex items-start gap-2 text-body-sm text-ink-muted">
+            <Icon name="key" size={16} className="mt-0.5 shrink-0" />
+            <span>
+              {t('settings.keyOnServer1')} <strong>{t('settings.keyOnServerStrong')}</strong> {t('settings.keyOnServer2')}
+            </span>
+          </p>
+        </>
+      )}
     </section>
   )
 }

@@ -1,5 +1,5 @@
 ---
-source_hash: 100526e6f4ac
+source_hash: d10a775dfa0b
 ---
 
 # Le forfait gratuit
@@ -36,7 +36,7 @@ d'accès.
 
 ### 1. Un modèle qui ne coûte rien
 
-**Admin → Fournisseurs → Modèles de texte → ③ Forfait gratuit.** C'est un
+**Admin → Modèles de texte → ③ Forfait gratuit.** C'est un
 troisième profil à côté de la génération et de Muse, avec les mêmes fournisseurs.
 Choisissez l'un de ceux-ci :
 
@@ -63,7 +63,7 @@ modèle payant.
 
 ### 2. Qui démarre en gratuit
 
-**Admin → Utilisateurs → Forfait gratuit → Forfait des nouveaux comptes.** Gratuit
+**Admin → Accès et forfaits → Forfait gratuit → Forfait des nouveaux comptes.** Gratuit
 par défaut. Il s'applique aux inscriptions publiques, aux comptes créés par
 « Se connecter avec Dashy », et aux comptes qu'un administrateur crée (le
 formulaire de création a un champ **Forfait** qui démarre sur cette valeur).
@@ -78,7 +78,7 @@ sur sa ligne dans la liste des comptes. Cela prend effet à sa requête suivante
 
 ### 3. Le plafond quotidien
 
-**Admin → Utilisateurs → Forfait gratuit → Générations par jour.** Vingt par
+**Admin → Accès et forfaits → Forfait gratuit → Générations par jour.** Vingt par
 défaut ; `0` veut dire illimité.
 
 Ce qui compte pour **une génération** : un nouvel écran, une modification, un
@@ -107,7 +107,7 @@ dépense le quota de personne d'autre que le sien.
 
 ### 4. Le tester avec son propre compte
 
-**Admin → Utilisateurs → Tester avec mon compte → Mon compte se comporte comme :
+**Admin → Accès et forfaits → Tester avec mon compte → Mon compte se comporte comme :
 Gratuit.** Votre compte administrateur reçoit alors exactement ce que reçoit un
 compte gratuit : le modèle gratuit écrit vos écrans, le plafond du jour compte vos
 générations, les images viennent des banques libres, et les générateurs payants

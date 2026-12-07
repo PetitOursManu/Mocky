@@ -37,7 +37,7 @@ export interface AuthUser {
 }
 
 /** Admin → Users → Kosmy Board. The secret is write-only: only `hasSecret` comes back. */
-/** Admin → Providers → Decision model (server/decision/config.js). The key never comes back. */
+/** Admin → Text models → Decision model (server/decision/config.js). The key never comes back. */
 export interface DecisionModelSettings {
   /** TypeSafe and the gateways that resell Jev, each with its default address and model. */
   providers: Array<{ id: string; label: string; baseUrl: string; model: string }>
@@ -133,7 +133,7 @@ export interface PriceImportLine {
   status: 'imported' | 'kept-manual' | 'not-listed' | 'no-api' | 'no-key' | 'error'
 }
 
-/** A gallery Muse reads for inspiration (Admin → Fournisseurs). */
+/** A gallery Muse reads for inspiration (Admin → Inspiration sources). */
 export interface MuseSource {
   id: string
   url: string

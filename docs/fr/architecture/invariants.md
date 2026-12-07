@@ -1,5 +1,5 @@
 ---
-source_hash: 12375d17c176
+source_hash: eb7b1bd364f7
 ---
 
 # Invariants
@@ -375,7 +375,7 @@ les tient en mémoire et passe chaque changement à l'envoi (`setProjectsForSync
 stockage. Une copie laissée dans un navigateur par un Mocky plus ancien est lue
 une fois à la connexion, fusionnée, envoyée, et retirée seulement quand le serveur
 l'a. Le serveur refuse une écriture qui ferait dépasser à un compte son espace
-(`server/account-storage.js`, Admin → Comptes → Espace des projets) avec
+(`server/account-storage.js`, Admin → Accès et forfaits → Espace des projets) avec
 `413 account-storage-full`, et laisse toujours passer une écriture qui RÉDUIT un
 compte. Tant qu'un changement n'a pas atteint le serveur, fermer l'onglet demande
 d'abord.
@@ -1267,7 +1267,7 @@ nothing »).
 nouveaux comptes s'applique une seule fois, à la création (inscription publique,
 SSO Dashy, Kosmy Board, Admin → Utilisateurs). Changer ce réglage ne déplace jamais un compte
 existant. Un administrateur est standard, sauf s'il active le forfait gratuit
-POUR LUI-MÊME (`testPlan`, Admin → Utilisateurs → Tester avec mon compte) : aucune
+POUR LUI-MÊME (`testPlan`, Admin → Accès et forfaits → Tester avec mon compte) : aucune
 route ne le pose sur un autre compte, demander à `/api/admin/users/:id/plan` de
 passer un administrateur en gratuit répond `400`, et un compte qui cesse d'être
 administrateur cesse de le lire.

@@ -501,7 +501,7 @@ async function run(lang) {
     await btn(header, t('nav.admin'), true).click()
     await settle(page, 1500)
     const adminNav = page.getByRole('navigation', { name: t('dashboard.nav.label') })
-    await btn(adminNav, t('dashboard.nav.providers')).click()
+    await btn(adminNav, t('dashboard.nav.text')).click()
     await settle(page, 1500)
     await shoot(ctx, 'admin', {
       spots: [

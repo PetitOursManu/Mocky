@@ -11,6 +11,7 @@ import {
 } from '../lib/api'
 import { Banner, Button, ButtonLink, Field, Icon, Input, Select } from '../ui'
 import { useLang, useT, type TranslationKey } from '../i18n'
+import { SectionHead, SettingCard, SettingGroup, SettingSwitch, useScopeStatus, type SettingStatus } from './admin/parts'
 
 /** Translation keys, resolved at render — `useT` only runs inside a component. */
 const ACCESS_LABEL_KEYS: Record<string, string> = {
@@ -80,6 +81,7 @@ export function licenceReminderDue(
  */
 export default function VideoExportSettings() {
   const t = useT()
+  const scopeStatus = useScopeStatus()
 
   const [cfg, setCfg] = useState<VideoExportConfig | null>(null)
   const [users, setUsers] = useState<AdminUser[]>([])
@@ -232,12 +234,7 @@ export default function VideoExportSettings() {
       setList((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
     }
 
-  const header = (
-    <header data-admin-setting="video-export" className="rule-thin mb-4 border-accent/40 pb-2">
-      <span className="kicker">{t('settings.instance')}</span>
-      <h3 className="mt-1 text-h3 text-ink">{t('video.sectionTitle')}</h3>
-    </header>
-  )
+  const header = <SectionHead section="motion" blurb={t('video.blurb')} />
 
   if (!cfg) {
     return (
@@ -248,6 +245,13 @@ export default function VideoExportSettings() {
     )
   }
 
+  const workerStatus: SettingStatus | null = !health
+    ? null
+    : health.available
+      ? { tone: 'ok', text: t('video.workerAvailable') }
+      : health.reason === 'not-configured'
+        ? { tone: 'off', text: t('video.workerNotConfigured') }
+        : { tone: 'warn', text: t('video.workerUnreachable') }
   const exposed = exposedAccountCount(access, allowed, users.length)
   const sameList = (a: string[], b: string[]) => [...a].sort().join(',') === [...b].sort().join(',')
   const dirty =
@@ -270,147 +274,232 @@ export default function VideoExportSettings() {
   return (
     <section>
       {header}
-      <p className="measure mb-4 text-body-sm text-ink-muted">{t('video.blurb')}</p>
-
       {error && (
         <Banner tone="danger" title={t('common.error')} className="mb-4">
           {error}
         </Banner>
       )}
 
-      {/* Master switch */}
-      <label className="flex cursor-pointer items-center justify-between gap-3 border border-line-soft bg-ink/5 p-3">
-        <span>
-          <span className="block text-body font-medium text-ink">{t('video.enable')}</span>
-          <span className="measure block text-body-sm text-ink-muted">{t('video.enableHelp')}</span>
-        </span>
-        <input
-          type="checkbox"
-          className="h-5 w-5 accent-accent"
+      <SettingGroup title={t('dashboard.motion.films')}>
+        {/* Master switch */}
+        <SettingSwitch
+          data-admin-setting="video-export"
+          title={t('video.enable')}
+          summary={t('video.enableHelp')}
           checked={enabled}
-          onChange={(e) => {
-            setEnabled(e.target.checked)
+          onChange={(v) => {
+            setEnabled(v)
             setSaved(false)
           }}
         />
-      </label>
 
-      {/* The two scopes on one side, the machine on the other: three blocks
-          the full width of the page each, when none of them needs more than
-          half of it. */}
-      <div className="grid items-start gap-x-6 xl:grid-cols-2">
-      <div>
-      {/* Who may export */}
-      <AccountScope
-        modes={cfg.accessModes}
-        access={access}
-        onAccess={(mode) => {
-          setAccess(mode)
-          setSaved(false)
-        }}
-        allowed={allowed}
-        onToggle={toggleIn(setAllowed)}
-        users={users}
-        labels={{
-          title: 'video.accessTitle',
-          help: 'video.accessHelp',
-          listTitle: 'video.allowedTitle',
-          empty: 'video.allowedEmpty',
-          allNote: 'video.allowedAllNote',
-        }}
-      />
+        {/* Who may export */}
+        <SettingCard title={t('dashboard.motion.who')} summary={t('dashboard.card.motionWho')} status={scopeStatus(access, allowed)}>
+          <AccountScope
+            bare
+            modes={cfg.accessModes}
+            access={access}
+            onAccess={(mode) => {
+              setAccess(mode)
+              setSaved(false)
+            }}
+            allowed={allowed}
+            onToggle={toggleIn(setAllowed)}
+            users={users}
+            labels={{
+              title: 'video.accessTitle',
+              help: 'video.accessHelp',
+              listTitle: 'video.allowedTitle',
+              empty: 'video.allowedEmpty',
+              allNote: 'video.allowedAllNote',
+            }}
+          />
+        </SettingCard>
 
-      {/* Who may render in 3D — the same control, because it is the same kind of
-          decision. A second widget with its own vocabulary would be a second
-          thing to learn about a setting that narrows the one above it. */}
-      <AccountScope
-        modes={cfg.accessModes}
-        access={threeDAccess}
-        onAccess={(mode) => {
-          setThreeDAccess(mode)
-          setSaved(false)
-        }}
-        allowed={threeDAllowed}
-        onToggle={toggleIn(setThreeDAllowed)}
-        users={users}
-        labels={{
-          title: 'video.threeDTitle',
-          help: 'video.threeDHelp',
-          listTitle: 'video.threeDAllowedTitle',
-          empty: 'video.threeDAllowedEmpty',
-          allNote: 'video.threeDAllowedAllNote',
-        }}
-        // Stated where the decision is made rather than in a document: the
-        // checkboxes here can only take 3D away from an account that is ticked
-        // ABOVE, and an admin who does not know that ticks a name and reports
-        // that the setting did nothing.
-        footnote="video.threeDNarrowsNote"
-      />
-      </div>
+        {/* Who may render in 3D — the same control, because it is the same kind of
+            decision. A second widget with its own vocabulary would be a second
+            thing to learn about a setting that narrows the one above it. */}
+        <SettingCard
+          title={t('dashboard.motion.who3d')}
+          summary={t('dashboard.card.motionWho3d')}
+          // At "flat" nobody renders 3D, whatever the list says.
+          status={renderTier === 'flat' ? { tone: 'off', text: t('video.tierFlat') } : scopeStatus(threeDAccess, threeDAllowed)}
+        >
+          <AccountScope
+            bare
+            modes={cfg.accessModes}
+            access={threeDAccess}
+            onAccess={(mode) => {
+              setThreeDAccess(mode)
+              setSaved(false)
+            }}
+            allowed={threeDAllowed}
+            onToggle={toggleIn(setThreeDAllowed)}
+            users={users}
+            labels={{
+              title: 'video.threeDTitle',
+              help: 'video.threeDHelp',
+              listTitle: 'video.threeDAllowedTitle',
+              empty: 'video.threeDAllowedEmpty',
+              allNote: 'video.threeDAllowedAllNote',
+            }}
+            // Stated where the decision is made rather than in a document: the
+            // checkboxes here can only take 3D away from an account that is ticked
+            // ABOVE, and an admin who does not know that ticks a name and reports
+            // that the setting did nothing.
+            footnote="video.threeDNarrowsNote"
+          />
+        </SettingCard>
 
-      {/* How much this MACHINE can carry: a tier the admin sets, and a test that
-          measures instead of letting them guess. After the 3D scope because it
-          bounds it — at "flat" nobody renders 3D, whatever the lists say. */}
-      <RenderPower
-        tiers={cfg.renderTiers}
-        tier={renderTier}
-        onTier={(next) => {
-          setRenderTier(next)
-          setSaved(false)
-        }}
-        benchmark={cfg.benchmark}
-        running={benchmarking}
-        error={benchmarkError}
-        onRun={runBenchmark}
-        workerAvailable={health?.available === true}
-      />
-      </div>
+        {/* How much this MACHINE can carry: a tier the admin sets, and a test that
+            measures instead of letting them guess. After the 3D scope because it
+            bounds it. */}
+        <SettingCard
+          wide
+          data-admin-setting="video-tier"
+          title={t('video.tierTitle')}
+          summary={t('dashboard.card.motionTier')}
+          status={{ tone: 'ok', text: t(TIER_KEYS[renderTier].label) }}
+        >
+          <RenderPower
+            tiers={cfg.renderTiers}
+            tier={renderTier}
+            onTier={(next) => {
+              setRenderTier(next)
+              setSaved(false)
+            }}
+            benchmark={cfg.benchmark}
+            running={benchmarking}
+            error={benchmarkError}
+            onRun={runBenchmark}
+            workerAvailable={health?.available === true}
+          />
+        </SettingCard>
+
+        {/* Folded like the rest: an instance that never turns export on never
+            needs either of these, and the licence key in particular should not
+            be the first thing an administrator meets here. */}
+        <SettingCard
+          data-admin-setting="video-worker"
+          title={t('dashboard.motion.worker')}
+          summary={t('dashboard.card.motionWorker')}
+          status={workerStatus}
+        >
+          <div className="space-y-4">
+            <Field label={t('video.workerUrl')} hint={t('video.workerUrlHint')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  value={workerUrl}
+                  spellCheck={false}
+                  autoComplete="off"
+                  // The compose default, not an example host: it is what the
+                  // shipped docker-compose.yml creates, and an admin copying the
+                  // placeholder lands on a working setup.
+                  placeholder="http://video-worker:3030"
+                  onChange={(e) => {
+                    setWorkerUrl(e.currentTarget.value)
+                    setSaved(false)
+                  }}
+                />
+              )}
+            </Field>
+
+            {/* The telemetry consequence is stated where the key is typed, not in
+                a document nobody opens: from Remotion 5.0 a licensed render must
+                report, so filling this field is the moment the worker container
+                acquires an outbound connection. With no key it has none. */}
+            <Field label={t('video.licenseKey')} hint={t('video.licenseKeyHint')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  type="password"
+                  value={licenseKey}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={cfg.hasLicenseKey ? '••••••••' : ''}
+                  onChange={(e) => {
+                    setLicenseKey(e.currentTarget.value)
+                    setSaved(false)
+                  }}
+                />
+              )}
+            </Field>
+            <div>
+              {cfg.hasLicenseKey ? (
+                <span className="text-caption text-ok">
+                  ● {t('video.licenseKeyStored')} —{' '}
+                  <button
+                    type="button"
+                    className="underline underline-offset-2 hover:text-ink"
+                    onClick={clearLicenseKey}
+                  >
+                    {t('video.licenseKeyClear')}
+                  </button>
+                  <span className="ml-2 text-ink-faint">{t('video.licenseKeyKeep')}</span>
+                </span>
+              ) : (
+                <span className="text-caption text-ink-faint">{t('video.licenseKeyNone')}</span>
+              )}
+            </div>
+            {/* Three states, and the reason travels with them: "the worker is
+                unavailable" with nothing else said is how a configuration
+                problem becomes a support thread. */}
+            <WorkerStatus health={health} />
+            <Button variant="ghost" size="sm" onClick={probe} disabled={checking}>
+              <Icon name="refresh" size={15} />
+              {checking ? t('video.workerChecking') : t('video.workerRecheck')}
+            </Button>
+          </div>
+        </SettingCard>
+      </SettingGroup>
 
       {/* Motion Ultra's picture series — who may ask for three pictures a
-          screen, and who for six, independently. Beside each other because they
-          are one decision in two sizes, and apart from the film scopes above
-          because a page series needs no render worker: these apply even with
-          the switch above off. */}
-      <div className="grid items-start gap-x-6 xl:grid-cols-2">
-      <AccountScope
-        modes={cfg.accessModes}
-        access={ultraX3Access}
-        onAccess={(mode) => {
-          setUltraX3Access(mode)
-          setSaved(false)
-        }}
-        allowed={ultraX3Allowed}
-        onToggle={toggleIn(setUltraX3Allowed)}
-        users={users}
-        labels={{
-          title: 'video.ultraX3Title',
-          help: 'video.ultraX3Help',
-          listTitle: 'video.ultraX3AllowedTitle',
-          empty: 'video.ultraAllowedEmpty',
-          allNote: 'video.ultraAllowedAllNote',
-        }}
-      />
-      <AccountScope
-        modes={cfg.accessModes}
-        access={ultraX6Access}
-        onAccess={(mode) => {
-          setUltraX6Access(mode)
-          setSaved(false)
-        }}
-        allowed={ultraX6Allowed}
-        onToggle={toggleIn(setUltraX6Allowed)}
-        users={users}
-        labels={{
-          title: 'video.ultraX6Title',
-          help: 'video.ultraX6Help',
-          listTitle: 'video.ultraX6AllowedTitle',
-          empty: 'video.ultraAllowedEmpty',
-          allNote: 'video.ultraAllowedAllNote',
-        }}
-        footnote="video.ultraIndependentNote"
-      />
-      </div>
-
+          screen, and who for six, independently. Apart from the film scopes
+          above because a page series needs no render worker: these apply even
+          with the switch above off. */}
+      <SettingGroup title={t('dashboard.motion.series')} blurb={t('video.ultraIndependentNote')}>
+        <SettingCard title={t('video.ultraX3Title')} summary={t('video.ultraX3Help')} status={scopeStatus(ultraX3Access, ultraX3Allowed)}>
+          <AccountScope
+            bare
+            modes={cfg.accessModes}
+            access={ultraX3Access}
+            onAccess={(mode) => {
+              setUltraX3Access(mode)
+              setSaved(false)
+            }}
+            allowed={ultraX3Allowed}
+            onToggle={toggleIn(setUltraX3Allowed)}
+            users={users}
+            labels={{
+              title: 'video.accessTitle',
+              listTitle: 'video.ultraX3AllowedTitle',
+              empty: 'video.ultraAllowedEmpty',
+              allNote: 'video.ultraAllowedAllNote',
+            }}
+          />
+        </SettingCard>
+        <SettingCard title={t('video.ultraX6Title')} summary={t('video.ultraX6Help')} status={scopeStatus(ultraX6Access, ultraX6Allowed)}>
+          <AccountScope
+            bare
+            modes={cfg.accessModes}
+            access={ultraX6Access}
+            onAccess={(mode) => {
+              setUltraX6Access(mode)
+              setSaved(false)
+            }}
+            allowed={ultraX6Allowed}
+            onToggle={toggleIn(setUltraX6Allowed)}
+            users={users}
+            labels={{
+              title: 'video.accessTitle',
+              listTitle: 'video.ultraX6AllowedTitle',
+              empty: 'video.ultraAllowedEmpty',
+              allNote: 'video.ultraAllowedAllNote',
+            }}
+          />
+        </SettingCard>
+      </SettingGroup>
 
       {/* The licence reminder. Non-blocking by construction: it says what the
           rule is, it does not claim the administrator is outside it, and nothing
@@ -436,80 +525,13 @@ export default function VideoExportSettings() {
         </Banner>
       )}
 
-      {/* Advanced, folded: an instance that never turns export on never needs
-          either of these, and the licence key in particular should not be the
-          first thing an administrator meets in this block. */}
-      <details className="mt-4 border border-line-soft bg-ink/5 p-3">
-        <summary className="cursor-pointer text-body-sm font-medium text-ink">{t('video.advanced')}</summary>
-
-        <div className="mt-3 space-y-4">
-          <Field label={t('video.workerUrl')} hint={t('video.workerUrlHint')}>
-            {(p) => (
-              <Input
-                {...p}
-                value={workerUrl}
-                spellCheck={false}
-                autoComplete="off"
-                // The compose default, not an example host: it is what the
-                // shipped docker-compose.yml creates, and an admin copying the
-                // placeholder lands on a working setup.
-                placeholder="http://video-worker:3030"
-                onChange={(e) => {
-                  setWorkerUrl(e.currentTarget.value)
-                  setSaved(false)
-                }}
-              />
-            )}
-          </Field>
-
-          {/* The telemetry consequence is stated where the key is typed, not in
-              a document nobody opens: from Remotion 5.0 a licensed render must
-              report, so filling this field is the moment the worker container
-              acquires an outbound connection. With no key it has none. */}
-          <Field label={t('video.licenseKey')} hint={t('video.licenseKeyHint')}>
-            {(p) => (
-              <Input
-                {...p}
-                type="password"
-                value={licenseKey}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={cfg.hasLicenseKey ? '••••••••' : ''}
-                onChange={(e) => {
-                  setLicenseKey(e.currentTarget.value)
-                  setSaved(false)
-                }}
-              />
-            )}
-          </Field>
-          <div>
-            {cfg.hasLicenseKey ? (
-              <span className="text-caption text-ok">
-                ● {t('video.licenseKeyStored')} —{' '}
-                <button
-                  type="button"
-                  className="underline underline-offset-2 hover:text-ink"
-                  onClick={clearLicenseKey}
-                >
-                  {t('video.licenseKeyClear')}
-                </button>
-                <span className="ml-2 text-ink-faint">{t('video.licenseKeyKeep')}</span>
-              </span>
-            ) : (
-              <span className="text-caption text-ink-faint">{t('video.licenseKeyNone')}</span>
-            )}
-          </div>
-        </div>
-      </details>
-
       {/* Actions */}
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button variant="primary" size="sm" onClick={save} disabled={saving || !dirty}>
+      {/* One button for the page, held at the bottom of the window: the cards it
+          saves are folded, and a button below the last of them was a scroll
+          away from the one just changed. */}
+      <div className="sticky bottom-0 z-[5] -mx-3 mt-6 flex flex-wrap items-center gap-3 border-t border-line-soft bg-surface px-3 py-3 sm:-mx-8 sm:px-8">
+        <Button variant="primary" onClick={save} disabled={saving || !dirty}>
           {saving ? t('settings.saving') : t('common.save')}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={probe} disabled={checking}>
-          <Icon name="refresh" size={15} />
-          {checking ? t('video.workerChecking') : t('video.workerRecheck')}
         </Button>
         {saved && !dirty && (
           <span className="flex items-center gap-1.5 text-body-sm text-ok">
@@ -519,11 +541,6 @@ export default function VideoExportSettings() {
         )}
         {dirty && !saving && <span className="text-body-sm text-warn">{t('video.unsaved')}</span>}
       </div>
-
-      {/* Worker status. Three states, and the reason travels with them: "the
-          worker is unavailable" with nothing else said is how a configuration
-          problem becomes a support thread. */}
-      <WorkerStatus health={health} />
     </section>
   )
 }
@@ -576,8 +593,7 @@ function RenderPower({
   const t = useT()
   const [lang] = useLang()
   return (
-    <div data-admin-setting="video-tier" className="mt-4 border border-line-soft bg-ink/5 p-3">
-      <span className="block text-body font-medium text-ink">{t('video.tierTitle')}</span>
+    <div>
       <span className="measure block text-body-sm text-ink-muted">{t('video.tierHelp')}</span>
       <div className="mt-3 space-y-2" role="radiogroup" aria-label={t('video.tierTitle')}>
         {tiers.map((id) => (
@@ -689,6 +705,7 @@ export function AccountScope({
   users,
   labels,
   footnote,
+  bare = false,
 }: {
   modes: VideoAccessMode[]
   access: VideoAccessMode
@@ -697,13 +714,15 @@ export function AccountScope({
   onToggle: (id: string) => void
   users: AdminUser[]
   /** Translation KEYS, not strings: `useT` only runs inside a component. */
-  labels: { title: string; help: string; listTitle: string; empty: string; allNote: string }
+  labels: { title: string; help?: string; listTitle: string; empty: string; allNote: string }
   footnote?: string
+  /** Without its own frame: inside a card that already is one. */
+  bare?: boolean
 }) {
   const t = useT()
   return (
-    <div className="mt-4 border border-line-soft bg-ink/5 p-3">
-      <Field label={t(labels.title)} hint={t(labels.help)}>
+    <div className={bare ? '' : 'mt-4 rounded-lg border border-line-soft bg-ink/5 p-3'}>
+      <Field label={t(labels.title)} hint={labels.help ? t(labels.help) : undefined}>
         {(p) => (
           <Select {...p} value={access} onChange={(e) => onAccess(e.currentTarget.value as VideoAccessMode)}>
             {modes.map((mode) => (
@@ -768,7 +787,7 @@ function WorkerStatus({ health }: { health: VideoWorkerHealth | null }) {
       : t('video.workerUnreachable')
 
   return (
-    <div className="mt-3 border border-line-soft p-3">
+    <div className="rounded-lg border border-line-soft p-3">
       <span className="kicker text-ink">{t('video.workerStatus')}</span>
       <p
         className={`mt-1 flex items-center gap-1.5 text-body-sm ${

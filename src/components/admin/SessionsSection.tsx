@@ -3,7 +3,7 @@ import { api } from '../../lib/api'
 import type { SessionRow } from '../../lib/dashboard'
 import { Banner, Button, Input } from '../../ui'
 import { useT } from '../../i18n'
-import { SectionHead } from './AdminDashboard'
+import { SectionHead } from './parts'
 import { useFmt } from './format'
 
 /**
@@ -61,8 +61,7 @@ export default function SessionsSection() {
     <section>
       <SectionHead
         data-admin-setting="sessions"
-        kicker={t('dashboard.nav.sessions')}
-        title={t('dashboard.sessions.title')}
+        section="sessions"
         blurb={t('dashboard.sessions.blurb')}
         actions={
           <Button size="sm" onClick={load}>

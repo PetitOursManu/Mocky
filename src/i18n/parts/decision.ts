@@ -30,7 +30,6 @@ export const decision = {
     'decision.admin.imagesHelp':
       'TypeSafe présente encore la lecture d’images comme non prête pour la production. L’audit de projet n’en envoie pas aujourd’hui.',
     'decision.admin.on': 'Actif',
-    'decision.admin.off': 'Inactif',
     'decision.admin.save': 'Enregistrer',
     'decision.admin.saved': 'Enregistré.',
     'decision.admin.persistError': 'Appliqué, mais le fichier de réglages n’a pas pu être écrit : il sera perdu au redémarrage.',
@@ -68,7 +67,6 @@ export const decision = {
     'decision.admin.imagesHelp':
       'TypeSafe still presents picture input as not ready for production. The project audit sends none today.',
     'decision.admin.on': 'On',
-    'decision.admin.off': 'Off',
     'decision.admin.save': 'Save',
     'decision.admin.saved': 'Saved.',
     'decision.admin.persistError': 'Applied, but the settings file could not be written: it will be lost on restart.',

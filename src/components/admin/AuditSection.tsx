@@ -3,7 +3,7 @@ import { api } from '../../lib/api'
 import type { AuditEntry } from '../../lib/dashboard'
 import { Banner, Button } from '../../ui'
 import { useT } from '../../i18n'
-import { SectionHead } from './AdminDashboard'
+import { SectionHead } from './parts'
 import { useFmt } from './format'
 
 /** The server's groups: the part of an action before the dot. */
@@ -53,8 +53,7 @@ export default function AuditSection() {
     <section>
       <SectionHead
         data-admin-setting="audit-log"
-        kicker={t('dashboard.nav.audit')}
-        title={t('dashboard.audit.title')}
+        section="audit"
         blurb={t('dashboard.audit.blurb')}
         actions={
           <Button size="sm" onClick={() => load(null)} disabled={busy}>

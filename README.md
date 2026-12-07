@@ -472,7 +472,7 @@ backend running (it does nothing in pure-`localStorage` mode).
 
 > **Why it works this way —** An image key is an instance-level credential rather than a personal one, so an administrator writes it down once and it is kept where no browser can read it back — which leaves verifying it with no cheap shortcut, since the only proof that a key works is a picture it produced. The table is headed by the option that needs no account at all, so the feature has a working state before anyone has signed up for anything, and a provider that fails halfway through a run costs you one slot rather than the screen it was going into.
 
-Pick the provider in **Admin → Génération d'images (Muse)**. Keys are stored on
+Pick the provider in **Admin → Images**. Keys are stored on
 the server and never sent back to the browser; a **Test** button really generates
 a throwaway image so you know it works. If a provider fails, Muse degrades to
 placeholders rather than breaking the run.
@@ -518,8 +518,8 @@ feature with its own footage.
 
 > **Why it works this way —** A picture chosen on words alone is a guess, and a wrong one costs more than a missing one, because the whole page is then written around it — the first version of this feature put a gas mask on a space-exploration page. So the words come from the model that planned the picture, a model with eyes makes the choice among a handful of thumbnails and may refuse them all, and the page's author is shown what was chosen. One look at small thumbnails per picture stays far cheaper than generating the picture.
 
-The Pexels and Pixabay keys pasted for free footage (**Admin → Free stock videos
-and photos**) serve photos too. With one, the composer offers **Images · AI /
+The Pexels and Pixabay keys pasted for free footage (**Admin → Images → Pexels
+and Pixabay keys**) serve photos too. With one, the composer offers **Images · AI /
 Free / None** whenever Muse or Motion Ultra is on (**None** makes no new picture;
 a new screen always reuses the pictures the project's screens already show,
 unless its request says otherwise):
@@ -569,7 +569,7 @@ row (*None*, *AI-generated* or *Free*); it is *None* by default, because unlike
 every other Muse option a generated clip costs money per use and adds minutes to
 a generation.
 
-Two prerequisites, reported separately in **Admin → Génération d'images → Vidéo**
+Two prerequisites, reported separately in **Admin → Videos**
 so you know which one is missing:
 
 | | |
@@ -780,7 +780,7 @@ network rule — is in [docs/mcp.md](docs/mcp.md).
 
 > **Why it works this way —** Kosmy Board is the space that gathers the admin panels of your self-hosted instances, and a standard OpenID Connect provider. Accounts are matched on the Board's stable identifier and never on the e-mail, because the Board does not verify addresses: matching on one would let anybody who typed someone else's address into their Board walk into that person's Mocky account. So the link is made once, by the account's owner, while signed in with their password.
 
-Mocky accepts **"Sign in with Kosmy Board"** next to its own passwords (and next to Dashy). Nothing goes in `.env`: an administrator sets it up from **Admin → Users → Sign in with Kosmy Board**.
+Mocky accepts **"Sign in with Kosmy Board"** next to its own passwords (and next to Dashy). Nothing goes in `.env`: an administrator sets it up from **Admin → Access and plans → Sign in with Kosmy Board**.
 
 1. In Kosmy Board, add the Mocky instance, then open **Edit → Single sign-on** and turn it on. For an app of the Kosmy catalogue the two addresses are filled in already; otherwise copy them from Mocky's Admin card: redirect URI `{instance}/auth/kosmy-board/callback`, initiate login URI `{instance}/auth/kosmy-board/login`.
 2. Paste the three values the Board shows — **issuer**, **client ID**, **client secret** — into Mocky's card and save. The secret is write-only: it is never shown again, and typing a new one replaces it.

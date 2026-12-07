@@ -57,7 +57,7 @@ and so on — by plain keyword matching. **No model call**, so it is testable an
 works offline.
 
 Those tags select galleries from a curated registry (`sources.json`, which an
-administrator can edit in Admin → Providers), and any
+administrator can edit in Admin → Inspiration sources), and any
 URLs the user pasted are added. **The user's URLs come first**: their own
 references always get a slot in the quota.
 
@@ -467,7 +467,7 @@ In the Muse panel the clip is a **choice**, not a checkbox and a link: *None*,
 *AI-generated* or *Free*. The link to Media was the only way to the free path,
 and a person who did not think to click it never learned it existed. *Free*
 opens Media on its Videos tab, where the search is. Which options an account
-sees is the administrator's decision (Admin → Videos (Muse) → Video access): one list
+sees is the administrator's decision (Admin → Videos → Video access): one list
 for generated clips, which cost per use, one for free ones, each "everyone" or
 named accounts, with Motion Ultra's own control. An account with neither sees no video
 option, and the server refuses it at `/generate`, `/stock/*` and `/upload`

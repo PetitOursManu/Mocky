@@ -349,7 +349,7 @@ holds them in memory and hands each change to the push (`setProjectsForSync`,
 A copy an older Mocky left in a browser is read once at sign-in, merged, sent,
 and removed only once the server has it. The server refuses a write that would
 take an account past its allowance (`server/account-storage.js`, Admin →
-Accounts → Room for projects) with `413 account-storage-full`, and always lets
+Access and plans → Room for projects) with `413 account-storage-full`, and always lets
 a write that SHRINKS an account through. While a change has not reached the
 server, closing the tab asks first.
 
@@ -1180,7 +1180,7 @@ what each one received — including with the free model unconfigured.
 default is applied once, at creation (public sign-up, Dashy SSO, Kosmy Board, Admin → Users).
 Changing that default never moves an existing account. An administrator is
 standard unless they switch the free plan on for THEMSELVES (`testPlan`, Admin →
-Users → Test with my account): no route sets it on another account, asking
+Access and plans → Test with my account): no route sets it on another account, asking
 `/api/admin/users/:id/plan` to make an administrator free is a `400`, and an
 account that stops being an administrator stops reading it.
 

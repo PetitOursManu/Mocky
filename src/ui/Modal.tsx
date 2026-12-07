@@ -42,6 +42,15 @@ export function Modal({
   const panelRef = useRef<HTMLDivElement>(null)
   const restoreTo = useRef<HTMLElement | null>(null)
 
+  // Read through refs so the effect below runs once per dialog. It used to depend
+  // on `onClose`, which callers write inline: under a parent that re-renders on
+  // its own (Admin, every two seconds) each tick moved the focus back to the
+  // first control, out of the field being typed in.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+  const dismissibleRef = useRef(dismissible)
+  dismissibleRef.current = dismissible
+
   useEffect(() => {
     restoreTo.current = document.activeElement as HTMLElement | null
 
@@ -53,9 +62,9 @@ export function Modal({
     ;(focusable ?? panel)?.focus()
 
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && dismissible) {
+      if (e.key === 'Escape' && dismissibleRef.current) {
         e.stopPropagation()
-        onClose()
+        onCloseRef.current()
         return
       }
       if (e.key !== 'Tab' || !panel) return
@@ -86,7 +95,7 @@ export function Modal({
       document.body.style.overflow = prevOverflow
       restoreTo.current?.focus?.()
     }
-  }, [onClose, dismissible])
+  }, [])
 
   const width = {
     sm: 'max-w-sm',

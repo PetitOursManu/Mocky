@@ -2295,7 +2295,7 @@ app.post('/api/admin/text/test', requireAdmin, async (req, res) => {
       if (looksLikeImageModel(target.model)) {
         return res.json({
           ok: false,
-          error: `« ${target.model} » est un modèle d’IMAGES, pas un modèle de texte. Ce champ attend un LLM (ex. openai/gpt-4o-mini, google/gemini-2.5-flash, qwen/qwen3.5-flash-02-23). Pour générer des images, allez dans Admin → Génération d’images (Muse).`,
+          error: `« ${target.model} » est un modèle d’IMAGES, pas un modèle de texte. Ce champ attend un LLM (ex. openai/gpt-4o-mini, google/gemini-2.5-flash, qwen/qwen3.5-flash-02-23). Pour générer des images, allez dans Admin → Images.`,
         })
       }
       return res.json({ ok: false, error: `HTTP ${upstream.status}${detail ? `: ${detail.slice(0, 200)}` : ''}` })

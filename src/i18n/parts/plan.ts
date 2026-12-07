@@ -27,7 +27,7 @@ export const plan = {
     // Admin → Accounts
     'plan.adminHeading': 'Forfait gratuit',
     'plan.adminBlurb':
-      'Un compte gratuit ne coûte rien à l’instance : son texte passe par le modèle gratuit (Modèle de texte → ③), ses images et vidéos viennent des banques libres, et les générateurs payants lui sont fermés. Un administrateur reste au forfait standard, sauf pour le tester (ci-dessous).',
+      'Un compte gratuit ne coûte rien à l’instance : son texte passe par le modèle gratuit (Modèles de texte → ③), ses images et vidéos viennent des banques libres, et les générateurs payants lui sont fermés. Un administrateur reste au forfait standard, sauf pour le tester (ci-dessous).',
     'plan.newAccounts': 'Forfait des nouveaux comptes',
     'plan.newAccountsHelp':
       'Pour les inscriptions publiques, les comptes Dashy et, par défaut, les comptes créés ici. Les comptes existants ne changent pas.',
@@ -38,10 +38,6 @@ export const plan = {
     'plan.saved': 'Forfait gratuit enregistré.',
     'plan.noModel':
       'Aucun modèle gratuit n’est configuré : les comptes gratuits utilisent leur propre clé (Réglages) et le plafond ne s’applique pas. Ils n’atteignent jamais le modèle payant.',
-    'plan.setFree': 'Passer en gratuit',
-    'plan.setStandard': 'Passer en standard',
-    'plan.setFreeOf': 'Passer {name} au forfait gratuit',
-    'plan.setStandardOf': 'Passer {name} au forfait standard',
     'plan.changed': '{name} est maintenant au forfait {plan}.',
     'plan.testHeading': 'Tester avec mon compte',
     'plan.testBlurb':
@@ -52,10 +48,10 @@ export const plan = {
     'plan.testSaved': 'Votre compte suit maintenant le forfait {plan}.',
     'plan.testBadge': 'Test gratuit',
     'plan.testBadgeTitle':
-      'Votre compte administrateur se comporte comme un compte gratuit. Revenez au forfait standard dans Admin → Utilisateurs.',
+      'Votre compte administrateur se comporte comme un compte gratuit. Revenez au forfait standard dans Admin → Accès et forfaits.',
 
     // Admin → Text model, third profile
-    'plan.textProfile': '③ Forfait gratuit — tout ce que demandent les comptes gratuits',
+    'plan.textProfile': '③ Forfait gratuit',
     'plan.textProfileBlurb1': 'Écrit les écrans',
     'plan.textProfileBlurbAnd': 'et',
     'plan.textProfileBlurb2':
@@ -92,10 +88,6 @@ export const plan = {
     'plan.saved': 'Free plan saved.',
     'plan.noModel':
       'No free model is configured: free accounts use their own key (Settings) and the limit does not apply. They never reach the paid model.',
-    'plan.setFree': 'Move to free',
-    'plan.setStandard': 'Move to standard',
-    'plan.setFreeOf': 'Move {name} to the free plan',
-    'plan.setStandardOf': 'Move {name} to the standard plan',
     'plan.changed': '{name} is now on the {plan} plan.',
     'plan.testHeading': 'Test with my account',
     'plan.testBlurb':
@@ -106,9 +98,9 @@ export const plan = {
     'plan.testSaved': 'Your account now follows the {plan} plan.',
     'plan.testBadge': 'Testing free',
     'plan.testBadgeTitle':
-      'Your administrator account behaves like a free account. Come back to the standard plan in Admin → Users.',
+      'Your administrator account behaves like a free account. Come back to the standard plan in Admin → Access and plans.',
 
-    'plan.textProfile': '③ Free plan — everything free accounts ask for',
+    'plan.textProfile': '③ Free plan',
     'plan.textProfileBlurb1': 'Writes the screens',
     'plan.textProfileBlurbAnd': 'and',
     'plan.textProfileBlurb2':

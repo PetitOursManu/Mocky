@@ -83,7 +83,7 @@ gateways that resell it under the same API:
 | [Opper](https://opper.ai/typesafe/jev-1-14-0) | your Opper key (Jev is "premium" there: a card on file) | `typesafe/jev-1.14.0` |
 | Another System One–compatible gateway | that gateway's key | to fill in, with its address |
 
-Set it up in **Admin → Providers → Decision model**. Choose the provider, paste
+Set it up in **Admin → Text models → Decision model**. Choose the provider, paste
 its API key, save, then **Test**. Each provider keeps its own address, model and
 key, so switching from one to another loses nothing. A key never leaves the
 server and is never shown again.

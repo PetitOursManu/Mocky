@@ -1,26 +1,58 @@
 # The admin dashboard
 
-Admin is one page with a menu on the left. Ten sections, one live stream:
-everything that moves — who is connected, what is running, the processor, the
-memory, the graphics card — updates every two seconds without a reload, and
-moving between sections costs no request.
+Admin is one page with a menu on the left: the overview, then four groups. One
+live stream feeds it all: everything that moves — who is connected, what is
+running, the processor, the memory, the graphics card — updates every two seconds
+without a reload, and moving between sections costs no request.
 
 | Section | What it answers |
 |---|---|
 | **Overview** | Who is here, what is running, whether the machine and the providers are well — and, as sentences, the few things that need a decision. |
-| **Live activity** | Every account, connected or not: state, where they are, what they are doing right now, what they did in the last hour. A per-kind chart and a feed of finished work. |
-| **Users** | Public sign-ups, creating an account, resetting a password, deleting an account, the usage report — as before, now with each account's projects against their room — **Room for projects** (how many MB each account's projects may take on the server, 0 for no limit; a full account can still delete), plus each account's presence and **Sign out** (every device, password unchanged), and the [free plan](free-plan.md): which plan newcomers start on, the daily limit, **Move to free / standard** on each account, and **Test with my account** to try the free plan yourself. An account on its own key carries the **API perso** badge with the provider and model it declared (never the key), and **Personal API keys** allows or forbids that choice for everybody. |
+
+**Accounts**
+
+| Section | What it answers |
+|---|---|
+| **Users** | Every account, with its presence. **Add an account** is at the top; **Manage** on a row holds everything that changes that account: its plan, its password, **Sign out** (every device, password unchanged), deleting it. Below, the usage report: each account's projects against their room. An account on its own key carries the **API perso** badge with the provider and model it declared (never the key). |
+| **Access and plans** | The rules every account shares. Sign-in: public sign-ups, **Personal API keys**, [Kosmy Board](deployment.md). Limits: the [free plan](free-plan.md) (the plan of new accounts, the daily limit), **Test with my account** to try it yourself, and **Room for projects** (how many MB each account's projects may take on the server, 0 for no limit; a full account can still delete). |
 | **Sessions** | Every signed-in browser: account, device, address, opened, last used. Close any one of them. |
-| **System** | Processor, memory, event-loop delay, graphics card, disk, the film render worker. |
-| **Providers** | How the text, image and video providers answered over the last hour, then their settings (the three blocks the old page had), and the [inspiration sources](muse/inspiration-engine.md#the-registry) Muse reads. |
+
+**Models and media**
+
+| Section | What it answers |
+|---|---|
+| **Text models** | The model that writes the screens, Muse's, the free plan's, the [models to choose from](#models-to-choose-from) and the [decision model](decision-model.md). |
+| **Images** | The image models, background removal, the Pexels and Pixabay keys, and who may use generated or free pictures. |
+| **Videos** | The model that makes scroll-driven clips, how a clip is cut, and who may use one. |
+| **Motion Ultra** | Films and picture series: the switch, who may use each, the render power and the worker. See [Motion Ultra](motion-ultra.md). |
+| **Inspiration sources** | The [galleries Muse reads](muse/inspiration-engine.md#the-registry). |
+
+**Monitoring**
+
+| Section | What it answers |
+|---|---|
+| **Live activity** | Every account, connected or not: state, where they are, what they are doing right now, what they did in the last hour. A per-kind chart and a feed of finished work. |
+| **Provider status** | How the text, image and video providers answered over the last hour. Their settings are under *Models and media*. |
 | **Spending** | What the text models cost, by day, month, account, project, model or provider; which models each project used; the price table. See [Spending](#spending). |
+| **System** | Processor, memory, event-loop delay, graphics card, disk, the film render worker. |
 | **Audit log** | Who did what: sign-ins and their failures, accounts, sessions, settings, maintenance, announcements, migrations. |
-| **Announcement** | A message shown to everybody under the masthead, now or from a date you schedule, with an optional end — and dates in the text shown in each reader's time zone. |
+
+**Instance**
+
+| Section | What it answers |
+|---|---|
 | **Assistants (MCP)** | Whether Claude, ChatGPT or another MCP client may act in Mocky on behalf of an account: the HTTPS checklist, the switch, who may connect, whether accounts may make assistant keys, and every active connection and assistant key with a way to cut it — see [Connecting an assistant](mcp.md). |
-| **Maintenance and migration** | Unchanged — see [Maintenance and migration](migration.md). |
+| **Announcement** | A message shown to everybody under the masthead, now or from a date you schedule, with an optional end — and dates in the text shown in each reader's time zone. |
+| **Maintenance and migration** | Read-only mode, and moving to another server — see [Maintenance and migration](migration.md). |
+
+A setting is a **folded card**: its name, what it is for, and on the right what it
+is set to now. A section therefore reads as a list of answers; click a card to
+open its form. A green dot means set, an empty one left empty on purpose, an
+orange one something to look at. Closing a card keeps what you typed.
 
 The code is in `server/admin/` (one file per store, each explaining itself in its
-header) and `src/components/admin/`.
+header) and `src/components/admin/` (`sections.ts` is the menu, `parts.tsx` the
+heading and the cards).
 
 ## Searching the settings
 
@@ -33,8 +65,8 @@ it. Type a word you remember: the setting's name ("sign-ups"), a provider
   **Inscriptions**. Accents and capitals do not matter.
 - **Every word must match**, at the start of a word: "clé openrouter" finds the
   text models and the decision model.
-- **Choosing a result** opens its section, scrolls to the block and outlines it
-  for a moment. Arrows move through the results, Enter opens one, Escape clears.
+- **Choosing a result** opens its section and its card, scrolls to it and outlines
+  it for a moment. Arrows move through the results, Enter opens one, Escape clears.
 
 The list of settings is in `src/components/admin/settingsIndex.ts`. A test
 requires every block the page marks (`data-admin-setting`) to be in it, and
@@ -159,7 +191,7 @@ red and gets a line on the overview.
 
 ## Models to choose from
 
-Admin → Providers, under the text models: up to **four models** offered beside the
+Admin → Text models → Models to choose from: up to **four models** offered beside the
 generation model, each with a name, its provider, its model and **who may pick it** —
 everyone, or the accounts you tick. A model starts offered to nobody, since its calls
 are billed to the instance.
@@ -175,7 +207,7 @@ its own: that profile's is used, at the same address only.
 
 ## Removing a background
 
-Admin → Providers → Images → **Background removal** sets the model behind the
+Admin → Images → **Background removal** sets the model behind the
 pictures' **Cut out** button, in the library's viewer and in a screen's
 `Change the media…`. The cut-out is a new picture; the original stays.
 

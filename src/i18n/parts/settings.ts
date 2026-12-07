@@ -16,7 +16,6 @@ export const settings = {
     'settings.saved': 'Enregistré',
     'settings.savedLower': 'enregistré',
     'settings.saving': 'Enregistrement…',
-    'settings.instance': 'Instance',
 
     'settings.pwChangeRequested': 'Changement de mot de passe demandé',
     'settings.pwChangeRequestedHelp':
@@ -91,10 +90,8 @@ export const settings = {
     'settings.otherDevicesSignedOut': 'Vos autres appareils ont été déconnectés.',
 
     // ---- admin: accounts ----
-    'settings.adminBlurb': 'Gérez les comptes et les inscriptions de cette instance Mocky.',
-    'settings.access': 'Accès',
     'settings.allowSignupsHelp':
-      'Désactivé, vous seul créez les comptes (ci-dessous). Les visiteurs peuvent toujours se connecter.',
+      'Désactivé, vous seul créez les comptes, dans « Utilisateurs ». Les visiteurs peuvent toujours se connecter.',
     'settings.role': 'Rôle',
     'settings.roleUser': 'utilisateur',
     'settings.roleAdmin': 'administrateur',
@@ -108,7 +105,6 @@ export const settings = {
     'settings.accountDeleted': 'Compte « {name} » supprimé.',
     'settings.deleteAccountConfirm':
       'Supprimer le compte « {name} » et tous ses projets ? C’est définitif.',
-    'settings.deleteAccountOf': 'Supprimer le compte « {name} »',
     'settings.mustChangeBadge': 'mot de passe à changer',
     'settings.mustChangeBadgeTitle':
       'Un nouveau mot de passe sera demandé à la prochaine connexion',
@@ -117,7 +113,6 @@ export const settings = {
     'settings.you': 'vous',
 
     // ---- admin: password reset ----
-    'settings.resetPasswordOf': 'Réinitialiser le mot de passe de « {name} »',
     'settings.passwordResetNotice':
       'Mot de passe de « {name} » réinitialisé. Ses sessions ont été fermées.',
     'settings.resetPasswordTitle': 'Réinitialiser le mot de passe — {name}',
@@ -136,21 +131,12 @@ export const settings = {
     'settings.resetFailed': 'Réinitialisation impossible',
 
     // ---- admin: text providers ----
-    'settings.textModelsTitle': 'Modèles de texte (LLM)',
     'settings.textModelsBlurb1': 'Trois modèles',
     'settings.textModelsBlurbStrong1': 'qui écrivent du texte',
     'settings.textModelsBlurb2': '. Défini ici, un modèle s’applique à',
     'settings.textModelsBlurbStrong2': 'toute l’instance',
     'settings.textModelsBlurb3': 'et les utilisateurs n’ont plus rien à configurer.',
 
-    'settings.imageNotHereLead': 'Ce n’est pas ici que l’image d’inspiration est générée.',
-    'settings.imageNotHereBody1': 'Le modèle qui',
-    'settings.imageNotHereMakes': 'fabrique',
-    'settings.imageNotHereBody2': 'l’image (Seedream, Flux, nano-banana…) se règle dans',
-    'settings.imageFlow1':
-      '. Muse enchaîne les deux : ② écrit le dossier et la description de l’image → le modèle d’images la fabrique → ② (ou ①) la',
-    'settings.imageFlowLooks': 'regarde',
-    'settings.imageFlow2': 'pour composer l’écran.',
 
     'settings.keyOnServer1': 'La clé est stockée',
     'settings.keyOnServerStrong': 'sur ce serveur',
@@ -161,7 +147,7 @@ export const settings = {
     'settings.textProfileGenerationBlurb':
       'Le modèle qui écrit le code des écrans et fait tourner le planner. C’est le modèle principal.',
     'settings.textEmptyGeneration': 'Aucun — chaque utilisateur configure le sien',
-    'settings.textProfileInspiration': '② Muse — texte du Design Dossier',
+    'settings.textProfileInspiration': '② Inspiration (Muse)',
     'settings.textInsp1': 'Le modèle qui',
     'settings.textInspWrites': 'rédige',
     'settings.textInsp2': 'le Design Dossier (concept, palette, vrais textes) et qui',
@@ -230,7 +216,6 @@ export const settings = {
     'settings.framesWidthHint': 'De 320 à 1920 px sur le bord long.',
     'settings.framesMax': 'Images au maximum',
     'settings.framesMaxHint': 'De 10 à 600. C’est ce qui borne la durée, voir ci-dessous.',
-    'settings.videosSectionTitle': 'Vidéos (Muse)',
     'settings.videoAccessTitle': 'Accès aux vidéos',
     'settings.videoAccessBlurb':
       'Qui peut utiliser une vidéo dans un écran, et laquelle. Une vidéo générée coûte à chaque clip ; une vidéo libre de droits est gratuite. Un compte qui n’a ni l’une ni l’autre ne voit aucune option vidéo.',
@@ -244,7 +229,7 @@ export const settings = {
     'settings.videoAccessAllNote': 'Les {total} comptes de l’instance y ont accès.',
     'settings.videoAccessNote':
       'Un administrateur n’a pas accès d’office : cochez aussi votre propre compte si la liste est restreinte. Un compte qui a au moins un des deux accès peut importer ses propres clips.',
-    'settings.stockTitle': 'Vidéos et photos libres de droits',
+    'settings.stockTitle': 'Clés Pexels et Pixabay',
     'settings.stockBlurb':
       'Pexels et Pixabay offrent des vidéos et des photos gratuites, utilisables librement. Collez la clé API gratuite de l’une ou des deux : la recherche apparaît alors dans Média (onglets Vidéos et Images), et le composeur peut remplacer les images générées par de vraies photos. Sans clé, rien ne s’affiche.',
     'settings.generatedImagesTitle': 'Images générées par IA',
@@ -258,9 +243,9 @@ export const settings = {
     'settings.stockImagesTitle': 'Photos libres de droits',
     'settings.stockImagesBlurb':
       'Au lieu de générer les images de Muse et de Motion Ultra, le composeur peut aller chercher de vraies photos chez Pexels et Pixabay (choix « Images : Libres »). Aucun coût, rien de généré ; le crédit du photographe est conservé.',
-    'settings.stockImagesKeys': 'Actif avec les clés {names} enregistrées dans « Vidéos et photos libres de droits ».',
+    'settings.stockImagesKeys': 'Actif avec les clés {names} enregistrées dans « Clés Pexels et Pixabay ».',
     'settings.stockImagesNoKey':
-      'Aucune clé Pexels ou Pixabay n’est enregistrée : collez-en une dans « Vidéos et photos libres de droits », plus bas. Sans clé, cette option n’apparaît nulle part.',
+      'Aucune clé Pexels ou Pixabay n’est enregistrée : collez-en une dans « Clés Pexels et Pixabay », plus haut. Sans clé, cette option n’apparaît nulle part.',
     'settings.stockImagesAccess': 'Qui peut utiliser les photos libres',
     'settings.stockImagesAccessHelp': 'Dans le composeur et dans Média → Images.',
     'settings.stockImagesAccessList': 'Comptes autorisés aux photos libres',
@@ -303,7 +288,7 @@ export const settings = {
     'settings.imageModelWarnWhere': 'Les modèles d’images se règlent dans',
 
     // ---- admin: image providers ----
-    'settings.imagesSectionTitle': 'Génération d’images (Muse)',
+    'settings.imagesSectionTitle': 'Images',
     'settings.imagesBlurb1': 'Muse génère',
     'settings.imagesBlurbStrong': 'trois sortes d’images',
     'settings.imagesBlurb2':
@@ -366,7 +351,7 @@ export const settings = {
       ' : hero, produits, arrière-plans (modes Contenu et Les deux). Il peut y en avoir plusieurs par écran — privilégiez un modèle',
     'settings.imgContentFastCheap': 'rapide et bon marché',
 
-    'settings.imgProfileEdit': 'Édition d’image (image-to-image)',
+    'settings.imgProfileEdit': 'Retouche d’image',
     'settings.cutoutTitle': 'Détourage (retirer le fond)',
     'settings.cutoutBlurb': 'Le modèle du bouton « Détourer » des images. Un modèle fait pour cela garde les pixels du sujet et rend une vraie transparence ; un générateur d’images le redessine.',
     'settings.cutoutNone': 'Aucun — le modèle d’images fait de son mieux',
@@ -452,7 +437,6 @@ export const settings = {
     'settings.saved': 'Saved',
     'settings.savedLower': 'saved',
     'settings.saving': 'Saving…',
-    'settings.instance': 'Instance',
 
     'settings.pwChangeRequested': 'Password change requested',
     'settings.pwChangeRequestedHelp':
@@ -526,10 +510,8 @@ export const settings = {
     'settings.otherDevicesSignedOut': 'Your other devices have been signed out.',
 
     // ---- admin: accounts ----
-    'settings.adminBlurb': 'Manage the accounts and sign-ups of this Mocky instance.',
-    'settings.access': 'Access',
     'settings.allowSignupsHelp':
-      'Turned off, you are the only one who creates accounts (below). Visitors can still sign in.',
+      'Turned off, you are the only one who creates accounts, under “Users”. Visitors can still sign in.',
     'settings.role': 'Role',
     'settings.roleUser': 'user',
     'settings.roleAdmin': 'administrator',
@@ -543,7 +525,6 @@ export const settings = {
     'settings.accountDeleted': 'Account “{name}” deleted.',
     'settings.deleteAccountConfirm':
       'Delete the account “{name}” and all its projects? This cannot be undone.',
-    'settings.deleteAccountOf': 'Delete the account “{name}”',
     'settings.mustChangeBadge': 'password to change',
     'settings.mustChangeBadgeTitle': 'A new password will be requested on the next sign-in',
     'settings.disabledBadge': 'disabled',
@@ -551,7 +532,6 @@ export const settings = {
     'settings.you': 'you',
 
     // ---- admin: password reset ----
-    'settings.resetPasswordOf': 'Reset the password of “{name}”',
     'settings.passwordResetNotice':
       'Password of “{name}” reset. Their sessions have been closed.',
     'settings.resetPasswordTitle': 'Reset the password — {name}',
@@ -570,21 +550,12 @@ export const settings = {
     'settings.resetFailed': 'Reset failed',
 
     // ---- admin: text providers ----
-    'settings.textModelsTitle': 'Text models (LLM)',
     'settings.textModelsBlurb1': 'Three models',
     'settings.textModelsBlurbStrong1': 'that write text',
     'settings.textModelsBlurb2': '. Set here, a model applies to',
     'settings.textModelsBlurbStrong2': 'the whole instance',
     'settings.textModelsBlurb3': 'and users have nothing left to configure.',
 
-    'settings.imageNotHereLead': 'This is not where the inspiration image is generated.',
-    'settings.imageNotHereBody1': 'The model that actually',
-    'settings.imageNotHereMakes': 'makes',
-    'settings.imageNotHereBody2': 'the image (Seedream, Flux, nano-banana…) is set under',
-    'settings.imageFlow1':
-      '. Muse chains the two: ② writes the dossier and the image description → the image model makes the picture → ② (or ①)',
-    'settings.imageFlowLooks': 'looks at it',
-    'settings.imageFlow2': 'to compose the screen.',
 
     'settings.keyOnServer1': 'The key is stored',
     'settings.keyOnServerStrong': 'on this server',
@@ -595,7 +566,7 @@ export const settings = {
     'settings.textProfileGenerationBlurb':
       'The model that writes the code of the screens and runs the planner. This is the main model.',
     'settings.textEmptyGeneration': 'None — each user configures their own',
-    'settings.textProfileInspiration': '② Muse — Design Dossier copy',
+    'settings.textProfileInspiration': '② Inspiration (Muse)',
     'settings.textInsp1': 'The model that',
     'settings.textInspWrites': 'writes',
     'settings.textInsp2': 'the Design Dossier (concept, palette, real copy) and that',
@@ -664,7 +635,6 @@ export const settings = {
     'settings.framesWidthHint': '320 to 1920 px on the long edge.',
     'settings.framesMax': 'Most frames',
     'settings.framesMaxHint': '10 to 600. This is what bounds the duration — see below.',
-    'settings.videosSectionTitle': 'Videos (Muse)',
     'settings.videoAccessTitle': 'Video access',
     'settings.videoAccessBlurb':
       'Who may use a video in a screen, and which kind. A generated video costs per clip; a free stock video costs nothing. An account with neither sees no video option at all.',
@@ -678,7 +648,7 @@ export const settings = {
     'settings.videoAccessAllNote': 'All {total} accounts on this instance have access.',
     'settings.videoAccessNote':
       'An administrator is not allowed by default: tick your own account too when the list is restricted. An account with at least one of the two may import its own clips.',
-    'settings.stockTitle': 'Free stock videos and photos',
+    'settings.stockTitle': 'Pexels and Pixabay keys',
     'settings.stockBlurb':
       'Pexels and Pixabay offer free videos and photos anyone may reuse. Paste the free API key of one or both: search then appears in Media (Videos and Images tabs), and the composer can replace generated pictures with real photos. Without a key, nothing is shown.',
     'settings.generatedImagesTitle': 'AI-generated images',
@@ -692,9 +662,9 @@ export const settings = {
     'settings.stockImagesTitle': 'Free stock photos',
     'settings.stockImagesBlurb':
       'Instead of generating Muse’s and Motion Ultra’s pictures, the composer can fetch real photos from Pexels and Pixabay (the “Images: Free” choice). No cost, nothing generated; the photographer’s credit is kept.',
-    'settings.stockImagesKeys': 'On, with the {names} keys stored under “Free stock videos and photos”.',
+    'settings.stockImagesKeys': 'On, with the {names} keys stored under “Pexels and Pixabay keys”.',
     'settings.stockImagesNoKey':
-      'No Pexels or Pixabay key is stored: paste one under “Free stock videos and photos”, below. Without a key, this option appears nowhere.',
+      'No Pexels or Pixabay key is stored: paste one under “Pexels and Pixabay keys”, above. Without a key, this option appears nowhere.',
     'settings.stockImagesAccess': 'Who may use free photos',
     'settings.stockImagesAccessHelp': 'In the composer and in Media → Images.',
     'settings.stockImagesAccessList': 'Accounts allowed free photos',
@@ -735,7 +705,7 @@ export const settings = {
     'settings.imageModelWarnWhere': 'Image models are set under',
 
     // ---- admin: image providers ----
-    'settings.imagesSectionTitle': 'Image generation (Muse)',
+    'settings.imagesSectionTitle': 'Images',
     'settings.imagesBlurb1': 'Muse generates',
     'settings.imagesBlurbStrong': 'three kinds of image',
     'settings.imagesBlurb2':
@@ -798,7 +768,7 @@ export const settings = {
       ': hero, products, backgrounds (Content and Both modes). There can be several per screen — favour a model that is',
     'settings.imgContentFastCheap': 'fast and cheap',
 
-    'settings.imgProfileEdit': 'Image editing (image-to-image)',
+    'settings.imgProfileEdit': 'Image editing',
     'settings.cutoutTitle': 'Background removal',
     'settings.cutoutBlurb': 'The model behind the pictures’ “Cut out” button. A model made for it keeps the subject’s own pixels and returns real transparency; an image generator redraws it.',
     'settings.cutoutNone': 'None — the image model does its best',

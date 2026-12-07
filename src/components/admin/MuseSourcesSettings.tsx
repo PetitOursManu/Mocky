@@ -3,6 +3,7 @@ import { api, type MuseSource, type MuseSourceCheck, type MuseSourcesView } from
 import { MUSE_READ_FAILURES, type MuseReadFailure } from '../../lib/muse'
 import { Button, Icon, IconButton, Input, Spinner } from '../../ui'
 import { useT } from '../../i18n'
+import { SectionHead } from './parts'
 
 type Row = Pick<MuseSource, 'url' | 'tags' | 'enabled'> & { key: string }
 
@@ -121,12 +122,7 @@ export default function MuseSourcesSettings() {
     }
   }
 
-  const head = (
-    <header data-admin-setting="muse-sources" className="rule-thin mb-4 border-accent/40 pb-2">
-      <span className="kicker text-muse-ink">Muse</span>
-      <h3 className="mt-1 text-h3 text-ink">{t('settings.museSources.title')}</h3>
-    </header>
-  )
+  const head = <SectionHead data-admin-setting="muse-sources" section="inspiration" blurb={t('settings.museSources.blurb')} />
 
   if (!view) {
     return (
@@ -142,7 +138,6 @@ export default function MuseSourcesSettings() {
   return (
     <section>
       {head}
-      <p className="measure mb-3 text-body-sm text-ink-muted">{t('settings.museSources.blurb')}</p>
       <p className="mb-4 text-caption text-ink-muted">
         {view.custom ? t('settings.museSources.custom') : t('settings.museSources.shipped')} ·{' '}
         {t('settings.museSources.count', { n: enabled, total: rows.length })}

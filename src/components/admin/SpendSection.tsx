@@ -14,7 +14,7 @@ import {
 } from '../../lib/spend'
 import { Banner, Button, Icon, Input, Segmented } from '../../ui'
 import { useT } from '../../i18n'
-import { SectionHead } from './AdminDashboard'
+import { SectionHead } from './parts'
 import { OwnApiBadge } from './ActivitySection'
 import { useFmt } from './format'
 
@@ -80,7 +80,7 @@ export default function SpendSection() {
 
   return (
     <section>
-      <SectionHead data-admin-setting="spend" kicker={t('dashboard.nav.spend')} title={t('spend.title')} blurb={t('spend.blurb')} />
+      <SectionHead data-admin-setting="spend" section="spend" blurb={t('spend.blurb')} />
       {error && (
         <Banner tone="danger" title={t('common.error')} className="mb-4">
           {error}

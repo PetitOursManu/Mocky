@@ -552,7 +552,7 @@ and a client secret. It sits next to password sign-in and next to Dashy, and
 changes neither.
 
 **Nothing goes in `.env`.** The settings live in `config.json` under
-`kosmyBoard`, and an administrator edits them from **Admin → Users → Sign in
+`kosmyBoard`, and an administrator edits them from **Admin → Access and plans → Sign in
 with Kosmy Board**. The client secret is write-only: the API never returns it,
 and an empty field on save keeps the stored one.
 

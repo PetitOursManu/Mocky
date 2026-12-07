@@ -148,7 +148,7 @@ export function createStockPhotos({ keys, fetchImpl = fetch, guard = assertSafeT
       throw err
     }
     if (!keyOf(provider)) {
-      const err = new Error(`${STOCK_LABELS[provider]} is not configured on this instance (Admin → Free stock videos and photos).`)
+      const err = new Error(`${STOCK_LABELS[provider]} is not configured on this instance (Admin → Images → Pexels and Pixabay keys).`)
       err.statusCode = 409
       err.code = 'no-key'
       throw err
@@ -159,7 +159,7 @@ export function createStockPhotos({ keys, fetchImpl = fetch, guard = assertSafeT
   function configured() {
     const providers = STOCK_PROVIDERS.filter((p) => keyOf(p))
     if (!providers.length) {
-      const err = new Error('No free stock library is configured on this instance (Admin → Free stock videos and photos).')
+      const err = new Error('No free stock library is configured on this instance (Admin → Images → Pexels and Pixabay keys).')
       err.statusCode = 409
       err.code = 'no-key'
       throw err

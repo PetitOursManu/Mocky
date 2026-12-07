@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { useT } from '../../i18n'
 import { WORK_KINDS, type Overview } from '../../lib/dashboard'
 import { Banner, Button } from '../../ui'
-import type { SectionId } from './AdminDashboard'
-import { SectionHead } from './AdminDashboard'
+import type { SectionId } from './sections'
+import { SectionHead } from './parts'
 import { MinuteColumns, Stat, TimeChart } from './charts'
 import { useFmt } from './format'
 import type { useDashboard } from './useDashboard'
@@ -37,7 +37,7 @@ export default function OverviewSection({ live, go }: { live: Live; go: (s: Sect
 
   return (
     <section>
-      <SectionHead kicker={t('dashboard.nav.overview')} title={t('dashboard.overview.title')} blurb={t('dashboard.overview.blurb')} />
+      <SectionHead section="overview" blurb={t('dashboard.overview.blurb')} />
 
       <Alerts d={d} go={go} />
 
@@ -109,14 +109,8 @@ export default function OverviewSection({ live, go }: { live: Live; go: (s: Sect
         />
       </div>
 
-      <div className="mt-8 grid gap-x-10 gap-y-8 xl:grid-cols-2">
-        <div>
-          <div className="section-head">
-            <span className="kicker">{t('dashboard.overview.now')}</span>
-            <Button size="sm" variant="quiet" className="ml-auto" onClick={() => go('activity')}>
-              {t('dashboard.overview.seeActivity')}
-            </Button>
-          </div>
+      <div className="mt-3 grid gap-3 xl:grid-cols-2">
+        <ChartCard title={t('dashboard.overview.now')}>
           {d.inflight.length === 0 ? (
             <p className="text-body text-ink-faint">{t('dashboard.activity.nothingRunning')}</p>
           ) : (
@@ -126,15 +120,12 @@ export default function OverviewSection({ live, go }: { live: Live; go: (s: Sect
               ))}
             </ul>
           )}
-        </div>
+          <Button size="sm" variant="quiet" className="-ml-2.5 mt-3" onClick={() => go('activity')}>
+            {t('dashboard.overview.seeActivity')}
+          </Button>
+        </ChartCard>
 
-        <div>
-          <div className="section-head">
-            <span className="kicker">{t('dashboard.overview.requests')}</span>
-            <span className="ml-auto font-mono text-caption text-ink-muted">
-              {t('dashboard.overview.lastHour', { n: totalOf(d) })}
-            </span>
-          </div>
+        <ChartCard title={t('dashboard.overview.requests')} value={t('dashboard.overview.lastHour', { n: totalOf(d) })}>
           <MinuteColumns
             buckets={d.perMinute}
             valueOf={(b) => WORK_KINDS.reduce((a, k) => a + ((b as Overview['perMinute'][number])[k] || 0), 0)}
@@ -144,7 +135,7 @@ export default function OverviewSection({ live, go }: { live: Live; go: (s: Sect
             height={72}
           />
           <p className="mt-2 text-caption text-ink-muted">{t('dashboard.overview.requestsHelp')}</p>
-        </div>
+        </ChartCard>
 
         <ChartCard title={t('dashboard.system.cpuProcess')} value={f.pct(s?.process.cpu)}>
           <TimeChart

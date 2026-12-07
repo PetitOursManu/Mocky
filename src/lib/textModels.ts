@@ -1,5 +1,5 @@
 /**
- * The models an administrator offers this account (Admin → Providers → Models to
+ * The models an administrator offers this account (Admin → Text models → Models to
  * choose from, server/text/config.js), and the one it picked.
  *
  * The pick lives on the ACCOUNT, on the server: the same model answers on every

@@ -9,7 +9,7 @@
  */
 export const dashboard = {
   fr: {
-    'dashboard.title': 'Tableau de bord',
+    'dashboard.title': 'Administration',
     'dashboard.refresh': 'Actualiser',
     'dashboard.unit.requests': '{n} requête(s)',
 
@@ -17,19 +17,100 @@ export const dashboard = {
     'dashboard.nav.label': 'Sections de l’administration',
     'dashboard.nav.overview': 'Vue d’ensemble',
     'dashboard.nav.activity': 'Activité en direct',
+    'dashboard.nav.assistants': 'Assistants (MCP)',
     'dashboard.nav.users': 'Utilisateurs',
     'dashboard.nav.sessions': 'Sessions',
     'dashboard.nav.system': 'Système',
-    'dashboard.nav.providers': 'Fournisseurs',
+    'dashboard.nav.providers': 'État des fournisseurs',
     'dashboard.nav.audit': 'Journal d’audit',
     'dashboard.nav.announcement': 'Annonce',
     'dashboard.nav.maintenance': 'Maintenance et migration',
-    'dashboard.nav.assistants': 'Assistants (MCP)',
     'dashboard.nav.spend': 'Dépenses',
     'dashboard.mcpChip': 'MCP',
     'dashboard.mcpChipTitle': 'Utilise Mocky par un assistant (Claude, ChatGPT…)',
     'dashboard.nav.on': 'active',
     'dashboard.nav.scheduled': 'programmée',
+
+    // ---- groups, cards and their states ----
+    'dashboard.group.watch': 'Suivi',
+    'dashboard.group.people': 'Comptes',
+    'dashboard.group.models': 'Modèles et médias',
+    'dashboard.group.instance': 'Instance',
+    'dashboard.nav.access': 'Accès et forfaits',
+    'dashboard.nav.text': 'Modèles de texte',
+    'dashboard.nav.images': 'Images',
+    'dashboard.nav.videos': 'Vidéos',
+    'dashboard.nav.inspiration': 'Sources d’inspiration',
+    'dashboard.nav.motion': 'Motion Ultra',
+    'dashboard.access.blurb': 'Les règles communes à tous les comptes : qui peut entrer, ce qu’offre le forfait gratuit, la place de chacun.',
+    'dashboard.access.signIn': 'Connexion et inscriptions',
+    'dashboard.access.limits': 'Forfaits et limites',
+    'dashboard.text.more': 'En complément',
+    'dashboard.images.models': 'Modèles d’images',
+    'dashboard.images.free': 'Banques libres de droits',
+    'dashboard.images.access': 'Qui peut utiliser quoi',
+    'dashboard.videos.blurb': 'Les clips qui défilent avec la page, et qui peut en utiliser. Les clés Pexels et Pixabay sont dans « Images ».',
+    'dashboard.motion.films': 'Films',
+    'dashboard.motion.who': 'Qui peut exporter un film',
+    'dashboard.motion.who3d': 'Qui peut rendre en 3D',
+    'dashboard.motion.worker': 'Worker de rendu et licence',
+    'dashboard.motion.series': 'Séries d’images',
+    'dashboard.mcp.rules': 'Règles de connexion',
+    'dashboard.users.blurb': 'Qui a un compte, qui est connecté, et la place que chacun occupe.',
+    'dashboard.users.filter': 'Filtrer les comptes',
+    'dashboard.users.none': 'Aucun compte ne correspond.',
+    'dashboard.users.manage': 'Gérer',
+    'dashboard.users.manageOf': 'Gérer le compte {name}',
+    'dashboard.users.change': 'Changer',
+    'dashboard.users.password': 'Mot de passe',
+    'dashboard.users.passwordHelp': 'En choisir un nouveau pour cette personne.',
+    'dashboard.users.signOutAll': 'Sessions',
+    'dashboard.users.signOutAllHelp': 'Fermer sa session sur tous ses appareils. Son mot de passe ne change pas.',
+    'dashboard.users.deleteHelp': 'Définitif : ses projets sont supprimés avec lui.',
+    'dashboard.status.everyone': 'Tout le monde',
+    'dashboard.status.accounts': '{n} compte(s)',
+    'dashboard.status.nobody': 'Personne',
+    'dashboard.status.perKind': 'Réglé séparément',
+    'dashboard.status.models': '{n} modèle(s)',
+    'dashboard.status.none': 'Aucun',
+    'dashboard.status.noKey': 'Aucune clé',
+    'dashboard.status.off': 'Désactivé',
+    'dashboard.status.perDay': '{n} générations par jour',
+    'dashboard.status.unlimited': 'Sans limite',
+    'dashboard.status.noFreeModel': 'Aucun modèle gratuit',
+    'dashboard.status.mb': '{n} Mo par compte',
+    'dashboard.status.toFix': '{n} à corriger',
+    'dashboard.status.allGood': 'Tout est en ordre',
+    'dashboard.status.codeActive': 'Code de transfert actif',
+    'dashboard.status.connected': 'Connecté',
+    'dashboard.card.textGeneration': 'Écrit les écrans. C’est le modèle principal.',
+    'dashboard.card.textInspiration': 'Rédige la direction artistique et regarde l’image d’inspiration.',
+    'dashboard.card.textFree': 'Répond aux comptes du forfait gratuit.',
+    'dashboard.card.choices': 'Des modèles en plus, que les comptes de votre choix peuvent prendre.',
+    'dashboard.card.decision': 'Répond aux questions courtes : audit de projet, mode Auto.',
+    'dashboard.card.imgContent': 'Les images placées dans les écrans.',
+    'dashboard.card.imgInspiration': 'La maquette dont Muse s’inspire.',
+    'dashboard.card.imgEdit': 'Retoucher une image qui existe déjà.',
+    'dashboard.card.cutout': 'Le bouton « Détourer » des images.',
+    'dashboard.card.stockKeys': 'Pour chercher des photos et des vidéos gratuites.',
+    'dashboard.card.generatedImages': 'Les images payantes, à chaque appel.',
+    'dashboard.card.stockImages': 'Les vraies photos, gratuites.',
+    'dashboard.card.video': 'Le modèle qui génère les clips, et leur découpage en images.',
+    'dashboard.card.videoAccess': 'Les vidéos générées, payantes, et les gratuites.',
+    'dashboard.card.motionWho': 'Chaque film occupe le processeur du serveur.',
+    'dashboard.card.motionWho3d': 'Parmi eux, ceux qui ont droit à la 3D.',
+    'dashboard.card.motionTier': 'Ce que cette machine peut porter, et un test pour le mesurer.',
+    'dashboard.card.motionWorker': 'L’adresse du service qui fabrique les films.',
+    'dashboard.card.freePlan': 'Le plafond quotidien, et le forfait des nouveaux comptes.',
+    'dashboard.card.testPlan': 'Essayer le forfait gratuit vous-même.',
+    'dashboard.card.storage': 'La place que les projets de chaque compte peuvent prendre.',
+    'dashboard.card.kosmy': 'La connexion unique depuis un Kosmy Board.',
+    'dashboard.card.mcpReady': 'Ce qu’il faut avant d’ouvrir Mocky aux assistants.',
+    'dashboard.card.mcpRules': 'Qui peut se connecter, combien de temps, et le quota du jour.',
+    'dashboard.card.mcpRunner': 'Le navigateur du serveur qui génère et photographie les écrans.',
+    'dashboard.card.maintenance': 'Tout le monde en lecture seule, sauf les administrateurs.',
+    'dashboard.card.migrationSource': 'Donner un code au nouveau serveur.',
+    'dashboard.card.migrationImport': 'Récupérer les données de l’ancien.',
 
     // ---- live stream ----
     'dashboard.live.loading': 'Connexion…',
@@ -108,7 +189,6 @@ export const dashboard = {
     'dashboard.outcome.failed': 'échec',
 
     // ---- overview ----
-    'dashboard.overview.title': 'L’instance en ce moment',
     'dashboard.overview.blurb':
       'Qui est là, ce qui tourne, et si la machine et les fournisseurs vont bien. Tout se met à jour en direct ; chaque carte mène à sa section.',
     'dashboard.overview.now': 'En cours',
@@ -144,7 +224,6 @@ export const dashboard = {
     'dashboard.alert.worker': 'Le worker de rendu des films ne répond pas.',
 
     // ---- activity ----
-    'dashboard.activity.title': 'Qui est là, et ce qu’ils font',
     'dashboard.activity.blurb':
       'Le type d’action seulement — jamais le contenu d’un prompt, d’un projet ou d’un écran. Un onglet ouvert au premier plan compte comme actif, un onglet caché comme en arrière-plan.',
     'dashboard.activity.devTitle': 'Serveur de développement',
@@ -173,10 +252,8 @@ export const dashboard = {
     'dashboard.activity.deleted': 'compte supprimé',
 
     // ---- users ----
-    'dashboard.users.title': 'Comptes',
     'dashboard.users.createdAt': 'Créé le',
     'dashboard.users.signOut': 'Déconnecter',
-    'dashboard.users.signOutOf': 'Déconnecter {name} de tous ses appareils',
     'dashboard.users.signOutConfirm':
       'Déconnecter {name} de tous ses appareils ? Son mot de passe ne change pas : il pourra se reconnecter.',
     'dashboard.users.signOutSelfConfirm':
@@ -184,7 +261,6 @@ export const dashboard = {
     'dashboard.users.signedOut': '{name} : {n} session(s) fermée(s).',
 
     // ---- sessions ----
-    'dashboard.sessions.title': 'Appareils connectés',
     'dashboard.sessions.blurb':
       'Chaque ligne est un navigateur connecté. Fermer une session déconnecte cet appareil seulement ; pour tous les appareils d’un compte, voir Utilisateurs.',
     'dashboard.sessions.search': 'Filtrer par compte, appareil ou adresse',
@@ -205,7 +281,6 @@ export const dashboard = {
       'L’appareil est un résumé (« Firefox 131 · Windows »), jamais l’en-tête complet. Les sessions ouvertes avant cette version n’ont ni appareil ni adresse.',
 
     // ---- system ----
-    'dashboard.system.title': 'La machine',
     'dashboard.system.blurb':
       'Mesuré toutes les 5 secondes, gardé une heure en mémoire. Dans un conteneur, les pourcentages sont calculés sur ses limites et non sur la machine hôte.',
     'dashboard.system.node': 'Node',
@@ -266,9 +341,7 @@ export const dashboard = {
     'dashboard.worker.queue': '{running} rendu(s) en cours · {queued} en file',
 
     // ---- providers ----
-    'dashboard.providers.title': 'Modèles et fournisseurs',
-    'dashboard.providers.blurb':
-      'D’abord comment ils répondent, puis comment ils sont réglés. La santé est mesurée sur les vrais appels des utilisateurs, sans aucune requête de test.',
+    'dashboard.providers.blurb': 'Comment ils répondent, mesuré sur les vrais appels des utilisateurs, sans aucune requête de test. Leurs réglages sont sous « Modèles et médias ».',
     'dashboard.providers.health': 'Santé',
     'dashboard.providers.window': 'dernière heure',
     'dashboard.providers.empty': 'Aucun appel dans la dernière heure.',
@@ -294,7 +367,6 @@ export const dashboard = {
       'Les annulations par l’utilisateur et les requêtes invalides (un prompt vide, par exemple) ne comptent pas comme des échecs. Les durées ne portent que sur les appels réussis ; « 1er octet » est le temps avant que le fournisseur commence à répondre.',
 
     // ---- audit ----
-    'dashboard.audit.title': 'Qui a fait quoi',
     'dashboard.audit.blurb':
       'Connexions, comptes, sessions, réglages, maintenance et annonces, conservés sur le disque (2 000 entrées). Un réglage modifié indique quels champs ont changé, jamais leur valeur.',
     'dashboard.audit.filter': 'Filtrer le journal',
@@ -382,7 +454,6 @@ export const dashboard = {
     // ---- announcement ----
     'dashboard.announce.kicker': 'Annonce',
     'dashboard.announce.dismiss': 'Masquer l’annonce',
-    'dashboard.announce.title': 'Un message pour tout le monde',
     'dashboard.announce.blurb':
       'Affiché sous l’en-tête pour chaque utilisateur, et sur l’écran de connexion, dès maintenant ou à la date choisie. Chacun peut le masquer ; un nouveau texte réapparaît chez tous.',
     'dashboard.announce.message': 'Message',
@@ -435,7 +506,7 @@ export const dashboard = {
     'dashboard.announce.noEnd': 'sans date de fin',
   },
   en: {
-    'dashboard.title': 'Dashboard',
+    'dashboard.title': 'Administration',
     'dashboard.refresh': 'Refresh',
     'dashboard.unit.requests': '{n} request(s)',
 
@@ -443,19 +514,100 @@ export const dashboard = {
     'dashboard.nav.label': 'Administration sections',
     'dashboard.nav.overview': 'Overview',
     'dashboard.nav.activity': 'Live activity',
+    'dashboard.nav.assistants': 'Assistants (MCP)',
     'dashboard.nav.users': 'Users',
     'dashboard.nav.sessions': 'Sessions',
     'dashboard.nav.system': 'System',
-    'dashboard.nav.providers': 'Providers',
+    'dashboard.nav.providers': 'Provider status',
     'dashboard.nav.audit': 'Audit log',
     'dashboard.nav.announcement': 'Announcement',
     'dashboard.nav.maintenance': 'Maintenance and migration',
-    'dashboard.nav.assistants': 'Assistants (MCP)',
     'dashboard.nav.spend': 'Spending',
     'dashboard.mcpChip': 'MCP',
     'dashboard.mcpChipTitle': 'Using Mocky through an assistant (Claude, ChatGPT…)',
     'dashboard.nav.on': 'on',
     'dashboard.nav.scheduled': 'scheduled',
+
+    // ---- groups, cards and their states ----
+    'dashboard.group.watch': 'Monitoring',
+    'dashboard.group.people': 'Accounts',
+    'dashboard.group.models': 'Models and media',
+    'dashboard.group.instance': 'Instance',
+    'dashboard.nav.access': 'Access and plans',
+    'dashboard.nav.text': 'Text models',
+    'dashboard.nav.images': 'Images',
+    'dashboard.nav.videos': 'Videos',
+    'dashboard.nav.inspiration': 'Inspiration sources',
+    'dashboard.nav.motion': 'Motion Ultra',
+    'dashboard.access.blurb': 'The rules every account shares: who may come in, what the free plan gives, how much room each one has.',
+    'dashboard.access.signIn': 'Sign-in and sign-ups',
+    'dashboard.access.limits': 'Plans and limits',
+    'dashboard.text.more': 'Extras',
+    'dashboard.images.models': 'Image models',
+    'dashboard.images.free': 'Free stock libraries',
+    'dashboard.images.access': 'Who may use what',
+    'dashboard.videos.blurb': 'The clips that scroll with a page, and who may use them. The Pexels and Pixabay keys are under “Images”.',
+    'dashboard.motion.films': 'Films',
+    'dashboard.motion.who': 'Who may export a film',
+    'dashboard.motion.who3d': 'Who may render in 3D',
+    'dashboard.motion.worker': 'Render worker and licence',
+    'dashboard.motion.series': 'Picture series',
+    'dashboard.mcp.rules': 'Connection rules',
+    'dashboard.users.blurb': 'Who has an account, who is signed in, and the room each one takes.',
+    'dashboard.users.filter': 'Filter accounts',
+    'dashboard.users.none': 'No account matches.',
+    'dashboard.users.manage': 'Manage',
+    'dashboard.users.manageOf': 'Manage the account {name}',
+    'dashboard.users.change': 'Change',
+    'dashboard.users.password': 'Password',
+    'dashboard.users.passwordHelp': 'Choose a new one for this person.',
+    'dashboard.users.signOutAll': 'Sessions',
+    'dashboard.users.signOutAllHelp': 'Sign them out of every device. Their password does not change.',
+    'dashboard.users.deleteHelp': 'Permanent: their projects are deleted with them.',
+    'dashboard.status.everyone': 'Everyone',
+    'dashboard.status.accounts': '{n} account(s)',
+    'dashboard.status.nobody': 'Nobody',
+    'dashboard.status.perKind': 'Set separately',
+    'dashboard.status.models': '{n} model(s)',
+    'dashboard.status.none': 'None',
+    'dashboard.status.noKey': 'No key',
+    'dashboard.status.off': 'Off',
+    'dashboard.status.perDay': '{n} generations a day',
+    'dashboard.status.unlimited': 'No limit',
+    'dashboard.status.noFreeModel': 'No free model',
+    'dashboard.status.mb': '{n} MB per account',
+    'dashboard.status.toFix': '{n} to fix',
+    'dashboard.status.allGood': 'All in order',
+    'dashboard.status.codeActive': 'Transfer code active',
+    'dashboard.status.connected': 'Connected',
+    'dashboard.card.textGeneration': 'Writes the screens. The main model.',
+    'dashboard.card.textInspiration': 'Writes the art direction and looks at the inspiration image.',
+    'dashboard.card.textFree': 'Answers the accounts on the free plan.',
+    'dashboard.card.choices': 'Extra models the accounts you choose may pick.',
+    'dashboard.card.decision': 'Answers short questions: project audit, Auto mode.',
+    'dashboard.card.imgContent': 'The pictures placed in the screens.',
+    'dashboard.card.imgInspiration': 'The mock-up Muse takes inspiration from.',
+    'dashboard.card.imgEdit': 'Retouch a picture that already exists.',
+    'dashboard.card.cutout': 'The “Remove background” button of pictures.',
+    'dashboard.card.stockKeys': 'To search for free photos and videos.',
+    'dashboard.card.generatedImages': 'The pictures that are paid for, call by call.',
+    'dashboard.card.stockImages': 'Real photos, free of charge.',
+    'dashboard.card.video': 'The model that makes the clips, and how they are cut into pictures.',
+    'dashboard.card.videoAccess': 'Generated videos, paid, and free ones.',
+    'dashboard.card.motionWho': 'Every film keeps the server’s processor busy.',
+    'dashboard.card.motionWho3d': 'Among them, those that may use 3D.',
+    'dashboard.card.motionTier': 'What this machine can carry, and a test that measures it.',
+    'dashboard.card.motionWorker': 'The address of the service that makes the films.',
+    'dashboard.card.freePlan': 'The daily limit, and the plan of new accounts.',
+    'dashboard.card.testPlan': 'Try the free plan yourself.',
+    'dashboard.card.storage': 'The room each account’s projects may take.',
+    'dashboard.card.kosmy': 'Single sign-on from a Kosmy Board.',
+    'dashboard.card.mcpReady': 'What it takes before opening Mocky to assistants.',
+    'dashboard.card.mcpRules': 'Who may connect, for how long, and the daily quota.',
+    'dashboard.card.mcpRunner': 'The server’s browser, which generates and photographs screens.',
+    'dashboard.card.maintenance': 'Everyone read-only, except administrators.',
+    'dashboard.card.migrationSource': 'Give the new server a code.',
+    'dashboard.card.migrationImport': 'Fetch the old server’s data.',
 
     // ---- live stream ----
     'dashboard.live.loading': 'Connecting…',
@@ -534,7 +686,6 @@ export const dashboard = {
     'dashboard.outcome.failed': 'failed',
 
     // ---- overview ----
-    'dashboard.overview.title': 'The instance right now',
     'dashboard.overview.blurb':
       'Who is here, what is running, and whether the machine and the providers are well. Everything updates live; each card leads to its section.',
     'dashboard.overview.now': 'Running',
@@ -570,7 +721,6 @@ export const dashboard = {
     'dashboard.alert.worker': 'The film render worker is not answering.',
 
     // ---- activity ----
-    'dashboard.activity.title': 'Who is here, and what they are doing',
     'dashboard.activity.blurb':
       'The type of action only — never the content of a prompt, a project or a screen. A tab open in front counts as active, a hidden one as in the background.',
     'dashboard.activity.devTitle': 'Development server',
@@ -599,17 +749,14 @@ export const dashboard = {
     'dashboard.activity.deleted': 'deleted account',
 
     // ---- users ----
-    'dashboard.users.title': 'Accounts',
     'dashboard.users.createdAt': 'Created on',
     'dashboard.users.signOut': 'Sign out',
-    'dashboard.users.signOutOf': 'Sign {name} out of every device',
     'dashboard.users.signOutConfirm':
       'Sign {name} out of every device? Their password does not change: they can sign back in.',
     'dashboard.users.signOutSelfConfirm': 'Close all your other sessions? This one stays open.',
     'dashboard.users.signedOut': '{name}: {n} session(s) closed.',
 
     // ---- sessions ----
-    'dashboard.sessions.title': 'Signed-in devices',
     'dashboard.sessions.blurb':
       'Each row is a signed-in browser. Closing a session signs out that device only; for every device of an account, see Users.',
     'dashboard.sessions.search': 'Filter by account, device or address',
@@ -630,7 +777,6 @@ export const dashboard = {
       'The device is a summary ("Firefox 131 · Windows"), never the full header. Sessions opened before this version have neither a device nor an address.',
 
     // ---- system ----
-    'dashboard.system.title': 'The machine',
     'dashboard.system.blurb':
       'Sampled every 5 seconds, kept for an hour in memory. Inside a container, percentages are taken against its limits, not the host machine.',
     'dashboard.system.node': 'Node',
@@ -690,9 +836,7 @@ export const dashboard = {
     'dashboard.worker.queue': '{running} render(s) running · {queued} queued',
 
     // ---- providers ----
-    'dashboard.providers.title': 'Models and providers',
-    'dashboard.providers.blurb':
-      'First how they answer, then how they are configured. Health is measured on users’ real calls, with no test request at all.',
+    'dashboard.providers.blurb': 'How they answer, measured on people’s real calls, with no test request. Their settings are under “Models and media”.',
     'dashboard.providers.health': 'Health',
     'dashboard.providers.window': 'last hour',
     'dashboard.providers.empty': 'No calls in the last hour.',
@@ -718,7 +862,6 @@ export const dashboard = {
       'Cancellations by the user and invalid requests (an empty prompt, say) do not count as failures. Durations cover successful calls only; "first byte" is the time before the provider starts answering.',
 
     // ---- audit ----
-    'dashboard.audit.title': 'Who did what',
     'dashboard.audit.blurb':
       'Sign-ins, accounts, sessions, settings, maintenance and announcements, kept on disk (2,000 entries). A changed setting says which fields changed, never their value.',
     'dashboard.audit.filter': 'Filter the log',
@@ -806,7 +949,6 @@ export const dashboard = {
     // ---- announcement ----
     'dashboard.announce.kicker': 'Announcement',
     'dashboard.announce.dismiss': 'Hide the announcement',
-    'dashboard.announce.title': 'A message for everybody',
     'dashboard.announce.blurb':
       'Shown under the masthead for every user, and on the sign-in screen, from now or from the date you choose. Anyone can hide it; a new text comes back for everyone.',
     'dashboard.announce.message': 'Message',

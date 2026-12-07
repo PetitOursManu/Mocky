@@ -55,7 +55,7 @@ export const muse = {
       'Muse génère un plan vidéo pour le héro et l’écran le fait défiler image par image, à la vitesse de la molette',
     'muse.videoCost': 'Une seule séquence, sur le héro. Compter 30 s à 3 min de plus, et un coût par clip.',
     'muse.videoNoProvider':
-      'Aucun fournisseur vidéo configuré — Admin → Génération d’images → Vidéo.',
+      'Aucun fournisseur vidéo configuré — Admin → Vidéos.',
     'muse.videoNoFfmpeg':
       'ffmpeg est absent de ce conteneur : impossible de découper le clip en images.',
     'muse.videoNoProviderButImport':
@@ -187,7 +187,7 @@ export const muse = {
     'muse.videoHint':
       'Muse generates a clip for the hero and the screen scrubs through it frame by frame, at the speed of the scroll wheel',
     'muse.videoCost': 'One sequence, on the hero. Expect 30 s to 3 min more, and a cost per clip.',
-    'muse.videoNoProvider': 'No video provider configured — Admin → Image generation → Video.',
+    'muse.videoNoProvider': 'No video provider configured — Admin → Videos.',
     'muse.videoNoFfmpeg': 'ffmpeg is missing from this container: the clip cannot be cut into frames.',
     'muse.videoNoProviderButImport':
       'No video provider configured — but you can import your own clip in Media and choose it here.',

@@ -62,7 +62,7 @@ function initField(model, dataUri) {
  * image models above: seconds of inference become minutes, and one clip costs
  * more than a page of images. LTX is the fast end of what fal publishes, which
  * is the right default for a mockup tool — the admin picks something heavier in
- * Admin → Génération d'images if the result matters more than the wait.
+ * Admin → Images if the result matters more than the wait.
  */
 export const DEFAULT_FAL_VIDEO_MODEL = 'fal-ai/ltx-video'
 /** Overall deadline for a generation (submit + polling + download). */
@@ -144,7 +144,7 @@ export function createFal(opts = {}) {
     for (;;) {
       if (now() > deadline) {
         throw new Error(
-          `fal n'a pas terminé en ${Math.round(timeoutMs / 1000)}s pour le modèle "${model}". Ce modèle est lent : augmentez le délai dans Admin → Génération d'images, ou choisissez un modèle plus rapide.`,
+          `fal n'a pas terminé en ${Math.round(timeoutMs / 1000)}s pour le modèle "${model}". Ce modèle est lent : augmentez le délai dans Admin → Images, ou choisissez un modèle plus rapide.`,
         )
       }
       await sleep(POLL_INTERVAL_MS)

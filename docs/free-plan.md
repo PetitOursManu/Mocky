@@ -31,7 +31,7 @@ local Chromium. Those features keep their own access lists.
 
 ### 1. A model that costs nothing
 
-**Admin → Providers → Text models → ③ Free plan.** It is a third profile beside
+**Admin → Text models → ③ Free plan.** It is a third profile beside
 generation and Muse, with the same providers. Pick one of these:
 
 - an **OpenRouter** model whose id ends in `:free`, with a key from an account
@@ -56,7 +56,7 @@ costs the instance nothing either. They never fall back onto the paid model.
 
 ### 2. Who starts free
 
-**Admin → Users → Free plan → Plan for new accounts.** Free by default. It
+**Admin → Access and plans → Free plan → Plan for new accounts.** Free by default. It
 applies to public sign-ups, to accounts created through "Sign in with Dashy", and
 to accounts an administrator creates (the creation form has a **Plan** field
 that starts on this value).
@@ -71,7 +71,7 @@ the account list. It takes effect on its next request.
 
 ### 3. The daily limit
 
-**Admin → Users → Free plan → Generations a day.** Twenty by default; `0` means
+**Admin → Access and plans → Free plan → Generations a day.** Twenty by default; `0` means
 unlimited.
 
 What counts as **one generation**: a new screen, an edit, a polish, an
@@ -97,7 +97,7 @@ Settings over the free one) spends nobody's quota but its own.
 
 ### 4. Testing it with your own account
 
-**Admin → Users → Test with my account → My account behaves as: Free.** Your
+**Admin → Access and plans → Test with my account → My account behaves as: Free.** Your
 administrator account then gets exactly what a free account gets: the free model
 writes your screens, the daily limit counts your generations, pictures come from
 the free libraries, and the paid generators refuse you. It is how you judge a

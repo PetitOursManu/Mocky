@@ -1,6 +1,6 @@
 ---
 description: Installer Mocky, créer le premier compte, et brancher un modèle de texte.
-source_hash: 55e01828a81e
+source_hash: 0f0fe3a2d262
 ---
 
 # Démarrage
@@ -236,16 +236,16 @@ génération se termine pendant que vous êtes dans un autre onglet :
 
 ### Mode B — pour toute l'instance (administrateur)
 
-Allez dans **Admin → Fournisseurs**, section *Modèles de texte*. La clé est stockée sur le serveur, dans
+Allez dans **Admin → Modèles de texte**. La clé est stockée sur le serveur, dans
 `server/data/text-config.json`. Elle est utilisée par tous les comptes, et les
 Réglages personnels de chacun sont alors ignorés.
 
 `server/text/config.js` déclare seize fournisseurs.
 
-:::hotspots src=../assets/ui/fr/admin.webp alt="Admin → Fournisseurs : le menu du tableau de bord et les modèles de texte de l’instance"
-- 9.2,316.7 **Le tableau de bord**: Vue d’ensemble, activité en direct, utilisateurs, sessions, système, fournisseurs, journal d’audit, annonce, maintenance. Voir [Le tableau de bord d’administration](admin-dashboard.md).
+:::hotspots src=../assets/ui/fr/admin.webp alt="Admin → Modèles de texte : le menu du tableau de bord et les modèles de texte de l’instance"
+- 9.2,316.7 **Le tableau de bord**: La vue d’ensemble, puis quatre groupes : comptes, modèles et médias, suivi, instance. Voir [Le tableau de bord d’administration](admin-dashboard.md).
 - 37.7,77.9 **Génération des écrans**: Un fournisseur choisi ici sert à tous les comptes, et les Réglages personnels sont ignorés. `Aucun` laisse chacun sur sa propre clé.
-- 77.3,77.9 **Muse — dossier de design**: Un second modèle facultatif, moins cher, pour Muse ; `Aucun` réutilise le modèle de génération.
+- 77.3,77.9 **Inspiration (Muse)**: Un second modèle facultatif, moins cher, pour Muse ; `Aucun` réutilise le modèle de génération.
 :::
 
 *Admin. Un modèle défini ici sert à tous les comptes, et les Réglages personnels de chacun sont alors ignorés.*
@@ -257,7 +257,7 @@ formulaire du mode A : la clé reste dans ce navigateur, les appels ne sont pas
 facturés à l'instance et ne comptent pas dans le plafond quotidien du
 [forfait gratuit](free-plan.md), et l'administrateur voit le fournisseur et le
 modèle déclarés par le compte — le badge **API perso** dans Admin → Utilisateurs et
-dans l'activité — jamais la clé. **Admin → Utilisateurs → Clés API personnelles**
+dans l'activité — jamais la clé. **Admin → Accès et forfaits → Clés API personnelles**
 ferme l'option pour tout le monde ; un compte qui l'avait choisie revient au
 modèle de l'instance à son appel suivant, et retrouve son choix si l'option
 rouvre. Un compte sur sa propre clé ne peut pas utiliser Mocky depuis un
@@ -403,7 +403,7 @@ contournerait sinon d'un seul pas.
 Chaque modèle de texte a un **Niveau de réflexion** : `Auto`, `Désactivé`,
 `Faible`, `Moyen` ou `Élevé`. **Qui décide suit qui paie** : sur le modèle de
 l’instance, le niveau que l’administrateur a choisi pour ce profil (Admin →
-Fournisseurs, un par modèle : génération, Muse, forfait gratuit) ; sur la clé
+Modèles de texte, un par modèle : génération, Muse, forfait gratuit) ; sur la clé
 personnelle d’une personne, le niveau de ses Réglages. Une personne ne peut pas
 monter le niveau d’un modèle payé par l’administrateur.
 
@@ -440,7 +440,7 @@ accorde entre deux octets d’une réponse. `PATIENCE_FACTORS` dans
 
 ## Configurer la génération d'images
 
-Allez dans **Admin → Génération d'images (Muse)**. Les clés sont stockées sur le
+Allez dans **Admin → Images**. Les clés sont stockées sur le
 serveur et ne repartent jamais vers le navigateur : `publicView()` remplace
 chacune par un booléen `hasApiKey` ou `hasToken`.
 
@@ -497,7 +497,7 @@ réussit contre un modèle incapable d'éditer.
 
 ## Vidéo au défilement
 
-Deux prérequis indépendants. **Admin → Génération d'images → Vidéo** les signale
+Deux prérequis indépendants. **Admin → Vidéos** les signale
 séparément, parce qu'ils se réparent à des endroits complètement différents.
 
 | Prérequis | Détail |

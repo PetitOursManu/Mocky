@@ -1611,6 +1611,12 @@ Six things that will bite you:
    call that builds its own headers instead of using it is filed "outside a
    project" — `museDossier` was one such hand-built call, for a different bug.
 
+**One subject per section, one card per setting.** `sections.ts` is the menu and
+its groups; a section's name there is also its title (`SectionHead`). A setting is
+a `SettingCard` (folded, with what it is set to NOW on the right) or a
+`SettingSwitch`, from `parts.tsx` — never a frame of its own: the page this
+replaced had a 6,000 px "Providers" with fifteen Save buttons, all open.
+
 **The search bar is a hand-kept index** (`src/components/admin/settingsIndex.ts`):
 a new settings block gets `data-admin-setting="<id>"` on its element AND an
 entry there, or `settingsIndex.test.ts` fails — both directions, one element
@@ -1649,7 +1655,7 @@ Four things that will bite you:
 3. **`npm run dev` does not apply the plan** — Vite serves `/__provider` itself,
    with no account. Check the free plan against a production build.
 4. **An administrator is free only through their own `testPlan`**, never through
-   `plan` (Admin → Users → Test with my account). `planOf` reads it, so every
+   `plan` (Admin → Access and plans → Test with my account). `planOf` reads it, so every
    gate follows without knowing. A route that acts on SOMEONE ELSE's plan never
    touches it, and a new audited action goes in `AUDIT_ACTIONS` —
    `tests/audit-actions.test.js` — or `record()` drops it in silence.

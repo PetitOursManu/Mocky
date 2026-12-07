@@ -155,8 +155,8 @@ Matching is substring-based, on the lowercased text.
 ### The registry
 
 `sources.json` lists six stable, fetch-friendly index pages. It is the
-**default**: an administrator can replace the list in **Admin → Providers →
-Inspiration sources** — add a gallery by its address, switch one off, choose its
+**default**: an administrator can replace the list in **Admin → Inspiration
+sources** — add a gallery by its address, switch one off, choose its
 tags from the vocabulary below (a tag no request can produce would make a source
 that is never chosen, so none other is offered), or go back to the shipped list.
 The edited list is `muse-sources.json` in the data directory; without that file,
@@ -193,7 +193,7 @@ Every address of a run answers for itself, live in Muse's panel and in the line
 under the screen: **being read**, **read**, **read by screenshot**, or **not read**
 and why — the site forbids or blocks automated visits, it did not answer, its page
 is empty. An administrator asks the same thing of the whole list with **Check
-reading** in Admin → Providers → Inspiration sources: each gallery is visited once,
+reading** in Admin → Inspiration sources: each gallery is visited once,
 with no model call.
 
 Pages are visited by **Mocky's own Chromium** (`fetch/site-reader.js`), the one the

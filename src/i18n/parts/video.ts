@@ -32,7 +32,6 @@
  */
 export const video = {
   fr: {
-    'video.sectionTitle': 'Motion Ultra',
     'video.blurb':
       'Rend une suite d’images en .mp4 via le worker de rendu (HyperFrames, Remotion en repli), service Docker séparé et facultatif (profil « video-export »). Désactivé par défaut : une instance qui n’a pas construit ce service ne gagne rien à l’activer.',
 
@@ -105,7 +104,6 @@ export const video = {
     'video.benchmarkNote':
       'Estimations. Les rendus passent un par un : « personnes servies » compte combien de gens peuvent lancer un film au même moment et tous l’avoir en moins de trois minutes. N’oubliez pas d’enregistrer après avoir changé de niveau.',
 
-    'video.advanced': 'Réglages avancés',
     'video.workerUrl': 'URL du worker de rendu',
     'video.workerUrlHint':
       'C’est le serveur qui appelle cette adresse. Une adresse privée est acceptée — le worker vit sur un réseau Docker interne, sans port publié : http://video-worker:3030 est le cas normal. Vide = aucun worker.',
@@ -514,7 +512,6 @@ export const video = {
       'Le serveur ne garde qu’un historique borné, et il l’oublie au redémarrage. Relancez le montage.',
   } as Record<string, string>,
   en: {
-    'video.sectionTitle': 'Motion Ultra',
     'video.blurb':
       'Renders a sequence of images to .mp4 through the render worker (HyperFrames, with Remotion as the fallback) — a separate, optional Docker service (the “video-export” profile). Off by default: an instance that has not built that service gains nothing by turning this on.',
 
@@ -585,7 +582,6 @@ export const video = {
     'video.benchmarkNote':
       'Estimates. Renders run one at a time: “people served” counts how many can launch a film at the same moment and all have it within three minutes. Remember to save after changing the tier.',
 
-    'video.advanced': 'Advanced settings',
     'video.workerUrl': 'Render worker URL',
     'video.workerUrlHint':
       'The server is what calls this address. A private address is accepted — the worker lives on an internal Docker network with no published port, so http://video-worker:3030 is the normal case. Empty = no worker.',

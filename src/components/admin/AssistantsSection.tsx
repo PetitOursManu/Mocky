@@ -3,7 +3,7 @@ import { api, type AdminMcpView, type McpConfig, type McpKey, type VideoAccessMo
 import { Banner, Button, Field, Icon, Input, Select } from '../../ui'
 import { useT } from '../../i18n'
 import { AccountScope } from '../VideoExportSettings'
-import { SectionHead } from './AdminDashboard'
+import { SectionHead, SettingCard, SettingGroup, SettingSwitch, useScopeStatus } from './parts'
 import RunnerPanel from './RunnerPanel'
 
 /**
@@ -21,6 +21,7 @@ import RunnerPanel from './RunnerPanel'
  */
 export default function AssistantsSection() {
   const t = useT()
+  const scopeStatus = useScopeStatus()
   const [view, setView] = useState<AdminMcpView | null>(null)
   const [draft, setDraft] = useState<McpConfig | null>(null)
   const [busy, setBusy] = useState(false)
@@ -97,7 +98,7 @@ export default function AssistantsSection() {
   if (!view || !draft) {
     return (
       <section>
-        <SectionHead kicker={t('dashboard.nav.assistants')} title={t('mcp.admin.title')} blurb={t('mcp.admin.blurb')} />
+        <SectionHead section="assistants" blurb={t('mcp.admin.blurb')} />
         {error && <Banner tone="danger">{error}</Banner>}
       </section>
     )
@@ -105,6 +106,7 @@ export default function AssistantsSection() {
 
   const r = view.readiness
   const locked = !r.ok && !view.config.enabled
+  const missing = [r.originHttps, r.requestHttps, r.hostMatches].filter((ok) => !ok).length
   const date = (ms: number) => new Date(ms).toLocaleString()
   const checks: Array<[boolean, string]> = [
     [r.originHttps, 'mcp.admin.ready.origin'],
@@ -114,7 +116,7 @@ export default function AssistantsSection() {
 
   return (
     <section>
-      <SectionHead kicker={t('dashboard.nav.assistants')} title={t('mcp.admin.title')} blurb={t('mcp.admin.blurb')} />
+      <SectionHead section="assistants" blurb={t('mcp.admin.blurb')} />
 
       {error && (
         <Banner tone="danger" title={t('common.error')} className="mb-4">
@@ -127,13 +129,17 @@ export default function AssistantsSection() {
         </Banner>
       )}
 
-      <div className="grid gap-x-12 gap-y-8 xl:grid-cols-2">
-        <div className="space-y-6">
-          {/* The checklist, always: what holds, what does not, and what nobody can check from here. */}
-          <div>
-            <div className="section-head">
-              <span className="kicker">{t('mcp.admin.ready.title')}</span>
-            </div>
+      <SettingGroup>
+        {/* The checklist, always: what holds, what does not, and what nobody can
+            check from here. Open while something is missing. */}
+        <SettingCard
+          title={t('mcp.admin.ready.title')}
+          summary={t('dashboard.card.mcpReady')}
+          status={
+            missing ? { tone: 'warn', text: t('dashboard.status.toFix', { n: missing }) } : { tone: 'ok', text: t('dashboard.status.allGood') }
+          }
+          open={locked || undefined}
+        >
             <ul className="space-y-2">
               {checks.map(([ok, key]) => (
                 <li key={key} className="flex items-start gap-2 text-body-sm">
@@ -156,40 +162,154 @@ export default function AssistantsSection() {
             ) : (
               <p className="measure mt-2 text-caption text-ink-muted">{t('mcp.admin.ready.selfSigned')}</p>
             )}
-          </div>
+        </SettingCard>
 
-          <label data-admin-setting="mcp" className={`flex items-start gap-3 rounded-lg border border-line-soft bg-ink/5 p-3 ${locked ? 'opacity-60' : 'cursor-pointer'}`}>
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-accent"
-              checked={draft.enabled}
-              disabled={busy || locked}
-              onChange={(e) => void save({ enabled: e.currentTarget.checked })}
+        <SettingSwitch
+          data-admin-setting="mcp"
+          title={t('mcp.admin.enabled')}
+          summary={t('mcp.admin.enabledHelp')}
+          checked={draft.enabled}
+          disabled={busy || locked}
+          onChange={(v) => void save({ enabled: v })}
+        />
+        {/* Assistant keys: a door of their own, closed by default (X8). */}
+        <SettingSwitch
+          data-admin-setting="mcp-keys"
+          title={t('mcp.admin.keys')}
+          summary={t('mcp.admin.keysHelp')}
+          checked={draft.keys === true}
+          disabled={busy || locked}
+          onChange={(v) => void save({ keys: v })}
+        />
+        <SettingCard
+          title={t('dashboard.mcp.rules')}
+          summary={t('dashboard.card.mcpRules')}
+          status={scopeStatus(view.config.access.mode, view.config.access.userIds)}
+        >
+          <fieldset disabled={locked} className={`space-y-5 ${locked ? 'opacity-60' : ''}`}>
+            <AccountScope
+              bare
+              modes={['all', 'allowlist']}
+              access={draft.access.mode as VideoAccessMode}
+              onAccess={(mode) => setDraft({ ...draft, access: { ...draft.access, mode } })}
+              allowed={draft.access.userIds}
+              onToggle={(id) =>
+                setDraft({
+                  ...draft,
+                  access: {
+                    ...draft.access,
+                    userIds: draft.access.userIds.includes(id)
+                      ? draft.access.userIds.filter((x) => x !== id)
+                      : [...draft.access.userIds, id],
+                  },
+                })
+              }
+              users={view.users}
+              labels={{
+                title: 'mcp.admin.access.title',
+                help: 'mcp.admin.access.help',
+                listTitle: 'mcp.admin.access.listTitle',
+                empty: 'mcp.admin.access.empty',
+                allNote: 'mcp.admin.access.allNote',
+              }}
             />
-            <span>
-              <span className="block text-body font-medium text-ink">{t('mcp.admin.enabled')}</span>
-              <span className="measure mt-0.5 block text-body-sm text-ink-muted">{t('mcp.admin.enabledHelp')}</span>
-            </span>
-          </label>
 
-          {/* Assistant keys: a door of their own, closed by default (X8). */}
-          <label data-admin-setting="mcp-keys" className={`flex items-start gap-3 rounded-lg border border-line-soft bg-ink/5 p-3 ${locked ? 'opacity-60' : 'cursor-pointer'}`}>
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-accent"
-              checked={draft.keys === true}
-              disabled={busy || locked}
-              onChange={(e) => void save({ keys: e.currentTarget.checked })}
-            />
-            <span>
-              <span className="block text-body font-medium text-ink">{t('mcp.admin.keys')}</span>
-              <span className="measure mt-0.5 block text-body-sm text-ink-muted">{t('mcp.admin.keysHelp')}</span>
-            </span>
-          </label>
+            <Field label={t('mcp.admin.clients')} hint={t('mcp.admin.clientsHelp')}>
+              {(p) => (
+                <Select {...p} value={draft.clients} onChange={(e) => setDraft({ ...draft, clients: e.currentTarget.value as McpConfig['clients'] })}>
+                  <option value="known">{t('mcp.admin.clients.known')}</option>
+                  <option value="any">{t('mcp.admin.clients.any')}</option>
+                </Select>
+              )}
+            </Field>
 
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t('mcp.admin.accessMin')}>
+                {(p) => (
+                  <Input
+                    {...p}
+                    type="number"
+                    min={5}
+                    max={1440}
+                    value={draft.tokenTtl.accessMin}
+                    onChange={(e) => setDraft({ ...draft, tokenTtl: { ...draft.tokenTtl, accessMin: Number(e.currentTarget.value) } })}
+                  />
+                )}
+              </Field>
+              <Field label={t('mcp.admin.refreshDays')}>
+                {(p) => (
+                  <Input
+                    {...p}
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={draft.tokenTtl.refreshDays}
+                    onChange={(e) => setDraft({ ...draft, tokenTtl: { ...draft.tokenTtl, refreshDays: Number(e.currentTarget.value) } })}
+                  />
+                )}
+              </Field>
+            </div>
+
+            {/* Who writes the code. One choice of three rather than two boxes:
+                "neither" is not a state an MCP server that makes designs can be in,
+                and the server refuses it anyway (config.js). */}
+            <div data-admin-setting="mcp-engines">
+              <Field label={t('mcp.admin.engines')} hint={t('mcp.admin.enginesHelp')}>
+                {(p) => (
+                  <Select
+                    {...p}
+                    value={draft.engines?.client ? (draft.engines.mocky ? 'both' : 'client') : 'mocky'}
+                    onChange={(e) => {
+                      const v = e.currentTarget.value
+                      setDraft({ ...draft, engines: { mocky: v !== 'client', client: v !== 'mocky' } })
+                    }}
+                  >
+                    <option value="mocky">{t('mcp.admin.engines.mocky')}</option>
+                    <option value="both">{t('mcp.admin.engines.both')}</option>
+                    <option value="client">{t('mcp.admin.engines.client')}</option>
+                  </Select>
+                )}
+              </Field>
+            </div>
+
+            <div data-admin-setting="mcp-quota">
+              <Field label={t('mcp.admin.quota')} hint={t('mcp.admin.quotaHelp')}>
+                {(p) => (
+                  <Input
+                    {...p}
+                    type="number"
+                    min={1}
+                    value={draft.dailyQuota ?? ''}
+                    onChange={(e) => setDraft({ ...draft, dailyQuota: e.currentTarget.value === '' ? null : Number(e.currentTarget.value) })}
+                  />
+                )}
+              </Field>
+            </div>
+
+            <Button
+              variant="primary"
+              disabled={busy}
+              onClick={() =>
+                void save({ access: draft.access, clients: draft.clients, tokenTtl: draft.tokenTtl, dailyQuota: draft.dailyQuota, engines: draft.engines })
+              }
+            >
+              {t('mcp.admin.save')}
+            </Button>
+          </fieldset>
+        </SettingCard>
+        <SettingCard
+          title={t('mcp.runner.title')}
+          summary={t('dashboard.card.mcpRunner')}
+          status={{
+            tone: view.runner.available ? 'ok' : 'warn',
+            text: t(view.runner.available ? 'mcp.runner.available' : 'mcp.runner.unavailable'),
+          }}
+        >
           <RunnerPanel status={view.runner} onChanged={() => void load()} />
+        </SettingCard>
 
           {r.mcpUrl && (
+            <div className="max-w-2xl pt-2">
             <Field label={t('mcp.admin.url')}>
               {(p) => (
                 <div className="flex gap-2">
@@ -198,119 +318,9 @@ export default function AssistantsSection() {
                 </div>
               )}
             </Field>
+            </div>
           )}
-        </div>
-
-        <fieldset disabled={locked} className={`space-y-5 ${locked ? 'opacity-60' : ''}`}>
-          <AccountScope
-            modes={['all', 'allowlist']}
-            access={draft.access.mode as VideoAccessMode}
-            onAccess={(mode) => setDraft({ ...draft, access: { ...draft.access, mode } })}
-            allowed={draft.access.userIds}
-            onToggle={(id) =>
-              setDraft({
-                ...draft,
-                access: {
-                  ...draft.access,
-                  userIds: draft.access.userIds.includes(id)
-                    ? draft.access.userIds.filter((x) => x !== id)
-                    : [...draft.access.userIds, id],
-                },
-              })
-            }
-            users={view.users}
-            labels={{
-              title: 'mcp.admin.access.title',
-              help: 'mcp.admin.access.help',
-              listTitle: 'mcp.admin.access.listTitle',
-              empty: 'mcp.admin.access.empty',
-              allNote: 'mcp.admin.access.allNote',
-            }}
-          />
-
-          <Field label={t('mcp.admin.clients')} hint={t('mcp.admin.clientsHelp')}>
-            {(p) => (
-              <Select {...p} value={draft.clients} onChange={(e) => setDraft({ ...draft, clients: e.currentTarget.value as McpConfig['clients'] })}>
-                <option value="known">{t('mcp.admin.clients.known')}</option>
-                <option value="any">{t('mcp.admin.clients.any')}</option>
-              </Select>
-            )}
-          </Field>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('mcp.admin.accessMin')}>
-              {(p) => (
-                <Input
-                  {...p}
-                  type="number"
-                  min={5}
-                  max={1440}
-                  value={draft.tokenTtl.accessMin}
-                  onChange={(e) => setDraft({ ...draft, tokenTtl: { ...draft.tokenTtl, accessMin: Number(e.currentTarget.value) } })}
-                />
-              )}
-            </Field>
-            <Field label={t('mcp.admin.refreshDays')}>
-              {(p) => (
-                <Input
-                  {...p}
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={draft.tokenTtl.refreshDays}
-                  onChange={(e) => setDraft({ ...draft, tokenTtl: { ...draft.tokenTtl, refreshDays: Number(e.currentTarget.value) } })}
-                />
-              )}
-            </Field>
-          </div>
-
-          {/* Who writes the code. One choice of three rather than two boxes:
-              "neither" is not a state an MCP server that makes designs can be in,
-              and the server refuses it anyway (config.js). */}
-          <div data-admin-setting="mcp-engines">
-            <Field label={t('mcp.admin.engines')} hint={t('mcp.admin.enginesHelp')}>
-              {(p) => (
-                <Select
-                  {...p}
-                  value={draft.engines?.client ? (draft.engines.mocky ? 'both' : 'client') : 'mocky'}
-                  onChange={(e) => {
-                    const v = e.currentTarget.value
-                    setDraft({ ...draft, engines: { mocky: v !== 'client', client: v !== 'mocky' } })
-                  }}
-                >
-                  <option value="mocky">{t('mcp.admin.engines.mocky')}</option>
-                  <option value="both">{t('mcp.admin.engines.both')}</option>
-                  <option value="client">{t('mcp.admin.engines.client')}</option>
-                </Select>
-              )}
-            </Field>
-          </div>
-
-          <div data-admin-setting="mcp-quota">
-            <Field label={t('mcp.admin.quota')} hint={t('mcp.admin.quotaHelp')}>
-              {(p) => (
-                <Input
-                  {...p}
-                  type="number"
-                  min={1}
-                  value={draft.dailyQuota ?? ''}
-                  onChange={(e) => setDraft({ ...draft, dailyQuota: e.currentTarget.value === '' ? null : Number(e.currentTarget.value) })}
-                />
-              )}
-            </Field>
-          </div>
-
-          <Button
-            variant="primary"
-            disabled={busy}
-            onClick={() =>
-              void save({ access: draft.access, clients: draft.clients, tokenTtl: draft.tokenTtl, dailyQuota: draft.dailyQuota, engines: draft.engines })
-            }
-          >
-            {t('mcp.admin.save')}
-          </Button>
-        </fieldset>
-      </div>
+      </SettingGroup>
 
       <div className="mt-10">
         <div data-admin-setting="mcp-connections" className="section-head">

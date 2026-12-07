@@ -25,7 +25,6 @@ export const mcp = {
     'mcp.connect.loading': 'Chargement de la demande…',
 
     // ---- the admin section ----
-    'mcp.admin.title': 'Connecter un assistant à Mocky',
     'mcp.admin.blurb': 'Claude, ChatGPT ou un autre client MCP peut agir dans Mocky au nom d’un compte autorisé. Désactivé par défaut ; rien n’existe tant que ce n’est pas activé.',
     'mcp.admin.ready.title': 'Prérequis',
     'mcp.admin.ready.origin': 'MOCKY_ORIGIN est défini et commence par https://',
@@ -204,7 +203,6 @@ export const mcp = {
     'mcp.connect.back': 'Back to the assistant',
     'mcp.connect.loading': 'Loading the request…',
 
-    'mcp.admin.title': 'Connect an assistant to Mocky',
     'mcp.admin.blurb': 'Claude, ChatGPT or another MCP client can act in Mocky on behalf of an allowed account. Off by default; nothing exists until it is switched on.',
     'mcp.admin.ready.title': 'Requirements',
     'mcp.admin.ready.origin': 'MOCKY_ORIGIN is set and starts with https://',

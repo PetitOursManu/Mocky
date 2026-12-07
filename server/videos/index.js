@@ -74,7 +74,7 @@ export function createVideos({ dataDir, configStore, fetchImpl, budget } = {}) {
       const err = new Error(
         state.reason === 'no-ffmpeg'
           ? "ffmpeg n'est pas disponible dans ce conteneur — la vidéo au défilement ne peut pas être découpée."
-          : "Aucun fournisseur vidéo n'est configuré (Admin → Génération d'images → Vidéo).",
+          : "Aucun fournisseur vidéo n'est configuré (Admin → Vidéos).",
       )
       err.code = state.reason
       throw err

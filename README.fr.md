@@ -500,8 +500,8 @@ défilement avec ses propres images.
 
 > **Pourquoi c'est ainsi —** Une image choisie sur les seuls mots est un pari, et une mauvaise image coûte plus cher qu'une image absente, parce que toute la page est ensuite écrite autour — la première version de cette fonction a mis un masque à gaz sur une page d'exploration spatiale. Les mots viennent donc du modèle qui a prévu l'image, un modèle doté de la vue fait le choix parmi quelques vignettes et peut toutes les refuser, et l'auteur de la page voit ce qui a été retenu. Un regard sur de petites vignettes par image reste bien moins cher que de générer l'image.
 
-Les clés Pexels et Pixabay collées pour les vidéos libres (**Admin → Vidéos et
-photos libres de droits**) servent aussi aux photos. Avec l'une d'elles, le
+Les clés Pexels et Pixabay collées pour les vidéos libres (**Admin → Images →
+Clés Pexels et Pixabay**) servent aussi aux photos. Avec l'une d'elles, le
 composeur propose **Images · IA / Libres / Aucune** dès que Muse ou Motion Ultra est
 actif (**Aucune** ne crée aucune nouvelle image ; un nouvel écran réutilise
 toujours les images que les écrans du projet montrent déjà, sauf si sa demande
@@ -775,7 +775,7 @@ de l'exécuteur — se trouve dans [docs/fr/mcp.md](docs/fr/mcp.md).
 
 > **Pourquoi c'est ainsi —** Kosmy Board est l'espace qui regroupe les panneaux d'administration de vos instances auto-hébergées, et un fournisseur OpenID Connect standard. Les comptes se relient par l'identifiant stable du Board et jamais par l'e-mail, parce que le Board ne vérifie pas les adresses : s'en servir laisserait n'importe qui, en tapant l'adresse d'un autre dans son Board, entrer dans le compte Mocky de cette personne. Le lien est donc fait une fois, par le titulaire du compte, connecté avec son mot de passe.
 
-Mocky accepte **« Se connecter avec Kosmy Board »** à côté de ses propres mots de passe (et de Dashy). Rien à mettre dans `.env` : un administrateur le règle depuis **Admin → Utilisateurs → Connexion avec Kosmy Board**.
+Mocky accepte **« Se connecter avec Kosmy Board »** à côté de ses propres mots de passe (et de Dashy). Rien à mettre dans `.env` : un administrateur le règle depuis **Admin → Accès et forfaits → Connexion avec Kosmy Board**.
 
 1. Dans Kosmy Board, ajoutez l'instance Mocky, puis ouvrez **Modifier → Connexion unique** et activez-la. Pour une appli du catalogue Kosmy, les deux adresses sont déjà remplies ; sinon, copiez-les depuis la carte d'Admin de Mocky : adresse de retour `{instance}/auth/kosmy-board/callback`, adresse de lancement `{instance}/auth/kosmy-board/login`.
 2. Collez les trois valeurs affichées par le Board — **émetteur**, **identifiant client**, **secret client** — dans la carte de Mocky et enregistrez. Le secret est en écriture seule : il n'est plus jamais affiché, et en saisir un nouveau le remplace.

@@ -176,7 +176,7 @@ export const TEXTS = {
     'access.kosmyClient': 'Identifiant client',
     'access.kosmyAutoCreate': 'Créer un compte à la première connexion',
     'access.kosmyRedirect': 'Adresse de retour',
-    'access.kosmyHere': 'Ces réglages se modifient dans Mocky (Admin → Utilisateurs) : les changer d’ici couperait l’accès du Board lui-même.',
+    'access.kosmyHere': 'Ces réglages se modifient dans Mocky (Admin → Accès et forfaits) : les changer d’ici couperait l’accès du Board lui-même.',
 
     // ---- announcement ----
     'announce.title': 'Annonce',
@@ -286,7 +286,7 @@ export const TEXTS = {
     'providers.images.edit': 'Retouche d’images',
     'providers.video': 'Clips vidéo',
     'providers.worker': 'Motion Ultra (rendu de films)',
-    'providers.here': 'Les fournisseurs, leurs clés et leurs tests se règlent dans Mocky (Admin → Fournisseurs).',
+    'providers.here': 'Les fournisseurs, leurs clés et leurs tests se règlent dans Mocky (Admin → Modèles et médias).',
 
     // ---- audit ----
     'audit.title': 'Journal d’audit',
@@ -467,7 +467,7 @@ export const TEXTS = {
     'access.kosmyClient': 'Client ID',
     'access.kosmyAutoCreate': 'Create an account on first sign-in',
     'access.kosmyRedirect': 'Redirect URI',
-    'access.kosmyHere': 'These settings are changed in Mocky (Admin → Users): changing them from here would cut the Board’s own access.',
+    'access.kosmyHere': 'These settings are changed in Mocky (Admin → Access and plans): changing them from here would cut the Board’s own access.',
 
     // ---- announcement ----
     'announce.title': 'Announcement',
@@ -577,7 +577,7 @@ export const TEXTS = {
     'providers.images.edit': 'Picture editing',
     'providers.video': 'Video clips',
     'providers.worker': 'Motion Ultra (film rendering)',
-    'providers.here': 'Providers, their keys and their tests are set in Mocky (Admin → Providers).',
+    'providers.here': 'Providers, their keys and their tests are set in Mocky (Admin → Models and media).',
 
     // ---- audit ----
     'audit.title': 'Audit log',

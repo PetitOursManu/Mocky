@@ -5,7 +5,7 @@ import { momentToken, type MomentKind } from '../../lib/announcementText'
 import { Banner, Button, Field, Input, Segmented, Select, Textarea } from '../../ui'
 import { useT } from '../../i18n'
 import AnnouncementMessage from '../AnnouncementMessage'
-import { SectionHead } from './AdminDashboard'
+import { SectionHead } from './parts'
 import { useFmt } from './format'
 import type { useDashboard } from './useDashboard'
 
@@ -139,7 +139,7 @@ export default function AnnouncementSection({ live }: { live: Live }) {
 
   return (
     <section>
-      <SectionHead data-admin-setting="announcement" kicker={t('dashboard.nav.announcement')} title={t('dashboard.announce.title')} blurb={t('dashboard.announce.blurb')} />
+      <SectionHead data-admin-setting="announcement" section="announcement" blurb={t('dashboard.announce.blurb')} />
 
       {error && (
         <Banner tone="danger" title={t('common.error')} className="mb-4">

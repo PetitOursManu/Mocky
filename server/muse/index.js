@@ -40,7 +40,7 @@ export function createMuse({ rootDir, dataDir, factory } = {}) {
   const fetcher = new InspirationFetcher(router, cache, { userAgent: USER_AGENT })
   const patterns = createPatternLibrary()
   const blacklist = loadBlacklist()
-  // The galleries Muse reads, as the administrator set them (Admin → Fournisseurs).
+  // The galleries Muse reads, as the administrator set them (Admin → Inspiration sources).
   const sources = createSourceStore(dataDir)
   return { config, host, router, cache, fetcher, patterns, blacklist, sources }
 }
