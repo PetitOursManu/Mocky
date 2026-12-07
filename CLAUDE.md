@@ -378,15 +378,23 @@ Turns a list of image ids into an .mp4. **The model never writes Remotion code**
 hand-written compositions consume it. That is the founding rule, not a phase.
 The ONE exception is the **free scene** (ADR 002 D6, L5,
 `worker/video/freeScene.js`, `server/video/free.js`) — every account with films
-since 2026-11-29, and the FIRST try for the page's opening film and the Motion
-Ultra video background (`writeFreeFilm`, catalogue as fallback), with the page's
-pictures as `window.MOCKY_PICTURES` (bytes beside the scene, `data:` inside):
-never a VideoTimeline,
+since 2026-11-29, in the panel: never a VideoTimeline,
 its own routes (`/api/video/free/*`, the worker's `/render-free`), HyperFrames
 only, in a sandboxed iframe that talks over a private `MessageChannel` (the
 runtime swallows window messages) and is looked up through capture-phase
 `load` (the runtime replaces the iframe). Do not route it through the
 compositions.
+
+**A PAGE's film is neither** (`server/video/cinema.js`, `cinema-kit.js`,
+`src/lib/video/cinema.ts`): the opening (Vidéo · Motion) and the Ultra video
+background are the page's own pictures in its own colours, drawn by a
+hand-written WebGL scene that travels as a free scene. The model only DIRECTS
+(which picture, which of six moves, where to crop). Three things: the opening is
+made AFTER Motion Ultra's series (before it, there is no picture — that gave a
+pricing page a chart and a violet cube); every shot goes from one picture filling
+the frame to another, so no move needs a cut; and the kit is inlined with
+`.toString()`, so it stays self-contained. A change to it is LOOKED at: render
+it with the worker's engine, the pictures in `MOCKY_PICTURES`.
 
 ```
 src/lib/video/timeline.ts   the zod schema (browser): a six-template union, and

@@ -1,7 +1,7 @@
 ---
 description: En mode Libre, le modèle écrit ses propres styles, animations, SVG et dessins sur canvas au lieu de choisir dans les catalogues de Mocky. L’aperçu reste isolé de la même façon.
 badge: Nouveau
-source_hash: a9975809995c
+source_hash: 62fba0475999
 ---
 
 # Le mode Libre
@@ -65,8 +65,7 @@ pour qu’une scène reparte quand elle est rendue.
 ## Scènes de film libres
 
 Depuis 2026-11-29 les scènes libres ne sont plus réservées à Libre : tout compte
-qui exporte des films les a (voir [Export vidéo](video-export.md#free-scenes)), et
-le film d’ouverture d’une page et le fond vidéo sont d’abord écrits ainsi.
+qui exporte des films les a (voir [Export vidéo](video-export.md#free-scenes)).
 
 Avec l’export de films en plus, le panneau Motion Ultra a un onglet **Scène
 libre** : le modèle écrit lui-même une scène de film — canvas, SVG, CSS animé —,

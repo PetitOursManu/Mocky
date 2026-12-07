@@ -30,9 +30,13 @@ import { totalDurationMs } from './timeline.js'
  * 130 s. The old ceiling therefore refused every film longer than about 28 s —
  * accepted by the schema, queued, watched, and then failed on the clock.
  *
+ * The floor is 240 s since 2026-12: a page's film (cinema.js) draws every pixel
+ * with a shader, and six seconds of it on two cores with no graphics card is
+ * minutes, not seconds.
+ *
  * @see JOB_BUDGET_PER_FILM_MS
  */
-export const JOB_TIMEOUT_MS = 120_000
+export const JOB_TIMEOUT_MS = 240_000
 
 /**
  * Wall-clock allowed per millisecond of finished film, plus a fixed start-up

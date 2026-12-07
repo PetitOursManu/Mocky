@@ -32,6 +32,9 @@ export const FREE_SCENE_MAX_PICTURES = 6
 const PICTURE_ID = /^[A-Za-z0-9_-]{6,128}$/
 const SIZES = { '16:9': [1920, 1080], '9:16': [1080, 1920], '1:1': [1080, 1080], '4:5': [1080, 1350] }
 
+/** How long the model has to write a scene. */
+export const FREE_SCENE_WRITE_MS = 300_000
+
 const MAX_BRIEF = 2_000
 const MAX_DIRECTION = 4_000
 
@@ -145,6 +148,9 @@ export async function composeFreeScene(llm, { brief, direction = null, durationM
       user: freeSceneUser(brief, direction, offered),
       schema: { type: 'object', properties: { html: { type: 'string' } }, required: ['html'] },
       options: { temperature: 0.7, num_predict: 16_000 },
+      // Sixteen thousand tokens of code do not fit in the 40 s every other call
+      // has: every scene was cut off, and read as one the model could not write.
+      timeoutMs: FREE_SCENE_WRITE_MS,
       signal,
     })
   } catch (err) {

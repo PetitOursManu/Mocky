@@ -338,6 +338,9 @@ export interface GeneratedVideo {
    * Muse generates is shot for a hero, and stays a scroll sequence.
    */
   drive?: VideoDrive
+  /** A film of the page's own pictures (lib/video/cinema.ts): what its first and last frames show. */
+  opensOn?: string | null
+  endsOn?: string | null
 }
 
 /**
@@ -930,6 +933,11 @@ export function buildMusePreamble(
       'The overlaid children are centred and do not receive pointer events, so put the CTA button after the component if it must be clickable.',
       'Everything else on the page follows the sequence, as normal sections.',
     )
+    if (video.opensOn) {
+      lines.push(
+        `It is filmed from this page's own photographs: the first frame is "${video.opensOn}" filling the screen${video.endsOn ? `, the last is "${video.endsOn}"` : ''}. Set the headline for a photograph — one side or the bottom, over a soft gradient of the page's darkest colour — and do NOT show "${video.opensOn}" again right below it.`,
+      )
+    }
   }
 
   /*

@@ -6,8 +6,10 @@
 //
 // `express.json()` is applied at the /api level in server/index.js, so req.body
 // is parsed here.
+import fs from 'node:fs'
 import express from 'express'
 import { cleanFreeScene, composeFreeScene } from './free.js'
+import { composeCinema } from './cinema.js'
 import {
   VideoTimelineSchema,
   attachTheme,
@@ -135,6 +137,8 @@ const MAX_COMPOSE_IMAGES = 100
  * writing a megabyte back to disk on every export from then on.
  */
 const MAX_PROJECT_ID = 100
+/** A picture of the library heavier than this is not sent to the model that directs a film. */
+const MAX_LOOK_BYTES = 1_500_000
 
 /**
  * Refuse a set of image ids that still contains something nobody has looked at.
@@ -920,6 +924,51 @@ export function createVideoRouter({
       signal: abort.signal,
     })
     res.json({ scene: out.scene, notices: out.notice ? [out.notice] : [] })
+  })
+
+  /*
+   * A page's own film (`cinema.js`): Mocky's scene, the model's direction. The
+   * answer is a scene like `/free/compose`'s, queued by the same `/free/render`.
+   * The pictures are shown to the model at their real size, so only those small
+   * enough to be worth it are: the server cannot shrink one.
+   */
+  router.post('/cinema/compose', async (req, res) => {
+    if (!mayFree(req.user)) return res.status(403).json({ error: 'Films are not enabled for this account.' })
+    const body = req.body || {}
+    let admin = null
+    try {
+      admin = resolveTarget ? resolveTarget('inspiration', req) : null
+    } catch {
+      admin = null
+    }
+    const creds = admin ? { ...admin, trusted: true } : credsFromReq(req)
+    if (creds && meter) creds.onUsage = meter(req, 'inspiration')
+    const abort = new AbortController()
+    res.on('close', () => {
+      if (!res.writableFinished) abort.abort()
+    })
+    const look = (id) => {
+      try {
+        const file = imageLibrary?.fileExists?.(id) ? imageLibrary.filePath(id) : null
+        if (!file || fs.statSync(file).size > MAX_LOOK_BYTES) return null
+        return `data:${imageLibrary.mimeFor(id)};base64,${fs.readFileSync(file).toString('base64')}`
+      } catch {
+        return null
+      }
+    }
+    const pictures = (Array.isArray(body.pictures) ? body.pictures : []).filter((p) => imageLibrary?.fileExists?.(p?.id))
+    res.json(
+      await composeCinema(creds ? makeLlm(creds) : null, {
+        use: body.use,
+        brief: body.brief,
+        direction: typeof body.direction === 'string' ? body.direction : null,
+        pictures,
+        palette: body.palette,
+        radius: body.radius,
+        look,
+        signal: abort.signal,
+      }),
+    )
   })
 
   router.post('/free/render', (req, res) => {

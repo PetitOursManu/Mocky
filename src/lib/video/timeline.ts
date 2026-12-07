@@ -157,7 +157,7 @@ export const MAX_TOTAL_DURATION_MS = 120000
  */
 export const JOB_BUDGET_BASE_MS = 45_000
 export const JOB_BUDGET_PER_FILM_MS = 6
-export const JOB_TIMEOUT_MS = 120_000
+export const JOB_TIMEOUT_MS = 240_000
 
 export function jobBudgetMs(totalDurationMs: number): number {
   const film = Math.max(0, Number(totalDurationMs) || 0)

@@ -99,9 +99,8 @@ one:
 
 **Off**, and since 2026-11 no longer switched on from the composer: it lived in
 the Motion Ultra control, which is gone. A project saved with it on keeps it. Its
-film is first WRITTEN by the model as a free scene, with the series' pictures
-([Video export](video-export.md#free-scenes)), and composed from the catalogue
-when that fails. On, one section of each new screen gets a moving background:
+film is made of the series' pictures, in the page's colours
+([Video export](video-export.md#page-films)). On, one section of each new screen gets a moving background:
 
 - The storyboard picks the section — the first one built on a full-bleed ground
   (an opening, a band, a closing call to action, an app's one expressive panel;

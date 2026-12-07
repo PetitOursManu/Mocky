@@ -44,11 +44,11 @@ export const MAX_BODY = '80mb'
  *
  * Ten seconds under Mocky's JOB_TIMEOUT_MS, deliberately, and the gap is the
  * point rather than the numbers: whichever side gives up first is the side that
- * gets to explain what happened, and "the worker gave up after 110 s" names the
+ * gets to explain what happened, and "the worker gave up after 230 s" names the
  * machine an administrator can go and look at, while the queue's own timeout
  * only says the render did not finish.
  */
-export const RENDER_TIMEOUT_MS = 110_000
+export const RENDER_TIMEOUT_MS = 230_000
 
 /**
  * Wall-clock allowed per millisecond of finished film, and the fixed allowance
