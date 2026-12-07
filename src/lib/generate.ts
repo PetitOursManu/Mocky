@@ -187,7 +187,7 @@ export function stripDataUrl(dataUrl: string): string {
  * polishing a screen" rather than "Alice called the model"; nothing else changes
  * with it, and the header is never forwarded to the provider.
  */
-export type ChatPurpose = 'generate' | 'read-site' | 'edit' | 'brief-fix' | 'fix' | 'polish' | 'audit-fix' | 'fit' | 'design-system' | 'enhance' | 'campaign-facts' | 'publication-plan' | 'creation-propose' | 'creation-review' | 'translate' | 'responsive' | 'publication-pack' | 'visual-ideas'
+export type ChatPurpose = 'generate' | 'read-site' | 'edit' | 'brief-fix' | 'fix' | 'polish' | 'audit-fix' | 'fit' | 'design-system' | 'enhance' | 'campaign-facts' | 'publication-plan' | 'creation-propose' | 'creation-review' | 'translate' | 'responsive' | 'publication-pack' | 'visual-ideas' | 'visual-check'
 
 export async function chat(
   s: Settings,
@@ -1146,6 +1146,8 @@ export async function polishComponent(
   findingsBlock: string,
   signal?: AbortSignal,
   caps?: Capability[],
+  /** Captures of the rendered page that show a finding (lib/visualCheck.ts). Absent: the request is the one it always was. */
+  pictures?: string[],
 ): Promise<GeneratedComponent> {
   const capsPrompt = caps && caps.length ? buildCapabilitiesPrompt(caps) : ''
   // `overused-font` is enforced when a project has no direction (policy.js), and
@@ -1163,12 +1165,18 @@ export async function polishComponent(
     'Findings to fix:',
     findingsBlock,
     '',
+    ...(pictures?.length
+      ? [
+          'Attached: captures of this component as it renders, each under a black strip with its number; a finding that names a capture was seen there. They show the defects, they are not a design to copy. Keep every picture, video and section: correct their size, their position, or what is laid over them.',
+          '',
+        ]
+      : []),
     'Return the COMPLETE corrected component. Fix every finding above and change nothing else.',
     ...(await lockLines(code)),
   ].join('\n')
   const content = await chat(s, [
     { role: 'system', content: system },
-    { role: 'user', content: user },
+    { role: 'user', content: user, ...(pictures?.length ? { images: pictures.map(stripDataUrl) } : {}) },
   ], signal, undefined, undefined, 'polish')
   const kept = await keepLocks(code, await guardMotion(extractCode(content), caps))
   await keepLibre(code, kept.code, caps)

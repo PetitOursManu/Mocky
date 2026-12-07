@@ -223,6 +223,18 @@ Three things that will bite you:
    carries the difference. Reporting only the residue once made a pass that had
    rewritten six things read as a pass that did nothing.
 
+**Polish also LOOKS at the screen** (`lib/visualCheck.ts`, `lib/visit.ts`,
+`server/mcp/visit.js`, `POST /api/capture/visit`; user doc `docs/quality.md`,
+"The look"): the runner's Chromium opens the page live and scrolls it, and a
+vision model names what is visibly broken. Four things. It is a visit, never a
+full-page screenshot: a `<ScrollSequence>` only moves under the scroll, so
+`planStops` stops at the start, middle and end of every pinned stretch. The rule
+ids are closed (`VISUAL_RULES`, Q3), and only "broken" is enforced. A re-look that
+failed carries the previous findings forward — dropping them reported every defect
+as fixed. And a correction that lost a video address is refused (`videosLost`):
+deleting the video is a model's favourite fix for text over a video. Playwright's
+Chromium has no H.264, so a film is served to the visit as WebM (`filmAsWebm`).
+
 ### Attribution
 
 Deterministic detection is built on **[`impeccable`](https://github.com/pbakaus/impeccable)**

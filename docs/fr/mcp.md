@@ -1,5 +1,5 @@
 ---
-source_hash: 775a3cf196fe
+source_hash: 7c088fc15d24
 ---
 
 # Connecter un assistant (MCP)
@@ -40,7 +40,7 @@ clé fixe que le compte crée pour lui-même, en lecture seule ou en lecture +
 | `search_free_images` | Des photos libres des banques auxquelles ce Mocky est relié (Pexels, Pixabay), en miniatures que l'assistant regarde. |
 | `add_image` | Met une image dans la bibliothèque du compte pour un design : une photo libre choisie ci-dessus, une image de la conversation (générée par ChatGPT, ou jointe par la personne), ou une adresse publique. |
 | `edit_design` | Modifie un écran existant comme la personne le demande — « mets l'en-tête en sombre » — en gardant le reste. Rend une image et le lien. |
-| `polish_design` | La [passe de qualité](quality.md) de Mocky sur un écran : corrige ce qu'elle trouve et note l'écran sur 20. Dit ce qu'elle a corrigé et ce qui reste. |
+| `polish_design` | La [passe de qualité](quality.md) de Mocky sur un écran : lit son code, le regarde rendu de haut en bas, corrige ce qu'elle trouve et note l'écran sur 20. Dit ce qu'elle a corrigé et ce qui reste. |
 | `audit_design` | Le [rapport SEO et accessibilité](seo-accessibility.md) d'un écran : deux notes et les constats nommés. Ne change rien ; `deep` ajoute les questions jugées par le modèle. |
 | `audit_project` | L'[audit d'un projet entier](decision-model.md) selon une grille tirée de son objectif : points forts, problèmes observés, améliorations prioritaires, éléments attendus trouvés ou non. Reprend la grille du projet, donc se compare au dernier audit. Ne change rien. |
 | `fix_accessibility` | La correction propre à ce rapport : corrige le balisage, l'écran restant identique à l'œil. |

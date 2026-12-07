@@ -17,10 +17,11 @@ import { auditFixComponent, editComponent, polishComponent, type GeneratedCompon
 import { capabilitiesFor, resolveCapabilities, selectCapabilities } from '../capabilities/select'
 import { documentPipeline, hintForScreen, thumbFrame } from '../documentMode'
 import { renderedFindings } from '../renderedChecks'
+import { lookAtScreen, videosLost, type Look, type NotSeen } from '../visualCheck'
 import { characterSection } from '../characters'
 import { VISUALS_CAP, requestAsksForVisual } from '../visuals/families'
 import { buildDesignPreamble } from '../design'
-import { checkQuality, type QualityFinding } from '../quality'
+import { checkQuality, enforceableFindings, type QualityFinding } from '../quality'
 import { auditScreen } from '../audit'
 import { runPolishLoop, type PolishOutcome, type PolishReport } from '../polish'
 import { ultraLoss } from '../ultra/check'
@@ -106,6 +107,39 @@ export interface PolishedScreen {
   record: ScreenQuality | undefined
   /** For `Screen.caps`, when the code changed. */
   caps: string[]
+  /** What the model was shown of the rendered page, or why it saw nothing (lib/visualCheck.ts). */
+  seen: { captures: number; mode: Look['mode']; notSeen?: NotSeen }
+}
+
+/**
+ * The eyes of one Polish run: each state of the screen, visited and judged.
+ *
+ * Two answers it must not give. A run whose first look could not happen never
+ * looks again — the model has not grown eyes meanwhile. And a SECOND look that
+ * fails keeps the first one's findings: "could not check" is not "fixed", and
+ * the loop would have reported every defect as corrected.
+ */
+function screenEyes(req: { settings: Settings; screen: Screen; signal?: AbortSignal; look: typeof lookAtScreen }) {
+  let first: Look | null = null
+  let last: { code: string; look: Look } | null = null
+  return {
+    seen: () => ({ captures: first?.captures ?? 0, mode: first?.mode ?? null, ...(first?.notSeen ? { notSeen: first.notSeen } : {}) }),
+    async findings(code: string): Promise<QualityFinding[]> {
+      if (first?.notSeen) return []
+      const look = await req.look({
+        settings: req.settings,
+        screen: req.screen,
+        code,
+        signal: req.signal,
+        ...(last ? { previous: enforceableFindings(last.look.findings) } : {}),
+      })
+      first ??= look
+      if (!look.notSeen) last = { code, look }
+      return last?.look.findings ?? []
+    },
+    /** The captures of `code` that show what is to be corrected. */
+    pictures: (code: string): string[] | undefined => (last?.code === code && last.look.pictures.length ? last.look.pictures : undefined),
+  }
 }
 
 /** The quality pass on one screen: check, correct the named findings, check again. */
@@ -115,14 +149,18 @@ export async function polishScreenCode(req: {
   designMd: string | undefined
   signal?: AbortSignal
   onPass?: (iteration: number, remaining: number) => void
+  /** For tests. */
+  look?: typeof lookAtScreen
 }): Promise<PolishedScreen> {
   const { screen, designMd, settings, signal } = req
+  const eyes = screenEyes({ settings, screen, signal, look: req.look ?? lookAtScreen })
   const { capIds, caps } = screenCapabilities(screen, screen.prompt, designMd)
   const outcome = await runPolishLoop(
     screen.code,
     {
       check: async (code) => {
-        const report = await checkQuality(code, {
+        // Read and looked at together: neither waits for the other.
+        const reading = checkQuality(code, {
           // An established direction owns the palette and the typography,
           // so the rules about them become advice rather than corrections.
           hasDirection: Boolean(designMd && designMd.trim()),
@@ -134,6 +172,9 @@ export async function polishScreenCode(req: {
           settings,
           signal,
         })
+        const visual = await eyes.findings(code)
+        const read = await reading
+        const report = visual.length ? { ...read, findings: [...read.findings, ...visual] } : read
         // A Libre screen is also MEASURED on a render (lib/renderedChecks.ts):
         // overflow, overlapping text, contrast on pixels — what its own CSS can
         // break and its source cannot show. Every other screen: unchanged (L1).
@@ -143,7 +184,11 @@ export async function polishScreenCode(req: {
         return { ...report, findings: [...report.findings, ...rendered.findings], notices: [...report.notices, ...rendered.notes] }
       },
       polish: async (code, findingsBlock) => {
-        const res = await polishComponent(settings, code, findingsBlock, signal, caps)
+        const pictures = eyes.pictures(code)
+        const res = await polishComponent(settings, code, findingsBlock, signal, caps, pictures)
+        // A video that covers a headline is moved, never deleted: the pass that
+        // dropped one is not kept (the loop reads unchanged code as no progress).
+        if (pictures && videosLost(code, res.code).length) return code
         return res.code
       },
       onPass: req.onPass,
@@ -161,7 +206,7 @@ export async function polishScreenCode(req: {
         checkedAt: Date.now(),
       }
     : undefined
-  return { outcome, record, caps: capabilitiesFor(capIds, outcome.code) }
+  return { outcome, record, caps: capabilitiesFor(capIds, outcome.code), seen: eyes.seen() }
 }
 
 /**

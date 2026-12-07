@@ -23,7 +23,8 @@ import { translate, type TranslationKey } from '../i18n'
  * make it (invariant Q1).
  */
 
-export type QualitySource = 'impeccable' | 'critique' | 'mocky'
+/** `visual`: seen on a render of the page (lib/visualCheck.ts). */
+export type QualitySource = 'impeccable' | 'critique' | 'mocky' | 'visual'
 export type QualitySeverity = 'error' | 'warning' | 'advisory'
 export type QualityDisposition = 'enforce' | 'advise'
 export type QualityPriority = 'P0' | 'P1' | 'P2' | 'P3'

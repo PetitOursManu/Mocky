@@ -36,6 +36,7 @@ screen source
       → detectQuality()   quality/detect.js     deterministic rules
       → critiqueScreen()  quality/critique.js   one model call for the rest
       → buildAudit()      quality/audit.js      score, priorities, confidence
+  + lookAtScreen()        src/lib/visualCheck.ts  the page scrolled, photographed, looked at
   → runPolishLoop()       src/lib/polish.ts     check → correct → check
       → polishComponent() src/lib/generate.ts   POLISH_PROMPT
 ```
@@ -129,6 +130,43 @@ Two more guards worth knowing. The judge sees at most 24 000 characters — the
 it is looking at a fragment so it can decline to rule on what it cannot see. And
 a verdict naming a rule the judge was never asked about is discarded: a model
 that can invent a rule id must not be able to invent a finding with it.
+
+### The look
+
+:::why
+Everything above reads source. Source cannot say that a headline lands on a
+face, that a section came out empty, or that a video stays black. You see it in a
+second; the pass did not.
+:::
+
+While the source is being read, Mocky **visits** the screen and shows the pictures
+to the model (`src/lib/visit.ts`, `src/lib/visualCheck.ts`):
+
+1. The server's own Chromium opens the page live, animations on, and scrolls it
+   from top to bottom (`server/mcp/visit.js`). It stops about once per screen,
+   twelve times at most, and waits at each stop for what is there to have loaded.
+2. Where the page is **pinned** — a [video that advances with the
+   scroll](motion-ultra.md), a gallery that slides sideways — it stops at the
+   start, on the way and at the end, so the video is seen moving. A full-page
+   screenshot would have shown its first frame and three empty screens.
+3. The model names what any visitor would take for a mistake, from eight rules:
+   an empty area, elements covering each other, cut content, unreadable text, a
+   broken layout, a wrong picture, a defect while scrolling, any other bug. Style
+   is not its subject.
+4. What it calls **broken** joins the findings and is corrected, with the captures
+   that show it in hand. What it calls minor is advice.
+
+A correction that deletes a video is not kept: a video that hides a title is
+moved, not removed. The captures are never stored.
+
+| When | What happens |
+|---|---|
+| The model cannot read images | The screen is not looked at, and the message says so |
+| The instance has no Chromium (see [the runner](mcp.md)) | The page is looked at **at rest**: videos and scroll effects are not checked, and the message says so |
+| The second look fails | What the first one reported stays open — "could not check" is not "fixed" |
+
+It costs one model call with up to six pictures per check, so up to three per
+Polish, and ten to thirty seconds per visit.
 
 ### The check that never left the browser
 

@@ -51,6 +51,8 @@ export const PURPOSES = new Set([
   'publication-pack',
   // Other diagrams for a visual, asked from its dialog (lib/visuals/ideas.ts).
   'visual-ideas',
+  // Polish looking at the screen as it renders (src/lib/visualCheck.ts).
+  'visual-check',
 ])
 
 /** POST routes that are work, mapped to what they are. Everything else is not tracked. */

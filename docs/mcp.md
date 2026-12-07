@@ -34,7 +34,7 @@ account makes for itself, read-only or read and write.
 | `search_free_images` | Free photos from the libraries this Mocky is connected to (Pexels, Pixabay), as thumbnails the assistant looks at. |
 | `add_image` | Puts one picture in the account's library for a design: a free photo chosen above, a picture from the conversation (one ChatGPT generated, or one the person attached), or a public address. |
 | `edit_design` | Changes an existing screen as the person asks — "make the header dark" — keeping the rest. Returns a picture and the link. |
-| `polish_design` | Mocky's [quality pass](quality.md) on a screen: corrects what it finds and scores it out of 20. Says what it fixed and what is left. |
+| `polish_design` | Mocky's [quality pass](quality.md) on a screen: reads its code, looks at it rendered from top to bottom, corrects what it finds and scores it out of 20. Says what it fixed and what is left. |
 | `audit_design` | The [SEO and accessibility report](seo-accessibility.md) of a screen: two scores and the named findings. Changes nothing; `deep` adds the model-judged questions. |
 | `audit_project` | The [audit of a whole project](decision-model.md) against a grid drawn from its goal: strengths, observed problems, priority improvements, expected elements found or not. Reuses the project's grid, so it compares with the last audit. Changes nothing. |
 | `fix_accessibility` | That report's own correction: fixes the markup, the screen looking the same. |

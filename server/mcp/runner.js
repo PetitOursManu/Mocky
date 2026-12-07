@@ -39,6 +39,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { visitPage } from './visit.js'
 
 /** A generation (Muse included) plus its picture. Past this the page is closed. */
 export const JOB_TIMEOUT_MS = 10 * 60 * 1000
@@ -52,6 +53,8 @@ export function jobBudgetFactor(request) {
   if (request?.kind === 'publication') return 4
   if (request?.kind === 'campaign') return 4
   if (request?.flows) return 3
+  // Up to two corrections, and three visits of the page to look at them.
+  if (request?.kind === 'polish') return 2
   return 1
 }
 /**
@@ -174,6 +177,7 @@ export function runnerWebglArgs(env = process.env) {
  * @param {(url: string) => Promise<unknown>} d.guard   throws for an address the server must not reach
  * @param {() => Promise<any>} [d.loadPlaywright]   injectable for tests
  * @param {string} [d.appDir]              where `.no-chromium` would be
+ * @param {(hash: string) => string|null} [d.filmFile]   a stored film's path (visit.js)
  */
 export function createRunner(d) {
   const journalFile = path.join(d.dataDir, 'mcp-jobs.json')
@@ -365,18 +369,23 @@ export function createRunner(d) {
   const checks = new Map()
   /** One photograph of an existing screen at a time: they share the warm browser. */
   let photoQueue = Promise.resolve()
+  /** Visits (Polish looking at its screen) wait for each other, not for a photograph: one lasts half a minute. */
+  let visitQueue = Promise.resolve()
 
   // ---- a page at the public origin --------------------------------------------------
   /**
    * A fresh context (empty storage, nothing shared with another job) whose
    * requests to the public origin are answered by this process over loopback,
    * carrying `token` when there is one. Nothing else ever gets the token.
+   *
+   * `opts.scale`: device pixels per CSS pixel. `opts.answer`: a chance to answer
+   * a request to the origin with other bytes (a visit's films, visit.js).
    */
-  async function openPage(token, locale = 'fr-FR') {
+  async function openPage(token, locale = 'fr-FR', opts = {}) {
     const origin = d.publicOrigin
     const local = d.localBase()
     const b = await ensureBrowser()
-    const context = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale })
+    const context = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: opts.scale || 1, locale })
     /*
      * The network policy of a browser that runs MODEL-WRITTEN code on the server.
      *
@@ -401,6 +410,8 @@ export function createRunner(d) {
       if (raw.startsWith(`${origin}/`) || raw === origin) {
         const url = new URL(raw)
         try {
+          const other = opts.answer ? await opts.answer(url) : null
+          if (other) return await route.fulfill(other)
           const response = await route.fetch({
             url: `${local}${url.pathname}${url.search}`,
             headers: token ? { ...req.headers(), 'x-mocky-runner': token } : req.headers(),
@@ -726,6 +737,29 @@ export function createRunner(d) {
         }
       })
       photoQueue = run.catch(() => {})
+      return run
+    },
+
+    /**
+     * Visit a screen that exists, from top to bottom (visit.js), for Polish to
+     * look at. Like `photographCode`: no token, no model, the network rule on
+     * everything — and nothing kept.
+     */
+    async visitCode(spec, opts = {}) {
+      const why = availability()
+      if (!why.available) throw Object.assign(new Error(why.reason), { code: why.reason })
+      const run = visitQueue.then(async () => {
+        try {
+          return await visitPage(
+            { open: (o) => openPage(null, 'fr-FR', o), ready, filmFile: d.filmFile, tmpDir: path.join(d.dataDir, 'mcp-visits') },
+            spec,
+            opts,
+          )
+        } finally {
+          armIdle()
+        }
+      })
+      visitQueue = run.catch(() => {})
       return run
     },
 

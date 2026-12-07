@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: b6740f54301c
+source_hash: 338346a37a83
 ---
 
 # L’interface
@@ -1209,7 +1209,7 @@ ci-dessous est un clic, et la liste est complète.
 | `Améliorer` | Composeur | Un appel qui réécrit votre prompt ; rien n’est généré tant que vous n’appuyez pas sur `Générer`. |
 | Réparation | Automatique, après un affichage raté | Le seul appel au modèle non sollicité — et il n’arrive qu’après qu’une génération que vous avez demandée a produit du code qui ne tourne pas. Plafonné à deux tentatives. |
 | `Régénérer une variante` | Menu contextuel d’un écran | |
-| `Peaufiner (détecter et corriger)` | Menu contextuel d’un écran | La vérification elle-même appelle un modèle pour les règles qu’une expression régulière ne tranche pas, puis jusqu’à deux corrections. |
+| `Peaufiner (détecter et corriger)` | Menu contextuel d’un écran | La vérification elle-même appelle un modèle pour les règles qu’une expression régulière ne tranche pas, et une fois de plus pour [regarder la page rendue](quality.md#le-regard), puis jusqu’à deux corrections. |
 | `Ajouter des animations` — `Subtiles` / `Modérées` / `Riches` | Menu contextuel d’un écran | |
 | `Ajuster à la page` | Menu contextuel d’un document | Un appel, et deux rendus hors écran pour mesurer avant et après. |
 | `Corriger pour les trois tailles` | Fenêtre `Tailles d’écran` | Un appel ; les mesures avant et après sont faites par les trois aperçus, sans coût. Compte comme une génération dans l’offre gratuite. |

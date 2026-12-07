@@ -525,6 +525,7 @@ export function buildMcpServer(deps) {
         if (p.fixed.length) lines.push(fr ? `Corrigé : ${list(p.fixed)}.` : `Fixed: ${list(p.fixed)}.`)
         if (p.residual.length) lines.push(fr ? `Reste à revoir : ${list(p.residual)}.` : `Still open: ${list(p.residual)}.`)
         if (!p.fixed.length && !p.residual.length) lines.push(fr ? 'Rien à corriger.' : 'Nothing to fix.')
+        if (p.seen) lines.push(p.seen)
         lines.push(fr ? `Note de qualité : ${p.score}/20. ${link}` : `Quality score: ${p.score}/20. ${link}`)
       }
     } else {
@@ -1431,7 +1432,7 @@ export function buildMcpServer(deps) {
     {
       title: 'Run Mocky\'s quality pass on a screen',
       description:
-        'Checks a screen against Mocky\'s design-quality rules (generic machine-made patterns, weak hierarchy, filler copy…), corrects what it finds, and scores it out of 20. ' +
+        'Checks a screen against Mocky\'s design-quality rules (generic machine-made patterns, weak hierarchy, filler copy…), looks at it rendered from top to bottom — scroll-driven videos included — for visible defects, corrects what it finds, and scores it out of 20. ' +
         'It may restyle details: that is its job. Returns what was fixed, what is left, the score, and a picture when the screen changed. Revertible in Mocky.',
       inputSchema: screenFields,
       _meta: VIEW_META,

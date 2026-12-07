@@ -1145,7 +1145,7 @@ this is the complete list.
 | `Improve` | Composer | One call that rewrites your prompt; nothing is generated until you press `Generate`. |
 | Repair | Automatic, after a failed render | The only unprompted model call — and it only happens after a generation you asked for produced code that will not run. Capped at two attempts. |
 | `Regenerate a variant` | Screen context menu | |
-| `Polish (detect and correct)` | Screen context menu | The check itself calls a model for the rules a regex cannot settle, then up to two corrections. |
+| `Polish (detect and correct)` | Screen context menu | The check itself calls a model for the rules a regex cannot settle, and once more to [look at the rendered page](quality.md#the-look), then up to two corrections. |
 | `Add animations` — `Subtle` / `Moderate` / `Rich` | Screen context menu | |
 | `Fit to page` | A document's context menu | One call, and two off-screen renders to measure before and after. |
 | `Fix for all three sizes` | `Screen sizes` dialog | One call; the measurements before and after are made by the three previews, at no cost. Counts as a generation on the free plan. |

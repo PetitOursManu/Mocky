@@ -36,6 +36,8 @@ export const RUNNER_ROUTES = [
   '/api/images/',
   '/api/text/vision',
   '/api/videos/',
+  // Polish looks at the screen it corrects (src/lib/visit.ts).
+  '/api/capture/visit',
   '/api/config',
   // Not the MCP server: the status of Muse's own scraper servers, the call
   // `museAvailable()` answers with. Closed, every `muse: true` an assistant

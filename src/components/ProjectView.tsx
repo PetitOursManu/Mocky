@@ -3586,7 +3586,7 @@ export default function ProjectView({
       const codeAtStart = screen.code
       // The pass itself is lib/pipeline/screenPasses.ts, shared with the MCP
       // runner; the progress label and the write-back are this view's.
-      const { outcome, record, caps } = await polishScreenCode({
+      const { outcome, record, caps, seen } = await polishScreenCode({
         settings,
         screen,
         designMd: activeDirection(),
@@ -3621,20 +3621,22 @@ export default function ProjectView({
       // was indistinguishable from "nothing to do" even when the pass had
       // rewritten half a dozen things, which is exactly how a working feature
       // reads as a broken one.
-      const fixedList = outcome.fixed.map((f) => f.name).join(', ')
+      // A name is a sentence, or the key of one (the visual findings).
+      const named = (list: typeof outcome.fixed) => list.map((f) => t(f.name as TranslationKey)).join(', ')
+      const fixedList = named(outcome.fixed)
+      const look = seen.notSeen
+        ? t(`project.polishNotSeen.${seen.notSeen}`)
+        : t(seen.mode === 'still' ? 'project.polishSeenStill' : 'project.polishSeen', { n: seen.captures })
+      const say = (line: string) => setNotice(`${line} ${look}`)
+      if (ac.signal.aborted) return
       if (outcome.stopped === 'error' || !record) {
         setError(t('project.polishFailed'))
       } else if (outcome.residual.length) {
-        setNotice(
-          t('project.polishResidual', {
-            list: outcome.residual.map((f) => f.name).join(', '),
-            score: record.score,
-          }),
-        )
+        say(t('project.polishResidual', { list: named(outcome.residual), score: record.score }))
       } else if (outcome.fixed.length) {
-        setNotice(t('project.polishFixed', { list: fixedList, score: record.score }))
+        say(t('project.polishFixed', { list: fixedList, score: record.score }))
       } else {
-        setNotice(t('project.polishClean', { score: record.score }))
+        say(t('project.polishClean', { score: record.score }))
       }
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return

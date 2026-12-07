@@ -3537,6 +3537,7 @@ const mcpRunner = createRunner({
   // Anything the page asks for beyond Mocky itself goes through the SSRF guard.
   guard: assertSafeTargetResolved,
   config: () => ({ concurrency: 1 }),
+  filmFile: (hash) => videoExports.filePath(hash),
 })
 // Muse reads its sites with the runner's Chromium (server/muse/fetch/site-reader.js).
 muse.fetcher.reader = createSiteReader({ browser: mcpRunner.browser, done: mcpRunner.browserDone, userAgent: BROWSER_USER_AGENT })
@@ -3577,6 +3578,48 @@ app.post('/api/capture/native', requireUser, async (req, res) => {
     res.status(err?.code === 'no-chromium' ? 503 : 500).json({ error: 'The capture failed.', reason: err?.code || null })
   } finally {
     nativeCaptures.delete(req.user.id)
+  }
+})
+
+/*
+ * A screen visited from top to bottom, for Polish to look at (server/mcp/visit.js,
+ * src/lib/visit.ts): its pictures at each stop of the scroll, so a clip that
+ * advances with the wheel is seen advancing.
+ *
+ * One visit per account at a time — each is half a minute of a browser on the
+ * server. Leaving the request ends it. No runner: 503, and the browser looks at
+ * a still render instead. The MCP runner's page calls it too, with its job's
+ * token (runner-auth.js).
+ */
+const visits = new Set()
+app.post('/api/capture/visit', requireUser, async (req, res) => {
+  const { code, caps, w, h, page, animations } = req.body || {}
+  if (typeof code !== 'string' || !code.trim() || code.length > 2_000_000) return res.status(400).json({ error: 'No code.' })
+  if (caps !== undefined && (!Array.isArray(caps) || caps.some((c) => typeof c !== 'string'))) return res.status(400).json({ error: 'Bad capabilities.' })
+  const width = Math.round(Number(w))
+  const height = Math.round(Number(h))
+  if (!(width >= 200 && width <= 2400) || !(height >= 200 && height <= 20_000)) return res.status(400).json({ error: 'Bad size.' })
+  const why = mcpRunner.availability()
+  if (!why.available) return res.status(503).json({ error: 'No runner.', reason: why.reason })
+  if (visits.has(req.user.id)) return res.status(429).json({ error: 'A visit is already running.' })
+  visits.add(req.user.id)
+  const gone = new AbortController()
+  res.on('close', () => gone.abort())
+  try {
+    const out = await mcpRunner.visitCode(
+      { code, caps: (caps || []).slice(0, 40), w: width, h: height, page: page === true, animations: animations !== false },
+      { signal: gone.signal },
+    )
+    if (gone.signal.aborted) return
+    res.set('cache-control', 'no-store').json({
+      height: out.height,
+      viewport: out.viewport,
+      shots: out.shots.map((s) => ({ ...s, jpeg: s.jpeg.toString('base64') })),
+    })
+  } catch (err) {
+    if (!gone.signal.aborted) res.status(err?.code === 'no-chromium' ? 503 : 500).json({ error: 'The visit failed.', reason: err?.code || null })
+  } finally {
+    visits.delete(req.user.id)
   }
 })
 
