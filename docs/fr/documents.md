@@ -1,7 +1,7 @@
 ---
 description: Flyers, rapports, CV et posts pour les réseaux — des pages fixes que l’on télécharge en PDF, en présentation ou en images.
 badge: Nouveau
-source_hash: b26160697272
+source_hash: 8e8c53b023fb
 ---
 
 # Documents et posts pour les réseaux sociaux
@@ -47,8 +47,8 @@ fichier, et l’endroit où un champ à remplir y tombe.
 :::hotspots src=../assets/ui/fr/types.webp alt="Le menu Type d’écran : documents, réseaux sociaux et écrans"
 - 50,3.6 **Ce que fait un type**: Il donne au modèle la structure de ce genre d’écran. Vos mots passent d’abord, et le style reste celui de votre direction.
 - 50,19.1 **Documents à imprimer ou exporter**: Flyer, affiche, rapport, documentation, CV, facture ou devis, certificat, menu, carte de visite — des pages fixes. Voir [Documents](documents.md).
-- 50,98 **Réseaux sociaux**: Des posts Instagram, Facebook et LinkedIn, aux tailles des plateformes.
-- 50,130.4 **Écrans**: Tableau de bord, planning, kanban, tableau, page d’accueil, tarifs, produit, paiement, connexion, onboarding, paramètres, messagerie, réservation, article, portfolio.
+- 50,114.6 **Réseaux sociaux**: Des posts Instagram, Facebook et LinkedIn, aux tailles des plateformes.
+- 50,150.2 **Écrans**: Tableau de bord, planning, kanban, tableau, page d’accueil, tarifs, produit, paiement, connexion, onboarding, paramètres, messagerie, réservation, article, portfolio.
 :::
 
 Le type reste armé après la génération, et un projet s’ouvre sur le type et le
@@ -256,12 +256,12 @@ l’écran une entrée `Télécharger…`. Les deux ouvrent `Télécharger le do
 six boutons :
 
 :::hotspots src=../assets/ui/fr/download.webp alt="Télécharger le document : PDF, PowerPoint / Google Slides / Canva, images PNG, PSD, SVG"
-- 50,13.2 **Le format**: Le format de page du document. Le fichier se télécharge directement — sans fenêtre d’impression.
-- 52.9,21.7 **PDF**: Pour imprimer ou envoyer. Le texte reste sélectionnable ; chaque champ devient un vrai champ de formulaire.
-- 52.9,36.3 **PowerPoint / Google Slides / Canva**: Pour continuer à modifier : chaque texte en zone modifiable, chaque image dans une forme en cadre. Importez-le dans Canva, ou ouvrez-le dans Google Slides depuis Drive.
-- 52.9,58.3 **Images PNG**: Pour publier : une image par page, dans un `.zip` s’il y en a plusieurs. Un post sort à ses pixels exacts.
-- 52.9,71.4 **PSD**: Pour Photoshop ou Photopea : la page en un calque, chaque image dans une forme en calque à part.
-- 52.9,86.9 **SVG**: Pour Figma, Illustrator ou Inkscape : chaque image dans une forme est un masque nommé qui la contient.
+- 50,11.1 **Le format**: Le format de page du document. Le fichier se télécharge directement — sans fenêtre d’impression.
+- 52.9,35.9 **PDF**: Pour imprimer ou envoyer. Le texte reste sélectionnable ; chaque champ devient un vrai champ de formulaire.
+- 50,44.2 **PowerPoint / Google Slides / Canva**: Pour continuer à modifier : chaque texte en zone modifiable, chaque image dans une forme en cadre. Importez-le dans Canva, ou ouvrez-le dans Google Slides depuis Drive.
+- 52.9,64.5 **Images PNG**: Pour publier : une image par page, dans un `.zip` s’il y en a plusieurs. Un post sort à ses pixels exacts.
+- 29.6,77.7 **PSD**: Pour Photoshop ou Photopea : la page en un calque, chaque image dans une forme en calque à part.
+- 76.3,77.7 **SVG**: Pour Figma, Illustrator ou Inkscape : chaque image dans une forme est un masque nommé qui la contient.
 :::
 
 | Bouton | Ce que vous obtenez | Pour |
@@ -396,14 +396,14 @@ au-delà du bord d’une page, Mocky le dit — une notice nomme le document et 
 — parce que sur papier ce contenu est tout simplement coupé.
 
 :::hotspots src=../assets/ui/fr/docmenu.webp alt="Le menu contextuel d’un document"
-- 50,4.2 **Modifier par message**: Sélectionne le document et place le curseur dans le composeur.
-- 50,9.9 **Peaufiner**: Confronte le design à des règles nommées et corrige ce qu’il trouve.
-- 50,15.7 **Régénérer une variante**: La même demande à nouveau, pour un autre design.
-- 50,33.1 **Ajuster à la page**: Un document seulement : quand le contenu dépasse d’une page, le mesure et demande au modèle de regagner la place. Gardé seulement s’il tient mieux.
-- 50,40.5 **Exporter ›**: `Télécharger…` — PDF à champs remplissables, PowerPoint / Google Slides / Canva, images PNG, PSD ou SVG — et le `.tsx`.
-- 50,46.3 **Partager**: Un lien public temporaire et un QR code.
-- 50,65.3 **Notes**: Des notes privées sur cet écran, jamais envoyées à un modèle.
-- 50,95.8 **Supprimer l’écran**: Une confirmation, et il disparaît.
+- 50,3.5 **Modifier par message**: Sélectionne le document et place le curseur dans le composeur.
+- 50,8.5 **Peaufiner**: Confronte le design à des règles nommées et corrige ce qu’il trouve.
+- 50,13.4 **Régénérer une variante**: La même demande à nouveau, pour un autre design.
+- 50,43 **Ajuster à la page**: Un document seulement : quand le contenu dépasse d’une page, le mesure et demande au modèle de regagner la place. Gardé seulement s’il tient mieux.
+- 50,49.3 **Exporter ›**: `Télécharger…` — PDF à champs remplissables, PowerPoint / Google Slides / Canva, images PNG, PSD ou SVG — et le `.tsx`.
+- 50,54.2 **Partager**: Un lien public temporaire et un QR code.
+- 50,70.4 **Notes**: Des notes privées sur cet écran, jamais envoyées à un modèle.
+- 50,96.5 **Supprimer l’écran**: Une confirmation, et il disparaît.
 :::
 
 **Clic droit sur le document → `Ajuster à la page`** demande au modèle de regagner

@@ -1,5 +1,5 @@
 ---
-source_hash: df8b2b19ca29
+source_hash: 6a021a3c1dbc
 ---
 
 # Mocky
@@ -29,7 +29,7 @@ Un projet, ouvert. Cliquez les numéros pour voir ce qu’est chaque partie :
 - 30.5,64.9 **Un document**: Un flyer, un rapport, un post : des pages fixes. Sa pastille `Télécharger` donne un PDF, un `.pptx` ou des images PNG.
 - 55.3,3.2 **Outils de l’écran**: Dans la barre du haut, pour l’écran sélectionné : modifier, peaufiner, régénérer, notes, animations, supprimer, et tout son menu sous `⋯`.
 - 86.3,53.3 **L’inspecteur**: Une barre de six panneaux toujours présente — style, versions, audit, validation, campagne, liens — et celui qui est ouvert.
-- 31.8,95.9 **Barre de zoom**: Zoom, `Tout afficher`, le dernier écran, `Réorganiser`, et le bouton qui montre ou masque les câbles.
+- 33,95.9 **Barre de zoom**: Zoom, `Tout afficher`, le dernier écran, `Réorganiser`, et le bouton qui montre ou masque les câbles.
 - 15.3,38.8 **Générer**: Crée l’écran. Avec des écrans sélectionnés, il devient `Mettre à jour` et les modifie.
 :::
 

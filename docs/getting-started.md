@@ -105,17 +105,16 @@ Who becomes the instance administrator?
 The [[composer|composer]], where a screen is described:
 
 :::hotspots src=assets/ui/composer.webp alt="The creation workshop: format, screen type, the prompt, the options, Improve, Generate, Also make and the recent history"
-- 11.9,14.9 **Format**: Mobile, Desktop or Tablet for a screen. For a document, the same chips become page formats.
-- 25.7,18.6 **Screen type**: The kind of screen or document; its structure guides the generation. It stays armed until you remove it.
-- 49.8,26.4 **The prompt**: Describe the screen. `Ctrl/⌘ + Enter` sends it.
-- 49.8,42.8 **New direction**: This prompt rewrites the project’s art direction. It unticks itself after the screen.
-- 49.8,50.2 **Muse**: Inspiration, an art direction, real copy and pictures for the next screen.
-- 49.8,54.7 **Motion Ultra**: A project setting: a storyboard and a series of pictures for each new screen.
+- 11.9,13 **Format**: Mobile, Desktop or Tablet for a screen. For a document, the same chips become page formats.
+- 25.7,16.3 **Screen type**: The kind of screen or document; its structure guides the generation. It stays armed until you remove it.
+- 49.8,23 **The prompt**: Describe the screen. `Ctrl/⌘ + Enter` sends it.
+- 49.8,37.3 **New direction**: This prompt rewrites the project’s art direction. It unticks itself after the screen.
+- 49.8,59.4 **Muse**: Inspiration, an art direction, real copy and pictures for the next screen.
 - 49.8,69.1 **Screenshots of a site**: Attach screenshots of an existing site to reproduce it or redesign it. They are never stored.
-- 19.6,34.8 **Improve**: Rewrites your few words into a complete brief for the chosen format and type. `Back to your text` undoes it.
-- 77.7,34.8 **Generate**: Creates the screen — or `Update` when screens are selected.
-- 49.8,73.6 **Also make**: A campaign (one brief, several formats) or a Motion Ultra film.
-- 49.8,85.5 **Recent history**: The screens made last; click one to frame it on the canvas.
+- 19.6,30.4 **Improve**: Rewrites your few words into a complete brief for the chosen format and type. `Back to your text` undoes it.
+- 77.7,30.4 **Generate**: Creates the screen — or `Update` when screens are selected.
+- 49.8,73.1 **Also make**: A campaign (one brief, several formats) or a Motion Ultra film.
+- 49.8,87.4 **Recent history**: The screens made last; click one to frame it on the canvas.
 :::
 
 [[Muse|muse]] is **on by default**: before the first screen is written it looks
@@ -151,9 +150,9 @@ The home page after a first generation:
 - 91.2,2.9 **Theme**: Ink (dark, the default) or Paper, remembered by the browser.
 - 95.6,2.9 **Account**: Signed in: your projects follow you from one device to another.
 - 93.8,15.8 **New project**: An empty canvas, named after its first prompt.
-- 77.2,15.8 **New folder**: Folders can nest and can be empty; drag a project onto one to file it.
-- 8.5,31.4 **The last project**: The one touched last, as a wide card with its picture and its request. `Open` goes in.
-- 13.3,82.5 **A project card**: Every other project, with its picture, its request, its screens and its age; file it or delete it from here.
+- 84.3,15.8 **New folder**: Folders can nest and can be empty; drag a project onto one to file it.
+- 29.5,36.3 **The last project**: The one touched last, as a wide card with its picture and its request. `Open` goes in.
+- 33.1,87.5 **A project card**: Every other project, with its picture, its request, its screens and its age; file it or delete it from here.
 :::
 
 ### Account rules
@@ -234,9 +233,9 @@ Settings are then ignored.
 `server/text/config.js` declares sixteen providers.
 
 :::hotspots src=assets/ui/admin.webp alt="Admin → Text models: the dashboard menu and the instance-wide text models"
-- 9.2,307 **The dashboard**: The overview, then four groups: accounts, models and media, monitoring, instance. See [The admin dashboard](admin-dashboard.md).
-- 37.7,77.9 **Screen generation**: A provider set here is used by every account, and personal Settings are ignored. `None` keeps each user on their own key.
-- 77.3,77.9 **Inspiration (Muse)**: An optional second, cheaper model for Muse; `None` reuses the generation model.
+- 10.1,52.5 **The dashboard**: The overview, then four groups: accounts, models and media, monitoring, instance. See [The admin dashboard](admin-dashboard.md).
+- 47.4,29.3 **Screen generation**: A provider set here is used by every account, and personal Settings are ignored. `None` keeps each user on their own key.
+- 48.1,37.6 **Inspiration (Muse)**: An optional second, cheaper model for Muse; `None` reuses the generation model.
 :::
 
 *Admin. A model set here is used by every account on the instance, and each user’s personal Settings are ignored.*

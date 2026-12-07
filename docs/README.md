@@ -21,7 +21,7 @@ A project, open. Click the numbers to see what each part is:
 - 30.5,64.9 **A document**: A flyer, a report, a post: fixed pages. Its `Download` pill gives a PDF, a `.pptx` or PNG images.
 - 57.9,3.2 **Screen tools**: In the top bar, for the one selected screen: edit, polish, regenerate, notes, animations, delete, and its whole menu under `⋯`.
 - 86.3,53.3 **The inspector**: A rail of six panels that is always there — style, versions, audit, approval, campaign, links — and the one that is open.
-- 31.8,95.9 **Zoom bar**: Zoom, `Fit all`, the latest screen, `Arrange`, and the switch that shows or hides the cables.
+- 33,95.9 **Zoom bar**: Zoom, `Fit all`, the latest screen, `Arrange`, and the switch that shows or hides the cables.
 - 16.5,38.8 **Generate**: Creates the screen. With screens selected, it reads `Update` and edits them instead.
 :::
 

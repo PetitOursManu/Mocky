@@ -258,7 +258,6 @@ async function run(lang) {
         ['The prompt', column.locator('textarea')],
         ['New direction', btn(column, t('project.redesignChip'))],
         ['Muse', btn(column, startsWith(t('muse.title')))],
-        ['Motion Ultra', btn(column, t('project.ultraChip'))],
         ['Screenshots of a site', btn(column, t('project.siteAttach'))],
         ['Improve', btn(column, t('composer.enhance'))],
         ['Generate', btn(column, startsWith(t('composer.generate')))],
@@ -273,6 +272,12 @@ async function run(lang) {
     await btn(column, t('composer.themeLabel'), true).click()
     const types = page.getByRole('menu', { name: t('composer.themeMenu') })
     await types.waitFor()
+    // The menu scrolls inside a capped height, so its last two groups sat below
+    // the picture with their points: the cap is lifted, in a window that holds it.
+    await page.setViewportSize({ width: VIEW.width, height: 2000 })
+    await types.evaluate((el) => {
+      for (const child of el.children) child.style.maxHeight = 'none'
+    })
     await shoot(ctx, 'types', {
       clip: types,
       spots: [
@@ -284,6 +289,8 @@ async function run(lang) {
     })
     await page.keyboard.press('Escape')
     await types.waitFor({ state: 'hidden' })
+    await page.setViewportSize(VIEW)
+    await settle(page, 1500)
 
     // ---- the READMEs' open project: the whole board, nothing selected ----------
     await btn(page, t('canvas.fit')).click()
@@ -332,7 +339,8 @@ async function run(lang) {
       pad: 4,
       spots: [
         ['Zoom out', btn(zoomBar, t('canvas.zoomOut'))],
-        ['Zoom in', btn(zoomBar, t('canvas.zoomIn'))],
+        // Exact: in French, "Zoomer" is also the end of "Dézoomer".
+        ['Zoom in', btn(zoomBar, t('canvas.zoomIn'), true)],
         ['Fit all', btn(zoomBar, t('canvas.fit'))],
         ['Latest screen', btn(zoomBar, t('canvas.zoomLatest'))],
         ['Arrange', btn(zoomBar, t('canvas.arrange'))],

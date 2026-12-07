@@ -44,8 +44,8 @@ the file contains, and where a fillable field lands in it.
 :::hotspots src=assets/ui/types.webp alt="The Screen type menu: documents, social media and screens"
 - 50,3.6 **What a type does**: It gives the model the structure of that kind of screen. Your words still come first, and the style stays your direction’s.
 - 50,19.1 **Documents to print or export**: Flyer, poster, report, documentation, résumé, invoice or quote, certificate, menu, business card — fixed pages. See [Documents](documents.md).
-- 50,91.6 **Social media**: Instagram, Facebook and LinkedIn posts, in the platforms’ own sizes.
-- 50,123.9 **Screens**: Dashboard, planning, kanban, table, landing page, pricing, product, checkout, sign-in, onboarding, settings, messaging, booking, article, portfolio.
+- 50,104.9 **Social media**: Instagram, Facebook and LinkedIn posts, in the platforms’ own sizes.
+- 50,140.5 **Screens**: Dashboard, planning, kanban, table, landing page, pricing, product, checkout, sign-in, onboarding, settings, messaging, booking, article, portfolio.
 :::
 
 The type stays armed after the generation, and a project opens on the type and
@@ -245,12 +245,12 @@ A document's frame carries a `Download` pill, and the screen context menu a
 `Download…` item. Both open `Download the document`, with six buttons:
 
 :::hotspots src=assets/ui/download.webp alt="Download the document: PDF, PowerPoint / Google Slides / Canva, PNG images, PSD, SVG"
-- 50,12.3 **The format**: The page format the document was laid out in. The file downloads directly — no print dialog.
-- 52.9,19.8 **PDF**: To print or send. Text stays selectable; every field becomes a real form field.
-- 52.9,35.2 **PowerPoint / Google Slides / Canva**: To keep editing: every text an editable box, every picture in a shape a frame. Import it into Canva, or open it in Google Slides from Drive.
-- 52.9,55.9 **PNG images**: To post: one image per page, in a `.zip` when there are several. A social post comes out at its exact pixels.
-- 52.9,69.7 **PSD**: For Photoshop or Photopea: the page as one layer, every picture in a shape as a layer of its own.
-- 52.9,86.1 **SVG**: For Figma, Illustrator or Inkscape: every picture in a shape is a named mask holding it.
+- 50,11.4 **The format**: The page format the document was laid out in. The file downloads directly — no print dialog.
+- 52.9,34.3 **PDF**: To print or send. Text stays selectable; every field becomes a real form field.
+- 50,42.8 **PowerPoint / Google Slides / Canva**: To keep editing: every text an editable box, every picture in a shape a frame. Import it into Canva, or open it in Google Slides from Drive.
+- 52.9,63.6 **PNG images**: To post: one image per page, in a `.zip` when there are several. A social post comes out at its exact pixels.
+- 29.6,77.1 **PSD**: For Photoshop or Photopea: the page as one layer, every picture in a shape as a layer of its own.
+- 76.3,77.1 **SVG**: For Figma, Illustrator or Inkscape: every picture in a shape is a named mask holding it.
 :::
 
 | Button | What you get | For |
@@ -381,14 +381,14 @@ edge, Mocky says so — a notice names the document and the page — because on
 paper that content is simply cut.
 
 :::hotspots src=assets/ui/docmenu.webp alt="A document’s context menu"
-- 50,4.2 **Edit with a message**: Selects the document and puts the cursor in the composer.
-- 50,9.9 **Polish**: Checks the design against named rules and corrects what it finds.
-- 50,15.7 **Regenerate a variant**: The same prompt again, for a different design.
-- 50,33.1 **Fit to page**: A document only: when content runs past a page, measures it and asks the model to win the space back. Kept only if it fits better.
-- 50,40.5 **Export ›**: `Download…` — PDF with fillable fields, PowerPoint / Google Slides / Canva, PNG images, PSD or SVG — and the `.tsx`.
-- 50,46.3 **Share**: A temporary public link and a QR code.
-- 50,65.3 **Notes**: Private notes on this screen, never sent to a model.
-- 50,95.8 **Delete screen**: One confirmation, and it is gone.
+- 50,3.5 **Edit with a message**: Selects the document and puts the cursor in the composer.
+- 50,8.5 **Polish**: Checks the design against named rules and corrects what it finds.
+- 50,13.4 **Regenerate a variant**: The same prompt again, for a different design.
+- 50,43 **Fit to page**: A document only: when content runs past a page, measures it and asks the model to win the space back. Kept only if it fits better.
+- 50,49.3 **Export ›**: `Download…` — PDF with fillable fields, PowerPoint / Google Slides / Canva, PNG images, PSD or SVG — and the `.tsx`.
+- 50,54.2 **Share**: A temporary public link and a QR code.
+- 50,70.4 **Notes**: Private notes on this screen, never sent to a model.
+- 50,96.5 **Delete screen**: One confirmation, and it is gone.
 :::
 
 **Right-click the document → `Fit to page`** asks the model to win the space

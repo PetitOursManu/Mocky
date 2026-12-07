@@ -1,6 +1,6 @@
 ---
 description: Installer Mocky, créer le premier compte, et brancher un modèle de texte.
-source_hash: 0f0fe3a2d262
+source_hash: 74bd0eb1db7e
 ---
 
 # Démarrage
@@ -106,17 +106,16 @@ Qui devient l’administrateur de l’instance ?
 Le [[composeur|composer]], où l’on décrit un écran :
 
 :::hotspots src=../assets/ui/fr/composer.webp alt="L’atelier de création : format, type d’écran, la demande, les options, Améliorer, Générer, Créer aussi et l’historique récent"
-- 11.9,13.9 **Format**: Mobile, Ordinateur ou Tablette pour un écran. Pour un document, les mêmes puces deviennent des formats de page.
-- 26.6,20.4 **Type d’écran**: Le genre d’écran ou de document ; sa structure guide la génération. Il reste armé tant que vous ne le retirez pas.
-- 49.8,28 **La demande**: Décrivez l’écran. `Ctrl/⌘ + Entrée` l’envoie.
-- 49.8,44 **Nouvelle direction**: Cette demande réécrit la direction artistique du projet. La case se décoche après l’écran.
-- 49.8,51.3 **Muse**: Inspiration, direction artistique, vrais textes et images pour le prochain écran.
-- 49.8,55.6 **Motion Ultra**: Un réglage de projet : un storyboard et une série d’images pour chaque nouvel écran.
-- 49.8,69.8 **Captures d’un site**: Joignez des captures d’un site existant pour le reproduire ou le refondre. Elles ne sont jamais conservées.
-- 21.2,36.2 **Améliorer**: Réécrit vos quelques mots en un brief complet pour le format et le type choisis. `Revenir à votre texte` l’annule.
-- 78.8,36.2 **Générer**: Crée l’écran — ou `Mettre à jour` quand des écrans sont sélectionnés.
-- 49.8,74.2 **Créer aussi**: Une campagne (un brief, plusieurs formats) ou un film Motion Ultra.
-- 49.8,85.8 **Historique récent**: Les derniers écrans créés ; cliquez-en un pour le cadrer sur la toile.
+- 11.9,12.2 **Format**: Mobile, Ordinateur ou Tablette pour un écran. Pour un document, les mêmes puces deviennent des formats de page.
+- 26.6,17.9 **Type d’écran**: Le genre d’écran ou de document ; sa structure guide la génération. Il reste armé tant que vous ne le retirez pas.
+- 49.8,24.5 **La demande**: Décrivez l’écran. `Ctrl/⌘ + Entrée` l’envoie.
+- 49.8,38.5 **Nouvelle direction**: Cette demande réécrit la direction artistique du projet. La case se décoche après l’écran.
+- 49.8,60.2 **Muse**: Inspiration, direction artistique, vrais textes et images pour le prochain écran.
+- 49.8,69.7 **Captures d’un site**: Joignez des captures d’un site existant pour le reproduire ou le refondre. Elles ne sont jamais conservées.
+- 21.2,31.7 **Améliorer**: Réécrit vos quelques mots en un brief complet pour le format et le type choisis. `Revenir à votre texte` l’annule.
+- 78.8,31.7 **Générer**: Crée l’écran — ou `Mettre à jour` quand des écrans sont sélectionnés.
+- 49.8,73.6 **Créer aussi**: Une campagne (un brief, plusieurs formats) ou un film Motion Ultra.
+- 49.8,87.6 **Historique récent**: Les derniers écrans créés ; cliquez-en un pour le cadrer sur la toile.
 :::
 
 [[Muse|muse]] est **activé par défaut** : avant que le premier écran soit écrit,
@@ -156,9 +155,9 @@ L’accueil après une première génération :
 - 91.2,2.9 **Thème**: Encre (sombre, le défaut) ou Papier, retenu par le navigateur.
 - 95.6,2.9 **Compte**: Connecté : vos projets vous suivent d’un appareil à l’autre.
 - 93,15.8 **Nouveau projet**: Une toile vide, nommée d’après sa première demande.
-- 71.7,15.8 **Nouveau dossier**: Les dossiers s’imbriquent et peuvent être vides ; glissez-y un projet pour le classer.
-- 8.5,31.4 **Le dernier projet**: Le dernier touché, en grande carte avec son image et sa demande. `Ouvrir` y entre.
-- 13.3,82.5 **Une carte de projet**: Chacun des autres projets, avec son image, sa demande, ses écrans et son âge ; classez-le ou supprimez-le d’ici.
+- 81.6,15.8 **Nouveau dossier**: Les dossiers s’imbriquent et peuvent être vides ; glissez-y un projet pour le classer.
+- 29.5,36.3 **Le dernier projet**: Le dernier touché, en grande carte avec son image et sa demande. `Ouvrir` y entre.
+- 33.1,87.5 **Une carte de projet**: Chacun des autres projets, avec son image, sa demande, ses écrans et son âge ; classez-le ou supprimez-le d’ici.
 :::
 
 ### Les règles de compte
@@ -243,9 +242,9 @@ Réglages personnels de chacun sont alors ignorés.
 `server/text/config.js` déclare seize fournisseurs.
 
 :::hotspots src=../assets/ui/fr/admin.webp alt="Admin → Modèles de texte : le menu du tableau de bord et les modèles de texte de l’instance"
-- 9.2,316.7 **Le tableau de bord**: La vue d’ensemble, puis quatre groupes : comptes, modèles et médias, suivi, instance. Voir [Le tableau de bord d’administration](admin-dashboard.md).
-- 37.7,77.9 **Génération des écrans**: Un fournisseur choisi ici sert à tous les comptes, et les Réglages personnels sont ignorés. `Aucun` laisse chacun sur sa propre clé.
-- 77.3,77.9 **Inspiration (Muse)**: Un second modèle facultatif, moins cher, pour Muse ; `Aucun` réutilise le modèle de génération.
+- 10.1,52.5 **Le tableau de bord**: La vue d’ensemble, puis quatre groupes : comptes, modèles et médias, suivi, instance. Voir [Le tableau de bord d’administration](admin-dashboard.md).
+- 46.3,29.3 **Génération des écrans**: Un fournisseur choisi ici sert à tous les comptes, et les Réglages personnels sont ignorés. `Aucun` laisse chacun sur sa propre clé.
+- 46.8,37.6 **Inspiration (Muse)**: Un second modèle facultatif, moins cher, pour Muse ; `Aucun` réutilise le modèle de génération.
 :::
 
 *Admin. Un modèle défini ici sert à tous les comptes, et les Réglages personnels de chacun sont alors ignorés.*

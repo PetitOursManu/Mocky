@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: 6c452123c6fd
+source_hash: 1b04a36217ed
 ---
 
 # L’interface
@@ -319,12 +319,12 @@ composeur, qui est opaque — et c’est ainsi que le seul contrôle de zoom du
 produit était devenu invisible sur un portable.
 
 :::hotspots src=../assets/ui/fr/zoombar.webp alt="La barre de zoom"
-- 8.6,50 **Dézoomer**: Autour du centre de la vue. `Ctrl/⌘ + molette` fait de même.
-- 8.6,50 **Zoomer**: Autour du centre de la vue.
-- 54.3,50 **Tout afficher**: Cadre tous les écrans, et continue tant que vous ne bougez pas la vue.
-- 66.7,50 **Dernier écran**: Cadre l’écran le plus récent.
-- 79,50 **Réorganiser**: Range le plateau selon la taille réelle de chaque écran.
-- 91.4,50 **Câbles**: Montre ou masque les câbles entre les écrans hors du mode liens.
+- 7.6,50 **Dézoomer**: Autour du centre de la vue. `Ctrl/⌘ + molette` fait de même.
+- 33.3,50 **Zoomer**: Autour du centre de la vue.
+- 48.3,50 **Tout afficher**: Cadre tous les écrans, et continue tant que vous ne bougez pas la vue.
+- 59.3,50 **Dernier écran**: Cadre l’écran le plus récent.
+- 70.3,50 **Réorganiser**: Range le plateau selon la taille réelle de chaque écran.
+- 81.3,50 **Câbles**: Montre ou masque les câbles entre les écrans hors du mode liens.
 :::
 
 | | Contrôle | Ce qu’il fait | Coût |
@@ -556,14 +556,14 @@ second panneau à côté du menu, au survol, au clic ou avec `→`.
 Le menu d’un document, qui s’ouvre sur ses deux entrées propres :
 
 :::hotspots src=../assets/ui/fr/docmenu.webp alt="Le menu contextuel d’un document"
-- 50,4.2 **Modifier par message**: Sélectionne le document et place le curseur dans le composeur.
-- 50,9.9 **Peaufiner**: Confronte le design à des règles nommées et corrige ce qu’il trouve.
-- 50,15.7 **Régénérer une variante**: La même demande à nouveau, pour un autre design.
-- 50,33.1 **Ajuster à la page**: Un document seulement : quand le contenu dépasse d’une page, le mesure et demande au modèle de regagner la place. Gardé seulement s’il tient mieux.
-- 50,40.5 **Exporter ›**: `Télécharger…` — PDF à champs remplissables, PowerPoint / Google Slides, ou images PNG — et le `.tsx`.
-- 50,46.3 **Partager**: Un lien public temporaire et un QR code.
-- 50,65.3 **Notes**: Des notes privées sur cet écran, jamais envoyées à un modèle.
-- 50,95.8 **Supprimer l’écran**: Une confirmation, et il disparaît.
+- 50,3.5 **Modifier par message**: Sélectionne le document et place le curseur dans le composeur.
+- 50,8.5 **Peaufiner**: Confronte le design à des règles nommées et corrige ce qu’il trouve.
+- 50,13.4 **Régénérer une variante**: La même demande à nouveau, pour un autre design.
+- 50,43 **Ajuster à la page**: Un document seulement : quand le contenu dépasse d’une page, le mesure et demande au modèle de regagner la place. Gardé seulement s’il tient mieux.
+- 50,49.3 **Exporter ›**: `Télécharger…` — PDF à champs remplissables, PowerPoint / Google Slides, ou images PNG — et le `.tsx`.
+- 50,54.2 **Partager**: Un lien public temporaire et un QR code.
+- 50,70.4 **Notes**: Des notes privées sur cet écran, jamais envoyées à un modèle.
+- 50,96.5 **Supprimer l’écran**: Une confirmation, et il disparaît.
 :::
 
 | | Entrée | Ce qu’elle fait | Coût |
@@ -630,17 +630,16 @@ La colonne de création à gauche à partir de `md` (voir [l’espace de travail
 selon ce qui est sélectionné.
 
 :::hotspots src=../assets/ui/fr/composer.webp alt="L’atelier de création : format, type d’écran, la demande, les options, Améliorer, Générer, Créer aussi et l’historique récent"
-- 11.9,13.9 **Format**: Mobile, Ordinateur ou Tablette pour un écran. Pour un document, les mêmes puces deviennent des formats de page.
-- 26.6,20.4 **Type d’écran**: Le genre d’écran ou de document ; sa structure guide la génération. Il reste armé tant que vous ne le retirez pas.
-- 49.8,28 **La demande**: Décrivez l’écran. `Ctrl/⌘ + Entrée` l’envoie.
-- 49.8,44 **Nouvelle direction**: Cette demande réécrit la direction artistique du projet. La case se décoche après l’écran.
-- 49.8,51.3 **Muse**: Inspiration, direction artistique, vrais textes et images pour le prochain écran.
-- 49.8,55.6 **Motion Ultra**: Un réglage de projet : un storyboard et une série d’images pour chaque nouvel écran.
-- 49.8,69.8 **Captures d’un site**: Joignez des captures d’un site existant pour le reproduire ou le refondre. Elles ne sont jamais conservées.
-- 21.2,36.2 **Améliorer**: Réécrit vos quelques mots en un brief complet pour le format et le type choisis. `Revenir à votre texte` l’annule.
-- 78.8,36.2 **Générer**: Crée l’écran — ou `Mettre à jour` quand des écrans sont sélectionnés.
-- 49.8,74.2 **Créer aussi**: Une campagne (un brief, plusieurs formats) ou un film Motion Ultra.
-- 49.8,85.8 **Historique récent**: Les derniers écrans créés ; cliquez-en un pour le cadrer sur la toile.
+- 11.9,12.2 **Format**: Mobile, Ordinateur ou Tablette pour un écran. Pour un document, les mêmes puces deviennent des formats de page.
+- 26.6,17.9 **Type d’écran**: Le genre d’écran ou de document ; sa structure guide la génération. Il reste armé tant que vous ne le retirez pas.
+- 49.8,24.5 **La demande**: Décrivez l’écran. `Ctrl/⌘ + Entrée` l’envoie.
+- 49.8,38.5 **Nouvelle direction**: Cette demande réécrit la direction artistique du projet. La case se décoche après l’écran.
+- 49.8,60.2 **Muse**: Inspiration, direction artistique, vrais textes et images pour le prochain écran.
+- 49.8,69.7 **Captures d’un site**: Joignez des captures d’un site existant pour le reproduire ou le refondre. Elles ne sont jamais conservées.
+- 21.2,31.7 **Améliorer**: Réécrit vos quelques mots en un brief complet pour le format et le type choisis. `Revenir à votre texte` l’annule.
+- 78.8,31.7 **Générer**: Crée l’écran — ou `Mettre à jour` quand des écrans sont sélectionnés.
+- 49.8,73.6 **Créer aussi**: Une campagne (un brief, plusieurs formats) ou un film Motion Ultra.
+- 49.8,87.6 **Historique récent**: Les derniers écrans créés ; cliquez-en un pour le cadrer sur la toile.
 :::
 
 `Type d’écran` ouvre ce menu — un [[type d’écran|screen-type]] pour un écran, ou un [[document|document]] :
@@ -648,8 +647,8 @@ selon ce qui est sélectionné.
 :::hotspots src=../assets/ui/fr/types.webp alt="Le menu Type d’écran : documents, réseaux sociaux et écrans"
 - 50,3.6 **Ce que fait un type**: Il donne au modèle la structure de ce genre d’écran. Vos mots passent d’abord, et le style reste celui de votre direction.
 - 50,19.1 **Documents à imprimer ou exporter**: Flyer, affiche, rapport, documentation, CV, facture ou devis, certificat, menu, carte de visite — des pages fixes. Voir [Documents](documents.md).
-- 50,98 **Réseaux sociaux**: Des posts Instagram, Facebook et LinkedIn, aux tailles des plateformes.
-- 50,130.4 **Écrans**: Tableau de bord, planning, kanban, tableau, page d’accueil, tarifs, produit, paiement, connexion, onboarding, paramètres, messagerie, réservation, article, portfolio.
+- 50,114.6 **Réseaux sociaux**: Des posts Instagram, Facebook et LinkedIn, aux tailles des plateformes.
+- 50,150.2 **Écrans**: Tableau de bord, planning, kanban, tableau, page d’accueil, tarifs, produit, paiement, connexion, onboarding, paramètres, messagerie, réservation, article, portfolio.
 :::
 
 ### Les options sous le champ
@@ -657,11 +656,11 @@ selon ce qui est sélectionné.
 Le composeur pose ses questions dans l’ordre où elles viennent : **ce qu’on
 fait** (`Format`, `Type d’écran`, un pli — au-dessus du champ), la demande, puis
 **comment** on le fait — des options en trois groupes nommés : **Style**
-(`Nouvelle direction`, `Trois directions`, `Marque`), **Aides à la génération** (`Muse`,
-`Motion Ultra`, `Parcours`) et **Images** (d’où viennent les nouvelles images,
+(`Nouvelle direction`, `Trois directions`, `Marque`), **Aides à la génération** (`Schémas`,
+`Règles`, `Créatif`, `Muse`, `Parcours`) et **Images** (d’où viennent les nouvelles images,
 et `Captures d’un site`). Chaque option est une ligne : son nom, une phrase sur
-ce qu’elle fait, et un interrupteur qui dit si elle est active. `Motion Ultra`
-montre ses réglages (×3 / ×6, le fond vidéo) sous sa ligne une fois activé. Dans
+ce qu’elle fait, et un interrupteur qui dit si elle est active. [Motion Ultra](motion-ultra.md)
+n’a pas de ligne : il agit sur chaque nouvel écran d’un compte qui y a droit. Dans
 la colonne du projet, les boutons sont juste sous le champ et les options en
 dessous, pour que `Générer` soit visible dès l’ouverture de la colonne ; la
 colonne défile d’un seul bloc, `Créer aussi` et l’historique après les options. Le premier composeur,
@@ -682,7 +681,6 @@ sur une tablette ou un téléphone déplié, deux rangées à partir de 1024 px.
 | | `Format` | Le gabarit du prochain écran. Affiché seulement en création, pas en édition. Avec un type de document, les mêmes puces deviennent des **formats de page** (A4, A3, US Letter, 16:9, ou les tailles des réseaux). | libre |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> | `Type d’écran` | Le genre du prochain écran — tableau de bord, planning, kanban, page d’accueil, tarifs… — ou, sous `Documents à imprimer ou exporter` et `Réseaux sociaux`, le genre de document. La structure du type guide la génération ; vos mots l’emportent toujours. **Il reste armé**, et un projet s’ouvre sur le type de son dernier écran ; la croix à côté le retire. Ignoré en `Reproduire`. | libre (arme la prochaine génération) |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/></svg> | `Image` · `Sans image` / `Générée` / `Photo libre` | Un document seulement : s’il porte une image, et d’où elle vient. `Sans image` compose avec des formes et des couleurs. Retenu par le navigateur. | Générée : le prix du modèle d’image |
-| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4"/></svg> | `Motion Ultra` | Un réglage de **projet**. Éteint : une pastille discrète, et un clic active Motion Ultra pour le projet. Actif : la pastille le met en pause pour les prochaines générations de la session, `×3` / `×6` choisit le nombre d'images de chaque nouvel écran (`≈ +1 min` / `≈ +2–3 min` à côté), `Fond vidéo` donne à une section un film rendu par votre propre machine (`+1–3 min`, éteint par défaut), et `✕` le désactive pour le projet. Caché pendant une édition. Voir [Motion Ultra](motion-ultra.md). | ×3 ou ×6 images, un appel de storyboard, et un rendu de film quand le fond vidéo est actif |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/></svg> | `Images` · `IA` / `Libres` / `Aucune` | D'où viennent les nouvelles images d'un nouvel écran : générées par le modèle d'image, vraies photos libres de droits de Pexels et Pixabay trouvées d'après le sujet de chaque image, ou nulle part. **Aucune** ne crée aucune nouvelle image en dehors de Motion Ultra (elle n'est pas proposée quand Motion Ultra est actif, dont la série est les images) ; avec Muse, les images déjà présentes dans le projet prennent alors les places que son dossier prévoyait pour des images. Quel que soit le choix, un nouvel écran se voit proposer les images que les autres écrans du projet montrent déjà, avec la consigne de les réutiliser sauf si votre demande dit le contraire. Affiché quand Muse ou Motion Ultra est actif ou que des captures sont jointes, avec seulement les choix que votre compte a : pas d'**IA** au forfait gratuit ni pour un compte écarté dans Admin → Images → Images générées par IA, pas de **Libres** sans clé Pexels ou Pixabay ouverte à votre compte. Mémorisé par le navigateur. | IA : le prix du modèle d'image · Libres et Aucune : rien |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg> | `Muse` · `Afficher` / `Masquer` | Plie et déplie le panneau Muse et son dossier. Affiché seulement quand Muse est actif et que vous créez ; sur un téléphone, il fait partie des `Options`. Toujours replié à l’ouverture d’un projet sur un appareil tactile — téléphone ou tablette —, quel que soit le dernier choix ; sur un ordinateur, il reste comme vous l’avez laissé. | libre |
 
@@ -712,7 +710,7 @@ Sur un téléphone (un pointeur grossier), trois choses diffèrent. Le premier
 composeur, sur un projet vide, a un champ plus haut, et **rien n’y place le
 curseur à l’arrivée** — ni dans la recherche de la bibliothèque : le clavier
 couvrirait justement ce que la page vient montrer. Et changer une option — une
-tuile, la source des `Images`, le nombre ou la vidéo de Motion Ultra, une case
+tuile, la source des `Images`, une case
 du panneau Muse — donne une courte vibration, pour qu’un appui qui a changé
 quelque chose se sente autant qu’il se voie. Aucune permission n’est demandée,
 et un navigateur sans l’API Vibration reste simplement silencieux.

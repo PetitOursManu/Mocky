@@ -304,12 +304,12 @@ behind the composer, which is opaque — which is how the only zoom control in
 the product came to be invisible on a laptop.
 
 :::hotspots src=assets/ui/zoombar.webp alt="The zoom bar"
-- 8.6,50 **Zoom out**: Around the centre of the view. `Ctrl/⌘ + wheel` does the same.
-- 37.5,50 **Zoom in**: Around the centre of the view.
-- 54.3,50 **Fit all**: Frames every screen, and keeps doing so until you move the view.
-- 66.7,50 **Latest screen**: Frames the most recent screen.
-- 79,50 **Arrange**: Repacks the board by each screen’s real size.
-- 91.4,50 **Cables**: Shows or hides the cables between screens outside link mode.
+- 7.6,50 **Zoom out**: Around the centre of the view. `Ctrl/⌘ + wheel` does the same.
+- 33.3,50 **Zoom in**: Around the centre of the view.
+- 48.3,50 **Fit all**: Frames every screen, and keeps doing so until you move the view.
+- 59.3,50 **Latest screen**: Frames the most recent screen.
+- 70.3,50 **Arrange**: Repacks the board by each screen’s real size.
+- 81.3,50 **Cables**: Shows or hides the cables between screens outside link mode.
 :::
 
 | | Control | What it does | Cost |
@@ -526,14 +526,14 @@ versions, display format, DESIGN.md, code, the request that created it) — then
 The menu of a document, which opens on its own two items:
 
 :::hotspots src=assets/ui/docmenu.webp alt="A document’s context menu"
-- 50,4.2 **Edit with a message**: Selects the document and puts the cursor in the composer.
-- 50,9.9 **Polish**: Checks the design against named rules and corrects what it finds.
-- 50,15.7 **Regenerate a variant**: The same prompt again, for a different design.
-- 50,33.1 **Fit to page**: A document only: when content runs past a page, measures it and asks the model to win the space back. Kept only if it fits better.
-- 50,40.5 **Export ›**: `Download…` — PDF with fillable fields, PowerPoint / Google Slides, or PNG images — and the `.tsx`.
-- 50,46.3 **Share**: A temporary public link and a QR code.
-- 50,65.3 **Notes**: Private notes on this screen, never sent to a model.
-- 50,95.8 **Delete screen**: One confirmation, and it is gone.
+- 50,3.5 **Edit with a message**: Selects the document and puts the cursor in the composer.
+- 50,8.5 **Polish**: Checks the design against named rules and corrects what it finds.
+- 50,13.4 **Regenerate a variant**: The same prompt again, for a different design.
+- 50,43 **Fit to page**: A document only: when content runs past a page, measures it and asks the model to win the space back. Kept only if it fits better.
+- 50,49.3 **Export ›**: `Download…` — PDF with fillable fields, PowerPoint / Google Slides, or PNG images — and the `.tsx`.
+- 50,54.2 **Share**: A temporary public link and a QR code.
+- 50,70.4 **Notes**: Private notes on this screen, never sent to a model.
+- 50,96.5 **Delete screen**: One confirmation, and it is gone.
 :::
 
 | | Item | What it does | Cost |
@@ -597,17 +597,16 @@ The creation column on the left from `md` (see [the workspace](#the-project-work
 changes verb depending on what is selected.
 
 :::hotspots src=assets/ui/composer.webp alt="The creation workshop: format, screen type, the prompt, the options, Improve, Generate, Also make and the recent history"
-- 11.9,14.9 **Format**: Mobile, Desktop or Tablet for a screen. For a document, the same chips become page formats.
-- 25.7,18.6 **Screen type**: The kind of screen or document; its structure guides the generation. It stays armed until you remove it.
-- 49.8,26.4 **The prompt**: Describe the screen. `Ctrl/⌘ + Enter` sends it.
-- 49.8,42.8 **New direction**: This prompt rewrites the project’s art direction. It unticks itself after the screen.
-- 49.8,50.2 **Muse**: Inspiration, an art direction, real copy and pictures for the next screen.
-- 49.8,54.7 **Motion Ultra**: A project setting: a storyboard and a series of pictures for each new screen.
+- 11.9,13 **Format**: Mobile, Desktop or Tablet for a screen. For a document, the same chips become page formats.
+- 25.7,16.3 **Screen type**: The kind of screen or document; its structure guides the generation. It stays armed until you remove it.
+- 49.8,23 **The prompt**: Describe the screen. `Ctrl/⌘ + Enter` sends it.
+- 49.8,37.3 **New direction**: This prompt rewrites the project’s art direction. It unticks itself after the screen.
+- 49.8,59.4 **Muse**: Inspiration, an art direction, real copy and pictures for the next screen.
 - 49.8,69.1 **Screenshots of a site**: Attach screenshots of an existing site to reproduce it or redesign it. They are never stored.
-- 19.6,34.8 **Improve**: Rewrites your few words into a complete brief for the chosen format and type. `Back to your text` undoes it.
-- 77.7,34.8 **Generate**: Creates the screen — or `Update` when screens are selected.
-- 49.8,73.6 **Also make**: A campaign (one brief, several formats) or a Motion Ultra film.
-- 49.8,85.5 **Recent history**: The screens made last; click one to frame it on the canvas.
+- 19.6,30.4 **Improve**: Rewrites your few words into a complete brief for the chosen format and type. `Back to your text` undoes it.
+- 77.7,30.4 **Generate**: Creates the screen — or `Update` when screens are selected.
+- 49.8,73.1 **Also make**: A campaign (one brief, several formats) or a Motion Ultra film.
+- 49.8,87.4 **Recent history**: The screens made last; click one to frame it on the canvas.
 :::
 
 `Screen type` opens this menu — a [[screen type|screen-type]] for a screen, or a [[document|document]]:
@@ -615,8 +614,8 @@ changes verb depending on what is selected.
 :::hotspots src=assets/ui/types.webp alt="The Screen type menu: documents, social media and screens"
 - 50,3.6 **What a type does**: It gives the model the structure of that kind of screen. Your words still come first, and the style stays your direction’s.
 - 50,19.1 **Documents to print or export**: Flyer, poster, report, documentation, résumé, invoice or quote, certificate, menu, business card — fixed pages. See [Documents](documents.md).
-- 50,91.6 **Social media**: Instagram, Facebook and LinkedIn posts, in the platforms’ own sizes.
-- 50,123.9 **Screens**: Dashboard, planning, kanban, table, landing page, pricing, product, checkout, sign-in, onboarding, settings, messaging, booking, article, portfolio.
+- 50,104.9 **Social media**: Instagram, Facebook and LinkedIn posts, in the platforms’ own sizes.
+- 50,140.5 **Screens**: Dashboard, planning, kanban, table, landing page, pricing, product, checkout, sign-in, onboarding, settings, messaging, booking, article, portfolio.
 :::
 
 ### The options under the field
@@ -624,11 +623,11 @@ changes verb depending on what is selected.
 The composer asks its questions in the order they come: **what** is made
 (`Format`, `Screen type`, a fold — above the field), the request, then **how**
 it is made — options in three named groups: **Style** (`New direction`,
-`Three directions`, `Brand`), **Generation aids** (`Creative`, `Muse`, `Motion Ultra`, `Flows`) and
+`Three directions`, `Brand`), **Generation aids** (`Diagrams`, `Rules`, `Creative`, `Muse`, `Flows`) and
 **Pictures** (where new pictures come from, and `Screenshots of a site`). Each
 option is a row: its name, one line of what it does, and a switch that says
-whether it is on. `Motion Ultra` shows its settings (×3 / ×6, the video
-background) under its row once it is on. In the project's column the buttons
+whether it is on. [Motion Ultra](motion-ultra.md) has no row: it runs on every
+new screen of an account that has it. In the project's column the buttons
 sit right under the field and the options below them, so `Generate` is in view
 as soon as the column opens; the column scrolls as one piece, `Also make` and
 the history after the options. The first composer, on an empty project, is wider and shows the
@@ -649,7 +648,6 @@ a phone, three on a tablet or an unfolded phone, two rows from 1024px.
 | | `Format` | The viewport preset for the next screen. Only shown when creating, not when editing. With a document type, the same chips become **page formats** (A4, A3, US Letter, 16:9, or the social sizes). | free |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> | `Screen type` | What kind of screen the next one is — dashboard, planning, kanban, landing page, pricing… — or, under `Documents to print or export` and `Social media`, what kind of document. The type's structure guides the generation; your words still win. **It stays armed**, and a project opens on the type of its latest screen; the ✕ beside it removes it. Ignored in `Reproduce`. | free (arms the next generation) |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/></svg> | `Picture` · `No picture` / `Generated` / `Free photo` | A document only: whether it carries one picture, and where it comes from. `No picture` composes with shapes and colour. Remembered by the browser. | Generated: the image model's price |
-| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4"/></svg> | `Motion Ultra` | A **project** setting. Off: one quiet chip, and clicking it switches Motion Ultra on for the project. On: the chip pauses it for the next generations of this session, `×3` / `×6` picks how many pictures each new screen gets (`≈ +1 min` / `≈ +2–3 min` beside it), `Video background` gives one section a film rendered by your own machine (`+1–3 min`, off by default), and `✕` switches it off for the project. Hidden while editing. See [Motion Ultra](motion-ultra.md). | ×3 or ×6 pictures, one storyboard call, and one film render when the video background is on |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/></svg> | `Images` · `AI` / `Free` / `None` | Where a new screen's new pictures come from: generated by the image model, real free photos from Pexels and Pixabay found from each picture's subject, or nowhere. **None** makes no new picture outside Motion Ultra (it is not offered while Motion Ultra is on, whose series is the pictures); with Muse on, the project's existing pictures then take the places its dossier planned for pictures. Whatever the choice, a new screen is offered the pictures the project's other screens already show, and asked to reuse them unless your request says otherwise. Shown when Muse or Motion Ultra is on or screenshots are attached, with only the choices your account has: no **AI** on the free plan nor for an account left out of Admin → Images → AI-generated images, no **Free** without a Pexels or Pixabay key opened to you. Remembered by the browser. | AI: the image model's price · Free and None: nothing |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg> | `Muse` · `Show` / `Hide` | Folds and unfolds the Muse panel and its dossier. Shown only when Muse is on and you are creating; on a phone it is one of the `Options`. Always folded when a project opens on a touch device — a phone or a tablet — whatever was chosen last time; on a computer it stays as you left it. | free |
 
@@ -678,7 +676,7 @@ On a phone (a coarse pointer), three things differ. The first composer, on an
 empty project, has a taller field, and **nothing puts the cursor in it on
 arrival** — nor in the library's search: the keyboard would cover the very
 thing the page was opened to show. And switching an option — a tile, the
-`Images` source, Motion Ultra's count or video, a box in the Muse panel — gives
+`Images` source, a box in the Muse panel — gives
 a short vibration, so a tap that changed something is felt as well as seen. It
 needs no permission, and a browser without the Vibration API simply stays
 silent.

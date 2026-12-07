@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui/readme-welcome.webp" width="900" alt="Mocky's first composer: the format, the prompt, the options as tiles (DESIGN.md, Muse, Motion Ultra, Flows, screenshots of a site) and a row of style presets." />
+  <img src="docs/assets/ui/readme-welcome.webp" width="900" alt="Mocky's first composer: the format, the prompt, the options as tiles (DESIGN.md, Three directions, Creative, Muse, Diagrams, Flows, screenshots of a site) and the Muse panel below." />
 </p>
 
 <p align="center"><sub>Describe a screen, pick a format, and let ✨ Muse build the art direction. — <a href="docs/DESIGN-SYSTEM.en.md">design system</a></sub></p>
@@ -57,7 +57,7 @@ Mocky is a self-hosted alternative to tools like Google Stitch / openStitch, bui
 - ✨ **Muse — design intelligence** — on by default, it turns a prompt into a distinctive art direction with real copy, a coherent palette, and real pictures for the page (see [✨ Muse](#-muse--design-intelligence) below). Grounded in live award-winning references via local MCP servers; zero keys required.
 - 🎨 **Production-ready output** — the prompt enforces real colors, spacing, rounded corners, shadows, interactive states, and realistic content (no wireframes).
 - 🔎 **Quality pass, on demand** — right-click a screen and Mocky checks what it generated against 59 deterministic rules plus a judged pass, scores it out of 20, and can correct what it found (see [Quality pass](#quality-pass) below). Never automatic.
-- 🎞️ **Motion Ultra** — a project setting that storyboards each new screen, generates a series of ×3 or ×6 pictures for it in one shared style, and writes it as a motion-led page: living backgrounds, glass, display type, scroll reveals. See [docs/motion-ultra.md](docs/motion-ultra.md).
+- 🎞️ **Motion Ultra** — on every new screen, for the accounts given it: it storyboards the screen, generates a series of ×3 or ×6 pictures for it in one shared style, and writes it as a motion-led page: living backgrounds, glass, display type, scroll reveals. See [docs/motion-ultra.md](docs/motion-ultra.md).
 - 🎲 **Normal or Creative** — a project setting. Creative asks new screens (and Muse's dossier) for bolder, less expected layouts inside the same art direction; palette, typefaces and accessibility stay put, the corrections never change, and a faithful reproduction ignores it. Off by default: Normal sends exactly the requests it always did. See [The options under the field](docs/interface.md#the-options-under-the-field).
 - 🖼️ **Infinite canvas** — a Stitch-like dotted board; pan/zoom, real-size resizable frames, Windows-style multi-select (click / Ctrl-click / marquee), arrange-to-grid, **Fit all** and **Zoom to the latest screen**. The framing is kept as an intention rather than as coordinates, so it recomputes itself when the window or a side panel changes size — and releases the view the moment you pan or zoom by hand.
 - ▶️ **Interact mode** — click buttons, hover states and animations run live, right in the grid.
