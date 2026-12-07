@@ -35,6 +35,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| — | le menu des types d'écran photographié en entier | `cedb5ac` |
 | — | les passages que les nouveautés contredisaient | `ba514bf` |
 | — | captures refaites, dont le nouveau panneau Admin | `1d3f007` |
 

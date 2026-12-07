@@ -39,6 +39,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| — | le menu des types d'écran photographié en entier | `cedb5ac` |
 | — | les passages que les nouveautés contredisaient | `ba514bf` |
 | — | captures refaites, dont le nouveau panneau Admin | `1d3f007` |
 
