@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { museChat, museJson, makeLlm } from './llm.js'
+import { museChat, museJson, makeLlm, MUSE_THINKING_ROOM } from './llm.js'
 
 const creds = { baseUrl: 'https://ollama.com', apiKey: 'k', model: 'gpt-oss:120b' }
 
@@ -152,5 +152,39 @@ describe('makeLlm', () => {
     stubFetch(async () => ({ ok: true, status: 200, json: async () => ({ message: { content: '{"ok":true}' } }) }))
     const llm = makeLlm(creds)
     expect(await llm({ system: 's', user: 'u', schema: {} })).toEqual({ ok: true })
+  })
+})
+
+// A model that thinks first spent a stage's whole budget on thinking: every
+// inspiration site was reported as one it could not analyse.
+describe('an answer cut at its token limit', () => {
+  const openai = (model) => ({ kind: 'openai', baseUrl: 'https://gateway.test', apiKey: 'k', model })
+  const answer = (content, finish_reason) => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content }, finish_reason }] }) })
+  const ask = (model) => museJson(openai(model), { system: 's', user: 'u', schema: {}, options: { num_predict: 900 } })
+
+  it.each([[''], ['{"styleAdjectives":["edi']])('is asked again with room to think (%j), and the model is remembered', async (half) => {
+    const model = `thinker-${half.length}`
+    const budgets = []
+    stubFetch(async (url, init) => {
+      budgets.push(JSON.parse(init.body).max_tokens)
+      return budgets.at(-1) < 2000 ? answer(half, 'length') : answer('{"a":1}', 'stop')
+    })
+    expect(await ask(model)).toEqual({ a: 1 })
+    expect(await ask(model)).toEqual({ a: 1 })
+    expect(budgets).toEqual([900, 900 + MUSE_THINKING_ROOM, 900 + MUSE_THINKING_ROOM])
+  })
+
+  it('is not asked again when it was simply badly written', async () => {
+    const calls = vi.fn(async () => answer('sorry', 'stop'))
+    vi.stubGlobal('fetch', calls)
+    await expect(ask('prose')).rejects.toThrow(/valid JSON/)
+    expect(calls).toHaveBeenCalledTimes(1)
+  })
+
+  it('says it was cut when the larger budget is refused', async () => {
+    stubFetch(async (url, init) =>
+      JSON.parse(init.body).max_tokens > 900 ? { ok: false, status: 400, text: async () => 'max_tokens too large' } : answer('', 'length'),
+    )
+    await expect(ask('small')).rejects.toThrow(/cut at its token limit/)
   })
 })

@@ -7114,7 +7114,7 @@ export default function ProjectView({
                 project to a document written for a change to one of them. */}
             {/* Which model writes, among those the administrator offers. For an
                 edit as much as for a new screen. */}
-            <ModelPicker models={textModels} onPick={textModels.pick} disabled={busy || enhancer.running} className="px-1" />
+            <ModelPicker models={textModels} onPick={textModels.pick} disabled={busy || enhancer.running} />
             {textModels.error && <p className="px-1 text-caption text-danger">{textModels.error}</p>}
             {/* Manual or Auto (lib/composerAuto.ts): only where a decision
                 model is, and only for new screens; an edit keeps its own. */}

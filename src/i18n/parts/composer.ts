@@ -200,8 +200,8 @@ export const composer = {
     // ---- improve my prompt ----
     'composer.model': 'Modèle',
     'composer.modelTitle': 'Le modèle qui écrit vos écrans',
-    'composer.modelDefault': 'Par défaut ({model})',
-    'composer.modelDefaultBare': 'Par défaut',
+    'composer.modelAria': 'Modèle : {name}',
+    'composer.modelDefault': 'Par défaut',
     'composer.enhance': 'Améliorer',
     'composer.enhanceTitle':
       'Améliorer le prompt — le modèle le réécrit en un brief complet, écrit pour les options choisies (en Auto : pour celles qu’Auto choisit)',
@@ -399,8 +399,8 @@ export const composer = {
     // ---- improve my prompt ----
     'composer.model': 'Model',
     'composer.modelTitle': 'The model that writes your screens',
-    'composer.modelDefault': 'Default ({model})',
-    'composer.modelDefaultBare': 'Default',
+    'composer.modelAria': 'Model: {name}',
+    'composer.modelDefault': 'Default',
     'composer.enhance': 'Improve',
     'composer.enhanceTitle':
       'Improve the prompt — the model rewrites it into a complete brief, written for the options you chose (in Auto: for those Auto chooses)',

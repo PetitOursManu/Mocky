@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { distillOne, distillAll, InspirationCardSchema } from './distill.js'
+import { distillOne, distillAll, cleanCard, InspirationCardSchema } from './distill.js'
 
 const validCard = {
   styleAdjectives: ['editorial', 'warm'],
@@ -109,4 +109,52 @@ describe('a page with its screenshot', () => {
     await distillAll(llm, [{ ...page, markdown: '' }], { onDrop: (url, reason) => drops.push([url, reason]) })
     expect(drops).toEqual([['https://x.test', 'no-vision']])
   })
+})
+
+// One colour whose role was "background" threw the whole card away.
+describe('a card written another way', () => {
+  it('is read', () => {
+    const card = cleanCard({
+      card: {
+        styleAdjectives: 'editorial',
+        palette: [{ color: '#FFFFFF', role: 'Background' }, '#111', { hex: 'rgb(1,2,3)' }, { hex: 'B23A2E', role: 'sparkle' }],
+        typography: { display: 'Serif', body: null, scaleFeel: ['airy', 'large'] },
+        layoutGrammar: [{ name: 'grid', note: 'twelve columns' }],
+        motionNotes: null,
+        contentTone: ['calm', 'direct'],
+      },
+    })
+    expect(InspirationCardSchema.parse(card)).toEqual({
+      styleAdjectives: ['editorial'],
+      palette: [{ hex: '#FFFFFF', role: 'bg' }, { hex: '#111' }, { hex: 'B23A2E' }],
+      typography: { display: 'Serif', scaleFeel: 'airy, large' },
+      layoutGrammar: ['grid — twelve columns'],
+      motionNotes: [],
+      contentTone: 'calm, direct',
+      avoid: [],
+    })
+    expect(cleanCard({ ...validCard, palette: { background: '#fff', ink: { value: '#000' } } }).palette).toEqual([
+      { hex: '#fff', role: 'bg' },
+      { hex: '#000', role: 'text' },
+    ])
+  })
+
+  it('is refused when it says nothing', () => {
+    for (const nothing of [{}, [], null, 'x', { palette: [], styleAdjectives: [] }]) expect(() => cleanCard(nothing)).toThrow()
+  })
+})
+
+it('says what the model did with a page that was read, and does not insist', async () => {
+  for (const [message, why, calls] of [
+    ['Empty model response (cut at its token limit)', 'model-cut', 1],
+    ['The model did not answer within 90s', 'model-slow', 1],
+    ['Provider HTTP 429: slow down', 'model-refused', 1],
+    ['Model did not return valid JSON', 'not-understood', 2],
+  ]) {
+    const llm = vi.fn(async () => { throw new Error(message) })
+    const drops = []
+    await distillOne(llm, { url: 'u', markdown: 'text' }, { onDrop: (r) => drops.push(r) })
+    expect(drops, message).toEqual([why])
+    expect(llm, message).toHaveBeenCalledTimes(calls)
+  }
 })

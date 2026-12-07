@@ -129,7 +129,10 @@ export const muse = {
     'muse.readFailure.picture': 'image illisible',
     'muse.readFailure.no-reader': 'aucun navigateur sur le serveur',
     'muse.readFailure.no-vision': 'le modèle ne voit pas les images',
-    'muse.readFailure.not-understood': 'le modèle n’a pas su l’analyser',
+    'muse.readFailure.not-understood': 'page lue, mais le modèle n’a pas su l’analyser',
+    'muse.readFailure.model-cut': 'page lue, mais la réponse du modèle a été coupée',
+    'muse.readFailure.model-slow': 'page lue, mais le modèle n’a pas répondu à temps',
+    'muse.readFailure.model-refused': 'page lue, mais le fournisseur du modèle a refusé la demande',
     'muse.downloadImage': 'Télécharger l’image {slot}',
 
     // format presets
@@ -257,7 +260,10 @@ export const muse = {
     'muse.readFailure.picture': 'unreadable picture',
     'muse.readFailure.no-reader': 'no browser on the server',
     'muse.readFailure.no-vision': 'the model cannot see pictures',
-    'muse.readFailure.not-understood': 'the model could not analyse it',
+    'muse.readFailure.not-understood': 'page read, but the model could not analyse it',
+    'muse.readFailure.model-cut': 'page read, but the model’s answer was cut',
+    'muse.readFailure.model-slow': 'page read, but the model did not answer in time',
+    'muse.readFailure.model-refused': 'page read, but the model’s provider refused the request',
     'muse.downloadImage': 'Download the {slot} image',
 
     // format presets

@@ -344,7 +344,6 @@ export default function Welcome({
             onMode={onSiteMode}
             onRemove={onRemoveSiteShot}
           />
-          <ModelPicker models={textModels} onPick={onPickModel} disabled={busy || enhancer.running} className="mx-auto mb-3 w-full max-w-xs px-1 pt-3" />
           {/* Manual or Auto, above the options it governs: drawn only where
               the instance has a decision model (lib/composerAuto.ts). */}
           {auto && (
@@ -506,7 +505,7 @@ export default function Welcome({
             />
           </div>
           {busy && <MuseReads reads={museReads} className="mt-3 px-1" />}
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-line-soft px-1 pt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-1 pt-3">
             <PromptEnhanceButton
               enhancer={enhancer}
               onStart={onEnhance}
@@ -515,8 +514,9 @@ export default function Welcome({
               // argue with them (Reproduce: "nothing added"; Redesign: "keep the content").
               disabledReason={siteShots.length ? t('composer.enhanceCaptures') : undefined}
             />
-            <div className="flex items-center gap-3">
-              <span className="hidden text-caption text-ink-faint sm:inline">⌘/Ctrl + Enter</span>
+            <div className="ml-auto flex min-w-0 items-center gap-3">
+              <span className="hidden shrink-0 text-caption text-ink-faint sm:inline">⌘/Ctrl + Enter</span>
+              <ModelPicker shape="chip" models={textModels} onPick={onPickModel} disabled={busy || enhancer.running} />
               <Button
                 variant="primary"
                 onClick={onGenerate}

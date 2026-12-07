@@ -23,6 +23,23 @@ import { buildUpstream, fromOpenAiResponse, KIND_OPENAI, readReasoning, usageOf 
  */
 
 /**
+ * Room for THINKING, added to a call's budget once its model was seen to be cut.
+ *
+ * Every Muse stage asks for a short JSON answer and budgets for it — 900 tokens
+ * for an inspiration card. A model that thinks first spends those on thinking
+ * and answers nothing, or half an object: on a real instance every inspiration
+ * site came back "the model could not analyse it", three calls per site. The
+ * ceiling costs nothing a call does not use, so it is raised for the model that
+ * needed it and remembered until the server restarts.
+ */
+export const MUSE_THINKING_ROOM = 12_000
+const THINKING_TIMEOUT_MS = 120_000
+const thinkers = new Set()
+
+/** What an answer stopped by its token budget says, wherever it is reported. */
+export const CUT_NOTE = 'cut at its token limit'
+
+/**
  * One chat call. Returns the assistant text. Positive `num_predict` always
  * (invariant I8 — Ollama Cloud rejects -1). Throws on any transport/HTTP error.
  *
@@ -31,7 +48,8 @@ import { buildUpstream, fromOpenAiResponse, KIND_OPENAI, readReasoning, usageOf 
  * OpenRouter, Groq… without a second code path.
  *
  * @param {ProviderCreds} creds
- * @param {{system:string, user:string, schema?:object, options?:object, timeoutMs?:number, signal?:AbortSignal}} req
+ * @param {{system:string, user:string, schema?:object, options?:object, timeoutMs?:number, signal?:AbortSignal, onCut?:()=>void}} req
+ *   `onCut` is called when the model stopped on its budget, whatever it had written.
  */
 export async function museChat(creds, req) {
   const base = String(creds?.baseUrl || '').replace(/\/+$/, '')
@@ -77,7 +95,12 @@ export async function museChat(creds, req) {
   let plan = upstreamFor(body)
 
   const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), req.timeoutMs ?? 40000)
+  const timeoutMs = req.timeoutMs ?? 40000
+  let late = false
+  const timer = setTimeout(() => {
+    late = true
+    ctrl.abort()
+  }, timeoutMs)
   const onExternalAbort = () => ctrl.abort()
   req.signal?.addEventListener('abort', onExternalAbort)
   try {
@@ -130,8 +153,14 @@ export async function museChat(creds, req) {
         /* counting never fails a call */
       }
     }
-    if (!content || !content.trim()) throw new Error('Empty model response')
+    const cut = data?.done_reason === 'length'
+    if (cut) req.onCut?.()
+    if (!content || !content.trim()) throw new Error(cut ? `Empty model response (${CUT_NOTE})` : 'Empty model response')
     return content
+  } catch (err) {
+    // "This operation was aborted" says nothing about who gave up, or when.
+    if (late) throw new Error(`The model did not answer within ${Math.round(timeoutMs / 1000)}s`)
+    throw err
   } finally {
     clearTimeout(timer)
     req.signal?.removeEventListener('abort', onExternalAbort)
@@ -145,7 +174,37 @@ export async function museChat(creds, req) {
  * @param {{system:string, user:string, schema:object, options?:object, timeoutMs?:number, signal?:AbortSignal}} req
  */
 export async function museJson(creds, req) {
-  const content = await museChat(creds, req)
+  const model = `${creds?.baseUrl}|${creds?.model}`
+  const ask = async (room) => {
+    let cut = false
+    try {
+      const asked = room
+        ? {
+            ...req,
+            options: { ...req.options, num_predict: (req.options?.num_predict ?? 2048) + room },
+            timeoutMs: Math.max(req.timeoutMs ?? 0, THINKING_TIMEOUT_MS),
+          }
+        : req
+      return { value: parseObject(await museChat(creds, { ...asked, onCut: () => (cut = true) }), () => cut) }
+    } catch (error) {
+      return { error, cut }
+    }
+  }
+  const known = thinkers.has(model)
+  const first = await ask(known ? MUSE_THINKING_ROOM : 0)
+  if (!first.error) return first.value
+  if (!first.cut || known) throw first.error
+  const second = await ask(MUSE_THINKING_ROOM)
+  if (second.error) {
+    // A model whose ceiling is under that budget refuses the request itself:
+    // what went wrong is still the first answer.
+    throw /HTTP 400/.test(second.error.message) ? first.error : second.error
+  }
+  thinkers.add(model)
+  return second.value
+}
+
+function parseObject(content, wasCut) {
   try {
     return JSON.parse(content)
   } catch {
@@ -158,7 +217,7 @@ export async function museJson(creds, req) {
         /* fall through */
       }
     }
-    throw new Error('Model did not return valid JSON')
+    throw new Error(wasCut() ? `Model did not return valid JSON (${CUT_NOTE})` : 'Model did not return valid JSON')
   }
 }
 

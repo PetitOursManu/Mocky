@@ -206,8 +206,9 @@ export default function MusePanel({
             onChange={(e) => onChange({ ...config, urls: e.target.value })}
             disabled={busy}
           />
-          {/* Under the links it is about: were they read? */}
-          <MuseReads reads={reads} className="mt-2" />
+          {/* Under the links it is about: were they read? Once the run is over:
+              while it lasts the composer says it, and twice was once too many. */}
+          {!busy && <MuseReads reads={reads} className="mt-2" />}
         </MuseRow>
 
         {/* The person's own pictures, each with what it is FOR. */}

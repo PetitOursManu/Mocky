@@ -64,7 +64,7 @@ export function looksLikePictureUrl(url) {
 }
 
 /** Why a page was not read. A closed list: the interface has a sentence for each. */
-export const READ_FAILURES = ['refused', 'robots', 'blocked', 'empty', 'unreachable', 'picture', 'no-reader', 'no-vision', 'not-understood']
+export const READ_FAILURES = ['refused', 'robots', 'blocked', 'empty', 'unreachable', 'picture', 'no-reader', 'no-vision', 'not-understood', 'model-cut', 'model-slow', 'model-refused']
 
 /** The user agent a page sees from the browser: a browser's shape, and our name in it. */
 export const BROWSER_USER_AGENT = `Mozilla/5.0 (compatible; ${USER_AGENT.replace(' (', '; ').replace(/\)$/, '')})`

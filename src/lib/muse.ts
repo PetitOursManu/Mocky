@@ -71,7 +71,7 @@ export interface MuseRead {
   cached?: boolean
 }
 /** Mirrors READ_FAILURES on the server; `museReads.test.ts` holds the two together. */
-export const MUSE_READ_FAILURES = ['refused', 'robots', 'blocked', 'empty', 'unreachable', 'picture', 'no-reader', 'no-vision', 'not-understood'] as const
+export const MUSE_READ_FAILURES = ['refused', 'robots', 'blocked', 'empty', 'unreachable', 'picture', 'no-reader', 'no-vision', 'not-understood', 'model-cut', 'model-slow', 'model-refused'] as const
 export type MuseReadFailure = (typeof MUSE_READ_FAILURES)[number]
 
 /** The site's name for a line of text: its host, without the www. */

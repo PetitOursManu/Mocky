@@ -374,8 +374,19 @@ describe('provider quirks', () => {
       const sent = JSON.parse(plan.body)
       delete sent.stream_options
       expect(JSON.stringify(sent), base).toBe(JSON.stringify(toOpenAiRequest(GEN)))
-      expect(plan.quirks).toBeNull()
+      // OpenAI's row is for its thinking models only, and this one is not named.
+      if (!base.includes('api.openai.com')) expect(plan.quirks).toBeNull()
     }
+  })
+
+  it('speaks to OpenAI’s thinking models in the parameters they accept', () => {
+    for (const model of ['gpt-5', 'gpt-6.2-sol', 'gpt-10-mini', 'o3']) {
+      const sent = bodyAt('https://api.openai.com', model)
+      expect(sent, model).not.toHaveProperty('temperature')
+      expect(sent, model).not.toHaveProperty('max_tokens')
+      expect(sent.max_completion_tokens, model).toBe(16384 + 32000)
+    }
+    expect(bodyAt('https://api.openai.com', 'gpt-4o-mini')).toMatchObject({ temperature: 0.4, max_tokens: 16384 })
   })
 
   it('asks a stream for its token count only where the key is known to be accepted', () => {
