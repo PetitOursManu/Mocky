@@ -34,6 +34,12 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 | `visuels` | huit schémas par thème redessinés | `dba1e67` |
 | `visuels` | les couleurs franches de la direction, et la famille du sujet | `de38943` |
 
+**Documentation**
+
+| Portée | Modification | Commit |
+| --- | --- | --- |
+| — | captures refaites, dont le nouveau panneau Admin | `1d3f007` |
+
 **Maintenance**
 
 | Portée | Modification | Commit |

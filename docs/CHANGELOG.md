@@ -30,6 +30,12 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 | `visuels` | huit schémas par thème redessinés | `dba1e67` |
 | `visuels` | les couleurs franches de la direction, et la famille du sujet | `de38943` |
 
+**Documentation**
+
+| Scope | Change | Commit |
+| --- | --- | --- |
+| — | captures refaites, dont le nouveau panneau Admin | `1d3f007` |
+
 **Maintenance**
 
 | Scope | Change | Commit |
