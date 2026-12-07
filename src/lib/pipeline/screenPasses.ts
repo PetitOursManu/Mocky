@@ -19,7 +19,8 @@ import { documentPipeline, hintForScreen, thumbFrame } from '../documentMode'
 import { renderedFindings } from '../renderedChecks'
 import { lookAtScreen, videosLost, type Look, type NotSeen } from '../visualCheck'
 import { characterSection } from '../characters'
-import { VISUALS_CAP, requestAsksForVisual } from '../visuals/families'
+import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_RESTYLE_SECTION, requestAsksForVisual } from '../visuals/families'
+import { keepVisualsOnRestyle } from '../visuals/read'
 import { buildDesignPreamble } from '../design'
 import { checkQuality, enforceableFindings, type QualityFinding } from '../quality'
 import { auditScreen } from '../audit'
@@ -65,6 +66,8 @@ export interface EditedScreen {
    * animation, which is why it is the one pass that is not refused for it.
    */
   libreLost?: LibreLoss | null
+  /** Diagram contents a restyle had changed, written back as they were (lib/visuals/read.ts). */
+  visualsRestored?: number
 }
 
 /**
@@ -87,19 +90,39 @@ export async function editScreen(req: {
   restyle?: boolean
 }): Promise<EditedScreen> {
   const { screen, designMd } = req
-  // `hintForScreen`: a document keeps its page hint on every edit.
-  // "Add a little baker waving" is an edit too (lib/characters.ts).
-  const extraSystem = joinSystem([designMd ? buildDesignPreamble(designMd) : undefined, hintForScreen(screen), characterSection(req.instruction) || undefined])
   const { capIds, caps } = screenCapabilities(screen, req.instruction, designMd)
+  // The kit AND the tag: `Visual` is a name a model gives its own components,
+  // and the kit's declaration would collide with that one.
+  const hasVisuals = capIds.includes(VISUALS_CAP) && /<Visual[\s/>]/.test(screen.code)
+  // `hintForScreen`: a document keeps its page hint on every edit.
+  // "Add a little baker waving" is an edit too (lib/characters.ts). The
+  // diagrams' rules ride only on a screen that has one.
+  const extraSystem = joinSystem([
+    designMd ? buildDesignPreamble(designMd) : undefined,
+    hintForScreen(screen),
+    characterSection(req.instruction) || undefined,
+    hasVisuals ? VISUAL_EDIT_SECTION : undefined,
+    hasVisuals && req.restyle ? VISUAL_RESTYLE_SECTION : undefined,
+  ])
   const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps, 'edit', !!req.restyle)
+  // A restyle keeps what each diagram SAYS and gives it the new direction's
+  // look — enforced here, not asked (lib/visuals/read.ts). A lost diagram throws.
+  let code = res.code
+  let visualsRestored = 0
+  if (hasVisuals && req.restyle && designMd && !res.truncated) {
+    const kept = await keepVisualsOnRestyle(screen.code, code, designMd)
+    code = kept.code
+    visualsRestored = kept.restored
+  }
   return {
-    code: res.code,
+    code,
     componentName: res.componentName,
-    caps: capabilitiesFor(capIds, res.code),
-    loss: screen.ultra ? ultraLoss(screen.code, res.code, screen.ultra) : null,
+    visualsRestored,
+    caps: capabilitiesFor(capIds, code),
+    loss: screen.ultra ? ultraLoss(screen.code, code, screen.ultra) : null,
     locksRestored: res.locksRestored,
-    interactLost: interactLoss(screen.code, res.code),
-    libreLost: isLibre(capIds) ? await libreLoss(screen.code, res.code) : null,
+    interactLost: interactLoss(screen.code, code),
+    libreLost: isLibre(capIds) ? await libreLoss(screen.code, code) : null,
   }
 }
 

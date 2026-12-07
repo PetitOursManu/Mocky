@@ -13,6 +13,10 @@
  * visual says: the dialog still switches the family, the number check stays
  * silent. Never a guess.
  */
+import { getLang, translate } from '../../i18n'
+import { parseDesignSystem, readRadius } from '../designTokens'
+import { parseDesignSpec } from '../designSpec'
+import { LOCK_ATTR } from '../locks'
 import { isVisualFamily, isVisualLayout, isVisualLook, isVisualMotion, isVisualVariant, type VisualDoc, type VisualFamily, type VisualLook, type VisualMotion, type VisualVariant } from './families'
 import { iconKey, iconStyleFor, isVisualIconStyle, type VisualIconStyle } from './icons'
 
@@ -126,6 +130,8 @@ interface Visited {
   /** The ObjectExpression the doc is written in (inline or a top-level const), or null. */
   docNode: any
   consts: Map<string, any>
+  /** It carries a lock, or sits inside an element that does (lib/locks.ts). */
+  locked: boolean
 }
 
 async function visit(source: string): Promise<Visited[] | null> {
@@ -153,7 +159,8 @@ async function visit(source: string): Promise<Visited[] | null> {
           let docNode: any = attr?.value?.type === 'JSXExpressionContainer' ? attr.value.expression : null
           if (docNode?.type === 'Identifier') docNode = consts.get(docNode.name) ?? null
           if (docNode?.type !== 'ObjectExpression') docNode = null
-          out.push({ index: count++, opening, docNode, consts })
+          const locked = !!path.find((p: any) => p.isJSXElement?.() && attrOf(p.node.openingElement, LOCK_ATTR))
+          out.push({ index: count++, opening, docNode, consts, locked })
         },
       },
     })
@@ -650,4 +657,131 @@ export async function setVisualDirection(source: string, dir: VisualDirection): 
   if (!edits.length) return null
   const out = apply(source, edits)
   return out === source ? null : out
+}
+
+/**
+ * A restyle removed a diagram the screen had. Refused like a lost lock
+ * (`LockedElementError`): the screen is put back as it was, because a new look
+ * is not worth a diagram the person built, and a diagram cannot be put back
+ * into a layout that no longer has its place.
+ */
+export class VisualLostError extends Error {
+  constructor(public lost: number) {
+    super(translate(getLang(), 'visuals.lostOnRestyle', { count: lost }))
+    this.name = 'VisualLostError'
+  }
+}
+
+const hexKey = (v: string | null | undefined) => {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(v ?? '').trim())
+  if (!m) return null
+  const h = m[1].toLowerCase()
+  return h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+}
+const hexSet = (text: string) => {
+  const out = new Set<string>()
+  for (const m of text.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)) out.add(hexKey(m[1]) as string)
+  return out
+}
+
+const dataOf = (v: Visited): string | null => {
+  const value = v.docNode ? staticValue(v.docNode, v.consts) : NOT_DATA
+  return value !== NOT_DATA && asDoc(value) ? JSON.stringify(value) : null
+}
+
+/** Which diagram of the new code stands for each of the old: the one that says the same, else the next one left. */
+function pairVisuals(was: Visited[], now: Visited[]): Array<[Visited, Visited]> {
+  const left = [...now]
+  const pairs = new Map<Visited, Visited>()
+  for (const b of was) {
+    const says = dataOf(b)
+    const i = says ? left.findIndex((a) => dataOf(a) === says) : -1
+    if (i >= 0) pairs.set(b, left.splice(i, 1)[0])
+  }
+  for (const b of was) if (!pairs.has(b)) pairs.set(b, left.shift() as Visited)
+  return [...pairs]
+}
+
+/**
+ * The diagrams of a screen through a RESTYLE (lib/redirection.ts), enforced
+ * after the model and never trusted to it — the same contract as `keepLocks`.
+ *
+ * A restyle is told to change every colour, and a model told that redrew the
+ * diagrams by hand, rewrote their content or left them in the old palette: the
+ * `<Visual>` is a component whose look lives in a few attributes, and nothing
+ * in "change the whole look" says which ones. So, for each diagram:
+ *
+ * - WHAT it says stays: `family`, `layout`, `doc`, and the drawings the model
+ *   had made for it (`motifs`, `scene`) when they were dropped. A new look is
+ *   not a new diagram; switching a family is the Visual dialog's.
+ * - HOW it looks follows the new direction: `radius` and `headingFont` are the
+ *   direction's (overwritten, unlike `setVisualDirection`, because the ones
+ *   there were the OLD direction's), and a `ground`, `ink` or `colors` still in
+ *   a hex of the screen's old palette that the new direction does not have is
+ *   given the new one's. A colour the model did change is its choice and is
+ *   kept, unless it cannot be seen (`isStrongVisualColor`).
+ * - A LOCKED one is left alone: the lock already put it back as it was.
+ * - A diagram that disappeared refuses the pass (`VisualLostError`).
+ *
+ * `direction` is the document the screen was restyled under. Unreadable code
+ * on either side returns `after` untouched (Q1).
+ */
+export async function keepVisualsOnRestyle(before: string, after: string, direction: string): Promise<{ code: string; restored: number }> {
+  const was = await visit(before)
+  if (!was?.length) return { code: after, restored: 0 }
+  const now = await visit(after)
+  if (!now) return { code: after, restored: 0 }
+  if (now.length < was.length) throw new VisualLostError(was.length - now.length)
+
+  const sys = parseDesignSystem(direction)
+  const states = (role: string) => sys.colors.some((c) => c.role === role)
+  const fresh = hexSet(direction)
+  const stale = new Set([...hexSet(before)].filter((h) => !fresh.has(h)))
+  const isStale = (v: string | null) => {
+    const k = hexKey(v)
+    return !!k && stale.has(k)
+  }
+  const palette = visualPaletteOf(sys.colors)
+  const radiusRaw = readRadius(direction)
+  const radius = radiusRaw && /^\d+(?:\.\d+)?(?:px|rem)$/.test(radiusRaw.trim()) ? radiusRaw.trim() : null
+  const faceRaw = parseDesignSpec(direction).typography.display
+  const face = typeof faceRaw === 'string' && /^[\p{L}\p{N} -]{1,48}$/u.test(faceRaw.trim()) ? faceRaw.trim() : null
+
+  const edits: Edit[] = []
+  let restored = 0
+  for (const [b, a] of pairVisuals(was, now)) {
+    const at = a.opening?.name?.end
+    if (a.locked || typeof at !== 'number') continue
+    const set = (name: string, text: string) => {
+      const attr = attrOf(a.opening, name)
+      if (attr && typeof attr.start === 'number') edits.push({ start: attr.start, end: attr.end, text })
+      else if (!attr) edits.push({ start: at, end: at, text: ` ${text}` })
+    }
+    // What it says.
+    const wasRestored = edits.length
+    for (const name of ['family', 'layout']) {
+      const value = literal(attrOf(b.opening, name))
+      if (value && literal(attrOf(a.opening, name)) !== value) set(name, `${name}=${JSON.stringify(value)}`)
+    }
+    const says = dataOf(b)
+    if (says && dataOf(a) !== says) set('doc', `doc={${says}}`)
+    for (const name of ['motifs', 'scene']) {
+      const value = literal(attrOf(b.opening, name))
+      if (value && !attrOf(a.opening, name)) set(name, `${name}={${JSON.stringify(value)}}`)
+    }
+    if (edits.length > wasRestored) restored++
+    // How it looks.
+    const literalOrAbsent = (name: string) => {
+      const attr = attrOf(a.opening, name)
+      return !attr || literal(attr) !== null
+    }
+    if (radius && literalOrAbsent('radius') && literal(attrOf(a.opening, 'radius')) !== radius) set('radius', `radius="${radius}"`)
+    if (face && literalOrAbsent('headingFont') && literal(attrOf(a.opening, 'headingFont')) !== face) set('headingFont', `headingFont="${face}"`)
+    // Only a colour the direction STATES: a page nobody declared is a guess.
+    if (states('bg') && isStale(literal(attrOf(a.opening, 'ground')))) set('ground', `ground="${sys.roles.bg}"`)
+    if (states('text') && isStale(literal(attrOf(a.opening, 'ink')))) set('ink', `ink="${sys.roles.text}"`)
+    const colors = literalColors(attrOf(a.opening, 'colors'))
+    if (palette.length && colors?.length && (colors.every(isStale) || !colors.some(isStrongVisualColor))) set('colors', `colors={${JSON.stringify(palette)}}`)
+  }
+  return { code: edits.length ? apply(after, edits) : after, restored }
 }

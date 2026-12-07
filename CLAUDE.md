@@ -160,7 +160,10 @@ back in the same palette. `resolveEditDirection` (screenPasses.ts) writes a new
 direction first (`writeNewDirection`, palette departure MEASURED by
 `paletteLeft`), once for every selected screen, then the edit runs
 `RESTYLE_RULES` under it and the caller stores it as the project's direction —
-ProjectView and the MCP runner alike.
+ProjectView and the MCP runner alike. Diagrams: `VISUAL_EDIT_SECTION` rides on every
+edit of a screen that has a `<Visual>`, and after a restyle `keepVisualsOnRestyle`
+writes back each one's `family` and `doc`, gives it the new direction's colours,
+radius and face, and refuses the pass if one was removed (`VisualLostError`).
 
 **Locked elements** (`lib/locks.ts`): a lock is the attribute
 `data-mocky-lock` IN the code, so copies, versions, templates and direct
