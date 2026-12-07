@@ -422,7 +422,8 @@ The previous recipe — `docker run -v $(pwd):/backup alpine tar …` — **does
 work** on Windows. `$(pwd)` is not `cmd.exe` syntax, and under PowerShell it
 expands to a path that may contain spaces, which breaks the `-v` argument.
 
-**The archive contains password hashes and session tokens.** `backups/` is
+**The archive contains password hashes, session tokens and the secrets listed
+below.** `backups/` is
 git-ignored; keep it that way.
 
 To **move** an instance to another server rather than restore it on the same
@@ -435,8 +436,13 @@ What lives in the `mocky-data` volume:
 | Path | Contents | Size |
 |---|---|---|
 | `users.json`, `sessions.json`, `config.json`, `sso-jti.json` | Accounts and sessions | Tiny |
-| `data-<uuid>.json` | One user's projects and `DESIGN.md` | Small |
-| `text-config.json`, `images-config.json` | Configured providers — **secrets** | Tiny |
+| `data-<uuid>.json` | One user's projects and `DESIGN.md` — the only copy, no browser keeps one. Bounded by Admin → Access and plans → Room for projects (200 MB per account by default) | Small to medium |
+| `versions/`, `templates/`, `blocks/`, `creations/`, `thumbs/`, `avatars/` | What accounts saved beside their projects | Small to medium |
+| `reviews.json`, `shares.json` | Approval rounds and temporary links — **the links open without an account** | Tiny |
+| `text-config.json`, `images-config.json`, `decision-config.json` | Configured providers — **secrets** | Tiny |
+| `calendy.json`, `destinations.json`, `sprixy.json` | The applications each account connected — **secrets**: tokens and passwords | Tiny |
+| `mcp-*.json`, `mcp-shots/`, `mcp-exports/` | Assistants: settings, connections and keys (by hash only), recent jobs and their files | Small |
+| `audit.jsonl`, `spend.jsonl`, `spend-prices.json`, `free-quota.json` | Audit log, spending, the free plan's count | Small |
 | `muse-cache.json` | Distillations, 7-day TTL, text | Small |
 | `image-library.json` and `image-library/` | The image library | Medium |
 | `video-library/` | Sequences: one clip plus up to 150 frames each | **By far the largest** |

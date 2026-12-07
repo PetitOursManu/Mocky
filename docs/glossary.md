@@ -14,15 +14,15 @@ A portable design system in plain Markdown: colour tokens, typography, spacing, 
 
 ## Composer {#composer}
 
-The floating bar at the bottom of the canvas, where a screen is described. It is the only control in the product that changes verb depending on what is selected.
+The column on the left of the canvas — a floating bar at the bottom on a small screen — where a screen is described. It is the only control in the product that changes verb depending on what is selected.
 
 ## Motion Ultra {#motion-ultra}
 
-A project setting that storyboards each new screen, generates a series of ×3 or ×6 pictures in one style for it, and writes it as a page carried by motion. The same name covers the `.mp4` films composed for a screen.
+On every new screen, for the accounts given it: it storyboards the screen, generates a series of ×3 or ×6 pictures in one style for it, and writes it as a page carried by motion. The same name covers the `.mp4` films composed for a screen.
 
 ## Quality pass {#quality-pass}
 
-On request, Mocky checks a screen against 59 deterministic rules and a judged pass, scores it out of 20, and can fix what it found. It never runs by itself.
+On request, Mocky checks a screen against 59 deterministic rules and a judged pass, scrolls it to look for visible defects, scores it out of 20, and can fix what it found. It never runs by itself.
 
 ## Capability {#capability}
 
@@ -30,7 +30,7 @@ Code Mocky injects into the preview so that a generated component can use what i
 
 ## Invariant {#invariant}
 
-A rule the code refuses to break, each one written after a specific bug. Five series: I (core), M (Muse), Q (quality), U (Motion Ultra), D (admin dashboard).
+A rule the code refuses to break, each one written after a specific bug. Fourteen series, from I (core) and M (Muse) to L (Libre mode): see [Invariants](architecture/invariants.md).
 
 ## Screen type {#screen-type}
 

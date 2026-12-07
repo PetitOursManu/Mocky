@@ -38,8 +38,8 @@ A template keeps:
 
 - the project's **direction** — its own, or the global DESIGN.md it was following
   when you saved it, so the template means the same thing later;
-- its **settings**: brand identity, Créatif, Creations and Motion Ultra (with its
-  picture count and video background);
+- its **settings**: brand identity, Creative, and Motion Ultra's picture count and
+  video background;
 - every **screen**: its code, its name and request, its type, page format and
   fold, its device, its place on the canvas, its links to the other screens of
   the template, and the shared-layout reference.

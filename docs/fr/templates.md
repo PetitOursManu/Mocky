@@ -1,7 +1,7 @@
 ---
 description: Démarrer un nouveau projet depuis une direction gardée, ou depuis un projet entier gardé comme modèle. Les deux sont dans Média, sous Design.
 badge: Nouveau
-source_hash: 534d02510749
+source_hash: b11230d8d210
 ---
 
 # Directions et modèles
@@ -40,8 +40,8 @@ Un modèle garde :
 - la **direction** du projet — la sienne, ou le DESIGN.md global qu’il suivait au
   moment de l’enregistrement, pour que le modèle veuille dire la même chose plus
   tard ;
-- ses **réglages** : identité de marque, Créatif, Créations et Motion Ultra (avec
-  son nombre d’images et son fond vidéo) ;
+- ses **réglages** : identité de marque, Créatif, et le nombre d’images et le fond
+  vidéo de Motion Ultra ;
 - chaque **écran** : son code, son nom et sa demande, son type, son format de page
   et son pli, son appareil, sa place sur le canevas, ses liens vers les autres
   écrans du modèle, et la référence de mise en page partagée.

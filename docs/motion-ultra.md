@@ -1,12 +1,11 @@
 # Motion Ultra — pages
 
-Motion Ultra is a project setting that builds each new screen like a high-end,
-motion-led page: a living background, display type, frosted surfaces, reveals
+Motion Ultra builds each new screen like a high-end, motion-led page: a living background, display type, frosted surfaces, reveals
 tied to the scroll — and a **series of pictures generated together for it**.
 
 The films carry the same name, on purpose: until 2026-09 they were called
 "Motion", and a person who builds a page around a film does not use two
-features. The page is this setting; the film is made in the Motion Ultra panel
+features. The page is what this document describes; the film is made in the Motion Ultra panel
 ([Motion Ultra — films](video-export.md)); both can live on one screen.
 
 ---
@@ -28,13 +27,15 @@ It is offered on every kind of screen. An application screen (a dashboard, a
 form, settings) gets its own recipes: the expression goes into the chrome and one
 panel, the data stays on opaque surfaces.
 
-Motion Ultra only applies to **new** screens. An edit of an existing screen keeps
-what it is.
+Motion Ultra only applies to **new** screens made in the composer. An edit of an
+existing screen keeps what it is, and it does not run on a document, a campaign's
+pieces, the screens [Flows](flows.md) creates on its own, or a screen asked for by
+[an assistant](mcp.md).
 
 **Who may use which size** is the administrator's decision, in Admin → Motion
 Ultra: one list for ×3 and one for ×6, each "everyone" or named accounts, and
-independent — an account may have ×3 without ×6. The composer offers only the
-sizes an account has, and none means no Motion Ultra at all; a project
+independent — an account may have ×3 without ×6. No size means no Motion Ultra at
+all; a project
 saved at a size the account no longer has uses the one it does. The server is the
 gate, not the button: every picture of a series is requested with its size, and
 `POST /api/images/generate` refuses a size the account was not given. These apply
@@ -51,7 +52,7 @@ prompt → storyboard → series of pictures → page → checks
    `src/lib/ultra/recipes.ts`), the pictures to generate with their role — a
    backdrop, an isolated object, a scene, a texture — and **one style sentence
    they all share**, so they read as one shoot.
-2. **Pictures.** Exactly as many as you chose, two at a time, through the image
+2. **Pictures.** Exactly three or six, two at a time, through the image
    library. A picture that fails leaves its section to an animated CSS
    background; the page is still produced and a notice says what happened.
    With the composer's `Images · Free`, each picture is **found** in Pexels or
@@ -88,7 +89,7 @@ one:
 - **Edits by chat, repairs, Polish and the accessibility fix** all receive the
   kit's vocabulary, so they keep it rather than "cleaning it up".
 - **Polish** reports glass, gradient type and halos as advice on these screens,
-  never as something to correct — it is what Motion Ultra was switched on for.
+  never as something to correct — it is what Motion Ultra is for.
 - An edit that **removes pictures or the Motion Ultra style** is reported, with
   "Revert to the previous version" in the screen's menu.
 - **One picture missed?** Screen menu → *Change media* → **Another version**: the
@@ -125,7 +126,7 @@ With the video background on, no other Motion Ultra film is made for the same sc
 - On the canvas, the picture card of a Motion Ultra screen shows **stacked
   frames** when it holds several pictures; clicking it opens the viewer on the
   **whole series** — arrows, ← →, thumbnails, "2 / 3".
-- A screen generated **without** Motion Ultra (paused, or switched off) is
+- A screen generated **without** Motion Ultra (the request refuses it) is
   **offered the pictures the project's screens already show** — the series first
   among them — and asked to reuse them wherever a picture fits, unless its
   request says otherwise. Nothing is generated for it.
@@ -146,5 +147,5 @@ menu.
 ## Why it is built this way
 
 The rules behind it — why the model names treatments instead of writing CSS, why
-the number of pictures is yours, how it degrades — are invariants **U1 to U5** in
+the model never decides how many pictures, how it degrades — are invariants **U1 to U5** in
 [Invariants](architecture/invariants.md).

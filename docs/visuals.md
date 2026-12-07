@@ -57,7 +57,7 @@ diagrams arrive by being drawn into the catalogue, one family at a time.
 
 ## The families
 
-Eighty-four families, grouped by what the text does, then by theme:
+A hundred and nineteen families, grouped by what the text does, then by theme:
 
 | Family | For |
 |---|---|
@@ -90,7 +90,6 @@ Eighty-four families, grouped by what the text does, then by theme:
 | Positioning | Things placed on two axes (impact / effort…) |
 | Radar | A profile scored on several axes |
 | Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
-| Made to measure | When the items are people, places or objects no family draws: the generation draws each one, and the subject they turn on (see *Drawings of its own*) |
 
 Ninety more are drawn for a THEME, five for each subject — each an illustrated object per item, at the level of detail of the plates:
 
@@ -273,10 +272,10 @@ comparison sub-points under each option. The same dialog switches the boxes
 between **Tinted**, **Filled** and **Outline**. **Undo** takes any change back.
 
 **Propose other diagrams** asks the model for two or three other ways to draw
-the same content — another family, or a made-to-measure diagram drawn for it —
+the same content — another family, or another composition of the same one —
 and shows each one as the page it would make. **Use this one** writes it on the
 screen; the words stay exactly as they were. It is one model call, made only
-when you click, and a drawing that breaks the decor's rules is not offered.
+when you click.
 
 To change the words, edit the screen as usual: a sentence in the composer ("add a
 step after testing", "make it a pyramid") rewrites the content like any other

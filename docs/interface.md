@@ -192,8 +192,10 @@ panel in the inspector. The number beside it is the client's unread comments.
 
 **`Export ▾`** is every way something leaves Mocky: the runnable project
 (`Ready for shadcn`, `Tailwind only`, `daisyUI`, each a `.zip`), the selected
-screen (PNG, PowerPoint, `.tsx` — or `Download…` for a document), and the media
-library. A screen's own menu keeps the same exports under `Export ›`.
+screen (PNG, PowerPoint, `.tsx` — or `Download…` for a document), the media
+library, and `Send to an application…`, which hands the file to Calendy, an online
+folder or an automation instead ([how](documents.md#sending-to-an-application)). A
+screen's own menu keeps the same exports under `Export ›`.
 
 **The bar over the canvas** — `Canvas` is where you are; `Code` opens the
 selected screen's source (one screen selected). `Frame` (the iPhone bezel) sits here when the project has a
@@ -580,7 +582,7 @@ are. Not on a document: a page does not move.
 
 **`Export ›`** is every way the screen leaves Mocky: `Download…` for a document,
 `Export as a PNG image (whole page)` and `Export as PowerPoint` for a screen, and
-`Download .tsx` for both. Free.
+`Download .tsx` and `Send to an application…` for both. Free.
 
 **`Display format ›`** — `Mobile` · `Tablet` · `Desktop` · full height. Resizes
 the frame and tells later passes what device this is. Free: no code is
@@ -638,6 +640,7 @@ a phone, three on a tablet or an unfolded phone, two rows from 1024px.
 
 | | Chip | What it does | Cost |
 |---|---|---|---|
+| | `Model` | Which model writes your screens, among those an administrator offers you; `Default` is the instance's. It applies to edits and corrections too, on every device. In a project it is the first option; on the first composer, a button beside `Generate`. Not shown when nothing is offered, on the free plan, or with your own key. See [Models to choose from](admin-dashboard.md#models-to-choose-from). | free |
 | | `New direction` | This prompt writes the project's art direction, which every screen after it follows. **It unticks itself once the screen is generated.** Hidden while editing a screen — an edit reworks what a direction produced, and letting a chip rewrite that direction would reattribute every other screen in the project. To change the direction from a selected screen, say so in the request (see [the field](#the-field-and-its-two-buttons)). | free (arms the next generation) |
 | | `Three directions` | Opens three art directions for the request, from three schools, side by side; the one you choose becomes the project's direction. Nothing is generated until you choose. Also a tile on an empty project. See [Three directions to choose from](muse/overview.md#three-directions-to-choose-from). | one model call |
 | | `Diagrams` | On a document that draws diagrams only when asked (a flyer, a poster, a menu…): the request's information is drawn as diagrams — a programme as a winding road, levels as a pyramid, parts as a puzzle — whatever words it uses. Always shown: greyed on a web page or an app screen (it says to pick a document type) and on a report, a post or a visual (it says diagrams are already included). For this composer's session; in Auto the decision model decides it. See [Visuals](visuals.md#visuals-in-other-screens). | free (arms the next generation) |
@@ -1026,7 +1029,7 @@ actually made.
 | `Code` | `Show code` | Read-only. | free |
 | `Download the document` | A document's `Download` pill, or `Download…` in its menu | Three buttons — PDF, `.pptx`, PNG — and a `Save “{file}”` link once the file is ready, because a browser may block a second automatic download. What could not be exported perfectly is listed under it. See [Documents](documents.md#downloading). | free |
 | `Share this screen` | `Share (QR code)` | A lifetime of `1 hour`, `24 hours` or `7 days`, a QR code, and `Revoke`. | server |
-| `Media in “{name}”` | `Change the media…` | **Two sections, never one list.** `Images in the screen’s code`: per image, `Replace`, or `Everywhere ({n})` when the same file appears several times, or one slot at a time — this **rewrites the source**, and `Revert` undoes it. `Media attached to the screen (not in the code)`: a cut or a sequence to hang on the canvas card, and `Detach` — this **leaves the code alone**. `Upload a file` is free; `Generate` calls the image provider. | free / image |
+| `Media in “{name}”` | `Change the media…` | **Two sections, never one list.** `Images in the screen’s code`: per image, `Replace`, or `Everywhere ({n})` when the same file appears several times, or one slot at a time — this **rewrites the source**, and `Revert` undoes it. `Media attached to the screen (not in the code)`: a cut or a sequence to hang on the canvas card, and `Detach` — this **leaves the code alone**. `Upload a file` is free; `Generate` calls the image provider. `Cut out` removes a picture's background and puts the transparent copy in its place. | free / image |
 | `Visual — {name}` | `Visual…` | `Make it in another size`: a copy beside the visual in another of its sizes. `Suggested for this content` (the family drawn and the ones the generation offered), then `Other families`; a family that cannot draw this content is greyed with the reason (`Needs exactly 4 items`, `Every item needs a figure`…). `Boxes`: `Tinted`, `Filled`, `Outline`. | free |
 | `Frames — {name}` | `Frames…` | `The screen’s frames`: per frame, `Shape` opens the 73 shapes by family and the 3 × 3 `Framing` grid, `Picture` the image picker, `Shadow` a checkbox. `Pictures to put in a frame`: each `<img>` with a written address, and `Put in a frame`. A frame repeated in a list changes for every item, and its picture, which the code computes, is left to the model. | free |
 | `Translate “{name}”` | `Translate…` | `Language of the copy`: eleven languages that need no new script. `Translate` closes the dialog and runs; the notice says how many texts were translated and how many stayed in the original language. | model |
@@ -1155,9 +1158,10 @@ this is the complete list.
 
 | Control | Where | Note |
 |---|---|---|
-| `Generate` | Composer | With `Muse` on — the default — the one click also runs the inspiration pass and may call the image provider: for the page's pictures, and, when pictures are generated, once more for Muse's inspiration plate. With `Motion Ultra` on, it also runs a storyboard call and generates ×3 or ×6 pictures — and, with `Video background`, composes one film (a text call) and renders it on the worker. |
+| `Generate` | Composer | With `Muse` on — the default — the one click also runs the inspiration pass and may call the image provider: for the page's pictures, and, when pictures are generated, once more for Muse's inspiration plate. For an account that has [Motion Ultra](motion-ultra.md), it also runs a storyboard call and makes ×3 or ×6 pictures. [Creations](creations.md) add one call, plus one review per thing made. In `Auto`, and before a diagram, one short call chooses the options or ranks the diagrams. |
 | `Update ({count})` | Composer | One call per selected screen. |
-| `Improve` | Composer | One call that rewrites your prompt; nothing is generated until you press `Generate`. |
+| `Improve` | Composer | One call that rewrites your prompt (in `Auto`, after the short one that chooses the options); nothing is generated until you press `Generate`. |
+| `Three directions` | Composer | One call; nothing is generated until you choose. |
 | Repair | Automatic, after a failed render | The only unprompted model call — and it only happens after a generation you asked for produced code that will not run. Capped at two attempts. |
 | `Regenerate a variant` | Screen context menu | |
 | `Polish (detect and correct)` | Screen context menu | The check itself calls a model for the rules a regex cannot settle, and once more to [look at the rendered page](quality.md#the-look), then up to two corrections. |
@@ -1173,6 +1177,8 @@ this is the complete list.
 | `Deep analysis` | Audit panel | Changes what `Evaluate` costs. Off by default. |
 | `Fix` / `Fix all` | Audit panel | |
 | `Generate` (an image) | `Change the media…`, image library | Calls the image provider, not the text model. |
+| `Cut out` | `Change the media…`, the library's viewer | The background-removal model, or the image model when there is none. |
+| `Propose other diagrams` | `Visual…` | One call. |
 | `Picture` · `Generated` | Composer, on a document | One picture from the image provider for the next document. |
 | `Propose a cut` | Motion Ultra panel | The only model call in Motion Ultra. It picks a composition and cuts the images you picked; it never picks one of the pictures. |
 | `Generate a model image`, `Produce {n} variants` | Motion Ultra panel | The image provider, once per picture. Six variants is six calls. |

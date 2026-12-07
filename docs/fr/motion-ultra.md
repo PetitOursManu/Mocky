@@ -1,17 +1,16 @@
 ---
-source_hash: 4c3168b69a1d
+source_hash: 93b61b0f8165
 ---
 
 # Motion Ultra — pages
 
-Motion Ultra est un réglage de projet qui construit chaque nouvel écran comme une
-page haut de gamme portée par le mouvement : un fond vivant, une typographie
+Motion Ultra construit chaque nouvel écran comme une page haut de gamme portée par le mouvement : un fond vivant, une typographie
 d'affichage, des surfaces en verre dépoli, des apparitions liées au défilement —
 et une **série d'images générées ensemble pour lui**.
 
 Les films portent le même nom, exprès : jusqu'en 2026-09 ils s'appelaient
 « Motion », et une personne qui bâtit une page autour d'un film ne se sert pas de
-deux fonctionnalités. La page, c'est ce réglage ; le film se fabrique dans le
+deux fonctionnalités. La page, c'est ce que ce document décrit ; le film se fabrique dans le
 panneau Motion Ultra ([Motion Ultra — films](video-export.md)) ; les deux peuvent
 vivre sur le même écran.
 
@@ -35,14 +34,16 @@ Il est proposé sur tous les types d'écran. Un écran d'application (tableau de
 bord, formulaire, réglages) a ses propres recettes : l'expression va dans le
 cadre et un panneau, les données restent sur des surfaces opaques.
 
-Motion Ultra ne s'applique qu'aux **nouveaux** écrans. Une retouche d'un écran
-existant le garde tel qu'il est.
+Motion Ultra ne s'applique qu'aux **nouveaux** écrans faits dans le composeur. Une
+retouche d'un écran existant le garde tel qu'il est, et il ne tourne ni sur un
+document, ni sur les pièces d'une campagne, ni sur les écrans que le
+[Parcours](flows.md) crée tout seul, ni sur un écran demandé par
+[un assistant](mcp.md).
 
 **Qui peut utiliser quel format** est la décision de l'administrateur, dans
 Admin → Motion Ultra : une liste pour ×3 et une pour ×6, chacune « tout le monde »
-ou des comptes nommés, et indépendantes — un compte peut avoir ×3 sans ×6. Le
-composer ne propose que les formats qu'un compte a, et aucun veut dire pas de
-Motion Ultra du tout ; un projet enregistré dans un format que le compte n'a
+ou des comptes nommés, et indépendantes — un compte peut avoir ×3 sans ×6. Aucun
+format veut dire pas de Motion Ultra du tout ; un projet enregistré dans un format que le compte n'a
 plus utilise celui qu'il a. C'est le serveur qui décide, pas le bouton : chaque
 image d'une série est demandée avec son format, et `POST /api/images/generate`
 refuse un format qui n'a pas été accordé au compte. Ces réglages valent aussi
@@ -60,7 +61,7 @@ prompt → storyboard → série d'images → page → contrôles
    `src/lib/ultra/recipes.ts`), des images à générer avec leur rôle — fond, objet
    isolé, scène, texture — et d'**une phrase de style commune à toutes**, pour
    qu'elles forment une série.
-2. **Images.** Exactement le nombre choisi, deux à la fois, via la médiathèque.
+2. **Images.** Exactement trois ou six, deux à la fois, via la médiathèque.
    Une image qui échoue laisse sa section à un fond animé en CSS ; la page est
    quand même produite et un message dit ce qui s'est passé.
    Avec `Images · Libres` dans le composeur, chaque image est **trouvée** chez
@@ -98,8 +99,8 @@ le reste :
   d'accessibilité** reçoivent le vocabulaire du kit, et le gardent au lieu de le
   « nettoyer ».
 - **Polish** signale le verre, le texte en dégradé et les halos comme des
-  conseils sur ces écrans, jamais comme des défauts à corriger — c'est pour ça
-  que Motion Ultra a été activé.
+  conseils sur ces écrans, jamais comme des défauts à corriger — c'est ce à
+  quoi sert Motion Ultra.
 - Une retouche qui **retire des images ou le style Motion Ultra** est signalée,
   avec « Revenir à la version précédente » dans le menu de l'écran.
 - **Une image ratée ?** Menu de l'écran → *Changer les médias* → **Autre
@@ -139,7 +140,7 @@ Fond vidéo actif, aucun autre film Motion Ultra n'est fabriqué pour le même �
 - Sur le canevas, la carte d'image d'un écran Motion Ultra affiche des **cadres
   empilés** quand elle contient plusieurs images ; un clic ouvre la visionneuse
   sur **toute la série** — flèches, ← →, vignettes, « 2 / 3 ».
-- Un écran généré **sans** Motion Ultra (en pause, ou désactivé) **se voit
+- Un écran généré **sans** Motion Ultra (la demande le refuse) **se voit
   proposer les images que les écrans du projet montrent déjà** — la série en
   premier — avec la consigne de les réutiliser partout où une image a sa place,
   sauf si sa demande dit le contraire. Rien n'est généré pour ça.
@@ -160,5 +161,5 @@ son propre menu.
 ## Pourquoi c'est construit ainsi
 
 Les règles derrière — pourquoi le modèle nomme des traitements au lieu d'écrire
-du CSS, pourquoi le nombre d'images vous appartient, comment tout se dégrade —
+du CSS, pourquoi le modèle ne décide jamais du nombre d'images, comment tout se dégrade —
 sont les invariants **U1 à U5** dans [Invariants](../architecture/invariants.md).

@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 9b875b7f68ec
+source_hash: 9e3ecb768bea
 ---
 
 # Visuels
@@ -64,7 +64,7 @@ cartons et ses bras peuvent prendre votre sujet. Les nouveaux schémas arrivent 
 
 ## Les familles
 
-Quatre-vingt-quatre familles, rangées par ce que fait le texte, puis par thème :
+Cent dix-neuf familles, rangées par ce que fait le texte, puis par thème :
 
 | Famille | Pour |
 |---|---|
@@ -97,7 +97,6 @@ Quatre-vingt-quatre familles, rangées par ce que fait le texte, puis par thème
 | Positionnement | Des éléments placés sur deux axes (impact / effort…) |
 | Radar | Un profil noté sur plusieurs axes |
 | Nuage de mots | Les mots auxquels un texte revient, les plus lourds plus grands, tous à plat et modifiables |
-| Sur mesure | Quand les éléments sont des personnes, des lieux ou des objets qu’aucune famille ne dessine : la génération dessine chacun, et le sujet autour duquel ils tournent (voir *Ses propres dessins*) |
 
 Quatre-vingt-dix autres sont dessinées pour un THÈME, cinq par sujet — chacune un objet illustré par élément, au niveau de détail des planches :
 
@@ -287,11 +286,10 @@ sous chaque option. Le même dialogue fait passer les cases de **Teintées** à
 **Pleines** ou **Contour**. **Annuler** revient sur n’importe quel changement.
 
 **Proposer d’autres schémas** demande au modèle deux ou trois autres façons de
-dessiner le même contenu (une autre famille, ou un schéma sur mesure dessiné
-pour lui) et montre chacune sur la page qu’elle donnerait. **Choisir celui-ci**
+dessiner le même contenu (une autre famille, ou une autre composition de la
+même) et montre chacune sur la page qu’elle donnerait. **Choisir celui-ci**
 l’écrit sur l’écran ; les mots restent exactement les mêmes. C’est un appel au
-modèle, fait seulement quand vous cliquez, et un dessin qui enfreint les règles
-du décor n’est pas proposé.
+modèle, fait seulement quand vous cliquez.
 
 Pour changer les mots, retouchez l’écran comme d’habitude : une phrase dans le
 composeur (« ajoute une étape après les tests », « passe-le en pyramide ») réécrit le

@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: 1b04a36217ed
+source_hash: d0e732b7ada1
 ---
 
 # L’interface
@@ -201,8 +201,10 @@ commentaires du client pas encore lus.
 **`Exporter ▾`** réunit toutes les façons dont quelque chose quitte Mocky : le
 projet exécutable (`Prêt pour shadcn`, `Tailwind seul`, `daisyUI`, chacun en
 `.zip`), l’écran sélectionné (PNG, PowerPoint, `.tsx` — ou `Télécharger…` pour un
-document), et la médiathèque. Le menu d’un écran garde les mêmes exports sous
-`Exporter ›`.
+document), la médiathèque, et `Envoyer vers une application…`, qui remet le fichier
+à Calendy, à un dossier en ligne ou à une automatisation
+([comment](documents.md#envoyer-vers-une-application)). Le menu d’un écran garde les
+mêmes exports sous `Exporter ›`.
 
 **La barre au-dessus de la toile** — `Toile`, c’est là où vous êtes ; `Code`
 ouvre la source de l’écran sélectionné (un seul écran sélectionné). `Cadre` (le contour d’iPhone) s’y
@@ -611,8 +613,8 @@ bouge pas.
 
 **`Exporter ›`** réunit toutes les façons dont l’écran quitte Mocky :
 `Télécharger…` pour un document, `Exporter en image PNG (page entière)` et
-`Exporter en PowerPoint` pour un écran, et `Télécharger le .tsx` pour les deux.
-Libre.
+`Exporter en PowerPoint` pour un écran, `Télécharger le .tsx` et
+`Envoyer vers une application…` pour les deux. Libre.
 
 **`Format d’affichage ›`** — `Mobile` · `Tablette` · `Bureau` · hauteur
 complète. Redimensionne le cadre et indique aux passes suivantes de quel appareil
@@ -672,6 +674,7 @@ sur une tablette ou un téléphone déplié, deux rangées à partir de 1024 px.
 
 | | Puce | Ce qu’elle fait | Coût |
 |---|---|---|---|
+| | `Modèle` | Le modèle qui écrit vos écrans, parmi ceux qu’un administrateur vous propose ; `Par défaut` est celui de l’instance. Il vaut aussi pour les modifications et les corrections, sur tous vos appareils. Dans un projet, c’est la première option ; sur le premier composeur, un bouton à côté de `Générer`. Absent quand rien n’est proposé, au forfait gratuit, ou avec votre propre clé. Voir [Modèles au choix](admin-dashboard.md#les-modeles-au-choix). | libre |
 | | `Nouvelle direction` | Ce prompt-ci écrira la direction artistique du projet, que tous les écrans suivants suivront. **La case se décoche toute seule après la génération.** Cachée pendant une édition — une édition retravaille ce qu’une direction a produit, et laisser une case réécrire cette direction reviendrait à réattribuer tous les autres écrans du projet. Pour changer de direction depuis un écran sélectionné, dites-le dans la demande (voir [le champ](#le-champ-et-ses-deux-boutons)). | libre (arme la génération suivante) |
 | | `Trois directions` | Ouvre trois directions artistiques pour la demande, de trois écoles, côte à côte ; celle que vous choisissez devient la direction du projet. Rien n’est généré avant votre choix. Aussi une tuile sur un projet vide. Voir [Trois directions au choix](muse/overview.md#trois-directions-au-choix). | un appel au modèle |
 | | `Schémas` | Sur un document qui ne dessine de schémas que sur demande (un flyer, une affiche, un menu…) : les informations de la demande sont dessinées en schémas — un programme en route sinueuse, des niveaux en pyramide, des parties en puzzle — quels que soient ses mots. Toujours affiché : grisé sur une page web ou un écran d’application (il dit de choisir un type de document) et sur un rapport, un post ou un visuel (il dit que les schémas y sont déjà inclus). Pour la session du composeur ; en Auto, le modèle de décision le décide. Voir [Visuels](visuals.md#des-visuels-dans-les-autres-écrans). | libre (arme la génération suivante) |
@@ -1081,7 +1084,7 @@ fait réellement.
 | `Code` | `Voir le code` | Lecture seule. | libre |
 | `Télécharger le document` | La pastille `Télécharger` d’un document, ou `Télécharger…` dans son menu | Trois boutons — PDF, `.pptx`, PNG — et un lien `Enregistrer « {file} »` une fois le fichier prêt, parce qu’un navigateur peut bloquer un deuxième téléchargement automatique. Ce qui n’a pas pu être exporté parfaitement est listé dessous. Voir [Documents](documents.md#telecharger). | libre |
 | `Partager cet écran` | `Partager (QR code)` | Une durée de `1 heure`, `24 heures` ou `7 jours`, un QR code, et `Révoquer`. | serveur |
-| `Médias de « {name} »` | `Changer les médias…` | **Deux sections, jamais une liste.** `Images dans le code de l’écran` : par image, `Remplacer`, ou `Partout ({n})` quand le même fichier apparaît plusieurs fois, ou un emplacement à la fois — cela **réécrit la source**, et `Revenir à la version précédente` l’annule. `Média attaché à l’écran (hors du code)` : un montage ou une séquence à poser sur la carte du canevas, et `Détacher` — cela **ne touche pas au code**. `Importer un fichier` est libre ; `Générer` appelle le fournisseur d’images. | libre / image |
+| `Médias de « {name} »` | `Changer les médias…` | **Deux sections, jamais une liste.** `Images dans le code de l’écran` : par image, `Remplacer`, ou `Partout ({n})` quand le même fichier apparaît plusieurs fois, ou un emplacement à la fois — cela **réécrit la source**, et `Revenir à la version précédente` l’annule. `Média attaché à l’écran (hors du code)` : un montage ou une séquence à poser sur la carte du canevas, et `Détacher` — cela **ne touche pas au code**. `Importer un fichier` est libre ; `Générer` appelle le fournisseur d’images. `Détourer` retire le fond d’une image et met la copie transparente à sa place. | libre / image |
 | `Visuel — {name}` | `Visuel…` | `Décliner dans un autre format` : une copie à côté du visuel, dans une autre de ses tailles. `Proposés pour ce contenu` (la famille dessinée et celles que la génération a proposées), puis `Autres familles` ; une famille qui ne peut pas dessiner ce contenu est grisée avec la raison (`Il faut exactement 4 éléments`, `Chaque élément doit avoir un chiffre`…). `Cases` : `Teintées`, `Pleines`, `Contour`. | libre |
 | `Cadres — {name}` | `Cadres…` | `Les cadres de l’écran` : par cadre, `Forme` ouvre les 73 formes par famille et la grille 3 × 3 du `Cadrage`, `Image` le sélecteur d’images, `Ombre` une case à cocher. `Les images à mettre dans un cadre` : chaque `<img>` à l’adresse écrite, et `Mettre dans un cadre`. Un cadre répété dans une liste change pour tous les éléments, et son image, que le code calcule, reste l’affaire du modèle. | libre |
 | `Traduire « {name} »` | `Traduire…` | `Langue de la copie` : onze langues qui ne demandent pas d’autre écriture. `Traduire` ferme la fenêtre et lance ; l’avis dit combien de textes ont été traduits et combien sont restés dans la langue d’origine. | modèle |
@@ -1220,9 +1223,10 @@ ci-dessous est un clic, et la liste est complète.
 
 | Contrôle | Où | Remarque |
 |---|---|---|
-| `Générer` | Composeur | Avec `Muse` actif — c’est le défaut —, le même clic lance aussi la passe d’inspiration et peut appeler le fournisseur d’images : pour les images de la page et, quand les images sont générées, une fois de plus pour la planche d’inspiration de Muse. Avec `Motion Ultra` actif, il lance aussi un appel de storyboard et génère ×3 ou ×6 images — et, avec `Fond vidéo`, compose un film (un appel au modèle de texte) et le rend sur le worker. |
+| `Générer` | Composeur | Avec `Muse` actif — c’est le défaut —, le même clic lance aussi la passe d’inspiration et peut appeler le fournisseur d’images : pour les images de la page et, quand les images sont générées, une fois de plus pour la planche d’inspiration de Muse. Pour un compte qui a [Motion Ultra](motion-ultra.md), il lance aussi un appel de storyboard et fait ×3 ou ×6 images. Les [Créations](creations.md) ajoutent un appel, plus une relecture par chose créée. En `Auto`, et avant un schéma, un appel court choisit les options ou classe les schémas. |
 | `Mettre à jour ({count})` | Composeur | Un appel par écran sélectionné. |
-| `Améliorer` | Composeur | Un appel qui réécrit votre prompt ; rien n’est généré tant que vous n’appuyez pas sur `Générer`. |
+| `Améliorer` | Composeur | Un appel qui réécrit votre prompt (en `Auto`, après l’appel court qui choisit les options) ; rien n’est généré tant que vous n’appuyez pas sur `Générer`. |
+| `Trois directions` | Composeur | Un appel ; rien n’est généré tant que vous n’avez pas choisi. |
 | Réparation | Automatique, après un affichage raté | Le seul appel au modèle non sollicité — et il n’arrive qu’après qu’une génération que vous avez demandée a produit du code qui ne tourne pas. Plafonné à deux tentatives. |
 | `Régénérer une variante` | Menu contextuel d’un écran | |
 | `Peaufiner (détecter et corriger)` | Menu contextuel d’un écran | La vérification elle-même appelle un modèle pour les règles qu’une expression régulière ne tranche pas, et une fois de plus pour [regarder la page rendue](quality.md#le-regard), puis jusqu’à deux corrections. |
@@ -1238,6 +1242,8 @@ ci-dessous est un clic, et la liste est complète.
 | `Analyse approfondie` | Panneau Audit | Change ce que coûte `Évaluer`. Décochée par défaut. |
 | `Corriger` / `Tout corriger` | Panneau Audit | |
 | `Générer` (une image) | `Changer les médias…`, bibliothèque d’images | Appelle le fournisseur d’images, pas le modèle de texte. |
+| `Détourer` | `Changer les médias…`, visionneuse de la bibliothèque | Le modèle de détourage, ou le modèle d’images quand il n’y en a pas. |
+| `Proposer d’autres schémas` | `Visuel…` | Un appel. |
 | `Image` · `Générée` | Composeur, sur un document | Une image du fournisseur d’images pour le prochain document. |
 | `Proposer un montage` | Panneau Motion Ultra | Le seul appel au modèle de Motion Ultra. Il choisit une composition et monte les images que vous avez choisies ; il n’en choisit jamais une. |
 | `Générer une image modèle`, `Produire {n} variantes` | Panneau Motion Ultra | Le fournisseur d’images, une fois par image. Six variantes, six appels. |

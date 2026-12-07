@@ -1,5 +1,5 @@
 ---
-source_hash: 27bfaa4db33f
+source_hash: 5e4a2f6c3c89
 ---
 
 # Vue d'ensemble de l'architecture
@@ -15,7 +15,7 @@ Le fait le plus structurant du projet :
 | Sélection des capacités | Navigateur | `src/lib/capabilities/select.ts` |
 | Planificateur (facultatif) | Navigateur | `src/lib/plan.ts` |
 | Génération, édition, réparation | Navigateur | `src/lib/generate.ts` |
-| Passe de qualité : vérifier un écran, puis le corriger | Navigateur ; détection sur le serveur | `src/lib/quality.ts`, `polish.ts`, `server/muse/quality/` |
+| Passe de qualité : vérifier un écran, le regarder rendu, puis le corriger | Navigateur ; détection et visite défilée sur le serveur | `src/lib/quality.ts`, `polish.ts`, `visualCheck.ts`, `visit.ts`, `server/muse/quality/`, `server/mcp/visit.js` |
 | Audit SEO / accessibilité : règles de balisage, puis correction | Navigateur ; la moitié jugée sur le serveur | `src/lib/audit/`, `server/muse/quality/audit-judge.js` |
 | Orchestration du pipeline | Navigateur | `src/lib/pipeline/newScreen.ts` pour un nouvel écran ; modifications et réparations dans `src/components/ProjectView.tsx` |
 | Pont `DESIGN.md` (préambule, jetons, fiche, export) | Navigateur | `src/lib/design.ts`, `designTokens.ts`, `designSpec.ts`, `export/` |
@@ -1062,11 +1062,11 @@ refusent plus de 64K.
 
 | Clé `localStorage` | Contenu |
 |---|---|
-| `mocky.projects.v1` | Les projets, avec écrans, positions et liens — et la direction de design propre à chaque projet |
+| `mocky.projects.v1` | Plus rien : les projets vivent sur le serveur (I11). Une copie laissée par un ancien Mocky est lue une fois à la connexion, fusionnée, puis retirée quand le serveur l'a |
 | `mocky.design.v1` | Le `DESIGN.md` global et son interrupteur — le repli d'un projet qui n'a pas de direction à lui |
 | `mocky.settings.v1` | Fournisseur, URL de base, **clé d'API**, planificateur activé ou non |
 | `mocky.muse.v1` | La configuration Muse : activé ou non (activé par défaut ; `rev` relit une fois comme activée une configuration enregistrée avant), URL d'inspiration, combien d'images créer, vidéo, le clip choisi |
-| `mocky.animations.v1` | `auto`, `on` ou `off` |
+| `mocky.folders.v1` | Les dossiers de projets, synchronisés avec eux |
 
 ### Sur le serveur
 
@@ -1097,7 +1097,7 @@ Les autres onglets du compte apprennent une écriture au moment où elle a lieu 
 `GET /api/data/events` est un flux Server-Sent Events par onglet
 (`server/data-events.js`) qui transporte le nom `data-changed` et jamais aucun
 contenu. L'onglet lit alors `GET /api/data` lui-même et fusionne le résultat
-dans son état, comme il fusionne l'événement `storage` d'un autre onglet : un
+dans son état : un
 écran en cours de génération survit à une copie qui ne le connaît pas encore.
 L'onglet qui écrit n'est pas prévenu de sa propre écriture (`x-mocky-tab`).
 
@@ -1116,6 +1116,10 @@ ceux de la copie la plus récente.
 | `users.json` | Les comptes : sel et empreinte scrypt, rôle, `dashySub` |
 | `sessions.json` | Jeton → `{ u: userId, t: horodatage, c: ouverture, ua: "Firefox 131 · Windows", ip }` — l'appareil est un résumé, jamais l'en-tête. Seule une empreinte du jeton atteint le tableau de bord (D2) |
 | `config.json` | `{ allowRegistration, maintenance, announcement }` — le deuxième vaut `{ on, message, since }` et voyage avec une migration, ce qui explique qu'une instance importée démarre en lecture seule ; le troisième est le bandeau de l'administrateur, `{ id, message, tone, createdAt, startsAt, expiresAt }` — ses dates dans le texte sont des instants `{{datetime:ISO}}`, que chaque navigateur écrit dans son propre fuseau |
+| `destinations.json` | Les applications vers lesquelles chaque compte envoie ses exports : dossiers WebDAV et webhooks, **mots de passe et jetons compris** |
+| `calendy.json`, `sprixy.json` | Le lien de chaque compte vers Calendy et vers Sprixy, **jetons compris** — celui de Sprixy est en lecture seule |
+| `decision-config.json` | Les fournisseurs du modèle de décision, secrets compris |
+| `templates/`, `blocks/`, `creations/`, `thumbs/` | Par compte : les modèles et blocs enregistrés, ce qu'un modèle a créé et qu'une relecture a gardé, les vignettes des écrans |
 | `audit.jsonl` | Administration → Journal d'audit : un objet JSON par ligne, les 2 000 derniers. Connexions, comptes, sessions, réglages (NOMS des champs seulement), maintenance, annonces, migrations. Le seul magasin du tableau de bord sur disque (D4) |
 | `sso-jti.json` | Les identifiants de jeton SSO déjà consommés, purgés après 10 minutes |
 | `data-<uuid>.json` | Les projets et le design d'un utilisateur — le brief et les infos d'une campagne compris (`Project.campaign`) |
@@ -1181,6 +1185,10 @@ plafond.
 | `/api/admin/mcp/*` | admin | Réglages, connexions, clés d'assistant (pour les voir et les révoquer, jamais pour en créer), *Vérifier l’exécuteur*, *Lancer l’essai* |
 | `POST /api/muse/audit` | session | La moitié jugée du rapport SEO / accessibilité. `400` uniquement si `code` manque ; **`200` avec une liste vide et une notice quand il n'y a pas de modèle** |
 | `POST /api/muse/quality` | session | `{ code, hasDirection, critique }` en entrée, un rapport en sortie. `400` uniquement si `code` manque ; **`200` même sans modèle configuré** — voir plus bas |
+| `POST /api/capture/native`, `/api/capture/visit` | session, une à la fois par compte | Le Chromium de l'exécuteur sur un écran : la vignette d'un écran Libre, et la visite défilée que Peaufiner regarde. `503` sans Chromium, et le navigateur s'en passe |
+| `GET`/`POST` `/api/destinations`, `DELETE …/:id`, `POST …/:id/send` | session ; `POST` 20/min | Les applications vers lesquelles un export est envoyé, et l'envoi. Par la protection SSRF, sans redirection |
+| `PUT /api/account/text-model` | session | Le modèle choisi parmi ceux que propose un administrateur |
+| `GET /api/images/cutout/status`, `POST /api/images/cutout` | session, la liste des images générées | Une image détourée. Les octets reviennent ; le navigateur les range comme un import |
 | `POST /api/images/generate`, `/upload` | session, 30/min | Générer est le verbe coûteux |
 | `GET /api/images/library`, `/library.zip`, `POST /:hash/favorite`, `DELETE /:hash` | session | Gestion de la bibliothèque |
 | `POST /api/images/:hash/confirm` | session, propriétaire | Retire la marque `pending` d'une image produite par le parcours de variantes. À sens unique et idempotent : il n'y a pas de dé-confirmation, parce que « personne n'a encore regardé ceci » est un fait passé |
@@ -1190,6 +1198,7 @@ plafond.
 | `GET /api/videos/:hash/poster.jpg`, `/:hash/f/:n.jpg` | **public** | Voir plus bas |
 | `GET /api/video/status` | session | L'export **vidéo** — noter le singulier. Accès, état du worker, et les bornes du schéma que le panneau cite |
 | `POST /api/video/compose` (12/min) | session | Le seul appel modèle de la fonctionnalité. Il COMPOSE un film — un fond et un à huit blocs typés par scène, tirés d’énumérations fermées — ou remplit l’une des cinq compositions toutes faites quand un appelant la nomme, sur les images **que l'utilisateur a déjà choisies** : il choisit le film, il ne choisit jamais les images. Un `imageId` hors de la sélection est refusé, jamais substitué ; un document que le schéma rejette est refusé en entier plutôt que réparé ; une composition qui exige une image, demandée alors que rien n'est sélectionné, est refusée par une remarque qui nomme `titles`. Une sélection vide est donc une demande et non une erreur. Le `theme` voyage dans le corps et n'est attaché qu'**après** validation du document du modèle — un modèle qui écrit le sien est refusé. Répond **`200` avec `timeline: null` et des remarques** quand rien d'utilisable n'est revenu — une proposition qui n'a pas eu lieu n'est pas une requête ratée (Q1). `409` si la sélection contient encore une image que personne n'a confirmée : le même garde que `/render`, vérifié ici aussi pour qu'un rebut ne devienne pas la scène quatre |
+| `POST /api/video/free/compose`, `/free/render`, `/cinema/compose` | session | Une scène libre, et le film propre à une page (ses images, ses couleurs) : ni l'un ni l'autre n'est un montage |
 | `POST /api/video/variants` (6/min) | session | De deux à six prises d'une image de la bibliothèque. Compté comme `/api/videos/generate` plutôt que comme `/compose`, parce que chaque variante est un appel au fournisseur. Répond `derived` : avec un profil d'image « edit » les images sortent de celle de l'utilisateur, sans lui ce sont des sœurs nées du même texte — et une interface qui montrerait les deux à l'identique mentirait |
 | `POST /api/video/render` (6/min) | session | Valide le montage, puis met en file. `400` avec la liste des défauts, `404` en nommant les images absentes, `409` si la sélection contient encore une image que personne n'a confirmée, `507` si le volume est déjà plein |
 | `GET /api/video/jobs/:id` | session | `403`, pas `404`, sur le job d'un autre : un job porte le montage, et un montage porte son texte incrusté |

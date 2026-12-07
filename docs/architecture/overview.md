@@ -11,7 +11,7 @@ The single most structural fact about the project:
 | Capability selection (deterministic) | Browser | `src/lib/capabilities/select.ts` |
 | Planner (optional, structured output) | Browser | `src/lib/plan.ts` |
 | Generation, editing, repair (streamed) | Browser | `src/lib/generate.ts` |
-| Quality pass: check a screen, then correct it | Browser; detection on the server | `src/lib/quality.ts`, `polish.ts`, `server/muse/quality/` |
+| Quality pass: check a screen, look at it rendered, then correct it | Browser; detection and the scrolled visit on the server | `src/lib/quality.ts`, `polish.ts`, `visualCheck.ts`, `visit.ts`, `server/muse/quality/`, `server/mcp/visit.js` |
 | SEO / accessibility audit: markup rules, then correct it | Browser; the judged half on the server | `src/lib/audit/`, `server/muse/quality/audit-judge.js` |
 | Pipeline orchestration and phases | Browser | `src/lib/pipeline/newScreen.ts` for a new screen; edits and repairs in `src/components/ProjectView.tsx` |
 | `DESIGN.md` bridge (preamble, tokens, spec, export) | Browser | `src/lib/design.ts`, `designTokens.ts`, `designSpec.ts`, `export/` |
@@ -1003,11 +1003,11 @@ they do not think unless asked, and some refuse more than 64K.
 
 | `localStorage` key | Contents |
 |---|---|
-| `mocky.projects.v1` | Projects, with screens, positions and links — and each project's own design direction |
+| `mocky.projects.v1` | Nothing any more: the projects live on the server (I11). A copy an older Mocky left is read once at sign-in, merged, and removed once the server holds it |
 | `mocky.design.v1` | The global `DESIGN.md` and its toggle — the fallback for a project that has no direction of its own |
 | `mocky.settings.v1` | Provider, base URL, **API key**, planner on or off |
 | `mocky.muse.v1` | Muse configuration: on/off (on by default; `rev` reads a config saved before that as on, once), inspiration URLs, how many pictures to create, video, the chosen clip |
-| `mocky.animations.v1` | `auto`, `on` or `off` |
+| `mocky.folders.v1` | The project folders, synced with the projects |
 
 ### On the server
 
@@ -1036,8 +1036,7 @@ reads it back.
 The account's other tabs hear about a write as it happens: `GET /api/data/events`
 is a Server-Sent Events stream per tab (`server/data-events.js`) that carries
 the name `data-changed` and never any content. A tab then reads `GET /api/data`
-itself and merges the result into its state, the way it merges another tab's
-`storage` event, so a screen it is generating survives a copy that has not heard
+itself and merges the result into its state, so a screen it is generating survives a copy that has not heard
 of it yet. The writing tab is not told about its own write (`x-mocky-tab`).
 
 Screens are united, not only projects: the newer copy of a project wins, and
@@ -1054,6 +1053,10 @@ newer copy's.
 | `users.json` | Accounts: scrypt salt and hash, role, `dashySub` |
 | `sessions.json` | Token → `{ u: userId, t: timestamp, c: opened, ua: "Firefox 131 · Windows", ip }` — the device is a summary, never the header. Only a hash of the token ever reaches the admin dashboard (D2) |
 | `config.json` | `{ allowRegistration, maintenance, announcement }` — the second is `{ on, message, since }`, and it travels with a migration, which is why an imported instance boots read-only; the third is the administrator's banner, `{ id, message, tone, createdAt, startsAt, expiresAt }` — its dates in the text are `{{datetime:ISO}}` instants, written out by each browser in its own zone |
+| `destinations.json` | The applications each account sends its exports to: WebDAV folders and webhooks, **passwords and tokens included** |
+| `calendy.json`, `sprixy.json` | Each account's link to Calendy and to Sprixy, **tokens included** — Sprixy's is read-only |
+| `decision-config.json` | The decision model's providers, secrets included |
+| `templates/`, `blocks/`, `creations/`, `thumbs/` | Per account: the saved templates and blocks, what a model made and a review kept, the screens' small pictures |
 | `audit.jsonl` | Admin → Audit log: one JSON object per line, the last 2,000. Sign-ins, accounts, sessions, settings (field NAMES only), maintenance, announcements, migrations. The one dashboard store on disk (D4) |
 | `sso-jti.json` | Consumed SSO token ids, pruned after 10 minutes |
 | `data-<uuid>.json` | One user's projects and design — a campaign's brief and facts included (`Project.campaign`) |
@@ -1118,6 +1121,10 @@ nothing inside them may grow without a ceiling.
 | `/api/admin/mcp/*` | admin | Settings, connections, assistant keys (to see and revoke, never to create), *Check the runner*, *Run the try* |
 | `POST /api/muse/audit` | session | The judged half of the SEO/accessibility report. `400` only when `code` is missing; **`200` with an empty list and a notice when there is no model** |
 | `POST /api/muse/quality` | session | `{ code, hasDirection, critique }` in, one report out. `400` only when `code` is missing; **`200` even with no model configured** — see below |
+| `POST /api/capture/native`, `/api/capture/visit` | session, one at a time per account | The runner's Chromium on a screen: the thumbnail of a Libre screen, and the scrolled visit Polish looks at. `503` without a Chromium, and the browser does without |
+| `GET`/`POST` `/api/destinations`, `DELETE …/:id`, `POST …/:id/send` | session; `POST` 20/min | The applications an export is sent to, and the sending. Through the SSRF guard, no redirect |
+| `PUT /api/account/text-model` | session | The model picked among those an administrator offers |
+| `GET /api/images/cutout/status`, `POST /api/images/cutout` | session, the generated-images list | A picture cut out of its background. The bytes come back; the browser files them as an upload |
 | `POST /api/images/generate`, `/upload` | session, 30/min | Generation is the expensive verb |
 | `GET /api/images/library`, `/library.zip`, `POST /:hash/favorite`, `DELETE /:hash` | session | Library management |
 | `POST /api/images/:hash/confirm` | session, owner | Clears the `pending` mark on an image the multi-step variant flow produced. One-way and idempotent: there is no un-confirm, because "nobody has looked at this yet" is a fact about the past |
@@ -1127,6 +1134,7 @@ nothing inside them may grow without a ceiling.
 | `GET /api/videos/:hash/poster.jpg`, `/:hash/f/:n.jpg` | **public** | See below |
 | `GET /api/video/status` | session | Video **export** — note the singular. Access, worker health, and the schema bounds the panel quotes |
 | `POST /api/video/compose` (12/min) | session | The one model call in the feature. It COMPOSES a film — a ground and one to eight typed blocks per scene, out of closed enums — or fills in one of the five ready-made compositions when a caller names one, over images **the user has already selected**: it chooses the film, it never chooses the pictures. An `imageId` from outside the selection is refused, never substituted; a document the schema rejects is refused whole rather than repaired; a composition that needs a picture, asked for with nothing selected, is refused with a notice naming `titles`. An empty selection is therefore a request rather than a mistake. The `theme` travels in the body and is attached **after** the model's document has been validated — a model that wrote its own is refused. Answers **`200` with `timeline: null` and notices** when nothing usable came back — a proposal that did not happen is not a request that failed (Q1). `409` when the selection still holds an image nobody confirmed: the same guard as `/render`, checked here too so a discard cannot become scene four |
+| `POST /api/video/free/compose`, `/free/render`, `/cinema/compose` | session | A free scene, and a page's own film (its pictures in its colours): neither is a timeline |
 | `POST /api/video/variants` (6/min) | session | Two to six takes on one library image. Metered like `/api/videos/generate` rather than like `/compose`, because each variant is a provider call. Answers `derived`: with an `edit` image profile the pictures come out of the user's own, without one they are siblings born of the same text — and an interface that showed the two identically would be lying |
 | `POST /api/video/render` (6/min) | session | Validates the timeline, then queues. `400` with the issue list, `404` naming absent images, `409` when the selection still holds an image nobody confirmed, `507` when the volume is already full |
 | `GET /api/video/jobs/:id` | session | `403`, not `404`, on someone else's job: a job carries the timeline, and a timeline carries their overlay text |

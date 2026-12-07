@@ -134,7 +134,8 @@ options: **Manual** and **Auto**. Manual is the composer as it always was: you
 set each option. In Auto, before each new screen, the decision model reads your
 request and chooses the options it runs with:
 
-- **Muse**, **Motion Ultra**, **Creative**, **Creations** and **Flows**;
+- **Muse**, **Creative** and **Flows** ([Motion Ultra](motion-ultra.md) and
+  [Creations](creations.md) are not asked: they always run);
 - **Diagrams**, on a document that draws them only when asked (a flyer, a
   poster, a menu…): whether its information should be drawn as diagrams;
 - **the hero's scroll video**, on a page: none, a free clip or a Motion film —
@@ -147,10 +148,10 @@ request and chooses the options it runs with:
   asked about, and neither is one when screenshots of a site decide the shape.
 
 Only the options the composer could switch on are asked: a document has no
-Motion Ultra and no flow — and when the type is still open, everything either
+flow — and when the type is still open, everything either
 shape could use is asked, and what the chosen shape cannot use is dropped. Each answer is a probability of "yes"; an option is
-switched on from 50 %, or 60 % for those that cost several more calls (Motion
-Ultra, Creations, Flows) or rewrite the direction. The composer shows each
+switched on from 50 %, or 60 % for those that cost several more calls (Flows) or
+rewrite the direction. The composer shows each
 decision and its probability, and a line under the screen says what was
 switched on.
 

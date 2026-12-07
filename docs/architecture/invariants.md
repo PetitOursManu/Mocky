@@ -751,10 +751,10 @@ invent a rule id must not be able to invent a finding with it.
 
 ## Series U — Motion Ultra
 
-These five came with Motion Ultra, the project setting that storyboards a
-screen, generates a series of pictures for it, and writes it with the Ultra kit:
-`src/lib/ultra/`, `src/lib/capabilities/snippets/Ultra.ts`,
-`src/components/UltraControl.tsx`.
+These five came with Motion Ultra, which storyboards a screen, generates a series
+of pictures for it, and writes it with the Ultra kit: `src/lib/ultra/`,
+`src/lib/capabilities/snippets/Ultra.ts`. It was a project setting; since
+2026-11-29 it runs on every new screen of an account that has a size.
 
 It is the first feature that spends several paid calls on ONE screen before a
 line of it exists, and the first that asks for exactly the treatments the quality
@@ -762,12 +762,12 @@ pass was built to flag. Both facts shaped the rules.
 
 ### U1. Motion Ultra off leaves the generation path unchanged
 
-**The rule.** With the project setting off — or paused in the composer — no
-storyboard runs, no picture is generated, the `ultra` capability is not added,
+**The rule.** For an account with no size, or when the request refuses it in words
+(`src/lib/ultra/refusal.ts`), no storyboard runs, no picture is generated, the `ultra` capability is not added,
 and the prompt is the one it was before Motion Ultra existed.
 
 **What it protects.** The promise M1 makes for Muse switched off: a feature
-someone has not turned on must cost nothing to them. The kit is force-added, never
+someone does not have must cost nothing to them. The kit is force-added, never
 keyword-triggered, precisely so a prompt containing "landing" does not start
 getting display type and an aurora.
 
@@ -789,7 +789,8 @@ prompt, however "landing"-shaped, selects the kit.
 
 **The rule.** A storyboard picks recipes from a closed catalogue
 (`src/lib/ultra/recipes.ts`); a page uses the `u-*` classes and `<Backdrop>`
-from the kit. The model does not write `@keyframes` or `<style>` blocks.
+from the kit. The model does not write `@keyframes` or `<style>` blocks — except on
+a Libre screen, where L2 holds them still instead.
 
 **What it protects.** Checkability, and the three hold-still paths. Every kit
 treatment rests visible under `prefers-reduced-motion`, on a screen held still
@@ -802,10 +803,10 @@ added to the kit, once and tested.
 to the class list in both directions, forbids computed colours, and requires
 every entrance to rest at its final state when motion is held.
 
-### U3. The user decides how many pictures; the model never does
+### U3. The model never decides how many pictures
 
-**The rule.** ×3 or ×6, chosen in the composer with the cost in its title. A
-storyboard that asks for more is cut, fewer is padded from the recipes' own
+**The rule.** ×3, or ×6 on a project saved at that size, within the sizes the
+administrator gave the account. A storyboard that asks for more is cut, fewer is padded from the recipes' own
 roles.
 
 **What it protects.** The bill. A series is paid picture by picture.

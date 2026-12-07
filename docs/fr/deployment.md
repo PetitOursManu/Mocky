@@ -1,5 +1,5 @@
 ---
-source_hash: 135d15dc8fb0
+source_hash: eea5dec37801
 ---
 
 # Déploiement
@@ -443,8 +443,8 @@ fonctionne pas** sous Windows. `$(pwd)` n'est pas de la syntaxe `cmd.exe`, et
 sous PowerShell il s'étend en un chemin pouvant contenir des espaces, ce qui
 casse l'argument `-v`.
 
-**L'archive contient des empreintes de mots de passe et des jetons de session.**
-`backups/` est ignoré par git ; qu'il le reste.
+**L'archive contient des empreintes de mots de passe, des jetons de session et les
+secrets listés plus bas.** `backups/` est ignoré par git ; qu'il le reste.
 
 Pour **déplacer** une instance vers un autre serveur plutôt que la restaurer sur
 le même, passez plutôt par Admin → Maintenance et migration : la copie se fait
@@ -457,8 +457,13 @@ Ce qui vit dans le volume `mocky-data` :
 | Chemin | Contenu | Taille |
 |---|---|---|
 | `users.json`, `sessions.json`, `config.json`, `sso-jti.json` | Comptes et sessions | Minuscule |
-| `data-<uuid>.json` | Les projets et le `DESIGN.md` d'un utilisateur | Petite |
-| `text-config.json`, `images-config.json` | Les fournisseurs configurés — **secrets** | Minuscule |
+| `data-<uuid>.json` | Les projets et le `DESIGN.md` d'un utilisateur — la seule copie, aucun navigateur n'en garde. Borné par Admin → Accès et forfaits → Espace des projets (200 Mo par compte par défaut) | Petite à moyenne |
+| `versions/`, `templates/`, `blocks/`, `creations/`, `thumbs/`, `avatars/` | Ce que les comptes ont enregistré à côté de leurs projets | Petite à moyenne |
+| `reviews.json`, `shares.json` | Les tours de validation et les liens temporaires — **ces liens s'ouvrent sans compte** | Minuscule |
+| `text-config.json`, `images-config.json`, `decision-config.json` | Les fournisseurs configurés — **secrets** | Minuscule |
+| `calendy.json`, `destinations.json`, `sprixy.json` | Les applications que chaque compte a reliées — **secrets** : jetons et mots de passe | Minuscule |
+| `mcp-*.json`, `mcp-shots/`, `mcp-exports/` | Les assistants : réglages, connexions et clés (sous forme d'empreinte seulement), travaux récents et leurs fichiers | Petite |
+| `audit.jsonl`, `spend.jsonl`, `spend-prices.json`, `free-quota.json` | Journal d'audit, dépenses, compteur du forfait gratuit | Petite |
 | `muse-cache.json` | Les distillations, 7 jours, du texte | Petite |
 | `image-library.json` et `image-library/` | La bibliothèque d'images | Moyenne |
 | `video-library/` | Les séquences : un clip plus jusqu'à 150 images chacune | **De loin la plus grosse** |

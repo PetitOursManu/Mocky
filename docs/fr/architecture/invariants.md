@@ -1,5 +1,5 @@
 ---
-source_hash: eb7b1bd364f7
+source_hash: 9a90e6a3a868
 ---
 
 # Invariants
@@ -808,10 +808,10 @@ un constat avec.
 
 ## Série U — Motion Ultra
 
-Ces cinq-là sont arrivées avec Motion Ultra, le réglage de projet qui
-storyboarde un écran, génère une série d'images pour lui et l'écrit avec le kit
-Ultra : `src/lib/ultra/`, `src/lib/capabilities/snippets/Ultra.ts`,
-`src/components/UltraControl.tsx`.
+Ces cinq-là sont arrivées avec Motion Ultra, qui storyboarde un écran, génère une
+série d'images pour lui et l'écrit avec le kit Ultra : `src/lib/ultra/`,
+`src/lib/capabilities/snippets/Ultra.ts`. C'était un réglage de projet ; depuis le
+29 novembre 2026, il tourne sur chaque nouvel écran d'un compte qui a un format.
 
 C'est la première fonctionnalité qui dépense plusieurs appels payants pour UN
 écran avant qu'une ligne en existe, et la première qui demande exactement les
@@ -820,12 +820,12 @@ faits ont dessiné les règles.
 
 ### U1. Motion Ultra éteint laisse le chemin de génération inchangé
 
-**La règle.** Réglage de projet éteint — ou en pause dans le composer — : aucun
-storyboard, aucune image générée, la capacité `ultra` n'est pas ajoutée, et le
+**La règle.** Pour un compte sans format, ou quand la demande le refuse en toutes
+lettres (`src/lib/ultra/refusal.ts`) : aucun storyboard, aucune image générée, la capacité `ultra` n'est pas ajoutée, et le
 prompt est celui d'avant Motion Ultra.
 
 **Ce que ça protège.** La promesse que M1 fait pour Muse désactivé : une
-fonctionnalité que quelqu'un n'a pas activée ne doit rien lui coûter. Le kit est ajouté de force, jamais
+fonctionnalité que quelqu'un n'a pas ne doit rien lui coûter. Le kit est ajouté de force, jamais
 déclenché par mot-clé, justement pour qu'un prompt contenant « landing » ne se
 mette pas à recevoir une typographie géante et une aurore.
 
@@ -840,14 +840,15 @@ proposer, avec la consigne de les réutiliser sauf si sa demande dit le contrair
 l'ancien chemin, ce qui garde M1 et cette règle vraies pour lui.
 
 **Comment c'est vérifié.** `tests/ultra-off.test.js` attache chaque appel Motion Ultra
-Ultra du chemin de génération à la garde qui l'éteint, et vérifie qu'aucun
+du chemin de génération à la garde qui l'éteint, et vérifie qu'aucun
 prompt, même très « landing », ne sélectionne le kit.
 
 ### U2. Le modèle nomme un traitement ; il n'en décrit jamais un
 
 **La règle.** Un storyboard choisit des recettes dans un catalogue fermé
 (`src/lib/ultra/recipes.ts`) ; une page utilise les classes `u-*` et
-`<Backdrop>` du kit. Le modèle n'écrit ni `@keyframes` ni bloc `<style>`.
+`<Backdrop>` du kit. Le modèle n'écrit ni `@keyframes` ni bloc `<style>` — sauf sur
+un écran Libre, où c'est L2 qui les fige.
 
 **Ce que ça protège.** La vérifiabilité, et les trois chemins d'immobilité. Chaque
 traitement du kit reste visible sous `prefers-reduced-motion`, sur un écran figé
@@ -861,10 +862,10 @@ de style à la liste des classes dans les deux sens, interdit les couleurs
 calculées, et exige que chaque entrée se repose à son état final quand le
 mouvement est suspendu.
 
-### U3. L'utilisateur décide du nombre d'images ; jamais le modèle
+### U3. Le modèle ne décide jamais du nombre d'images
 
-**La règle.** ×3 ou ×6, choisi dans le composer, le coût dans l'infobulle. Un
-storyboard qui en demande plus est coupé, moins est complété à partir des rôles
+**La règle.** ×3, ou ×6 sur un projet enregistré à ce format, parmi les formats que
+l'administrateur a donnés au compte. Un storyboard qui en demande plus est coupé, moins est complété à partir des rôles
 des recettes.
 
 **Ce que ça protège.** La facture. Une série se paie image par image.

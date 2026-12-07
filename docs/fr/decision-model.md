@@ -1,7 +1,7 @@
 ---
 description: Auditer toutes les pages d’un projet selon une même grille tirée de son objectif. Un modèle de décision note les pages ; Muse explique ce que disent les notes.
 badge: Nouveau
-source_hash: d513cd802be3
+source_hash: c185109914db
 ---
 
 # Audit de projet et modèle de décision
@@ -140,7 +140,8 @@ qu’il a toujours été : vous réglez chaque option. En Auto, avant chaque nou
 écran, le modèle de décision lit votre demande et choisit les options du
 passage :
 
-- **Muse**, **Motion Ultra**, **Créatif**, **Créations** et **Parcours** ;
+- **Muse**, **Créatif** et **Parcours** ([Motion Ultra](motion-ultra.md) et les
+  [Créations](creations.md) ne sont pas demandés : ils sont toujours actifs) ;
 - **Schémas**, sur un document qui n’en dessine que sur demande (un flyer, une
   affiche, un menu…) : si ses informations doivent être dessinées en schémas ;
 - **la vidéo au défilement** du visuel principal, sur une page : aucune, un clip
@@ -154,12 +155,11 @@ passage :
   captures d’un site décident de la forme.
 
 Seules les options que le composeur pourrait activer sont posées : un document
-n’a ni Motion Ultra ni parcours — et quand le type reste ouvert, tout ce que
+n’a pas de parcours — et quand le type reste ouvert, tout ce que
 l’une ou l’autre forme pourrait utiliser est posé, et ce que la forme choisie ne
 peut pas utiliser est écarté. Chaque réponse est une probabilité du « oui » ;
 une option est activée à partir de 50 %, ou de 60 % pour celles qui coûtent
-plusieurs appels de plus (Motion Ultra, Créations, Parcours) ou qui réécrivent
-la direction. Le composeur affiche chaque décision et sa probabilité, et une
+plusieurs appels de plus (Parcours) ou qui réécrivent la direction. Le composeur affiche chaque décision et sa probabilité, et une
 ligne sous l’écran dit ce qui a été activé.
 
 Trois choses restent les vôtres :

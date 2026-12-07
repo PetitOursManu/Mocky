@@ -1,5 +1,5 @@
 ---
-source_hash: df4a9200b81e
+source_hash: aa3284ce41c2
 ---
 
 # Glossaire
@@ -18,15 +18,15 @@ Un système de design portable en Markdown ordinaire : jetons de couleur, typogr
 
 ## Composer {#composer}
 
-La barre flottante en bas du canevas, où l’on décrit un écran. C’est le seul contrôle du produit qui change de verbe selon ce qui est sélectionné.
+La colonne à gauche du canevas — une barre flottante en bas sur un petit écran — où l’on décrit un écran. C’est le seul contrôle du produit qui change de verbe selon ce qui est sélectionné.
 
 ## Motion Ultra {#motion-ultra}
 
-Un réglage de projet qui storyboarde chaque nouvel écran, génère pour lui une série de ×3 ou ×6 images dans un style commun, et l’écrit comme une page portée par le mouvement. Le même nom désigne les films `.mp4` composés pour un écran.
+Sur chaque nouvel écran, pour les comptes qui y ont droit : il storyboarde l’écran, génère pour lui une série de ×3 ou ×6 images dans un style commun, et l’écrit comme une page portée par le mouvement. Le même nom désigne les films `.mp4` composés pour un écran.
 
 ## Passe de qualité {#quality-pass}
 
-À la demande, Mocky confronte un écran à 59 règles déterministes et à une passe jugée, le note sur 20, et sait corriger ce qu’il a trouvé. Elle ne se lance jamais toute seule.
+À la demande, Mocky confronte un écran à 59 règles déterministes et à une passe jugée, le fait défiler pour repérer les défauts visibles, le note sur 20, et sait corriger ce qu’il a trouvé. Elle ne se lance jamais toute seule.
 
 ## Capacité {#capability}
 
@@ -34,7 +34,7 @@ Du code que Mocky injecte dans l’aperçu pour qu’un composant généré puis
 
 ## Invariant {#invariant}
 
-Une règle que le code refuse d’enfreindre, chacune écrite après un bug précis. Cinq séries : I (cœur), M (Muse), Q (qualité), U (Motion Ultra), D (tableau de bord d’administration).
+Une règle que le code refuse d’enfreindre, chacune écrite après un bug précis. Quatorze séries, de I (cœur) et M (Muse) à L (mode Libre) : voir [Invariants](architecture/invariants.md).
 
 ## Type d’écran {#screen-type}
 
