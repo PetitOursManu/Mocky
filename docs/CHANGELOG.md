@@ -22,6 +22,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `edit` | les schémas survivent à une modification et à un restylage | `dc4d191` |
 | `deps` | quatre dépendances indirectes montées pour l'audit npm | `591b782` |
 | `muse` | analyse des sites lus, choix du modèle redessiné | `72b946a` |
 | `visuels` | icône sur la ligne du mot, douze dessins refaits | `a0d4c7d` |
