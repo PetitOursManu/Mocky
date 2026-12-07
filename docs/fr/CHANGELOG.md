@@ -8,13 +8,74 @@ generated: true
 Cette page est produite à partir de l’historique Git par `npm run changelog`. Les messages de commit de ce dépôt sont écrits en français : ils sont reproduits **tels quels**, sans traduction, parce qu’un intitulé traduit posé à côté d’une empreinte renvoie vers un commit dont le texte dit autre chose — et le lecteur ne peut alors chercher ni l’un ni l’autre.
 :::
 
+## décembre 2026
+
+**Fonctionnalités**
+
+| Portée | Modification | Commit |
+| --- | --- | --- |
+| `qualité` | Peaufiner regarde l'écran rendu, défilement et vidéos compris | `0e94d6d` |
+| `video` | le film d'une page est fait de ses photos et de ses couleurs | `c18e894` |
+| — | envoi des exports, modèles au choix, détourage, lecture des sites | `9e64993` |
+| `visuels` | trente-six schémas de plus, deux par thème | `d403444` |
+| `visuels` | la personne choisit le schéma, plus d'encadré | `66e32a7` |
+| `visuels` | trente-six schémas de plus, deux par thème | `1fb99c7` |
+| `visuels` | le schéma sur mesure dessine les vrais éléments | `a99e2aa` |
+
+**Correctifs**
+
+| Portée | Modification | Commit |
+| --- | --- | --- |
+| `deps` | quatre dépendances indirectes montées pour l'audit npm | `591b782` |
+| `muse` | analyse des sites lus, choix du modèle redessiné | `72b946a` |
+| `visuels` | icône sur la ligne du mot, douze dessins refaits | `a0d4c7d` |
+| `visuels` | huit schémas par thème redessinés | `dba1e67` |
+| `visuels` | les couleurs franches de la direction, et la famille du sujet | `de38943` |
+
+**Maintenance**
+
+| Portée | Modification | Commit |
+| --- | --- | --- |
+| `galerie` | la page des schémas toujours en clair | `4e185f6` |
+
 ## novembre 2026
 
 **Fonctionnalités**
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `visuels` | dix-huit schémas par thème | `02797fb` |
+| `visuels` | l'eau de la goutte en relief | `c025cb6` |
+| `visuels` | ailes de papillon et goutte d'eau redessinées | `9895401` |
+| `visuels` | train, goutte, métamorphose, pousse, et les dessins du modèle | `e1ae836` |
+| `visuels` | Atlas seul, et une planche pour chaque famille | `f1af405` |
+| `visuels` | rendu « Atlas » par défaut, planches illustrées | `029aa97` |
 | `edit` | une demande de look entièrement nouveau change vraiment la direction artistique | `99bfcf9` |
+| `visuels` | losanges en zigzag, flèche de tendance, nuage de mots | `ccd11e2` |
+| `visuels` | quatre familles — anneau de segments, roue, tuiles, chevrons | `2d112b3` |
+| `visuels` | quatre compositions sur les familles gardées | `1404c57` |
+| `visuels` | rendu « illustré », par défaut sur chaque nouveau visuel | `0cc46ce` |
+| `visuels` | catalogue réduit aux 14 familles gardées par l'utilisateur | `b614204` |
+| `libre` | le mode Libre pour tous les comptes, toujours | `da30d6a` |
+| `films` | le modèle écrit lui-même le film d'ouverture et le fond vidéo | `0717e7c` |
+| — | projets stockés sur le serveur, Créations et Motion Ultra toujours actifs | `0d707ea` |
+| `libre` | phase 6 — scènes de film libres dans le bac à sable du worker | `6df10bc` |
+| `libre` | phase 5 — une création sert son écran Libre sans l'accord de la relecture | `ca2c026` |
+| `runner` | WebGL logiciel (SwiftShader) pour les machines sans GPU | `6cadf98` |
+| `libre` | phase 4 — capture native des vignettes, mesures après rendu | `0b3944b` |
+| `libre` | phase 3 — bibliothèques à jour, épinglées, licences contrôlées | `709c5dc` |
+| `libre` | phase 2 — three et Motion par leur nom, arbitre WebGL | `6d0e1d2` |
+| `libre` | phase 1 — le mode Libre et le contrat « figé » | `ec42889` |
+| `visuels` | les familles rangées par intention dans la fiche du modèle | `04a94dc` |
+| `visuels` | six familles de structure, des couloirs à la spirale | `ce2a236` |
+| `visuels` | six familles de données, du flux à la cascade | `624fa21` |
+| `visuels` | cinq familles éditoriales | `d8a53a4` |
+| `visuels` | un décor libre sous les schémas, tenu par G5 | `5666cd6` |
+| `visuels` | plusieurs compositions par famille | `0f47212` |
+| `visuels` | sept nouveaux rendus, du croquis au tableau noir | `2583edc` |
+| `visuels` | jusqu'à trois schémas sur une page de document | `199ec86` |
+| `visuels` | un élément en vedette, des notes et une ligne de repère | `e740df1` |
+| `visuels` | icônes Phosphor en cinq styles, galerie générée depuis le vrai code | `7422872` |
 | `motion` | une sorte « ouverture » sans mots pour Vidéo · Motion, et Créations à l'accueil | `184d4f2` |
 | `composeur` | « Schémas » toujours visible, grisé avec la raison quand il ne s'applique pas | `9304d23` |
 | `composeur` | Schémas, Jev qui choisit type et vidéo, film en décalé, Améliorer qui connaît Mocky | `789b1e6` |
@@ -88,6 +149,9 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `visuels` | huit retouches sur les schémas par thème | `54fcc12` |
+| `visuels` | la case « Schémas » l'emporte sur le mode Libre | `0214b06` |
+| `sync` | un projet refusé par un navigateur plein atteint quand même le serveur | `af939a3` |
 | `video` | séquences chargées 6 images à la fois, films Motion plus riches | `4100ab9` |
 | `visuels` | les infos deviennent le schéma, à la taille de la page et dans la direction | `6970121` |
 | `visuels` | des étapes en colonne quand la largeur manque | `d5993aa` |
@@ -106,6 +170,8 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `adr` | ADR 002 — liberté créative, le mur et le filet | `c3ecc83` |
+| `plans` | cadrage du chantier « liberté créative » | `015130d` |
 | `visuels` | README, index, interface et glossaire | `fa0d2cd` |
 | `admin` | documenter les utilisateurs gérés par Kosmy Board | `fe49407` |
 | `readme` | audit de projet, modèle de décision et recherche Admin | `eb7b45f` |
@@ -119,6 +185,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `gallery` | la galerie montre aussi les cinq graphiques du pack Charts | `0f869e6` |
 | — | MCP : des modèles comme EXEMPLES de style (inspiration_ids) | `882bb64` |
 | — | Fenêtre de téléchargement allégée, les deux .pptx ensemble | `6c15025` |
 | — | MCP : un post fait depuis un modèle reprend sa mise en page | `8590926` |
