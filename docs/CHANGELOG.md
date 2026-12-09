@@ -10,6 +10,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `muse` | le lecteur de sites mesure l'échelle, les espacements, les surfaces et le mouvement | `70a7405` |
 | `admin` | un panneau Admin plus lisible | `344523a` |
 | `qualité` | Peaufiner regarde l'écran rendu, défilement et vidéos compris | `0e94d6d` |
 | `video` | le film d'une page est fait de ses photos et de ses couleurs | `c18e894` |
