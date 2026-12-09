@@ -11,7 +11,8 @@
 //
 // And it reads better. Muse wants a page's ART DIRECTION, and a page's text
 // says almost nothing about that: the distiller was inferring hex codes from
-// prose. Here the colours and the typefaces are read off computed styles, and
+// prose. Here the colours, the typefaces, the scale, the spacing, the corners,
+// the shadows and the motion are read off computed styles, and
 // the picture is there for a model that can see.
 //
 // M2 holds: the picture lives in the memory of one run, goes to the distiller's
@@ -49,14 +50,32 @@ export function unusableText(text) {
 /** The measured half, as lines the distiller reads beside the text. */
 export function factsText(f) {
   if (!f) return ''
-  const list = (a) => (Array.isArray(a) ? a.filter(Boolean).join(', ') : '')
+  const list = (a, sep = ', ') => (Array.isArray(a) ? a.filter(Boolean).join(sep) : '')
+  const pxList = (a) => list(Array.isArray(a) ? a.map((n) => (n ? `${n}px` : '')) : a)
+  const scale = pxList(f.sizes)
+  const motion = [
+    list(f.transitions) && `transitions ${list(f.transitions)}`,
+    list(f.keyframes) && `keyframes ${list(f.keyframes)}`,
+    f.animated > 0 && `${f.animated} elements animated on load`,
+    list(f.libraries) && `libraries ${list(f.libraries)}`,
+  ].filter(Boolean)
   return [
     list(f.backgrounds) && `Background colours, by area: ${list(f.backgrounds)}`,
     list(f.inks) && `Text colours, by amount of text: ${list(f.inks)}`,
     list(f.buttons) && `Button colours: ${list(f.buttons)}`,
     list(f.fonts) && `Typefaces, by amount of text: ${list(f.fonts)}`,
-    f.heading && `Main heading: ${f.heading}`,
+    // `headings` says the same of the h1 and more; `heading` stays for a page without one.
+    f.heading && !list(f.headings) && `Main heading: ${f.heading}`,
+    list(f.headings) && `Headings: ${list(f.headings, '; ')}`,
+    scale && `Type scale, largest first: ${scale}${f.body ? ` (body text ${f.body}px${f.leading ? `, line height ${f.leading}` : ''})` : ''}`,
+    pxList(f.spaces) && `Spacing values used most: ${pxList(f.spaces)}`,
+    pxList(f.sectionPad) && `Vertical padding of full-width sections: ${pxList(f.sectionPad)}`,
+    f.width > 0 && `Content width: ${f.width}px`,
     f.radius && `Corner radius of buttons: ${f.radius}`,
+    list(f.radii) && `Corner radii, most used first: ${list(f.radii)}`,
+    list(f.shadows) && `Shadows, most used first: ${list(f.shadows, '; ')}`,
+    f.shadows && !list(f.shadows) && 'Shadows: none',
+    motion.length > 0 && `Motion: ${motion.join('; ')}`,
   ]
     .filter(Boolean)
     .join('\n')
@@ -76,11 +95,32 @@ function measurePage() {
     return '#' + [m[1], m[2], m[3]].map((x) => Number(x).toString(16).padStart(2, '0')).join('')
   }
   const family = (f) => String(f || '').split(',')[0].replace(/["']/g, '').trim().slice(0, 40)
+  const px = (v) => {
+    const n = parseFloat(v)
+    return Number.isFinite(n) ? Math.round(n) : 0
+  }
   const bg = new Map()
   const ink = new Map()
   const fonts = new Map()
   const buttons = new Map()
   let radius = ''
+  // Colours and faces were half of a direction; the other half is proportion
+  // and behaviour — how big the type gets, how much air there is, how round and
+  // how raised a surface is, how fast things move. Each is COUNTED here like
+  // the colours, so the distiller reads a figure off the page instead of
+  // inferring "generous spacing" from prose (the same reason the colours moved
+  // here from the text).
+  const sizes = new Map()
+  const prose = new Map()
+  const leading = new Map()
+  const spaces = new Map()
+  const sectionPad = new Map()
+  const widths = new Map()
+  const radii = new Map()
+  const shadows = new Map()
+  const motion = new Map()
+  const running = new Map()
+  let animated = 0
   let seen = 0
   const limit = innerHeight * 3
   for (const el of document.body.querySelectorAll('*')) {
@@ -89,19 +129,118 @@ function measurePage() {
     if (r.width < 4 || r.height < 4 || r.top > limit || r.bottom < 0) continue
     const s = getComputedStyle(el)
     if (s.visibility === 'hidden' || Number(s.opacity) === 0) continue
-    add(bg, hex(s.backgroundColor), Math.min(r.width, innerWidth) * Math.min(r.height, limit))
+    const fill = hex(s.backgroundColor)
+    add(bg, fill, Math.min(r.width, innerWidth) * Math.min(r.height, limit))
     let chars = 0
     for (const n of el.childNodes) if (n.nodeType === 3) chars += n.nodeValue.trim().length
     if (chars) {
       add(ink, hex(s.color), chars)
       add(fonts, family(s.fontFamily), chars)
+      // The type scale is the page's OWN type: a product page draws its app
+      // in the DOM, and on Stripe and Linear that mock-up's 10px labels were
+      // most of the text, so "body text" read 10px. A mock-up is hidden from
+      // assistive technology when it is one; a page that does not say so still
+      // has its body read off paragraphs, which a mock-up rarely is made of —
+      // and not off a menu's list items, which are links set small.
+      if (!el.closest('[aria-hidden="true"], [inert]')) {
+        const size = px(s.fontSize)
+        add(sizes, size, chars)
+        if (el.closest('p, dd, blockquote, figcaption') && !el.closest('nav, header, footer, [role="navigation"]')) {
+          add(prose, size, chars)
+          // A ratio, not pixels: 24px of leading says nothing until the size is known.
+          const lh = parseFloat(s.lineHeight)
+          if (size && Number.isFinite(lh)) add(leading, (lh / size).toFixed(2).replace(/0$/, ''), chars)
+        }
+      }
     }
     if (el.matches('button, a[class*="btn"], a[class*="button"], [role="button"]')) {
-      const b = hex(s.backgroundColor)
-      add(buttons, b, 1)
-      if (b && !radius) radius = s.borderRadius
+      add(buttons, fill, 1)
+      if (fill && !radius) radius = s.borderRadius
+    }
+    for (const v of [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft, s.rowGap, s.columnGap]) {
+      const n = px(v)
+      if (n > 0 && n <= 240) add(spaces, n, 1)
+    }
+    // A band that spans the page: its vertical padding is the page's breathing.
+    if (r.width >= innerWidth * 0.9) {
+      const n = Math.max(px(s.paddingTop), px(s.paddingBottom))
+      if (n >= 24) add(sectionPad, n, 1)
+    }
+    // Apple caps its page at 2560px: a ceiling for huge screens, not a measure.
+    const cap = px(s.maxWidth)
+    if (s.maxWidth.endsWith('px') && cap >= 480 && cap <= 1600 && r.width >= 480) add(widths, cap, r.height)
+    // A corner counts only on something that SHOWS one: a fill, a border, a picture.
+    const shows = fill || px(s.borderTopWidth) > 0 || el.tagName === 'IMG'
+    const corner = px(s.borderTopLeftRadius)
+    if (shows && corner > 0) add(radii, corner >= Math.min(r.width, r.height) / 2 ? 'pill' : `${corner}px`, 1)
+    // A transparent shadow is a transition's resting state, not a shadow.
+    const shadow = s.boxShadow === 'none' ? '' : s.boxShadow.split(/,(?![^(]*\))/)[0].trim()
+    if (shadow && !/^rgba\([^)]*,\s*0\)/.test(shadow)) add(shadows, shadow.slice(0, 70), 1)
+    const dur = s.transitionDuration.split(',')[0].trim()
+    if (dur && dur !== '0s') add(motion, `${dur} ${s.transitionTimingFunction.split(/,(?![^(]*\))/)[0].trim()}`, 1)
+    if (s.animationName && s.animationName !== 'none') {
+      animated++
+      for (const name of s.animationName.split(',')) if (name.trim() !== 'none') add(running, name.trim(), 1)
     }
   }
+  // The keyframes RUNNING on the page first, then the ones it declares, from
+  // the stylesheets this origin may read: a cross-origin sheet throws on
+  // `cssRules`, and is skipped rather than fetched. A CSS module's hash
+  // (`_6QN9Vq_slideFromRight`) is cut off: the name is the part that says something.
+  const keyframes = []
+  const keep = (name) => {
+    const hash = /^_?([A-Za-z0-9-]{5,8})_(?=[A-Za-z])/.exec(String(name))
+    // A hash has a digit or both cases (`TZTsQG`); `slide_up` keeps its `slide`.
+    const cut = hash && (/\d/.test(hash[1]) || (/[a-z]/.test(hash[1]) && /[A-Z]/.test(hash[1]))) ? hash[0].length : 0
+    const n = String(name).slice(cut, cut + 30)
+    if (n && keyframes.length < 8 && !keyframes.includes(n)) keyframes.push(n)
+  }
+  for (const name of top(running, 8)) keep(name)
+  const walk = (rules) => {
+    for (const rule of rules) {
+      if (keyframes.length >= 8) return
+      if (rule.type === 7 && rule.name) keep(rule.name)
+      else if (rule.cssRules) walk(rule.cssRules)
+    }
+  }
+  for (const sheet of document.styleSheets) {
+    try {
+      walk(sheet.cssRules)
+    } catch {}
+  }
+  const libraries = [
+    ['gsap', 'GSAP'],
+    ['ScrollTrigger', 'ScrollTrigger'],
+    ['Lenis', 'Lenis'],
+    ['lenis', 'Lenis'],
+    ['THREE', 'three.js'],
+    ['anime', 'anime.js'],
+    ['lottie', 'Lottie'],
+    ['bodymovin', 'Lottie'],
+    ['Swiper', 'Swiper'],
+    ['AOS', 'AOS'],
+    ['Splide', 'Splide'],
+  ]
+    .filter(([k]) => {
+      try {
+        // An element with id="lottie" is also `window.lottie`: that is not a library.
+        const v = window[k]
+        return Boolean(v) && !(v instanceof Element)
+      } catch {
+        return false
+      }
+    })
+    .map(([, name]) => name)
+  const headings = ['h1', 'h2', 'h3']
+    .map((tag) => {
+      const el = document.querySelector(tag)
+      if (!el) return ''
+      const hs = getComputedStyle(el)
+      const tracking = hs.letterSpacing === 'normal' ? '' : `, tracking ${hs.letterSpacing}`
+      const caps = hs.textTransform === 'uppercase' ? ', uppercase' : ''
+      return `${tag} ${family(hs.fontFamily)} ${px(hs.fontSize)}px weight ${hs.fontWeight}${tracking}${caps}`
+    })
+    .filter(Boolean)
   const inkOf = (sel) => {
     const el = document.body.querySelector(sel)
     return el ? getComputedStyle(el).color : ''
@@ -125,6 +264,20 @@ function measurePage() {
       fonts: top(fonts, 4),
       heading: hs ? `${family(hs.fontFamily)}, ${hs.fontSize}, weight ${hs.fontWeight}` : '',
       radius,
+      headings,
+      // Largest first, the way a type scale is read; `body` is the size most text is set in.
+      sizes: top(sizes, 7).sort((a, b) => b - a),
+      body: top(prose, 1)[0] || 0,
+      leading: top(leading, 1)[0] || '',
+      spaces: top(spaces, 7).sort((a, b) => a - b),
+      sectionPad: top(sectionPad, 2),
+      width: top(widths, 1)[0] || 0,
+      radii: top(radii, 4),
+      shadows: top(shadows, 3),
+      transitions: top(motion, 3),
+      keyframes,
+      animated,
+      libraries: [...new Set(libraries)],
     },
   }
 }

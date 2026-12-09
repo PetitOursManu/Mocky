@@ -1,5 +1,5 @@
 ---
-source_hash: be8ea989def2
+source_hash: ce15af8ed3e0
 ---
 
 # Le moteur d'inspiration
@@ -212,9 +212,19 @@ question à toute la liste avec **Vérifier la lecture**, dans Admin → Sources
 d'inspiration : chaque galerie est visitée une fois, sans appel au modèle.
 
 Les pages sont visitées par **le Chromium de Mocky** (`fetch/site-reader.js`), celui
-que l'image Docker installe. Une visite rapporte le texte de la page, ses couleurs
-et ses polices **mesurées** sur la page, et une capture de ses 1 800 premiers
-pixels. La capture va au modèle de Muse quand il sait voir — trois par passage au
+que l'image Docker installe. Une visite rapporte le texte de la page, ce qu'elle
+**mesure** sur ses trois premiers écrans, et une capture de ses 1 800 premiers
+pixels. Les mesures viennent des styles calculés, comptées par surface ou par
+quantité de texte : les couleurs et les polices ; les titres et l'échelle
+typographique, avec la taille et l'interligne du texte courant (lus sur les
+paragraphes, jamais sur une maquette d'application masquée aux technologies
+d'assistance) ; les espacements les plus employés, la marge verticale des sections
+pleine largeur et la largeur du contenu ; les rayons d'angle et les ombres (ou
+« aucune ») ; les transitions, les keyframes en cours ou déclarées, et les
+bibliothèques d'animation présentes. Le distillateur reçoit ces valeurs comme des
+faits, à écrire en chiffres — « 96px entre les sections », pas « aéré ». Aucun
+survol n'est simulé et rien n'est cliqué : la page est lue telle qu'elle est. La
+capture va au modèle de Muse quand il sait voir — trois par passage au
 plus — et c'est elle qui rend une galerie utile : son texte ne dit presque rien du
 design. Elle n'est jamais conservée (M2) ; ce qui est gardé une semaine, c'est la
 fiche écrite d'après elle.

@@ -68,7 +68,41 @@ describe('visit', () => {
   })
 })
 
-it('factsText says only what was measured', () => {
-  expect(factsText(null)).toBe('')
-  expect(factsText({ backgrounds: ['#fff'], inks: [], fonts: [] })).toBe('Background colours, by area: #fff')
+describe('factsText', () => {
+  it('says only what was measured', () => {
+    expect(factsText(null)).toBe('')
+    expect(factsText({ backgrounds: ['#fff'], inks: [], fonts: [] })).toBe('Background colours, by area: #fff')
+  })
+  /** Proportion and behaviour are half a direction: they reach the distiller as figures. */
+  it('writes the scale, the spacing, the surfaces and the motion as figures', () => {
+    const text = factsText({
+      heading: 'Inter, 64px, weight 700',
+      headings: ['h1 Inter 64px weight 700, tracking -1.28px', 'h2 Inter 40px weight 600'],
+      sizes: [64, 40, 18, 16, 14],
+      body: 16,
+      leading: '1.5',
+      spaces: [8, 16, 24, 32],
+      sectionPad: [96],
+      width: 1200,
+      radii: ['8px', 'pill'],
+      shadows: [],
+      transitions: ['0.2s ease-out'],
+      keyframes: ['fade-up'],
+      animated: 3,
+      libraries: ['GSAP'],
+    })
+    expect(text).toContain('Headings: h1 Inter 64px weight 700, tracking -1.28px; h2 Inter 40px weight 600')
+    expect(text).not.toContain('Main heading')
+    expect(text).toContain('Type scale, largest first: 64px, 40px, 18px, 16px, 14px (body text 16px, line height 1.5)')
+    expect(text).toContain('Spacing values used most: 8px, 16px, 24px, 32px')
+    expect(text).toContain('Vertical padding of full-width sections: 96px')
+    expect(text).toContain('Content width: 1200px')
+    expect(text).toContain('Corner radii, most used first: 8px, pill')
+    // A flat page says so: no shadow is a choice a direction makes.
+    expect(text).toContain('Shadows: none')
+    expect(text).toContain('Motion: transitions 0.2s ease-out; keyframes fade-up; 3 elements animated on load; libraries GSAP')
+  })
+  it('keeps the main heading for a page measured before the headings were', () => {
+    expect(factsText({ heading: 'Inter, 64px, weight 700' })).toBe('Main heading: Inter, 64px, weight 700')
+  })
 })

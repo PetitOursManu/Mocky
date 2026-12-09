@@ -197,8 +197,17 @@ reading** in Admin → Inspiration sources: each gallery is visited once,
 with no model call.
 
 Pages are visited by **Mocky's own Chromium** (`fetch/site-reader.js`), the one the
-Docker image installs. One visit brings back the page's text, its colours and
-typefaces **measured** on the page, and a screenshot of its first 1,800 pixels. The
+Docker image installs. One visit brings back the page's text, what it **measures**
+on its first three screens, and a screenshot of its first 1,800 pixels. What is
+measured comes from computed styles, counted by area or by amount of text: the
+colours and typefaces; the headings and the type scale, with the size and line
+height of running text (read off paragraphs, never off a mock-up of an app hidden
+from assistive technology); the spacing values used most, the vertical padding of
+full-width sections and the content width; the corner radii and the shadows (or
+"none"); the transitions, the keyframes running or declared, and the animation
+libraries present. The distiller is told these are facts, to be written as figures
+— "96px between sections", not "airy". No hover is simulated and nothing is
+clicked: the page is read as it stands. The
 screenshot goes to the Muse model when it can see — three per run at most — and it
 is what makes a gallery useful: its text says almost nothing about design. It is
 never kept (M2); what is kept for a week is the card written from it.

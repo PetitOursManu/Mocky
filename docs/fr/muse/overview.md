@@ -1,5 +1,5 @@
 ---
-source_hash: e0146dd318a3
+source_hash: 70ec4e2374b2
 ---
 
 # Vue d'ensemble de Muse
@@ -71,7 +71,8 @@ l'utilisateur passent en premier** : ses propres références obtiennent toujour
 une place dans le quota.
 
 Les pages sont visitées par **le Chromium de Mocky**, qui rapporte leur texte, leurs
-couleurs et leurs polices mesurées, et une capture pour un modèle qui sait voir. Le
+couleurs, polices, échelle typographique, espacements, angles, ombres et mouvements
+mesurés, et une capture pour un modèle qui sait voir. Le
 panneau dit de chaque site s'il a été lu, et sinon pourquoi
 ([détails](inspiration-engine.md#chaque-site-a-t-il-été-lu)). `fetcher-mcp`, un
 serveur MCP local, prend le relais là où il n'y a pas de Chromium.
