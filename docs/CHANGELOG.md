@@ -10,6 +10,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `kits` | neuf packs d'interface d'après les exemples de motion.dev | `b39f624` |
 | `muse` | le lecteur de sites mesure l'échelle, les espacements, les surfaces et le mouvement | `70a7405` |
 | `admin` | un panneau Admin plus lisible | `344523a` |
 | `qualité` | Peaufiner regarde l'écran rendu, défilement et vidéos compris | `0e94d6d` |
