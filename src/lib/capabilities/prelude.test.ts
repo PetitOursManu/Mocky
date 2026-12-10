@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import * as Babel from '@babel/standalone'
+import type { Capability } from './types'
 import { CAPABILITIES, CAPABILITY_MAP } from './registry'
 import { resolveCapabilities } from './select'
 import { buildPrelude, injectedNames } from './prelude'
@@ -134,5 +136,64 @@ describe('no export collisions across snippet-packs', () => {
         }
       }
     }
+  })
+})
+/*
+ * A pack name the SCREEN declares for itself (`const AnimatedTabs = …`). The
+ * prelude and the screen share one scope — one program in Preview, two scripts
+ * on one global in the capture shell — so the pack's `var` and the screen's
+ * `const` were a fatal redeclaration, even when the screen genuinely needed the
+ * pack for another of its names. The screen's declaration wins; the rest of the
+ * pack, and what other packs read off it, stays reachable.
+ */
+describe('buildPrelude — a name the screen declares', () => {
+  const packA: Capability = {
+    id: 'fake-a',
+    kind: 'snippet-pack',
+    triggers: { keywords: [], intents: [] },
+    snippets: [{
+      source: "var Tabs = function () { return 'pack-tabs' };\nfunction Expand() { return 'expand:' + Tabs() }\nvar helperA = { n: 1 };",
+      exports: ['Tabs', 'Expand'],
+    }],
+  } as Capability
+  const packB: Capability = {
+    id: 'fake-b',
+    kind: 'snippet-pack',
+    triggers: { keywords: [], intents: [] },
+    // Reads packA's UNEXPORTED helper, as `visuals` reads `document`'s
+    // MockyDocContext: scoping packA must not hide it.
+    snippets: [{ source: 'var ReadsA = function () { return helperA.n };', exports: ['ReadsA'] }],
+  } as Capability
+  const screen = "const Tabs = () => 'screen-tabs'\nfunction Screen() { return Tabs() + '|' + Expand() + '|' + ReadsA() }"
+  const compile = (src: string) => Babel.transform(src, { presets: [['react', { runtime: 'classic' }]] }).code as string
+
+  it('was a fatal redeclaration without the screen code', () => {
+    expect(() => compile(buildPrelude([packA, packB]) + '\n' + screen)).toThrow(/already been declared/)
+  })
+
+  it('compiles and runs in one program (Preview), the screen\'s name winning', () => {
+    const out = compile(buildPrelude([packA, packB], screen) + '\n' + screen)
+    expect(new Function(`${out}\nreturn Screen()`)()).toBe('screen-tabs|expand:pack-tabs|1')
+  })
+
+  // The capture shell's two scripts on one global: tests/prelude-names.test.js
+  // (node:vm, which this tsconfig has no types for).
+
+  it('leaves every prelude without a collision byte-identical', () => {
+    const caps = resolveCapabilities(['icons', 'ui-layout', 'animate'])
+    const plain = 'function Screen() { return <AnimatedTabs tabs={[]} /> }'
+    expect(buildPrelude(caps, plain)).toBe(buildPrelude(caps))
+    expect(buildPrelude([packA, packB], 'function Screen() {}')).toBe(buildPrelude([packA, packB]))
+  })
+
+  it('a real pack: a screen owning one ui-layout name and using another compiles', () => {
+    const caps = resolveCapabilities(['icons', 'ui-layout'])
+    const code = [
+      'const AnimatedTabs = ({ tabs }) => <div>{tabs.length}</div>',
+      'function Screen() { return <div><AnimatedTabs tabs={[]} /><AnimatedExpand title="x">y</AnimatedExpand></div> }',
+    ].join('\n')
+    expect(() => compile(buildPrelude(caps) + '\n' + code)).toThrow(/already been declared/)
+    const out = compile(buildPrelude(caps, code) + '\n' + code)
+    expect(out).toContain('__mockyPack_ui_layout')
   })
 })

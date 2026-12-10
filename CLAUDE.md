@@ -388,6 +388,26 @@ Related, found while testing it: a preview error that is about the ENVIRONMENT
 (React/Babel failed to load) is never sent to the repair loop —
 `src/lib/previewErrors.ts`.
 
+## Interface packs from motion.dev's examples
+
+`src/lib/capabilities/packs/` — nine snippet packs (tabs, modals, toasts,
+sheets, carousel, 3D gallery, cursors, scroll effects, curtains), listed once in
+`MOTION_EXAMPLE_PACKS` and spread into `CAPABILITIES`; the export ships each as
+`src/components/ui/<id>.jsx` off that same list. User doc
+`docs/muse/animations.md`, "Interface components". Four things:
+
+1. **One shared scope, so `var` and a private prefix** (`mockyUl…`, `mockyCa…`).
+   A duplicate `const` is a blank frame; a duplicate `var` between two packs is
+   worse — it silently swaps one pack's helper for the other's.
+2. **No `requires`, no `cn`, no Motion**: Web Animations API and React only, so a
+   pack runs in the capture shell and as an exported module unchanged.
+3. **Studied, never copied.** Motion+ examples are proprietary; look at what
+   they DO, write it ourselves.
+4. **Look at it before trusting it**: `scripts/kit-lab/` (README there) renders a
+   demo in the real preview document and its thumbnail capture, with
+   animations on, off and reduced. Most defects these packs had were only
+   visible in a shot.
+
 ## Video export — the feature is called **Motion Ultra**
 
 Every string a user reads says Motion Ultra — since 2026-09 the films and the

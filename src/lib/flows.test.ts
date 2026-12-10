@@ -16,7 +16,17 @@ import {
   slugRoute,
   SCENARIO_STATE_MAX_BYTES,
   flowScreenName,
+  readFlowTransition,
+  flowCurtainColor,
+  backTransition,
+  FLOW_CURTAIN_SECONDS,
+  FLOW_CURTAIN_BEAT_MS,
+  FLOW_CURTAIN_WAIT_MS,
+  createFlowCurtainGate,
+  flowCurtainPlace,
 } from './flows'
+import { CURTAIN_VARIANTS } from './capabilities/snippets/Curtains'
+import previewSource from '../components/Preview.tsx?raw'
 import { normalizeScreen } from './project'
 
 const SHOP = `
@@ -187,5 +197,207 @@ describe('the number of screens a flow makes', () => {
     const many = flowFromScreenInstruction([], 7)
     expect(many).toContain('between 2 and 4 pages')
     expect(many).toContain('7 new screens in all')
+  })
+})
+
+describe('the curtain a link asks for', () => {
+  it('is read off the frame’s message, and only with a name from the closed list', () => {
+    expect(readFlowTransition({ route: 'cart' })).toBeNull()
+    expect(readFlowTransition({ route: 'cart', transition: 'explode' })).toBeNull()
+    expect(readFlowTransition(null)).toBeNull()
+    for (const v of CURTAIN_VARIANTS) expect(readFlowTransition({ transition: v })).toEqual({ variant: v })
+    expect(readFlowTransition({ transition: 'iris-click', direction: 'left', color: 'rgb(225, 29, 72)', origin: [0.5, 0.92] })).toEqual({
+      variant: 'iris-click',
+      direction: 'left',
+      color: 'rgb(225, 29, 72)',
+      origin: [0.5, 0.92],
+    })
+  })
+
+  it('drops what a frame could abuse: a direction it does not know, an origin out of bounds', () => {
+    expect(readFlowTransition({ transition: 'wipe', direction: 'diagonal', origin: [0.5, 900] })).toEqual({ variant: 'wipe' })
+    expect(readFlowTransition({ transition: 'wipe', origin: ['0.5', 0.2] })).toEqual({ variant: 'wipe' })
+    expect(readFlowTransition({ transition: 'wipe', origin: [NaN, 0.2] })).toEqual({ variant: 'wipe' })
+  })
+
+  it('takes a colour only in a form that cannot be anything else, and makes it opaque', () => {
+    expect(flowCurtainColor('#E11D48')).toBe('#e11d48')
+    expect(flowCurtainColor('#e11d4880')).toBe('#e11d48')
+    expect(flowCurtainColor('rgba(15, 23, 42, 0.9)')).toBe('rgb(15, 23, 42)')
+    expect(flowCurtainColor('rgb(15 23 42 / 50%)')).toBe('rgb(15, 23, 42)')
+    expect(flowCurtainColor('oklch(0.62 0.21 25 / 0.8)')).toBe('oklch(0.62 0.21 25)')
+    expect(flowCurtainColor('rgba(0, 0, 0, 0)')).toBeNull()
+    expect(flowCurtainColor('transparent')).toBeNull()
+    // As a background, a url() would be a request from Mocky's own page.
+    expect(flowCurtainColor('url(https://example.com/x.png)')).toBeNull()
+    expect(flowCurtainColor('rgb(0,0,0) url(x)')).toBeNull()
+    expect(flowCurtainColor('oklch(var(--x))')).toBeNull()
+    expect(flowCurtainColor(42)).toBeNull()
+  })
+
+  it('plays the other way for "Back"', () => {
+    expect(backTransition({ variant: 'wipe' })).toEqual({ variant: 'wipe', direction: 'left' })
+    expect(backTransition({ variant: 'stagger-wipe' }).direction).toBe('down')
+    expect(backTransition({ variant: 'blinds', direction: 'up', color: '#000' })).toEqual({ variant: 'blinds', direction: 'down', color: '#000' })
+  })
+
+  it('rests on Preview dropping its "ready" the moment the code changes', () => {
+    // Why the change waits for the curtain to be CLOSED: Preview lays its
+    // loading skeleton over the frame in the very render the code changes. A
+    // change made as the curtain started was a cut to grey, then a curtain
+    // closing over the skeleton.
+    const preview = previewSource.replace(/\r\n/g, '\n')
+    const effect = preview.slice(preview.indexOf('// Listen for messages from the iframe.'))
+    expect(effect.slice(0, effect.indexOf('function onMsg'))).toContain('setReady(false)')
+    expect(effect).toContain('}, [srcDoc, frameId, code])')
+    expect(FLOW_CURTAIN_SECONDS).toBeLessThanOrEqual(1)
+  })
+
+  it('plays only between two screens that draw the curtain in the same place', () => {
+    const phone = { device: 'iphone' }
+    const desk = { device: 'desktop' }
+    expect(flowCurtainPlace(phone, true)).toBe(flowCurtainPlace(desk, true))
+    expect(flowCurtainPlace(phone, false)).not.toBe(flowCurtainPlace(desk, false))
+    expect(flowCurtainPlace({ page: 'a4' }, true)).toBeNull()
+    expect(flowCurtainPlace(undefined, true)).toBeNull()
+  })
+})
+
+/** A fake engine and fake timers, to drive the gate through the races a lab run found. */
+function rig() {
+  const log: string[] = []
+  const timers: { fn: () => void; ms: number; live: boolean }[] = []
+  const gate = createFlowCurtainGate({
+    set: (fn, ms) => {
+      const t = { fn, ms, live: true }
+      timers.push(t)
+      return t
+    },
+    clear: (t) => {
+      ;(t as { live: boolean }).live = false
+    },
+  })
+  const covers: Record<string, () => void> = {}
+  let covered: () => void = () => {}
+  let done: () => void = () => {}
+  const play = (to: string, sameDocument = false) =>
+    gate.begin(
+      to,
+      (onCovered, onDone) => {
+        covered = covers[to] = onCovered
+        done = onDone
+        log.push('play ' + to)
+        return { reveal: (ms) => log.push('reveal ' + ms), cancel: () => log.push('cancel ' + to) }
+      },
+      () => log.push('swap ' + to),
+      sameDocument,
+    )
+  const fire = (ms: number) => timers.filter((t) => t.live && t.ms === ms).forEach((t) => ((t.live = false), t.fn()))
+  return { gate, log, play, closed: () => covered(), closedFor: (to: string) => covers[to](), finished: () => done(), fire }
+}
+
+describe('the curtain between two demo screens', () => {
+  it('makes the change once closed, and opens on the next frame’s "ok" after a beat', () => {
+    const r = rig()
+    r.play('checkout')
+    expect(r.gate.phase()).toBe('closing')
+    expect(r.log).toEqual(['play checkout'])
+    r.closed()
+    expect(r.log).toEqual(['play checkout', 'swap checkout'])
+    expect(r.gate.takeSwap()).toBe(true)
+    expect(r.gate.takeSwap()).toBe(false)
+    expect(r.gate.phase()).toBe('covered')
+    r.gate.frameSaid()
+    expect(r.log[r.log.length - 1]).toBe('reveal ' + FLOW_CURTAIN_BEAT_MS)
+    r.finished()
+    expect(r.gate.phase()).toBe('idle')
+  })
+
+  it('opens anyway when the frame never speaks, and at once on the same document', () => {
+    const r = rig()
+    r.play('a')
+    r.closed()
+    r.fire(FLOW_CURTAIN_WAIT_MS)
+    expect(r.log[r.log.length - 1]).toBe('reveal ' + FLOW_CURTAIN_BEAT_MS)
+    const s = rig()
+    s.play('b', true)
+    s.closed()
+    expect(s.log).toEqual(['play b', 'swap b', 'reveal ' + FLOW_CURTAIN_BEAT_MS])
+  })
+
+  it('makes no change once dropped — Restart pressed while the curtain closes', () => {
+    const r = rig()
+    r.play('checkout')
+    r.gate.drop()
+    expect(r.log).toEqual(['play checkout', 'cancel checkout'])
+    // The engine's own callbacks, arriving late, change nothing.
+    r.closed()
+    r.finished()
+    expect(r.log).not.toContain('swap checkout')
+    expect(r.gate.phase()).toBe('idle')
+    expect(r.gate.takeSwap()).toBe(false)
+  })
+
+  it('forgets the wait for the frame once dropped', () => {
+    const r = rig()
+    r.play('a')
+    r.closed()
+    r.gate.drop()
+    r.fire(FLOW_CURTAIN_WAIT_MS)
+    r.gate.frameSaid()
+    expect(r.log.filter((l) => l.startsWith('reveal'))).toEqual([])
+    expect(r.gate.takeSwap()).toBe(false)
+  })
+
+  it('ignores a second press of the link it is closing for, and every link of the old document once closed', () => {
+    const r = rig()
+    r.play('checkout')
+    expect(r.gate.takesGo('checkout')).toBe(false)
+    expect(r.gate.takesGo('cart')).toBe(true)
+    r.closed()
+    expect(r.gate.takesGo('checkout')).toBe(false)
+    expect(r.gate.takesGo('cart')).toBe(false)
+    r.gate.frameSaid()
+    expect(r.gate.takesGo('cart')).toBe(true)
+    r.finished()
+    expect(r.gate.takesGo('checkout')).toBe(true)
+  })
+
+  it('undoes a change not made on "Back", and ignores "Back" until a made change is drawn', () => {
+    const r = rig()
+    r.play('checkout')
+    expect(r.gate.back()).toBe('undone')
+    expect(r.log).toEqual(['play checkout', 'cancel checkout'])
+    r.closed()
+    expect(r.log).not.toContain('swap checkout')
+    expect(r.gate.back()).toBe('free')
+
+    // The lab's trace: Back pressed while closed over Checkout. Dropping there
+    // and playing the reversed curtain let the "ok" of the Checkout document
+    // Preview was still building open it on the skeleton. Ignored instead, the
+    // curtain stays, and that same "ok" opens it on the screen it was for.
+    const s = rig()
+    s.play('checkout')
+    s.closed()
+    expect(s.gate.back()).toBe('ignored')
+    expect(s.gate.phase()).toBe('covered')
+    expect(s.log).toEqual(['play checkout', 'swap checkout'])
+    s.gate.frameSaid()
+    expect(s.log[s.log.length - 1]).toBe('reveal ' + FLOW_CURTAIN_BEAT_MS)
+    // Opening and after: the new document is drawn, Back is the visitor's.
+    expect(s.gate.back()).toBe('free')
+    s.finished()
+    expect(s.gate.back()).toBe('free')
+  })
+
+  it('drops the curtain it replaces, whose late callbacks then do nothing', () => {
+    const r = rig()
+    r.play('a')
+    r.play('b')
+    expect(r.log).toEqual(['play a', 'cancel a', 'play b'])
+    r.closedFor('a')
+    expect(r.log).not.toContain('swap a')
+    r.closedFor('b')
+    expect(r.log[r.log.length - 1]).toBe('swap b')
   })
 })

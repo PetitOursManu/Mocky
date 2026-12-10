@@ -271,7 +271,7 @@ function buildSrcDoc(
     }
   }
   // Build prelude source from snippet-pack caps
-  const prelude = buildPrelude(caps)
+  const prelude = buildPrelude(caps, sourceCode)
   const preludeB64 = prelude ? utf8ToBase64(prelude) : ''
 
   /*

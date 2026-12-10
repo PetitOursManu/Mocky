@@ -1,5 +1,5 @@
 ---
-source_hash: f9983c98173e
+source_hash: 6b4e3bd3d7c8
 ---
 
 # Animations
@@ -561,6 +561,60 @@ Enfin, `applyAnimationMode('off')` ne retire **que** `animate` et `motion-lib`.
 Un écran construit sur le pack retiré garde donc ses composants, et c'est le CSS
 d'écrasement décrit plus haut qui le fige, pas la sélection de capacités. C'est
 précisément pour ce cas que cet écrasement existe.
+
+---
+
+## Composants d'interface (d'après les exemples de motion.dev)
+
+Neuf packs ajoutent les mouvements d'interface d'un site ou d'une appli
+actuels : des onglets dont l'indicateur glisse, une modale qui grandit depuis
+sa carte, des toasts, une feuille du bas, un carrousel. Leur comportement a été
+étudié sur les exemples de [motion.dev](https://motion.dev/examples), sans en
+copier le code : une partie de ces exemples relève de Motion+, qui est
+propriétaire.
+
+Comme pour `<Animated>`, le modèle n'anime rien lui-même : il nomme un
+composant, et c'est le composant qui bouge. Un pack n'est proposé que si la
+demande réclame ce qu'il fait, en mots simples, en français ou en anglais
+(« onglets animés », « bottom sheet », « toast de confirmation », « transition
+de page »…).
+
+| Pack | Composants | Demande type |
+|---|---|---|
+| `ui-layout` | `AnimatedTabs`, `AnimatedExpand`, `AnimatedDialog`, `AnimatedFolder`, `AnimatedReorder`, `AnimatedLayoutGrid` | Des onglets qui glissent, une carte style App Store qui s'ouvre, une liste à réordonner par glisser |
+| `ui-stacks` | `AnimatedPresenceList`, `AnimatedNotifications`, `AnimatedToaster`, `animatedToast()` | Une liste de tâches dont les éléments arrivent et partent, des notifications empilées, des toasts |
+| `ui-feedback` | `AnimatedStatusButton`, `AnimatedHoldButton`, `AnimatedRollingLabel`, `AnimatedCartButton`, `AnimatedFab`, `AnimatedRadialMenu`, `AnimatedConfetti`, `AnimatedLoader` | Un bouton qui affiche un spinner puis une coche, un appui long pour confirmer, l'ajout au panier, des confettis |
+| `ui-gestures` | `AnimatedSheet`, `AnimatedSwipeRow`, `AnimatedSwipeDeck`, `AnimatedPinch`, `AnimatedCommandPalette`, `AnimatedContextMenu`, `AnimatedMegaMenu` | Une feuille du bas, glisser pour supprimer, des cartes à swiper, pincer pour zoomer, une palette ⌘K |
+| `cursor` | `AnimatedCursorTrail`, `AnimatedCursorFollow`, `AnimatedCursorSnap`, `AnimatedCursorLabel`, `AnimatedCursorTarget`, `AnimatedCursorField` | Un curseur personnalisé ou magnétique, une traînée d'images, une grille qui réagit au curseur |
+| `scroll-fx` | `AnimatedHeader`, `AnimatedFooterReveal`, `AnimatedVelocity`, `AnimatedHorizontal`, `AnimatedScrollHighlight` | Un header qui se cache au scroll, un footer qui se révèle, une bande qui accélère avec le défilement |
+| `carousel` | `AnimatedCarousel`, `AnimatedLightbox`, `AnimatedRuler` | Un carrousel ou un slider, une galerie de photos en plein écran |
+| `gallery3d` | `AnimatedGallery` | Un coverflow, un anneau, une hélice ou une sphère de photos en 3D |
+| `curtains` | `AnimatedCurtain` | Une transition entre onglets, étapes ou écrans |
+
+Le pack `animate` gagne aussi `AnimatedOdometer` (des chiffres qui roulent
+jusqu'à une nouvelle valeur, pour un prix ou un compte à rebours) et de
+nouveaux presets d'entrée.
+
+Trois règles valent pour tous, les mêmes que pour `<Animated>` :
+
+- **Tout est visible sans le mouvement.** Sur une miniature, dans un export,
+  avec « Sans animation » ou en mouvement réduit, chaque composant montre tout
+  de suite son état final, complet : le contenu de l'onglet est là, la pile de
+  toasts est en place, le carrousel montre sa première diapositive.
+- **Le clavier et le doigt marchent aussi.** Onglets, carrousels, menus et
+  piles de cartes se pilotent aux flèches et à Échap, et chaque geste a un
+  bouton équivalent.
+- **Aucune bibliothèque n'est requise.** Les packs sont écrits sur l'API Web
+  Animations et React seul, si bien qu'un projet exporté les fait tourner tels
+  quels (`src/components/ui/<pack>.jsx`).
+
+### Des rideaux entre les écrans d'un Parcours
+
+Dans un [prototype qui fonctionne](../flows.md), un lien peut jouer un rideau
+pendant que l'écran suivant se charge : `<FlowLink to="checkout"
+transition="iris-click">`, ou `MockyFlow.go('checkout', { transition: 'wipe' })`.
+Le rideau se ferme, le lecteur de démo change d'écran, puis le rouvre une fois
+le nouvel écran affiché. Sans animation, l'écran change d'un coup.
 
 ---
 

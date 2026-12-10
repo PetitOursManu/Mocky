@@ -276,7 +276,9 @@ function buildCaptureShell(
   // prompt tells the model "Icon is a PRE-DEFINED global namespace", so almost
   // every screen uses it. Without the prelude the component threw before
   // html2canvas ever ran, and the caller turned that into a silent null.
-  const prelude = buildPrelude(caps)
+  // With the screen, so a pack name the screen declares for itself is left to
+  // it (prelude.ts, `scopedPack`): the two scripts share one global scope.
+  const prelude = buildPrelude(caps, base64ToUtf8(b64))
   const preludeB64 = prelude ? utf8ToBase64(prelude) : ''
   const preludeTag = preludeB64
     ? `<script type="text/plain" id="mocky-prelude">${preludeB64}</script>`

@@ -507,7 +507,9 @@ var MOCKY_ANIMATED_TEXT = {
   /* Drawn by their own components, at the end of this pack. */
   scramble: {},
   typewriter: {},
-  'scroll-fill': {}
+  'scroll-fill': {},
+  type: {},
+  explode: {}
 };
 var mockyTextOf = function (children) {
   if (typeof children === 'string' || typeof children === 'number') return String(children);
@@ -542,8 +544,30 @@ var MockyAnimatedTextPlain = function (props) {
     io.observe(node);
     return function () { io.disconnect(); };
   }, [on]);
+  /* On gradient text (bg-clip-text) every piece is its own layer (will-change)
+     and lost the parent's gradient: the headline was invisible for good. Each
+     piece takes its own part of it, measured from its WORD, which never moves,
+     so the piece's own offset is the layout one and not its from-state. */
+  mockyLayoutEffect(function () {
+    var node = ref.current;
+    if (!on || !node) return;
+    var ro = null;
+    var unwatch = mockyInkWatch(node, function (ink) {
+      var paint = function () {
+        var ps = Array.prototype.slice.call(node.querySelectorAll('[data-p]'));
+        var at = ps.map(function (el) {
+          var w = el.parentNode, r = w.getBoundingClientRect();
+          return { left: r.left + el.offsetLeft - w.offsetLeft, top: r.top + el.offsetTop - w.offsetTop };
+        });
+        mockyInkPaint(ink, ps, at, true);
+      };
+      paint();
+      if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(paint); ro.observe(ink); }
+    });
+    return function () { unwatch(); if (ro) ro.disconnect(); };
+  }, [on, text]);
 
-  if (!on) return React.createElement(Tag, { className: className, style: props && props.style }, props ? props.children : null);
+  if (!on) return React.createElement(Tag, { id: props && props.id, className: className, style: props && props.style }, props ? props.children : null);
 
   var n = 0;
   var piece = function (str, key) {
@@ -551,7 +575,7 @@ var MockyAnimatedTextPlain = function (props) {
     var curve = (style.ease && typeof mockyEase !== 'undefined' && mockyEase[style.ease]) || 'cubic-bezier(0.22,1,0.36,1)';
     var s = { display: 'inline-block', transition: 'opacity 600ms ' + curve + ', transform ' + (style.ease ? '850ms ' : '600ms ') + curve + ', filter 600ms ' + curve, transitionDelay: (delay + i * stagger).toFixed(3) + 's', willChange: 'transform' };
     if (!shown) Object.assign(s, style.from);
-    return React.createElement('span', { key: key, style: s }, str);
+    return React.createElement('span', { key: key, 'data-p': 1, style: s }, str);
   };
   var words = text.split(/(\\s+)/);
   var out = [];
@@ -564,9 +588,7 @@ var MockyAnimatedTextPlain = function (props) {
     var inner = letters ? Array.from(word).map(function (ch, c) { return piece(ch, c); }) : [piece(word, 0)];
     out.push(React.createElement('span', { key: 'w' + w, style: { display: 'inline-block', whiteSpace: 'nowrap', overflow: style.mask ? 'hidden' : undefined, verticalAlign: 'top' } }, inner));
   }
-  return React.createElement(
-    Tag,
-    { ref: ref, className: className, style: props && props.style, 'aria-label': text },
+  return mockyTxtSaid(Tag, { ref: ref, id: props.id, className: className, style: props && props.style }, text,
     React.createElement('span', { 'aria-hidden': true }, out)
   );
 };
@@ -584,6 +606,15 @@ export const ANIMATE_EXPORTS = ['Animated', 'Ticker', 'CountUp', 'AnimatedText',
 export const ANIMATE_PRESETS: readonly string[] = [...FX_PRESETS, 'tilt-3d', 'exit-slide']
 
 /** The ways `<AnimatedText>` brings its words in — the snippet's `MOCKY_ANIMATED_TEXT`, restated for the same reason. */
-export const ANIMATED_TEXT_PRESETS = ['up', 'fade', 'blur', 'mask', 'down', 'scale', 'rotate', 'flip', 'slide-left', 'slide-right', 'skew', 'glow', 'elastic', 'scramble', 'typewriter', 'scroll-fill'] as const
+export const ANIMATED_TEXT_PRESETS = ['up', 'fade', 'blur', 'mask', 'down', 'scale', 'rotate', 'flip', 'slide-left', 'slide-right', 'skew', 'glow', 'elastic', 'scramble', 'typewriter', 'scroll-fill', 'type', 'explode'] as const
+
+/** `<AnimatedOdometer trend>`: which way the changed digits roll — the snippet's `MOCKY_NUM_TRENDS`. */
+export const ANIMATED_ODOMETER_TRENDS = ['auto', 'up', 'down'] as const
+
+/** `<AnimatedOdometer format="…">`, the words that stand for Intl options — the snippet's `MOCKY_NUM_FORMATS`. */
+export const ANIMATED_ODOMETER_FORMATS = ['currency', 'percent', 'compact', 'decimal'] as const
+
+/** `<AnimatedWord preset>`: the four the component always had, and "type". */
+export const ANIMATED_WORD_PRESETS = ['up', 'fade', 'blur', 'flip', 'type'] as const
 
 export type AnimatePreset = string

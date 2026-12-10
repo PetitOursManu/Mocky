@@ -1,6 +1,7 @@
 import { LIBRE_CAP, libreModuleCaps } from '../libre'
 import type { Capability } from './types'
 import { CAPABILITIES, CAPABILITY_MAP } from './registry'
+import { topLevelNames } from './declared'
 
 /**
  * Deterministic keyword/intent scoring over (userPrompt + active DESIGN.md).
@@ -90,6 +91,15 @@ export function selectCapabilities(userPrompt: string, designMarkdown?: string):
 export function capabilitiesUsedBy(code: string): string[] {
   if (!code || !code.trim()) return []
   const out = new Set<string>()
+  /*
+   * A name the screen DECLARES is its own component, not a use of the pack's.
+   * `const AnimatedTabs = …` followed by `<AnimatedTabs>` loaded ui-layout, whose
+   * `var AnimatedTabs` then met the screen's `const` in one scope: "Identifier
+   * 'AnimatedTabs' has already been declared", and a blank frame. Such a name is
+   * skipped, never the pack: a screen that also uses ANOTHER of its names still
+   * loads it, and `buildPrelude` leaves the declared one to the screen.
+   */
+  const own = new Set(topLevelNames(code))
   for (const cap of CAPABILITIES) {
     // Its names are ordinary words a screen defines for itself — see the field.
     if (cap.forcedOnly) continue
@@ -108,6 +118,7 @@ export function capabilitiesUsedBy(code: string): string[] {
     }
     if (out.has(cap.id)) continue
     for (const name of names) {
+      if (own.has(name)) continue
       // `<Animated`, `<Icon.Mail`, `Icon.Mail`, or the bare identifier in an
       // expression. Escaped because a name could in principle contain a dot.
       const n = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

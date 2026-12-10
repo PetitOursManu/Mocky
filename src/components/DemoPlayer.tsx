@@ -20,7 +20,21 @@ import DocumentInHand from './DocumentInHand'
 import DocumentInPhone from './DocumentInPhone'
 import { getPageFormat } from '../lib/pageFormats'
 import { newId } from '../lib/project'
-import { cleanFlowState, resolveRoute, SCENARIOS_MAX, SCENARIO_NAME_MAX, type DemoScenario } from '../lib/flows'
+import {
+  backTransition,
+  cleanFlowState,
+  createFlowCurtainGate,
+  flowCurtainPlace,
+  FLOW_CURTAIN_SECONDS,
+  readFlowTransition,
+  resolveRoute,
+  SCENARIOS_MAX,
+  SCENARIO_NAME_MAX,
+  type DemoScenario,
+  type FlowCurtainGate,
+  type FlowTransition,
+} from '../lib/flows'
+import { mockyCtEngine } from '../lib/capabilities/snippets/Curtains'
 import { useT } from '../i18n'
 
 /**
@@ -31,6 +45,9 @@ import { useT } from '../i18n'
  * wireframe laptop, tablet or phone chosen from its size — see
  * `lib/deviceFrames.ts`. Off, it is the bare preview exactly as before.
  */
+
+/** The same curtain engine a screen's `<AnimatedCurtain>` draws with, so a transition looks the same inside a screen and between two. */
+const curtains = mockyCtEngine()
 
 const KIND_LABEL: Record<FrameKind, string> = {
   phone: 'canvas.demoDevicePhone',
@@ -70,6 +87,7 @@ export default function DemoPlayer({
   const [showData, setShowData] = useState(false)
 
   function startScenario(id: string) {
+    gateRef.current?.drop()
     const sc = scenarios.find((s) => s.id === id) ?? null
     setScenarioId(sc ? sc.id : '')
     setFlowState(sc ? { ...sc.state } : {})
@@ -79,6 +97,7 @@ export default function DemoPlayer({
   }
 
   function restart() {
+    gateRef.current?.drop()
     setFlowState(scenario ? { ...scenario.state } : {})
     setStack([scenario && screens.some((s) => s.id === scenario.startScreenId) ? scenario.startScreenId : startId])
     setFrameNonce((n) => n + 1)
@@ -124,11 +143,32 @@ export default function DemoPlayer({
   const screenBoxRef = useRef<HTMLDivElement>(null)
   const depthRef = useRef(stack.length)
   const shownRef = useRef(currentId)
+  /* The curtains between screens — see playCurtain below, and the gate's rules
+     in lib/flows.ts. */
+  const curtainRef = useRef<HTMLDivElement>(null)
+  const gateRef = useRef<FlowCurtainGate | null>(null)
+  if (!gateRef.current) gateRef.current = createFlowCurtainGate()
+  const gate = gateRef.current
+  const askedCurtain = useRef<FlowTransition | null>(null)
+  const stackRef = useRef(stack)
+  stackRef.current = stack
+  /** The curtain that brought each depth of the history, for "Back" to play it the other way. */
+  const arrivedBy = useRef(new Map<number, FlowTransition>())
   useEffect(() => {
     const back = stack.length < depthRef.current
     depthRef.current = stack.length
+    // A curtain is remembered for the depth it brought a screen to, and only
+    // while that screen is still on the history.
+    for (const depth of [...arrivedBy.current.keys()]) if (depth > stack.length) arrivedBy.current.delete(depth)
     if (shownRef.current === currentId) return
     shownRef.current = currentId
+    // A curtain already covers this change: a slide under it would be seen
+    // the moment it opens, half a screen out of place.
+    if (gate.takeSwap()) return
+    // Any OTHER change of screen while a curtain plays — the arrows, the list —
+    // makes it stale: closing, it would make its own change on top of this
+    // one; open, it would hide a screen that is already there.
+    if (gate.phase() !== 'idle') gate.drop()
     const box = screenBoxRef.current
     if (!box?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     box.animate(
@@ -136,6 +176,91 @@ export default function DemoPlayer({
       { duration: 420, easing: 'cubic-bezier(0.22,1,0.36,1)' },
     )
   }, [currentId, stack.length])
+
+  /*
+   * A curtain between two screens (`<FlowLink transition>`, snippets/Flow.ts).
+   * The frame names it in the same `flow-go` message that names the route, and
+   * Preview hands only the route on: so the demo reads the message itself, in
+   * the CAPTURE phase, to know the curtain before Preview's listener asks it to
+   * navigate. It also waits there for the next screen's "ok": the curtain opens
+   * on a screen that is drawn, never on a frame still compiling.
+   */
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      const frame = screenBoxRef.current?.querySelector('iframe')
+      if (!frame || e.source !== frame.contentWindow) return
+      const d = e.data
+      if (!d || d.__mocky !== true) return
+      if (d.type === 'flow-go') askedCurtain.current = readFlowTransition(d)
+      else if (d.type === 'ok' || d.type === 'error') gate.frameSaid()
+    }
+    window.addEventListener('message', onMsg, true)
+    return () => {
+      window.removeEventListener('message', onMsg, true)
+      gate.drop()
+    }
+  }, [gate])
+
+  /**
+   * Closes the curtain over the screen on show, makes the change (`swap`) only
+   * once it is CLOSED, and opens it when the new screen said "ok" — or after
+   * three seconds, whatever happened. The change waits for the curtain because
+   * Preview drops its "ready" the moment the code changes and lays its loading
+   * skeleton over the frame in the next paint: swapped as the curtain started,
+   * the visitor saw the screen turn into a grey skeleton and the curtain close
+   * over THAT, which is the cut a curtain exists to hide.
+   *
+   * False when no curtain can play — the caller then makes the change itself,
+   * as before. That includes a change between two screens that do not draw the
+   * curtain in the same place (a document, or a phone in its chrome next to a
+   * bare screen): its host would be unmounted under it, half closed.
+   */
+  function playCurtain(tr: FlowTransition, nextId: string, swap: () => void): boolean {
+    const host = curtainRef.current
+    const next = screens.find((s) => s.id === nextId)
+    const place = flowCurtainPlace(current, framed)
+    if (!host || !next || !place || place !== flowCurtainPlace(next, framed)) return false
+    if (typeof host.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    // The same code builds no new document, so no "ok" will come to wait for.
+    const sameDocument = next.code === current!.code && (next.caps ?? []).join(',') === (current!.caps ?? []).join(',')
+    gate.begin(
+      nextId,
+      (onCovered, onDone) =>
+        curtains.play(host, {
+          variant: tr.variant,
+          direction: tr.direction,
+          color: tr.color,
+          duration: Math.min(FLOW_CURTAIN_SECONDS, curtains.msOf(tr.variant, undefined) / 1000),
+          // As fractions of the screen, asked again for the reveal: the next
+          // screen may be another device, and the same point of it is the one
+          // that still means "where the visitor pressed".
+          origin: tr.origin ? (w: number, h: number) => [tr.origin![0] * w, tr.origin![1] * h] : null,
+          onCovered,
+          onDone,
+        }),
+      swap,
+      sameDocument,
+    )
+    return true
+  }
+
+  /*
+   * Every way of changing the screen that is not the curtain's own drops a
+   * curtain still playing first. Restart and a scenario most of all: they may
+   * leave the screen where it is, so the effect above never sees a change, and
+   * a curtain still closing would then make ITS change on top of them.
+   */
+  function goBack() {
+    // Closing: undone, the visitor never saw the screen it was going to.
+    // Covered: ignored until it opens — a curtain started now would open on
+    // the "ok" of the document Preview is still building (the gate says why).
+    if (gate.back() !== 'free') return
+    if (stack.length <= 1) return
+    const pop = () => setStack((st) => (st.length > 1 ? st.slice(0, -1) : st))
+    const tr = arrivedBy.current.get(stack.length)
+    if (tr && playCurtain(backTransition(tr), stack[stack.length - 2], pop)) return
+    pop()
+  }
 
   const areaRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
@@ -210,8 +335,20 @@ export default function DemoPlayer({
       }),
     onGo: (route: string) => {
       const id = resolveRoute(screens, route)
-      if (id) navigate(id)
-      else setFlowNotice(t('canvas.demoNoRoute', { route }))
+      const tr = askedCurtain.current
+      askedCurtain.current = null
+      if (!id) return setFlowNotice(t('canvas.demoNoRoute', { route }))
+      // A second press of the link a curtain is already answering, or a link
+      // of the old document still on show under a closed curtain.
+      if (!gate.takesGo(id)) return
+      const push = () => {
+        // Remembered when the change is MADE: a curtain cancelled before it
+        // closed brought nobody anywhere.
+        arrivedBy.current.set(stackRef.current.length + 1, tr!)
+        setStack((st) => [...st, id])
+      }
+      if (tr && id !== currentId && playCurtain(tr, id, push)) return
+      navigate(id)
     },
     onReset: () => {
       setFlowState({})
@@ -258,6 +395,14 @@ export default function DemoPlayer({
       />
     ))
 
+  // Where the curtain is drawn: over the screen's opening, under nothing but
+  // the device's own overlays. Empty, and click-through, until one plays. It
+  // takes the screen's own corners: square, its corners showed over the
+  // rounded screen of the phone chrome.
+  const curtainHost = (radius?: string) => (
+    <div ref={curtainRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden" style={{ borderRadius: radius }} />
+  )
+
   return (
     <div className="fixed inset-0 z-top flex flex-col bg-sunken">
       <div className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2">
@@ -265,11 +410,7 @@ export default function DemoPlayer({
           <Icon name="close" size={15} />
           {t('canvas.demoExit')}
         </Button>
-        <Button
-          size="sm"
-          disabled={stack.length <= 1}
-          onClick={() => setStack((st) => (st.length > 1 ? st.slice(0, -1) : st))}
-        >
+        <Button size="sm" disabled={stack.length <= 1} onClick={goBack}>
           <Icon name="chevronLeft" size={15} />
           {t('canvas.demoBack')}
         </Button>
@@ -411,6 +552,7 @@ export default function DemoPlayer({
                   />
                 </div>
                 {legacyHotspots}
+                {curtainHost(radius)}
               </>
             )}
           </WireframeDevice>
@@ -430,12 +572,14 @@ export default function DemoPlayer({
               {current.device === 'iphone' ? (
                 <DeviceChrome>
                   <Preview key={frameNonce} code={current.code} caps={current.caps} demoLinks={demoLinks} onNavigate={navigate} hideScrollbars radius={SCREEN_RADIUS} flow={flow} />
+                  {curtainHost(SCREEN_RADIUS)}
                 </DeviceChrome>
               ) : (
                 <Preview key={frameNonce} code={current.code} caps={current.caps} demoLinks={demoLinks} onNavigate={navigate} flow={flow} />
               )}
             </div>
             {legacyHotspots}
+            {current.device !== 'iphone' && curtainHost()}
           </div>
         )}
       </div>

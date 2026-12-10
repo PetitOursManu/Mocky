@@ -22,6 +22,7 @@ import { ORNAMENTS, ORNAMENT_OUTLINE_IDS } from '../ornaments'
 import { FIELD_TYPES, PAGE_FORMAT_IDS } from '../pageFormats'
 import { VisualSource, VISUAL_EXPORTS } from './snippets/Visual'
 import { VISUAL_ICON_THEMES } from '../visuals/icons'
+import { MOTION_EXAMPLE_PACKS } from './packs'
 import { FAMILY_USE, VISUAL_BOUNDS, VISUAL_DETAIL_WORDS, VISUAL_FRAMELESS, VISUAL_INTENTS, VISUAL_LABEL_WORDS, VISUAL_LAYOUTS, VISUAL_OFFERED, VISUAL_THEMED_FAMILIES, VISUALS_CAP, type VisualFamily } from '../visuals/families'
 
 const quoted = (names: readonly string[]) => names.map((n) => `"${n}"`).join(', ')
@@ -175,7 +176,14 @@ export const CAPABILITIES: Capability[] = [
     kind: 'snippet-pack',
     requires: ['motion-lib'],
     triggers: {
-      keywords: ['animation', 'animate', 'animated', 'animé', 'motion', 'reveal', 'fade', 'stagger', 'transition', 'hover', 'entrance', 'landing', 'hero', 'parallax'],
+      // Phrases rather than "price" or "number": those are on every pricing page and
+      // dashboard, and the card is long.
+      keywords: [
+        'animation', 'animate', 'animated', 'animé', 'motion', 'reveal', 'fade', 'stagger', 'transition', 'hover', 'entrance', 'landing', 'hero', 'parallax',
+        'typewriter', 'machine à écrire', 'typing effect', 'effet de frappe', 'texte tapé', 'countdown', 'compte à rebours',
+        'odometer', 'odomètre', 'rolling number', 'chiffres qui défilent', 'monthly/yearly', 'monthly or yearly', 'mensuel/annuel', 'mensuel ou annuel', 'billed yearly', 'facturation annuelle',
+        'motion blur', 'flou de mouvement', 'flou cinétique', 'lens flare', 'tilt-shift', 'tilt shift', 'rack focus',
+      ],
       intents: ['animation', 'interactive', 'playful', 'dynamic'],
     },
     snippets: [{ source: AnimateSource, exports: [...ANIMATE_EXPORTS] }],
@@ -184,15 +192,15 @@ export const CAPABILITIES: Capability[] = [
         name: 'Animated',
         signature: '<Animated preset="fade-up" trigger="view" delay={0.1} stagger={0.08} speed="slow" repeat on={value} as="section" className="…">{children}</Animated>',
         description:
-          'Animates any block. With a `trigger`, every other prop (id, onClick, href, aria-*) reaches the element. `preset` is REQUIRED and must be EXACTLY one of the names below; any other name renders a plain, unanimated element, so never invent one. ' +
-          '`trigger` says WHEN, and you should always write it: "view" (when it scrolls into view, once; add `repeat` to replay each time), "load" (at page load, for what the first screen shows), "scroll" (an entrance tied to the scroll position, undone by scrolling back), "hover", "click" (replays on each click; a button inside keeps its own onClick), "change" with on={value} (replays when value changes: the content of a tab, a filtered list). ' +
+          'Animates any block. With a `trigger`, every other prop (id, onClick, href, aria-*) reaches the element. `preset` is REQUIRED and EXACTLY one of the names below; any other renders a plain element, so never invent one. ' +
+          '`trigger` says WHEN; always write it: "view" (when it scrolls into view, once; add `repeat` to replay each time), "load" (at page load, for the first screen), "scroll" (tied to the scroll position, undone by scrolling back), "hover", "click" (replays on each click; a button inside keeps its own onClick), "change" with on={value} (replays when value changes: the content of a tab, a filtered list). ' +
           '`delay` is seconds, 0–2. `speed` is "fast" or "slow". `stagger` is seconds between the block\'s direct CHILDREN (0.04–0.2), with any entrance: they animate instead of the block, so put it on the list and not on each item. `as` picks the tag, default "div". ' +
-          `ENTRANCES take any trigger. Soft, the everyday ones: ${quoted(FX_ENTRANCES.soft)}. Depth and focus: ${quoted(FX_ENTRANCES.depth)}. Turning in 3D, which replaces the CSS transform for its length, so never on an element placed with a translate class: ${quoted(FX_ENTRANCES.turn)}. Curtains, where the block is uncovered and nothing moves, for pictures and coloured bands: ${quoted(FX_ENTRANCES.curtain)}. Springy, for a badge, a price, a button and never a paragraph: ${quoted(FX_ENTRANCES.spring)}. Stylised, at most one on a screen: ${quoted(FX_ENTRANCES.styled)}. Also "stagger-list" (the children of a list, one after another, on the LIST) and "exit-slide" (slides in, and out when removed). ` +
+          `ENTRANCES take any trigger. Soft, the everyday ones: ${quoted(FX_ENTRANCES.soft)}. Depth and focus: ${quoted(FX_ENTRANCES.depth)}. Turning in 3D, which replaces the CSS transform for its length, so never on an element placed with a translate class: ${quoted(FX_ENTRANCES.turn)}. Curtains, where the block is uncovered and nothing moves, for pictures and coloured bands: ${quoted(FX_ENTRANCES.curtain)}. Springy, for a badge, a price, a button and never a paragraph: ${quoted(FX_ENTRANCES.spring)}. Blurred by their own speed, ONE per screen: ${quoted(FX_ENTRANCES.blur)}; the motion-blur ones for a title or a picture, "spin-blur" ONLY for a round badge, icon or logo and never a line of text (it turns 540°), "rack-focus" a lens pulling focus. Stylised, at most one on a screen: ${quoted(FX_ENTRANCES.styled)}. Also "stagger-list" (the children of a list, one after another, on the LIST) and "exit-slide" (slides in, and out when removed). ` +
           `ONE-SHOTS, click by default, feedback and never decoration: ${quoted(FX_ATTENTION)}. ` +
           `STATES, under the cursor and undone when it leaves; trigger="click" makes a toggle: ${quoted(FX_HOVER)}. ` +
           `LOOPS forever, so ONE small decorative thing per section and never text to read; trigger="hover" runs one only under the cursor: ${quoted(FX_LOOPS)}. ` +
-          `SCROLL-LINKED, driven by the block's whole passage across the screen, for pictures, bands and backgrounds and never body text: ${quoted(FX_SCROLL)}. ` +
-          '"tilt-3d" (turns towards the cursor inside its own perspective, for a card or a picture; depth with no 3D renderer, so it may be used on many elements), "tilt-glare" (the same with a sheen), "magnetic" (a button that leans towards the cursor), "spotlight" (a light follows the cursor over a card), "cursor-parallax" (a decoration that drifts against the cursor), "hover-shine" (a sweep of light), "hover-zoom" (the picture inside a frame grows). ' +
+          `SCROLL-LINKED, driven by the block's whole passage across the screen, for pictures, bands and backgrounds and never body text: ${quoted(FX_SCROLL)} ("scroll-flare" bends it towards the reader at the top and bottom edges; no light). ` +
+          '"tilt-3d" (turns towards the cursor, for a card or a picture; cheap, so it may be on many), "tilt-glare" (the same with a sheen), "magnetic" (a button that leans towards the cursor), "spotlight" (a light follows the cursor over a card), "cursor-parallax" (a decoration that drifts against the cursor), "hover-shine" (a sweep of light), "hover-zoom" (the picture inside a frame grows), "flare" (a lens flare crosses a photo or dark card once, on view, hover, click or load; colors tints it), "tilt-shift" (a photo as a miniature, its sharp band following the cursor, or mid-screen with trigger="scroll"; ONE per screen). ' +
           '"ripple" (a ring from the point clicked, for a button), "burst" (confetti from the point clicked, for a real success such as a like or a purchase; colors={["#…"]} optional).',
         tags: ['animation', 'motion', 'entrance', 'hover', 'stagger', 'reveal', 'parallax', 'blur', 'scroll', 'click', 'trigger'],
       },
@@ -214,15 +222,22 @@ export const CAPABILITIES: Capability[] = [
         name: 'AnimatedText',
         signature: '<AnimatedText as="h1" preset="up" trigger="view" by="word" stagger={0.06} delay={0} className="…">The words of the headline</AnimatedText>',
         description:
-          'A line of text whose words (or letters) arrive one after another — for a hero headline or one key sentence, at most two per screen. Its children must be PLAIN TEXT (a string, no tags inside). `as` is the tag, usually a heading ("h1", "h2", "p"; default "span"), and it takes your classes like that tag would. `preset` is "up" (each word rises — the default), "down", "fade", "blur" (each word comes into focus), "mask" (each word slides up from behind a line, the editorial reveal), "scale", "rotate", "flip", "slide-left", "slide-right", "skew", "glow", "elastic" (overshoots), "scramble" (random characters resolve into the text, for a short technical line), "typewriter" (typed out with a caret) or "scroll-fill" (the words go from faint to full ink as the page scrolls, for one large paragraph or manifesto line). `trigger` is "view" (when it scrolls into view, the default) or "load" (at page load, for a hero). `by` is "word" (default) or "letter" (only for a few large words). `stagger` is the seconds between two pieces (default 0.06 by word, 0.025 by letter), `delay` the seconds before the first. Screen readers hear the whole sentence, and with animations off it is the plain text.',
+          'A line of text whose words (or letters) arrive one after another — for a hero headline or one key sentence, at most two per screen. Its children must be PLAIN TEXT (a string, no tags inside). `as` is the tag ("h1", "p"…; default "span") and takes your classes. `preset` is "up" (the default), "down", "fade", "blur" (into focus), "mask" (slides up from behind a line, editorial), "scale", "rotate", "flip", "slide-left", "slide-right", "skew", "glow", "elastic" (overshoots), "scramble" (random characters resolve, a short technical line), "typewriter" (typed evenly, with a caret), "type" (typed by a person, unevenly; when the children CHANGE it deletes back and types the new text; a caret-* class colours the caret), "explode" (letters gather; on a change the old ones burst: a short word, a countdown) or "scroll-fill" (faint to full ink as the page scrolls, one large paragraph). `trigger` is "view" (default) or "load" (a hero). `by` is "word" (default) or "letter" (a few large words). `stagger` is seconds between pieces (default 0.06 by word, 0.025 by letter), `delay` before the first. With animations off it is the plain text.',
         tags: ['text', 'headline', 'reveal', 'typography', 'animation', 'split', 'words', 'letters', 'scramble', 'typewriter'],
       },
       {
         name: 'AnimatedWord',
         signature: '<AnimatedWord words={["designers", "founders", "teams"]} preset="up" interval={2.4} className="…" />',
         description:
-          'One word of a headline that keeps changing, inside a sentence: <h1>Built for <AnimatedWord words={[…]} /></h1>. Its box is as wide as the longest word, so the sentence never jumps. `preset` is "up", "fade", "blur" or "flip". `interval` is the seconds per word (1–10). With animations off it is the first word.',
-        tags: ['text', 'rotate', 'word', 'headline', 'loop'],
+          'One word of a headline that keeps changing, inside a sentence: <h1>Built for <AnimatedWord words={[…]} /></h1>. Its box is as wide as the longest word, so the sentence never jumps. `preset` is "up", "fade", "blur", "flip" or "type" (each word deleted back and the next typed, with a caret). `interval` is the seconds per word (1–10). With animations off it is the first word.',
+        tags: ['text', 'rotate', 'word', 'headline', 'loop', 'typing'],
+      },
+      {
+        name: 'AnimatedOdometer',
+        signature: '<AnimatedOdometer value={yearly ? 190 : 19} locale="fr-FR" format="currency" currency="EUR" suffix={yearly ? " /an" : " /mois"} className="…" />',
+        description:
+          'Digits that roll like an odometer when `value` changes: a price switched monthly/yearly, a total, a score, a countdown. `value` is a NUMBER from your state, REQUIRED (counting from 0 on view is CountUp). `locale` e.g. "fr-FR". `format`: "currency" (with currency="EUR"), "percent" (0.25 shows 25%; for 25 write suffix="%"), "compact" (1.2K), "decimal", or Intl.NumberFormat options; `decimals` fixes the fraction digits. `prefix`/`suffix` cross-fade, they do not roll. `trend`: "auto" (up when it rises), "up" or "down". An inline <span>, tabular figures.',
+        tags: ['number', 'price', 'odometer', 'counter', 'pricing', 'toggle', 'kpi'],
       },
       {
         name: 'AnimatedScrollText',
@@ -706,7 +721,7 @@ export const CAPABILITIES: Capability[] = [
         name: 'useGlideTrack',
         signature: 'const t = useGlideTrack({ count: films.length, initial: 5, loop: true, unit: 64, wheel: true, keys: true, onChange: (i, dir) => {} })',
         description:
-          'ONE continuous position shared by everything that moves together: a shelf, a carousel, an arc of products, a walk along a corridor. `t.pos` is a FLOAT (2.5 = halfway between item 2 and item 3) that eases towards `t.target` every frame; derive every transform, angle, scale and opacity from `t.offset(i)` (how many steps item i stands from the centre, wrapped on a loop) so that dragging halfway puts EVERY item halfway at once. Spread `{...t.bind}` on the element the gestures are read on: a drag follows the pointer (`unit` = pixels per step, a number or a function for a size measured at run time), a flick carries up to two more steps, release snaps to the nearest item, and the click a drag ends on is swallowed. `wheel: true` steps with the wheel (and stops the page scrolling over it — leave it off on a section of a long page), `keys: true` uses the arrow keys (`axis: "y"` for up/down), `enabled: false` freezes it while a detail view is open. `t.go(i)` glides to item i the short way round, `t.step(±1)` moves one; `t.index` is the item at the centre now, `t.selected` the one it is going to, `t.dir` the direction (+1/−1), `t.settled` true at rest. `onChange(i, dir)` fires as each item passes the centre — drive captions from `t.index`, never from a separate state. `stiffness` (default 5.2) and `dragStiffness` (18) tune the glide. It renders every frame while moving: keep the items it maps cheap, and render each copy of a looping list from one data array.',
+          'ONE continuous position shared by everything that moves together: a shelf, a carousel, an arc of products, a walk along a corridor. `t.pos` is a FLOAT (2.5 = halfway between item 2 and item 3) that eases towards `t.target` every frame; derive every transform, angle, scale and opacity from `t.offset(i)` (how many steps item i stands from the centre, wrapped on a loop) so that dragging halfway puts EVERY item halfway at once. Spread `{...t.bind}` on the element the gestures are read on: a drag follows the pointer (`unit` = pixels per step, a number or a function for a size measured at run time), a flick carries up to two more steps, release snaps to the nearest item, and the click a drag ends on is swallowed. `wheel: true` steps with the wheel (and stops the page scrolling over it — leave it off on a section of a long page), `keys: true` uses the arrow keys (`axis: "y"` for up/down), `enabled: false` freezes it while a detail view is open. `t.go(i)` glides to item i the short way round, `t.step(±1)` moves one; `t.index` is the item at the centre now, `t.selected` the one it is going to, `t.dir` the direction (+1/−1), `t.settled` true at rest. `onChange(i, dir)` fires as each item passes the centre — drive captions from `t.index`, never from a separate state. `stiffness` (default 5.2) and `dragStiffness` (18) tune the glide. It renders every frame while moving: keep the items it maps cheap, and render each copy of a looping list from one data array. For an ordinary carousel or slider (slides, arrows, dots, autoplay) use `<AnimatedCarousel>` instead: this track is for a shelf or an arc where every item\'s transform is derived from one shared position.',
         tags: ['drag', 'swipe', 'carousel', 'shelf', 'wheel', 'snap', 'inertia', 'progress', 'gesture'],
       },
       {
@@ -815,6 +830,7 @@ export const CAPABILITIES: Capability[] = [
       },
     ],
   },
+  ...MOTION_EXAMPLE_PACKS,
 ]
 
 // Validate all snippet-packs at module load

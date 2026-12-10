@@ -39,6 +39,7 @@ import { VisualSource, VISUAL_EXPORTS } from '../capabilities/snippets/Visual'
 import { InteractSource, INTERACT_EXPORTS } from '../capabilities/snippets/Interact'
 import { Interact3DSource, INTERACT3D_EXPORTS } from '../capabilities/snippets/Interact3D'
 import { cnSource } from '../capabilities/snippets/cn'
+import { MOTION_EXAMPLE_PACKS } from '../capabilities/packs'
 
 const MOCKY_HEADER = '/* Vendored by Mocky export — inline, dependency-free. */'
 const MAGICUI_HEADER =
@@ -288,6 +289,21 @@ export function interactJsx(): string {
   return packJsx(`${InteractSource}\n\n${Interact3DSource}`, [...INTERACT_EXPORTS, ...INTERACT3D_EXPORTS])
 }
 
+/**
+ * The packs drawn from motion.dev's examples (`capabilities/packs/`): tabs,
+ * toasts, sheets, carousels, cursors, curtains… Each is plain React on the Web
+ * Animations API with no `requires` and no `cn`, so the pack's own source is the
+ * whole module. Read off the registry's list rather than named one by one: a
+ * tenth pack added there is a tenth file here, with nobody to remember it.
+ */
+function motionExampleFiles(pack: (id: string, content: string, exports: readonly string[]) => UiFile[]): UiFile[] {
+  return MOTION_EXAMPLE_PACKS.flatMap((cap) => {
+    const sources = (cap.snippets ?? []).map((s) => s.source).join('\n\n')
+    const exports = (cap.snippets ?? []).flatMap((s) => s.exports)
+    return pack(cap.id, packJsx(sources, exports), exports)
+  })
+}
+
 export interface UiFile {
   /** path relative to project root */
   path: string
@@ -327,5 +343,6 @@ export function uiFiles(opts: { three?: boolean; tegaki?: boolean; icons?: Recor
     ...pack('visuals', visualsJsx(opts.icons), VISUAL_EXPORTS),
     ...pack('flow', flowJsx(), FLOW_EXPORTS),
     ...pack('interact', interactJsx(), [...INTERACT_EXPORTS, ...INTERACT3D_EXPORTS]),
+    ...motionExampleFiles(pack),
   ]
 }

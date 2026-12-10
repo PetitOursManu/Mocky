@@ -1,4 +1,5 @@
 import type { Screen } from './project'
+import { CURTAIN_DIRECTIONS, CURTAIN_VARIANTS, mockyCtEngine } from './capabilities/snippets/Curtains'
 
 /**
  * Working prototypes — the parent's half of `capabilities/snippets/Flow.ts`.
@@ -315,6 +316,268 @@ export function companionSection(input: {
   if (others.length) lines.push(`Routes that already exist in this prototype: ${others.map((r) => `"${r}"`).join(', ')}. Prefer them; a new route makes Mocky create another screen.`)
   lines.push('Keep the product name, the header and the navigation of the reference screen: it is the same site.')
   return lines.join('\n')
+}
+
+// ---------------------------------------------------------------------------
+// The curtain a link asks for
+
+/**
+ * A curtain the demo plays over a change of screen, as a frame asked for it
+ * (`<FlowLink transition>`, `MockyFlow.go(route, { transition })`). The frame
+ * runs model-written code, so everything in it is checked here before the demo
+ * draws with it: a name out of the closed list, a colour that cannot be read as
+ * anything but a colour, an origin as two bounded fractions of the frame.
+ */
+export interface FlowTransition {
+  variant: string
+  direction?: string
+  color?: string
+  /** Where an iris opens from, as fractions of the frame's width and height. */
+  origin?: [number, number]
+}
+
+/**
+ * The longest curtain the demo plays between two screens, in seconds, cover and
+ * reveal. Shorter than a curtain inside a screen because the demo also WAITS
+ * under it: the change is made once the curtain is closed, and the next screen
+ * is built and rendered behind it (Preview's half-second debounce, then the
+ * frame's own render — about 0.7 s measured) before it opens. A one-second
+ * curtain on top of that made every link feel like a page load.
+ */
+export const FLOW_CURTAIN_SECONDS = 0.8
+
+/**
+ * A colour as a frame wrote it, made opaque, or null. Only the shapes
+ * `getComputedStyle` answers with, and nothing that could carry a parenthesis
+ * of its own: as a background, `url(…)` would be a request from Mocky's page.
+ */
+export function flowCurtainColor(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw.length > 80) return null
+  const s = raw.trim().toLowerCase()
+  const hex = s.match(/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/)
+  if (hex) {
+    const h = hex[1]
+    // A curtain the old screen shows through is not a curtain: alpha dropped.
+    return '#' + (h.length === 4 ? h.slice(0, 3) : h.length === 8 ? h.slice(0, 6) : h)
+  }
+  const rgb = s.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/)
+  if (rgb) {
+    const alpha = rgb[4] === undefined ? 1 : rgb[4].endsWith('%') ? parseFloat(rgb[4]) / 100 : parseFloat(rgb[4])
+    if (!(alpha > 0)) return null
+    const c = [rgb[1], rgb[2], rgb[3]].map((n) => Math.max(0, Math.min(255, Math.round(parseFloat(n)))))
+    return `rgb(${c[0]}, ${c[1]}, ${c[2]})`
+  }
+  // The wide-gamut forms a modern stylesheet computes to; no letters but the
+  // units and keywords they use, and no parenthesis inside.
+  const wide = s.match(/^(oklch|oklab|lab|lch|hsl|hsla)\(([-\d.%\s,/]|deg|none)+\)$/)
+  if (wide && !/\/\s*0(\.0*)?\s*\)$/.test(s)) return s.replace(/\s*\/\s*[\d.]+%?\s*\)$/, ')')
+  return null
+}
+
+/** The curtain a frame's `flow-go` message asks for, checked, or null for none. */
+export function readFlowTransition(message: unknown): FlowTransition | null {
+  if (!message || typeof message !== 'object') return null
+  const m = message as Record<string, unknown>
+  const variant = m.transition
+  if (typeof variant !== 'string' || !(CURTAIN_VARIANTS as readonly string[]).includes(variant)) return null
+  const out: FlowTransition = { variant }
+  if (typeof m.direction === 'string' && (CURTAIN_DIRECTIONS as readonly string[]).includes(m.direction)) out.direction = m.direction
+  const color = flowCurtainColor(m.color)
+  if (color) out.color = color
+  const o = m.origin
+  if (Array.isArray(o) && o.length === 2 && o.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= -1 && n <= 2)) {
+    out.origin = [o[0] as number, o[1] as number]
+  }
+  return out
+}
+
+const OPPOSITE: Record<string, string> = { right: 'left', left: 'right', up: 'down', down: 'up' }
+
+/** The same curtain played the other way, for "Back" over a screen a curtain opened. */
+export function backTransition(tr: FlowTransition): FlowTransition {
+  const dir = mockyCtEngine().dirOf(tr.variant, tr.direction)
+  return { ...tr, direction: OPPOSITE[dir] ?? dir }
+}
+
+/**
+ * Which of the three places draws a screen's curtain in the demo — the
+ * device's opening, the phone's chrome, the bare screen — or null for a
+ * document, which has none. A curtain only plays between two screens that
+ * share one: otherwise its host is unmounted under it, half closed.
+ */
+export function flowCurtainPlace(s: { page?: unknown; device?: string } | undefined, framed: boolean): string | null {
+  if (!s || s.page) return null
+  if (framed) return 'framed'
+  return s.device === 'iphone' ? 'chrome' : 'bare'
+}
+
+/** A beat after the next frame's "ok" before the curtain opens: Preview takes its skeleton away and the screen paints first. */
+export const FLOW_CURTAIN_BEAT_MS = 120
+/** The longest the curtain stays closed waiting for that "ok", whatever happened to the frame. */
+export const FLOW_CURTAIN_WAIT_MS = 3000
+
+/** What the gate needs of a playing curtain (the engine's controller has more). */
+export interface FlowCurtainHandle {
+  reveal: (delayMs?: number) => void
+  cancel: () => void
+}
+
+export interface FlowCurtainTimers {
+  set: (fn: () => void, ms: number) => unknown
+  clear: (id: unknown) => void
+}
+
+/** idle → closing (the change is not made) → covered (made, waiting for the frame) → opening → idle. */
+export type FlowCurtainPhase = 'idle' | 'closing' | 'covered' | 'opening'
+
+export interface FlowCurtainGate {
+  phase: () => FlowCurtainPhase
+  /**
+   * Plays a curtain towards `target`. `start` draws it with the two callbacks
+   * the engine calls; `swap` makes the change once it is CLOSED; the curtain
+   * opens on `frameSaid()`, or at once when `sameDocument` (no new frame will
+   * speak). Any curtain already playing is dropped first.
+   */
+  begin: (
+    target: string,
+    start: (onCovered: () => void, onDone: () => void) => FlowCurtainHandle,
+    swap: () => void,
+    sameDocument: boolean,
+  ) => void
+  /** The frame said "ok" (or "error"): the next screen is drawn. */
+  frameSaid: () => void
+  /** Whether a `flow-go` to `target` is to be acted on now. */
+  takesGo: (target: string) => boolean
+  /**
+   * What "Back" is to do now: `undone` (a closing curtain was dropped before
+   * its change — nothing else to do), `ignored` (the change is made and the
+   * next document is not drawn yet), or `free` (go back as usual).
+   */
+  back: () => 'undone' | 'ignored' | 'free'
+  /** True once, right after the curtain made its change: the slide must not play under it. */
+  takeSwap: () => boolean
+  /** Cancels whatever plays and forgets the change it was going to make. */
+  drop: () => void
+}
+
+const browserTimers: FlowCurtainTimers = {
+  set: (fn, ms) => setTimeout(fn, ms),
+  clear: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
+}
+
+/**
+ * The bookkeeping of a curtain between two demo screens, out of DemoPlayer so
+ * its races can be tested as behaviour rather than read off the component's
+ * text. Every rule here is one a lab run caught:
+ *
+ * - `drop()` is what EVERY other way of changing the screen calls first —
+ *   Back, Restart, a scenario, the arrows. Restart left the screen where it
+ *   was, so nothing else noticed the curtain still closing, and its pending
+ *   change landed on top: the visitor restarted and ended on the link's target.
+ * - A second `flow-go` to the route a curtain is already closing towards is
+ *   ignored (Enter pressed again on the link still focused in the old frame):
+ *   restarting the curtain flashed the old screen back and reopened the iris
+ *   from a dot.
+ * - Once the change is made and until the curtain opens, the frame on show is
+ *   still the OLD document (Preview rebuilds it half a second later): a link
+ *   pressed in it by keyboard leads from a screen nobody can see, so no `go`
+ *   is taken then.
+ * - "Back" while the curtain closes undoes the change it has not made yet;
+ *   "Back" once it is made and until the curtain opens is IGNORED. Dropping
+ *   there showed Preview's loading skeleton at once, and the reversed curtain
+ *   that followed took the "ok" of the document Preview was still building
+ *   for the screen just left — it opened on the skeleton, the screen named
+ *   Home, and Home painted half a second later. The frame window is the same
+ *   across a rebuild, so that "ok" cannot be told apart from the right one:
+ *   the only sound answer is not to start a curtain while a document is
+ *   pending. The wait is a fraction of a second, three at the very most.
+ */
+export function createFlowCurtainGate(timers: FlowCurtainTimers = browserTimers): FlowCurtainGate {
+  let phase: FlowCurtainPhase = 'idle'
+  let target: string | null = null
+  let handle: FlowCurtainHandle | null = null
+  let run = 0
+  let wait: unknown = null
+  let swapped = false
+
+  const stopWaiting = () => {
+    if (wait !== null) timers.clear(wait)
+    wait = null
+  }
+  const open = (my: number) => {
+    if (my !== run || phase !== 'covered') return
+    stopWaiting()
+    phase = 'opening'
+    handle?.reveal(FLOW_CURTAIN_BEAT_MS)
+  }
+  const drop = () => {
+    run++
+    stopWaiting()
+    const h = handle
+    handle = null
+    phase = 'idle'
+    target = null
+    swapped = false
+    h?.cancel()
+  }
+
+  return {
+    phase: () => phase,
+    begin(to, start, swap, sameDocument) {
+      drop()
+      const my = run
+      phase = 'closing'
+      target = to
+      const h = start(
+        () => {
+          if (my !== run || phase !== 'closing') return
+          phase = 'covered'
+          wait = timers.set(() => {
+            wait = null
+            open(my)
+          }, FLOW_CURTAIN_WAIT_MS)
+          swapped = true
+          swap()
+          if (sameDocument) open(my)
+        },
+        () => {
+          if (my !== run) return
+          stopWaiting()
+          phase = 'idle'
+          target = null
+          handle = null
+        },
+      )
+      // The engine calls back asynchronously; one that did not would have
+      // asked for the reveal (or been dropped) before its handle existed.
+      const now = phase as FlowCurtainPhase
+      if (my !== run) h.cancel()
+      else if (now !== 'idle') {
+        handle = h
+        if (now === 'opening') h.reveal(FLOW_CURTAIN_BEAT_MS)
+      }
+    },
+    frameSaid() {
+      if (phase === 'covered') open(run)
+    },
+    takesGo(to) {
+      if (phase === 'covered') return false
+      return !(phase === 'closing' && to === target)
+    },
+    back() {
+      if (phase === 'closing') {
+        drop()
+        return 'undone'
+      }
+      return phase === 'covered' ? 'ignored' : 'free'
+    },
+    takeSwap() {
+      const was = swapped
+      swapped = false
+      return was
+    },
+    drop,
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -532,6 +532,57 @@ is precisely why the override exists.
 
 ---
 
+## Interface components (from motion.dev's examples)
+
+Nine more packs add the interface movements a modern site or app uses: tabs
+whose indicator slides, a modal that grows out of its card, toasts, a bottom
+sheet, a carousel. Their behaviour was studied from the examples on
+[motion.dev](https://motion.dev/examples). None of their code was copied: some
+of those examples are Motion+, which is proprietary.
+
+Like `<Animated>`, the model never animates anything itself. It names a
+component, and the component does the moving. A pack is offered only when the
+request asks for what it does, in plain words, in French or in English
+("onglets animés", "bottom sheet", "toast de confirmation", "page transition"…).
+
+| Pack | Components | Typical request |
+|---|---|---|
+| `ui-layout` | `AnimatedTabs`, `AnimatedExpand`, `AnimatedDialog`, `AnimatedFolder`, `AnimatedReorder`, `AnimatedLayoutGrid` | Sliding tabs, an App Store–style card that opens, a list reordered by dragging |
+| `ui-stacks` | `AnimatedPresenceList`, `AnimatedNotifications`, `AnimatedToaster`, `animatedToast()` | A to-do list whose items arrive and leave, stacked notifications, toasts |
+| `ui-feedback` | `AnimatedStatusButton`, `AnimatedHoldButton`, `AnimatedRollingLabel`, `AnimatedCartButton`, `AnimatedFab`, `AnimatedRadialMenu`, `AnimatedConfetti`, `AnimatedLoader` | A button that shows a spinner then a tick, hold to confirm, add to cart, confetti |
+| `ui-gestures` | `AnimatedSheet`, `AnimatedSwipeRow`, `AnimatedSwipeDeck`, `AnimatedPinch`, `AnimatedCommandPalette`, `AnimatedContextMenu`, `AnimatedMegaMenu` | Bottom sheet, swipe to delete, swipe cards, pinch to zoom, ⌘K palette |
+| `cursor` | `AnimatedCursorTrail`, `AnimatedCursorFollow`, `AnimatedCursorSnap`, `AnimatedCursorLabel`, `AnimatedCursorTarget`, `AnimatedCursorField` | A custom or magnetic cursor, a trail of images, a grid that reacts to the pointer |
+| `scroll-fx` | `AnimatedHeader`, `AnimatedFooterReveal`, `AnimatedVelocity`, `AnimatedHorizontal`, `AnimatedScrollHighlight` | A header that hides on scroll, a footer revealed, a band that speeds up with the scroll |
+| `carousel` | `AnimatedCarousel`, `AnimatedLightbox`, `AnimatedRuler` | A carousel or slider, a full-screen photo gallery |
+| `gallery3d` | `AnimatedGallery` | Coverflow, a 3D ring, helix or sphere of photos |
+| `curtains` | `AnimatedCurtain` | A transition between tabs, steps or screens |
+
+The `animate` pack also gained `AnimatedOdometer` (digits that roll to a new
+value, for a price or a countdown) and new entrance presets.
+
+Three rules hold for all of them, and they are the same as for `<Animated>`:
+
+- **Everything is visible without the movement.** In a thumbnail, an export,
+  with "Sans animation" or with reduced motion, every component shows its
+  resting, complete state at once: the tab content is there, the toast stack is
+  laid out, the carousel shows its first slide.
+- **The keyboard and the finger work too.** Tabs, carousels, menus and decks
+  are operated with the arrow keys and Escape, and gestures have a button
+  equivalent.
+- **No library is required.** The packs are written on the Web Animations API
+  and plain React, so an exported project runs them as they are
+  (`src/components/ui/<pack>.jsx`).
+
+### Curtains between Parcours screens
+
+In a [working prototype](../flows.md), a link can play a curtain while the next
+screen loads: `<FlowLink to="checkout" transition="iris-click">`, or
+`MockyFlow.go('checkout', { transition: 'wipe' })`. The curtain closes, the
+demo player swaps the screen and opens it again once the new screen has
+rendered. Without animations the screen changes at once.
+
+---
+
 ## Muse's motion language
 
 A design dossier contains a `## Motion Language` section: a list of names with
