@@ -19,7 +19,7 @@ import { documentPipeline, hintForScreen, thumbFrame } from '../documentMode'
 import { renderedFindings } from '../renderedChecks'
 import { lookAtScreen, videosLost, type Look, type NotSeen } from '../visualCheck'
 import { characterSection } from '../characters'
-import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_PLAY_SECTION, VISUAL_RESTYLE_SECTION, requestAsksForPlay, requestAsksForVisual } from '../visuals/families'
+import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_PLAY_ON_PAGE_SECTION, VISUAL_PLAY_SECTION, VISUAL_RESTYLE_SECTION, requestAsksForPlay, requestAsksForVisual } from '../visuals/families'
 import { checkVisualPlay } from '../visuals/check'
 import type { PlayIssue } from '../visuals/play'
 import { stillDocumentSection, webOnlyAsked, type UsageSubject } from '../visuals/usage'
@@ -128,6 +128,10 @@ export async function editScreen(req: {
     // enough; on any other the request has to ask for a diagram too. Never on
     // a document, which gets the sentence that says what to draw instead.
     !screen.page && capIds.includes(VISUALS_CAP) && requestAsksForPlay(req.instruction, hasVisuals) ? VISUAL_PLAY_SECTION : undefined,
+    // On a web page with no diagram yet, the edit is also told the diagram is
+    // the kit's to draw, once — or it draws one by hand beside whatever the
+    // page already has (lib/visuals/families.ts).
+    !screen.page && !hasVisuals && capIds.includes(VISUALS_CAP) && requestAsksForPlay(req.instruction, false) ? VISUAL_PLAY_ON_PAGE_SECTION : undefined,
     stillDocumentSection(stillAsked) || undefined,
     // A figure asked for on a screen that has none: how to build one. A screen
     // that has one already carries the card, and the edit says what to change.

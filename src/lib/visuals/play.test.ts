@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { VisualSource } from '../capabilities/snippets/Visual'
-import { VISUAL_PLAY_BOUNDS, VISUAL_PLAY_SECTION, requestAsksForPlay, type VisualDoc, type VisualPlay } from './families'
+import { VISUAL_PLAY_BOUNDS, VISUAL_PLAY_ON_PAGE_SECTION, VISUAL_PLAY_SECTION, requestAsksForPlay, type VisualDoc, type VisualPlay } from './families'
 import { normalPlay, playCount, playIssues, playPress, playReach, type PlayMachine } from './play'
 import { checkVisualPlay } from './check'
 import { findScreenVisuals } from './read'
@@ -290,5 +290,15 @@ describe('asking for one', () => {
 
   it('states the bound the check holds', () => {
     expect(VISUAL_PLAY_SECTION).toContain(`two to ${VISUAL_PLAY_BOUNDS.events}`)
+  })
+
+  it('tells a web page its diagram is drawn once, by the kit, in the section’s colours', () => {
+    // A landing page was told how to write a machine and nothing about who draws the diagram:
+    // it drew one by hand, a second in a component of its own, and a slider under each.
+    expect(VISUAL_PLAY_ON_PAGE_SECTION).toContain('ONE <Visual>')
+    expect(VISUAL_PLAY_ON_PAGE_SECTION).toContain('no second drawing')
+    expect(VISUAL_PLAY_ON_PAGE_SECTION).toContain('no custom component')
+    expect(VISUAL_PLAY_ON_PAGE_SECTION).toContain('no slider')
+    expect(VISUAL_PLAY_ON_PAGE_SECTION).toContain('`ground`')
   })
 })

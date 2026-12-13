@@ -108,6 +108,7 @@ export const library = {
     'library.creations.stage': 'Recherche de ce qui manque à Mocky…',
     'library.creations.made': 'Création ajoutée à votre bibliothèque : {names}.',
     'library.creations.refused': 'Création écartée par les contrôles : {names}. L’écran est généré sans elle.',
+    'library.creations.kit': 'Création non fabriquée : {names}. Mocky a déjà un composant pour ce dessin, et c’est lui que la page utilise.',
     'library.creations.screenOnly': 'Faite pour cet écran Libre seulement, sans entrer dans la bibliothèque (la relecture ne l’a pas approuvée) : {names}.',
     'library.creations.failed': 'Les créations n’ont pas pu être préparées. L’écran est généré sans elles.',
     // Le temps sous chaque vignette. Aujourd'hui en relatif — c'est la question
@@ -386,6 +387,7 @@ export const library = {
     'library.creations.stage': 'Looking for what Mocky lacks…',
     'library.creations.made': 'Creation added to your library: {names}.',
     'library.creations.refused': 'Creation dropped by the checks: {names}. The screen is generated without it.',
+    'library.creations.kit': 'Creation not made: {names}. Mocky already has a component for that drawing, and it is the one the page uses.',
     'library.creations.screenOnly': 'Made for this Libre screen only, and not added to the library (the review did not approve it): {names}.',
     'library.creations.failed': 'Creations could not be prepared. The screen is generated without them.',
     'library.madeSeconds_one': '{n} second ago',

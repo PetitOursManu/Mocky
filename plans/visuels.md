@@ -10,6 +10,31 @@ de référence, pas un résultat d'essai.
 
 ---
 
+## 13/12/2026 — le premier schéma interactif d'un vrai modèle, et ce qu'il a montré
+
+Premier essai de l'utilisateur sur son instance : une page de tarifs « avec un
+schéma interactif ». Rendu refusé (« horrible »). Lu dans le code de l'écran :
+aucun `<Visual>` ; un `CustomMountainPlanner` fabriqué par l'étape des créations
+(ardoise et blanc sur une page charbon et orange) ; une seconde montagne tracée
+à la main à côté, avec un second curseur. Le kit des schémas était chargé et la
+consigne du schéma jouable était dans la demande : ils ont perdu contre une
+création faite exprès et contre le silence sur qui dessine.
+
+Corrigé (invariant A5) :
+
+- l'étape des créations sait ce que Mocky dessine (`KIT_DRAWS`), refuse sans
+  modèle un élément qui est un schéma (`isKitDrawing`), et ne fabrique ni ne
+  propose aucun élément sur un écran dont la demande réclame un dessin du kit ;
+- une page web reçoit `VISUAL_PLAY_ON_PAGE_SECTION` : UN schéma, par
+  `<Visual>`, dans les couleurs de la section, ses boutons pour seules
+  commandes.
+
+Reste : ce correctif n'a pas été vu avec un vrai modèle. Et si la page revient
+encore sans `<Visual>`, il n'y a aujourd'hui qu'une notice (`playMissing`) — une
+passe de correction, gardée seulement si elle est meilleure (le modèle de
+`brief-fix`), serait l'étape suivante. Une création n'a toujours rien des
+couleurs de la page où elle sert.
+
 ## 13/12/2026 — impression, web, ou les deux
 
 Demande de l'utilisateur, après un essai : un flyer A4 à qui il avait demandé

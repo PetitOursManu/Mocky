@@ -14,6 +14,8 @@ import {
   type Keyframe,
 } from './check'
 import { animationSource, frameSource, frameUsage, transitionSource, wrapperUsage } from './templates'
+import { requestAsksForFigure } from '../figures'
+import { requestAsksForVisual } from '../visuals/families'
 
 /**
  * Letting the model make what the catalogue lacks.
@@ -67,11 +69,50 @@ export interface CreationDraft {
 export const MAX_CREATIONS_PER_SCREEN = 2
 const MAX_OFFERED = 16
 
+/**
+ * The drawings Mocky's closed catalogues own, as the proposer is told them.
+ *
+ * The first version of this prompt was written before any of them existed, and
+ * listed "icons, charts, 3D scenes, ornaments". So a pricing page asked for "un
+ * schéma interactif" was judged to need something the kit lacked: the stage
+ * made a `CustomMountainPlanner` of its own — slate and white, on a page of
+ * charcoal and orange, because a creation is built with nothing of the page —
+ * and the page's author, handed it, drew a SECOND mountain beside it, with a
+ * second slider. The playable diagram the request was about was in the prompt
+ * and used nowhere.
+ *
+ * One line per drawing in lib/visuals/usage.ts; `creations.test.ts` holds the
+ * two together, so a drawing added to that table without a line here fails.
+ */
+export const KIT_DRAWS: readonly string[] = [
+  'diagrams and infographics of every shape — a journey, a process, a mountain to climb, a pyramid, a timeline, a funnel, a comparison — drawn from the content, which can enter one after the other',
+  'diagrams the visitor OPERATES, with buttons that move it from state to state',
+  'technical figures of a real object in isometric relief, with a part that moves',
+  'plans of a real neighbourhood in relief',
+  'pop-up cards whose layers stand up',
+]
+
+const pascalWords = (name: unknown) => (typeof name === 'string' ? name.replace(/([a-z0-9])([A-Z])/g, '$1 $2') : '')
+
+/**
+ * Whether a proposal is itself a drawing the kit owns, read off its own name
+ * and description with the words a REQUEST is read with (A5). The prompt asks;
+ * this is what holds when the prompt is not obeyed. Only an `element` can be
+ * one: a frame is a path, an animation and a transition are a few declarations.
+ */
+export function isKitDrawing(draft: { kind?: unknown; name?: unknown; description?: unknown } | null | undefined): boolean {
+  if (!draft || draft.kind !== 'element') return false
+  const said = `${pascalWords(draft.name)} ${typeof draft.description === 'string' ? draft.description : ''}`
+  return requestAsksForVisual(said) || requestAsksForFigure(said)
+}
+
 const PROPOSE_PROMPT = `You decide whether one screen needs something a design kit does not have. Most screens do not.
 
-The kit already has: rounded, circular, organic and photo-shaped picture frames; entrance, scroll and text animations; hover and transition utilities from Tailwind; icons, charts, 3D scenes, ornaments. If any of that can do the job, answer {"creations":[]}.
+The kit already has: rounded, circular, organic and photo-shaped picture frames; entrance, scroll and text animations; hover and transition utilities from Tailwind; icons, charts, 3D scenes, ornaments; ${KIT_DRAWS.join('; ')}; carousels, tabs, accordions, modals, toasts, sheets, drag tracks and custom cursors. If any of that can do the job, answer {"creations":[]}.
 
 Propose something ONLY when the request names or clearly needs a specific shape, motion or element the kit cannot produce. At most ${MAX_CREATIONS_PER_SCREEN}.
+
+NEVER propose a diagram, a chart, an infographic, a map, a plan or the drawing of an object, whatever its shape and whatever the visitor does with it: the kit draws those from the page's content, in the page's own colours, and one made here would be a second, cruder copy beside it. Such a proposal is refused.
 
 Answer with JSON only, no fence, in this shape:
 {"creations":[ ... ]}
@@ -191,19 +232,34 @@ const SCREEN_ONLY_REASONS = new Set(['review-unavailable', 'review-unsound'])
  * the rules and the render still run first — they are about whether the code
  * works at all, not about trust.
  */
-export async function runCreationStage(brief: string, deps: StageDeps, opts: { libre?: boolean } = {}): Promise<StageResult> {
-  const library = await deps.list().catch(() => [] as Creation[])
-  const known = new Set(library.map((c) => c.name))
+export async function runCreationStage(brief: string, deps: StageDeps, opts: { libre?: boolean; drawn?: boolean } = {}): Promise<StageResult> {
+  const all = await deps.list().catch(() => [] as Creation[])
+  const known = new Set(all.map((c) => c.name))
+  /*
+   * `opts.drawn`: this screen's subject is a drawing the kit makes — a diagram
+   * the visitor operates, a technical figure, a neighbourhood plan (A5). An
+   * `element` is the one kind of creation that can BE such a drawing under
+   * another name, so on that screen none is made and none is offered: the
+   * page's author is handed one component for the job, not two. A library
+   * element that says it is a diagram is offered to no screen at all.
+   */
+  const library = all.filter((c) => !isKitDrawing(c) && !(opts.drawn && c.kind === 'element'))
   const out: StageResult = { offered: library.slice(0, MAX_OFFERED), made: [], refused: [] }
 
   const existing = library.length
     ? `\n\nAlready in the library, reusable as they are, so do not propose these again:\n${library.map((c) => `- ${c.name}: ${c.description}`).join('\n')}`
     : ''
-  const answer = jsonIn(await deps.ask(PROPOSE_PROMPT, `The request:\n\n${brief}${existing}`, 'creation-propose'))
+  const owned = opts.drawn ? '\n\nThe diagram, figure or plan this request asks for is drawn by the kit\'s own component. Propose no "element" for this screen.' : ''
+  const answer = jsonIn(await deps.ask(PROPOSE_PROMPT, `The request:\n\n${brief}${existing}${owned}`, 'creation-propose'))
   const drafts: CreationDraft[] = Array.isArray(answer?.creations) ? answer.creations.slice(0, MAX_CREATIONS_PER_SCREEN) : []
 
   for (const draft of drafts) {
     if (known.has(draft?.name)) continue
+    // Asked not to, and proposed all the same: refused before a line of it is built.
+    if (isKitDrawing(draft) || (opts.drawn && draft?.kind === 'element')) {
+      out.refused.push({ name: typeof draft?.name === 'string' ? draft.name : 'element', reason: 'kit' })
+      continue
+    }
     const built = await buildCreation(draft)
     if (!built.ok) {
       out.refused.push({ name: built.name, reason: built.reason })

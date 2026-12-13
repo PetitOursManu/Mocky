@@ -97,6 +97,20 @@ describe('an edit that asks a document for what a web page carries', () => {
     expect(system()).not.toContain('A STILL DOCUMENT')
   })
 
+  it('tells a web page with no diagram yet that the kit draws it, once', async () => {
+    // The page that has one is told how to play it; the page that has none is also told who draws it.
+    const bare = { ...screen, code: 'export default function App() { return <main><h1>Tarifs</h1></main> }', caps: [] } as unknown as Screen
+    editComponent.mockResolvedValue({ code: bare.code, componentName: 'App' })
+    await editScreen({ settings, instruction: 'ajoute un schéma interactif des formules', screen: bare, designMd: undefined })
+    expect(system()).toContain('PLAYABLE DIAGRAM')
+    expect(system()).toContain('THE DIAGRAM ON THIS PAGE')
+    editComponent.mockClear()
+    const web = { ...screen, code: VISUAL, caps: ['visuals'] } as unknown as Screen
+    editComponent.mockResolvedValue({ code: VISUAL, componentName: 'App' })
+    await editScreen({ settings, instruction: 'rends ce schéma jouable', screen: web, designMd: undefined })
+    expect(system()).not.toContain('THE DIAGRAM ON THIS PAGE')
+  })
+
   it('says nothing about a document asked for nothing of the kind', async () => {
     const doc = { ...screen, code: VISUAL, caps: ['document', 'visuals'], page: 'a4' } as unknown as Screen
     const out = await editScreen({ settings, instruction: 'mets le titre en rouge', screen: doc, designMd: undefined })

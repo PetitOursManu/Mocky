@@ -24,7 +24,7 @@ Dockerfile).
 
 | Document | Why |
 |---|---|
-| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G7 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
+| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A5 (what a model makes for itself), S1–S5 (interactive sites), G1–G7 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
 | `docs/architecture/overview.md` | How the pieces fit. |
 | `docs/adr/001-muse.md` | Why Muse is shaped the way it is. A historical record — do not "correct" it when the code moves on. |
 | `docs/DESIGN-SYSTEM.md` | Mocky's own visual language. |
@@ -1521,7 +1521,7 @@ The one exception to "closed catalogues": a new screen may first make a
 missing frame, animation, transition or element — ALWAYS since 2026-11-29 (the
 user's decision: no switch; `creations !== false` in `runNewScreen`, the
 composer sends `true`, Auto mode no longer asks). User
-doc `docs/creations.md`; invariants A1–A4.
+doc `docs/creations.md`; invariants A1–A5.
 
 ```
 src/lib/creations/check.ts      the rules, no model: deny-by-default, on the AST (I1)
@@ -1531,7 +1531,7 @@ src/lib/creations/browser.ts    the store's calls, and the hidden sandbox render
 server/creations.js             per account, and only ever offered back to that account
 ```
 
-Three things that will bite you:
+Four things that will bite you:
 
 1. **The review fails closed, the generation does not** (A1). Do not "degrade" a
    review that errored into keeping the creation. The one exception is a Libre
@@ -1544,6 +1544,17 @@ Three things that will bite you:
    previews, exports, versions and review links unaware of all this, and why
    `element` must be a hoisted function declaration: the root of a screen is found
    by looking for its first component.
+4. **A creation is never a drawing a catalogue owns** (A5). The proposer's list
+   of what the kit has predated `<Visual>`, so a pricing page asked for "un
+   schéma interactif" got a `CustomMountainPlanner` made in slate and white, a
+   second mountain drawn by hand beside it, and no playable diagram at all.
+   `KIT_DRAWS` is that list now, one line per subject of `lib/visuals/usage.ts`
+   (the test holds them together); `isKitDrawing` refuses an `element` that says
+   it is a diagram, with no model; and `runCreationStage(…, { drawn })` makes
+   and offers NO element on a screen whose request asks for a kit drawing. A new
+   drawing kit adds its line to `KIT_DRAWS` and its condition to `drawn` in
+   `runNewScreen`. The page is told the same from the other side:
+   `VISUAL_PLAY_ON_PAGE_SECTION`.
 
 ## Interactive sites
 
