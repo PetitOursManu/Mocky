@@ -12,6 +12,7 @@ import {
 } from '../lib/api'
 import { AccountScope } from './VideoExportSettings'
 import { SectionHead, SettingCard, SettingGroup, useScopeStatus, type SettingStatus } from './admin/parts'
+import { PlacesSettings } from './admin/PlacesSettings'
 import { checkVideoAvailability, type MuseVideoAvailability } from '../lib/muse'
 import { STOCK_LABELS, STOCK_PROVIDERS, type StockProvider } from '../lib/videoLibrary'
 import { Button, Field, Icon, Input, Select } from '../ui'
@@ -1270,6 +1271,13 @@ export function ImagesSection() {
           <SettingGroup title={t('dashboard.images.access')}>
             <GeneratedImagesForm cfg={cfg} onConfig={setCfg} />
             <StockImagesForm cfg={cfg} onConfig={setCfg} />
+          </SettingGroup>
+
+          {/* Drawn from a real map rather than made by a model: with the
+              pictures because that is where somebody looking for "a map of
+              the street" opens Admin. */}
+          <SettingGroup title={t('dashboard.images.places')}>
+            <PlacesSettings />
           </SettingGroup>
         </>
       )}

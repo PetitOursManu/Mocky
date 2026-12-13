@@ -36,6 +36,7 @@ import { FlowSource, FLOW_EXPORTS } from '../capabilities/snippets/Flow'
 import { OrnamentSource, ORNAMENT_EXPORTS } from '../capabilities/snippets/Ornament'
 import { HandwritingSource, HANDWRITING_EXPORTS, HANDWRITING_FONTS } from '../capabilities/snippets/Handwriting'
 import { VisualSource, VISUAL_EXPORTS } from '../capabilities/snippets/Visual'
+import { PlaceSource, PLACE_EXPORTS } from '../capabilities/snippets/Place'
 import { InteractSource, INTERACT_EXPORTS } from '../capabilities/snippets/Interact'
 import { Interact3DSource, INTERACT3D_EXPORTS } from '../capabilities/snippets/Interact3D'
 import { cnSource } from '../capabilities/snippets/cn'
@@ -269,6 +270,25 @@ if (typeof window !== 'undefined') {
 }
 
 /**
+ * src/components/ui/place.jsx — `<PlaceScene place="<hash>">`, a real
+ * neighbourhood in relief.
+ *
+ * In Mocky the frame is handed a scene as a script from `/api/places/`, which
+ * an exported project does not have: the scenes its screens NAME are written
+ * into the file, and the component's loader finds them already there. The data
+ * is OpenStreetMap's (ODbL); the notice travels with it, and the credit the
+ * licence asks for is drawn by the component on every plan.
+ */
+export function placeJsx(scenes: Record<string, unknown> = {}): string {
+  const header = Object.keys(scenes).length
+    ? `/* Map data © OpenStreetMap contributors, under the Open Database Licence (https://www.openstreetmap.org/copyright) — the neighbourhoods these screens draw. */
+const PLACES = ${JSON.stringify(scenes)}
+if (typeof window !== 'undefined') window.MockyPlaces = Object.assign(window.MockyPlaces || {}, PLACES)`
+    : ''
+  return packJsx(PlaceSource, PLACE_EXPORTS, header)
+}
+
+/**
  * src/components/ui/flow.jsx — `useFlowState`, `MockyFlow`, `<FlowLink>`.
  *
  * In an exported project every screen is a component of ONE page, so the
@@ -320,7 +340,7 @@ export interface UiFile {
  * not exist. `project.test.ts` derives the expected list from `CAPABILITIES`
  * instead of trusting this one.
  */
-export function uiFiles(opts: { three?: boolean; tegaki?: boolean; icons?: Record<string, Record<string, string>> } = {}): UiFile[] {
+export function uiFiles(opts: { three?: boolean; tegaki?: boolean; icons?: Record<string, Record<string, string>>; places?: Record<string, unknown> } = {}): UiFile[] {
   const pack = (id: string, content: string, exports: readonly string[]): UiFile[] => [
     { path: `src/components/ui/${id}.jsx`, content },
     { path: `src/components/ui/${id}.d.ts`, content: packDts(exports) },
@@ -341,6 +361,7 @@ export function uiFiles(opts: { three?: boolean; tegaki?: boolean; icons?: Recor
     ...pack('ornaments', ornamentsJsx(), ORNAMENT_EXPORTS),
     ...pack('handwriting', handwritingJsx(opts.tegaki === true), HANDWRITING_EXPORTS),
     ...pack('visuals', visualsJsx(opts.icons), VISUAL_EXPORTS),
+    ...pack('place', placeJsx(opts.places), PLACE_EXPORTS),
     ...pack('flow', flowJsx(), FLOW_EXPORTS),
     ...pack('interact', interactJsx(), [...INTERACT_EXPORTS, ...INTERACT3D_EXPORTS]),
     ...motionExampleFiles(pack),

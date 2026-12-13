@@ -425,6 +425,24 @@ export interface TextModelsResult {
   error?: string
 }
 
+/** Neighbourhood plans (server/places/index.js): a switch and the two OpenStreetMap services the server asks. */
+export interface PlacesConfig {
+  enabled: boolean
+  nominatim: string
+  overpass: string
+}
+
+/** A neighbourhood read off the map: `hash` is what `<PlaceScene place>` names. */
+export interface ResolvedPlace {
+  hash: string
+  name: string
+  lat: number
+  lon: number
+  size: number
+  counts: { buildings: number; guessedHeights: number; roads: number; trees: number; water: number; green: number }
+  fromCache: boolean
+}
+
 export interface ImagesTestResult {
   ok: boolean
   provider: string
@@ -794,6 +812,15 @@ export const api = {
     revokeKey: (id: string) => req(`/api/account/mcp-keys/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   },
 
+  /** Neighbourhood scenes: whether this instance draws them, and the scene of an address. */
+  places: {
+    status: () => req('/api/places/status') as Promise<{ enabled: boolean }>,
+    resolve: (body: { query?: string; lat?: number; lon?: number; size?: number }, signal?: AbortSignal) =>
+      req('/api/places/resolve', { method: 'POST', body: JSON.stringify(body), signal }) as Promise<ResolvedPlace>,
+    /** The scene itself, for an export that has to carry it. */
+    scene: (hash: string) => req(`/api/places/${hash}`) as Promise<Record<string, unknown>>,
+  },
+
   admin: {
     mcp: {
       get: () => req('/api/admin/mcp') as Promise<AdminMcpView>,
@@ -889,6 +916,11 @@ export const api = {
     /** Visit one address and say whether Mocky can read it. */
     checkMuseSource: (url: string) => req('/api/admin/muse/sources/check', { method: 'POST', body: JSON.stringify({ url }) }) as Promise<MuseSourceCheck>,
     resetMuseSources: () => req('/api/admin/muse/sources', { method: 'DELETE' }) as Promise<MuseSourcesView>,
+
+    /** Neighbourhood plans read off OpenStreetMap (server/places/index.js): nothing in it is a secret. */
+    getPlacesConfig: () => req('/api/admin/places/config') as Promise<PlacesConfig>,
+    setPlacesConfig: (patch: Partial<PlacesConfig>) =>
+      req('/api/admin/places/config', { method: 'PUT', body: JSON.stringify(patch) }) as Promise<PlacesConfig>,
 
     /** Image-generation provider (Muse). */
     getImagesConfig: () => req('/api/admin/images/config') as Promise<ImagesConfig>,
