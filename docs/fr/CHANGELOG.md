@@ -14,7 +14,12 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `visuels` | impression, web, ou les deux — un document est fixe, et il le dit | `de2cb2f` |
 | `places` | plans de quartier — un vrai quartier en relief d'après OpenStreetMap | `6cd831b` |
+| `interact` | la carte pop-up — une image à plat qui se dresse en relief | `545a323` |
+| `visuels` | quatre familles dépouillées de moins — nuage de mots, positionnement, spirale, roue | `c81fff6` |
+| `visuels` | neuf familles de cases quittent l'offre | `a437355` |
+| `visuels` | schémas jouables — une machine à états derrière le schéma | `0443f66` |
 | `kits` | neuf packs d'interface d'après les exemples de motion.dev | `b39f624` |
 | `muse` | le lecteur de sites mesure l'échelle, les espacements, les surfaces et le mouvement | `70a7405` |
 | `admin` | un panneau Admin plus lisible | `344523a` |
