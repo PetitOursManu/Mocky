@@ -3560,9 +3560,13 @@ function Visual(props) {
    * it is a picture of a control nobody can press. Only \`__mockyStill\` — "Sans
    * animation" and reduced motion still play, they only lose the glide. With no
    * window at all (the suite's static render) the bar is drawn, so it can be read.
+   *
+   * And never inside a <Doc> (lib/visuals/usage.ts: a document is a still). Its
+   * live preview used to draw the buttons its PDF did not have, so the page a
+   * person approved was not the page that came out of the printer.
    */
-  var playOff = false;
-  try { playOff = typeof window !== 'undefined' && !!window.__mockyStill; } catch (err) { playOff = true; }
+  var playOff = !!docCtx;
+  try { playOff = playOff || (typeof window !== 'undefined' && !!window.__mockyStill); } catch (err) { playOff = true; }
   var playCount = mockyVisualPlayCount(p.family, p.doc);
   var machine = playOff ? null : mockyVisualPlayClean(p.doc && p.doc.play, playCount);
   var playBar = machine ? mockyVisualPlayBar(machine, W, H, floor) : null;

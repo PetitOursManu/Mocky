@@ -1,5 +1,5 @@
 ---
-source_hash: 9a90e6a3a868
+source_hash: dcccec7eb8d5
 ---
 
 # Invariants
@@ -28,7 +28,7 @@ Il y a quatorze séries :
 - **P1 à P3**, apportés par les dépliants et les publications.
 - **A1 à A4**, introduites par ce qu’un modèle fabrique lui-même.
 - **S1 à S5**, apportées par les sites interactifs.
-- **G1 à G6**, apportées par les visuels.
+- **G1 à G7**, apportées par les visuels.
 - **L1 à L5**, apportées par le mode Libre.
 
 Plus deux règles sans numéro qui comptent tout autant : la protection contre le
@@ -1791,6 +1791,30 @@ consigne de demander à sa personne.
 partir de rien sous le niveau des planches — les deux défauts qui rendaient un
 schéma généré peu fiable. Le catalogue grandit à la main : chaque schéma qu’on
 peut montrer à une personne a été dessiné et vérifié par quelqu’un.
+
+### G7. Un document est fixe, et une demande qui veut plus reçoit une réponse
+
+**La règle.** Tout ce qui a un format de page sort en PDF ou en image : rien n’y
+bouge, ne s’y presse ni ne s’y dresse. `lib/visuals/usage.ts` est la seule table
+qui dit où un dessin est chez lui — `print` (la planche d’un schéma), `web` (son
+animation, un schéma jouable, une carte pop-up) ou `both` (un plan de quartier) —
+et tout ce qu’une personne en lit vient de là : la ligne du choix de schéma,
+l’étiquette dans « Visuel… », la notice de la génération, le contrôle avant
+export. Un dessin `web` n’est jamais écrit sur un document : un nouvel écran
+(`runNewScreen`) et une modification (`editScreen`, la modification d’un élément)
+à qui on en demande un donnent au modèle `stillDocumentSection` — quoi dessiner à
+la place — et le disent à la personne (`stillDocumentNotice`). Les composants
+tiennent eux-mêmes la même ligne : dans un `<Doc>`, un `<Visual>` ne dessine pas
+sa machine et un `<PlaceScene>` ne dessine pas ses boutons, si bien que l’aperçu
+d’un document est son fichier.
+
+**Ce qu’elle protège.** Un flyer A4 a reçu la demande d’une carte pop-up. Le
+pipeline des documents a retiré le kit d’interaction de ce qui est proposé au
+modèle — à raison — et le flyer est revenu sans carte et sans un mot. Et un
+schéma jouable sur un document montrait dans l’aperçu des boutons que son PDF
+n’avait pas. C’est le même défaut : un silence là où une phrase était due. Un
+nouveau dessin qui demande une main entre dans la table comme `web`, sinon lui
+aussi sera demandé à un flyer en silence.
 
 ## Série L — le mode Libre
 

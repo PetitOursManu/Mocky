@@ -80,6 +80,11 @@ With animations off, or on a device asking for reduced motion, the card is open
 at once, without the rise. In a thumbnail, a capture or an export it is the
 **closed** card: those are drawn without 3D, and the closed card is a picture.
 
+A pop-up card is a **web page's** ([Print, web, or both](visuals.md)). Asked of
+a document — a flyer, a poster, a post — it is not drawn: nothing stands up on
+paper. The page gets the same scene as one flat picture, and a notice says to
+ask for the card on a web page.
+
 ## After the generation
 
 Mocky checks what the description imposed:

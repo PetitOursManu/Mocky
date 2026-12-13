@@ -359,7 +359,9 @@ export function isVisualMotion(v: unknown): v is VisualMotion {
  * with no model before anybody presses anything (`checkVisualPlay`): a machine
  * that does not hold together is taken off whole and the diagram stays still.
  * And it is drawn only where somebody can press — a capture, an export and a
- * print get the diagram alone, which is what a still of it has to be.
+ * print get the diagram alone, which is what a still of it has to be. So it is
+ * a WEB PAGE's: never written on a document, and never drawn inside one
+ * (lib/visuals/usage.ts — the Visual type included, which is a page).
  *
  * The bounds are read by the check, the component (injected as JSON) and the
  * prompt: retyped in one of them, they drift (the same lesson as VISUAL_BOUNDS).

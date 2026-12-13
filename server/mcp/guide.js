@@ -235,6 +235,13 @@ language, except free-photo searches, which work best in English.
   \`diagram_family\` (\`add_screen\`, \`create_design\`). If they do not
   choose, the first. Mocky never draws a diagram of its own: the chosen one is
   drawn, its objects at most adapted to the subject.
+- **Print, web, or both** → a DOCUMENT (anything with a page size: a flyer, a
+  poster, a post, a visual) leaves as a PDF or a picture, so nothing on it
+  moves, is pressed or stands up. A **playable diagram** and a **pop-up card**
+  are a web page's: ask for them with \`create_design\` or \`add_screen\` on
+  a screen that is NOT a document, never with \`create_visual\`. Asked of a
+  document, Mocky draws the still and says so in its notices — repeat that to
+  the person rather than promising buttons. A neighbourhood plan goes on both.
 - **A magazine or a book** → \`create_publication\` with \`publication\`:
   ${list(PUBLICATION_KINDS)}. It starts with FOUR one-page sheets — front
   cover, two inside pages, back cover — under ONE art direction of its own.

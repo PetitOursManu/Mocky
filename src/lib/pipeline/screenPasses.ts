@@ -22,6 +22,7 @@ import { characterSection } from '../characters'
 import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_PLAY_SECTION, VISUAL_RESTYLE_SECTION, requestAsksForPlay, requestAsksForVisual } from '../visuals/families'
 import { checkVisualPlay } from '../visuals/check'
 import type { PlayIssue } from '../visuals/play'
+import { stillDocumentSection, webOnlyAsked, type UsageSubject } from '../visuals/usage'
 import { keepVisualsOnRestyle } from '../visuals/read'
 import { buildDesignPreamble } from '../design'
 import { checkQuality, enforceableFindings, type QualityFinding } from '../quality'
@@ -75,6 +76,12 @@ export interface EditedScreen {
   visualsRestored?: number
   /** A playable diagram's machine the edit wrote and that did not hold together: taken off, and why (lib/visuals/play.ts). */
   playDropped?: PlayIssue
+  /**
+   * What the instruction asked of a DOCUMENT that only a web page carries (lib/visuals/usage.ts):
+   * drawn still, and the caller says so — an edit that quietly does half of what was asked is the
+   * silence the table was written against.
+   */
+  stillAsked?: UsageSubject[]
 }
 
 /**
@@ -101,6 +108,9 @@ export async function editScreen(req: {
   // The kit AND the tag: `Visual` is a name a model gives its own components,
   // and the kit's declaration would collide with that one.
   const hasVisuals = capIds.includes(VISUALS_CAP) && /<Visual[\s/>]/.test(screen.code)
+  // A document is a still: what the instruction asks of it that is a web
+  // page's is drawn as its still, and reported.
+  const stillAsked = screen.page ? webOnlyAsked(req.instruction, hasVisuals) : []
   // `hintForScreen`: a document keeps its page hint on every edit.
   // "Add a little baker waving" is an edit too (lib/characters.ts). The
   // diagrams' rules ride only on a screen that has one.
@@ -111,8 +121,10 @@ export async function editScreen(req: {
     hasVisuals ? VISUAL_EDIT_SECTION : undefined,
     hasVisuals && req.restyle ? VISUAL_RESTYLE_SECTION : undefined,
     // "Make this diagram playable": on a screen that has one the play word is
-    // enough; on any other the request has to ask for a diagram too.
-    capIds.includes(VISUALS_CAP) && requestAsksForPlay(req.instruction, hasVisuals) ? VISUAL_PLAY_SECTION : undefined,
+    // enough; on any other the request has to ask for a diagram too. Never on
+    // a document, which gets the sentence that says what to draw instead.
+    !screen.page && capIds.includes(VISUALS_CAP) && requestAsksForPlay(req.instruction, hasVisuals) ? VISUAL_PLAY_SECTION : undefined,
+    stillDocumentSection(stillAsked) || undefined,
   ])
   const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps, 'edit', !!req.restyle)
   // A restyle keeps what each diagram SAYS and gives it the new direction's
@@ -143,6 +155,7 @@ export async function editScreen(req: {
     componentName: res.componentName,
     visualsRestored,
     playDropped,
+    ...(stillAsked.length ? { stillAsked } : {}),
     caps: capabilitiesFor(capIds, code),
     loss: screen.ultra ? ultraLoss(screen.code, code, screen.ultra) : null,
     locksRestored: res.locksRestored,

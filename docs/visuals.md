@@ -534,6 +534,41 @@ Venn or a ring for parts) rather than a row of boxes, strong colour fields and
 a real share of the page. The palette, the typefaces and the figures do not
 change.
 
+## Print, web, or both
+
+:::why
+A flyer was asked for a pop-up card and came back without one — and without a
+word, because a document is offered nothing that needs a hand and nothing said
+so. A drawing that only exists where somebody can press it has to say so before
+it is asked for, not by failing to appear.
+:::
+
+A **document** — anything with a page size: a flyer, a poster, a report, a post,
+a Visual — leaves Mocky as a PDF or a picture, so nothing on it moves, is pressed
+or stands up. A **web page** can do all three. Every drawing carries one of
+three labels:
+
+| Label | What it means | Which drawings |
+|---|---|---|
+| `Print` | Composed for a page: the same picture on paper and on a screen | Every diagram of the catalogue |
+| `Web` | Its point is the hand or the movement: on a web page only | A diagram's [animation](#animation), a [playable diagram](#a-playable-diagram), a [pop-up card](interactive-sites.md) |
+| `Print and web` | Complete as a still, and a screen adds to it | A [neighbourhood plan](places.md): a still on paper; on a screen it turns and lights up at night |
+
+You meet the label in three places:
+
+- **When you choose a diagram.** The picker says what a document's diagram is —
+  a still plate — and where to ask for the ones that move.
+- **When a request asks a document for a `Web` drawing** — "a pop-up card" on a
+  flyer, "a playable diagram" on a poster. Mocky draws its still (the diagram
+  without buttons, the scene as one flat picture) and a notice says so, with
+  where to ask for the real thing: on a web page. An edit is answered the same
+  way.
+- **Before you export.** The [pre-export check](documents.md) has a `Movement
+  and interaction` line: what the file will show still.
+
+In **Visual…**, the animation switch carries the `Web` label and is not offered
+on a document.
+
 ## Animation
 
 :::why
@@ -572,10 +607,12 @@ the steps become the states of a small machine, and a refusal always carries its
 reason.
 :::
 
-Ask for it in words — "a playable diagram of an order's life", "an interactive
-diagram of the refund" — and the generation writes, with the diagram, what can
-happen in it. On a **Visual** screen the word is enough; on another page, name
-the diagram too.
+Ask for it **on a web page**, in words — "a playable diagram of an order's
+life", "an interactive diagram of the refund" — and the generation writes, with
+the diagram, what can happen in it. A document is a still
+([Print, web, or both](#print-web-or-both)): asked of a flyer, a poster or a
+Visual, the diagram is drawn alone and a notice says where to ask for the
+playable one.
 
 | On the page | What it is |
 |---|---|
@@ -595,9 +632,9 @@ says why. A machine that fails is removed whole — the diagram stays, still —
 a notice names the reason. To add one later, ask in an edit ("make this diagram
 playable").
 
-It is played wherever the screen is live: the canvas, the demo, an exported
-project. A capture, a PDF, a .pptx or a print is a picture nobody can press, so
-they draw the diagram alone, laid out in the whole box. With reduced motion the
+It is played on a web page, wherever that page is live: the canvas, the demo,
+an exported project. A capture is a picture nobody can press and a document is a
+still: both draw the diagram alone, laid out in the whole box. With reduced motion the
 frame moves without gliding, and a box too short to hold the buttons keeps the
 diagram.
 

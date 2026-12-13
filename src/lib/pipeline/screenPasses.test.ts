@@ -5,13 +5,14 @@ import type { Screen } from '../project'
 import type { Settings } from '../settings'
 
 const polishComponent = vi.hoisted(() => vi.fn())
-vi.mock('../generate', async (load) => ({ ...(await load<typeof import('../generate')>()), polishComponent }))
+const editComponent = vi.hoisted(() => vi.fn())
+vi.mock('../generate', async (load) => ({ ...(await load<typeof import('../generate')>()), polishComponent, editComponent }))
 vi.mock('../quality', async (load) => ({
   ...(await load<typeof import('../quality')>()),
   checkQuality: vi.fn(async (): Promise<QualityReport> => ({ findings: [], audit: { score: 20, band: 'excellent', coverage: { judged: true } } as never, notices: [], ignored: [] })),
 }))
 
-import { polishScreenCode } from './screenPasses'
+import { editScreen, polishScreenCode } from './screenPasses'
 
 const V = `/api/videos/${'a'.repeat(64)}`
 const CODE = `export default function App() { return <main><ScrollSequence base="${V}" frames={60} /><h1>Un</h1></main> }`
@@ -59,5 +60,47 @@ describe('Polish with eyes', () => {
     const { out } = await run(saw([finding]))
     expect(out.outcome.code).toBe(CODE)
     expect(out.outcome.stopped).toBe('no-progress')
+  })
+})
+
+/**
+ * A document is a still (lib/visuals/usage.ts). An edit that asks one for what
+ * only a web page carries used to do half of it in silence: the playable
+ * section went to the model, the buttons showed in the preview and were gone
+ * from the PDF.
+ */
+describe('an edit that asks a document for what a web page carries', () => {
+  const VISUAL = `export default function App() { return <Visual family="flow" doc={{ items: [{ label: "A" }, { label: "B" }] }} /> }`
+  const system = () => String(editComponent.mock.calls[0][3])
+  beforeEach(() => editComponent.mockReset().mockResolvedValue({ code: VISUAL, componentName: 'App' }))
+
+  it('is told what to draw instead, and the caller is told what was asked', async () => {
+    const doc = { ...screen, code: VISUAL, caps: ['document', 'visuals'], page: 'a4' } as unknown as Screen
+    const out = await editScreen({ settings, instruction: 'rends ce schéma jouable', screen: doc, designMd: undefined })
+    expect(out.stillAsked).toEqual(['play'])
+    expect(system()).toContain('A STILL DOCUMENT')
+    expect(system()).not.toContain('PLAYABLE DIAGRAM')
+  })
+
+  it('names a pop-up card too, whose kit a document is not offered', async () => {
+    const doc = { ...screen, code: VISUAL, caps: ['document', 'visuals'], page: 'a4' } as unknown as Screen
+    const out = await editScreen({ settings, instruction: 'ajoute une carte pop-up de la scène', screen: doc, designMd: undefined })
+    expect(out.stillAsked).toEqual(['popup'])
+    expect(system()).toContain('pop-up card')
+  })
+
+  it('is the edit it always was on a web page', async () => {
+    const web = { ...screen, code: VISUAL, caps: ['visuals'] } as unknown as Screen
+    const out = await editScreen({ settings, instruction: 'rends ce schéma jouable', screen: web, designMd: undefined })
+    expect(out.stillAsked).toBeUndefined()
+    expect(system()).toContain('PLAYABLE DIAGRAM')
+    expect(system()).not.toContain('A STILL DOCUMENT')
+  })
+
+  it('says nothing about a document asked for nothing of the kind', async () => {
+    const doc = { ...screen, code: VISUAL, caps: ['document', 'visuals'], page: 'a4' } as unknown as Screen
+    const out = await editScreen({ settings, instruction: 'mets le titre en rouge', screen: doc, designMd: undefined })
+    expect(out.stillAsked).toBeUndefined()
+    expect(system()).not.toContain('A STILL DOCUMENT')
   })
 })

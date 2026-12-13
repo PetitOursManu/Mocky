@@ -24,6 +24,7 @@ import { VisualSource, VISUAL_EXPORTS } from './snippets/Visual'
 import { PlaceSource, PLACE_EXPORTS } from './snippets/Place'
 import { PLACE_CAP } from '../places'
 import { VISUAL_ICON_THEMES } from '../visuals/icons'
+import { POPUP_PHRASES } from '../visuals/usage'
 import { MOTION_EXAMPLE_PACKS } from './packs'
 import { FAMILY_USE, VISUAL_BOUNDS, VISUAL_DETAIL_WORDS, VISUAL_FRAMELESS, VISUAL_INTENTS, VISUAL_LABEL_WORDS, VISUAL_LAYOUTS, VISUAL_OFFERED, VISUAL_THEMED_FAMILIES, VISUALS_CAP, type VisualFamily } from '../visuals/families'
 
@@ -714,9 +715,10 @@ export const CAPABILITIES: Capability[] = [
         'mask slide', 'slides up through a mask', 'through a mask', 'par un masque', 'colour reveal', 'color reveal',
         'snap to', 'snaps to', 'inertia', 'inertie', 'mouse wheel', 'scroll, drag', 'molette', 'scrub', 'requestanimationframe', 'web animations',
         'grows out of', 'fly to', 'flies into', 'shared element',
-        // The pop-up card. Phrases only: "pop-up" alone is a cookie banner.
-        'pop-up card', 'popup card', 'pop-up book', 'popup book', 'carte pop-up', 'carte popup', 'livre pop-up', 'livre popup', 'livre animé',
-        'paper theatre', 'paper theater', 'théâtre de papier', 'theatre de papier', 'diorama',
+        // The pop-up card: its phrases live with the table that says where a
+        // card may be drawn (lib/visuals/usage.ts), so the words that offer it
+        // here are the words a document answers "not on paper" to.
+        ...POPUP_PHRASES,
       ],
       intents: [],
     },

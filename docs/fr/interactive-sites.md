@@ -1,7 +1,7 @@
 ---
 description: Décrivez une page que le visiteur manipule — une étagère à faire glisser, un produit qui voyage le long de la page, une galerie à parcourir —, apportez vos images, et obtenez-la qui fonctionne dès le premier aperçu.
 badge: Nouveau
-source_hash: 20ba0860fed5
+source_hash: ab0c5f02d895
 ---
 
 # Sites interactifs
@@ -86,6 +86,12 @@ Sans animation, ou sur un appareil qui demande moins de mouvement, la carte est
 ouverte d’un coup, sans la montée. Dans une vignette, une capture ou un export,
 c’est la carte **fermée** : ils sont dessinés sans 3D, et la carte fermée est une
 image.
+
+Une carte pop-up est faite pour une **page web**
+([Impression, web, ou les deux](visuals.md)). Demandée à un document — un flyer,
+une affiche, une publication —, elle n’est pas dessinée : rien ne se dresse sur
+le papier. La page reçoit la même scène en une seule image à plat, et une notice
+dit de demander la carte sur une page web.
 
 ## Après la génération
 

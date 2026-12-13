@@ -10,6 +10,45 @@ de référence, pas un résultat d'essai.
 
 ---
 
+## 13/12/2026 — impression, web, ou les deux
+
+Demande de l'utilisateur, après un essai : un flyer A4 à qui il avait demandé
+une carte pop-up est revenu sans carte et sans un mot, et rien ne disait que les
+trois dessins ajoutés ce jour-là (schéma jouable, carte pop-up, plan de
+quartier) ne vont pas tous sur le papier. Décidé avec lui : trois étiquettes —
+`Impression`, `Web`, `Impression et web` — et une règle, *un document est fixe*.
+Fait (invariant G7) :
+
+- `lib/visuals/usage.ts` : la table (`SUBJECT_USAGE`), ce qu'une demande réclame
+  à un document et qu'il ne peut pas porter (`webOnlyAsked`, lu sans modèle), la
+  consigne au modèle (`stillDocumentSection`), la phrase à la personne
+  (`stillDocumentNotice`), ce qu'un code porte et qu'un fichier montre fixe
+  (`liveIn`) ;
+- un nouvel écran et une modification (écran entier, élément, runner MCP)
+  répondent : le schéma jouable n'est plus écrit sur un document — l'écran
+  Visuel compris, qui en est un — et la carte pop-up demandée à un document est
+  dessinée à plat, avec la notice ;
+- dans les composants : un `<Visual>` dans un `<Doc>` ne dessine plus sa machine
+  (l'aperçu montrait des boutons que le PDF n'avait pas), un `<PlaceScene>` sur
+  le papier ne dessine plus ses deux boutons ;
+- l'étiquette (`UsageBadge.tsx`) dans le choix du schéma — avec la réponse à la
+  demande AVANT la génération — et dans « Visuel… », où l'animation n'est plus
+  proposée sur un document ;
+- le contrôle avant export gagne la ligne `Mouvement et interaction`.
+
+Reste, et rien de cela n'a été essayé dans l'application avec un vrai modèle :
+
+- **Un schéma jouable SEUL sur le web.** L'écran Visuel est un document ; un
+  schéma jouable se demande donc dans une page web, qui passe par Muse et Motion
+  Ultra. Une destination « web » pour le type Visuel serait le chemin court — à
+  décider avec l'utilisateur ;
+- **Le style « blueprint ».** L'utilisateur parlait d'un rendu technique à
+  utiliser sur les deux supports (idée d'un skill étudié, rien n'en est repris).
+  Il n'existe pas dans Mocky : le rendu de ce nom a été retiré le 30/11 avec les
+  autres, et l'isométrique écarté le 28/11. S'il est dessiné, il entre dans la
+  table comme `both` ;
+- le plan de quartier sur un document n'a pas été vu dans un vrai PDF.
+
 ## 13/12/2026 — schémas jouables
 
 Demande de l'utilisateur : reprendre à notre façon l'IDÉE d'un schéma qu'on

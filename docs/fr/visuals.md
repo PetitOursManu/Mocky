@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: a049b5630164
+source_hash: 93365672460d
 ---
 
 # Visuels
@@ -562,6 +562,41 @@ oignon pour des niveaux, un Venn ou un anneau pour des parties) plutôt
 qu’une rangée de cases, des aplats de couleur francs et une vraie part de la
 page. La palette, les polices et les chiffres ne changent pas.
 
+## Impression, web, ou les deux
+
+:::why
+Un flyer a reçu la demande d’une carte pop-up et est revenu sans carte — et sans
+un mot, parce qu’un document ne se voit rien proposer qui demande une main, et
+que rien ne le disait. Un dessin qui n’existe que là où quelqu’un peut appuyer
+doit le dire avant qu’on le demande, pas en n’apparaissant pas.
+:::
+
+Un **document** — tout ce qui a un format de page : un flyer, une affiche, un
+rapport, une publication, un Visuel — sort de Mocky en PDF ou en image : rien n’y
+bouge, ne s’y presse ni ne s’y dresse. Une **page web** peut les trois. Chaque
+dessin porte l’une de trois étiquettes :
+
+| Étiquette | Ce qu’elle veut dire | Quels dessins |
+|---|---|---|
+| `Impression` | Composé pour une page : la même image sur le papier et à l’écran | Tous les schémas du catalogue |
+| `Web` | Son intérêt est la main ou le mouvement : sur une page web seulement | L’[animation](#animation) d’un schéma, un [schéma jouable](#un-schéma-jouable), une [carte pop-up](interactive-sites.md) |
+| `Impression et web` | Complet à l’arrêt, et l’écran y ajoute quelque chose | Un [plan de quartier](places.md) : fixe sur le papier ; à l’écran, il tourne et s’éclaire la nuit |
+
+Vous croisez l’étiquette à trois endroits :
+
+- **Au choix du schéma.** La fenêtre dit ce qu’est le schéma d’un document — une
+  planche fixe — et où demander ceux qui bougent.
+- **Quand une demande réclame un dessin `Web` à un document** — « une carte
+  pop-up » sur un flyer, « un schéma jouable » sur une affiche. Mocky en dessine
+  l’arrêt (le schéma sans boutons, la scène en une seule image à plat) et une
+  notice le dit, avec où demander le vrai : sur une page web. Une modification
+  reçoit la même réponse.
+- **Avant d’exporter.** Le [contrôle avant export](documents.md) a une ligne
+  `Mouvement et interaction` : ce que le fichier montrera fixe.
+
+Dans **Visuel…**, le réglage de l’animation porte l’étiquette `Web` et n’est pas
+proposé sur un document.
+
 ## Animation
 
 :::why
@@ -603,10 +638,12 @@ apprend une règle : les étapes deviennent donc les états d’une petite machi
 et un refus donne toujours sa raison.
 :::
 
-Demandez-le avec des mots — « un schéma jouable de la vie d’une commande », « un
-schéma interactif du remboursement » — et la génération écrit, avec le
-schéma, ce qui peut s’y passer. Sur un écran **Visuel** le mot suffit ; sur une
-autre page, nommez aussi le schéma.
+Demandez-le **sur une page web**, avec des mots — « un schéma jouable de la vie
+d’une commande », « un schéma interactif du remboursement » — et la génération
+écrit, avec le schéma, ce qui peut s’y passer. Un document est fixe
+([Impression, web, ou les deux](#impression-web-ou-les-deux)) : demandé à un
+flyer, à une affiche ou à un Visuel, le schéma est dessiné seul et une notice dit
+où demander celui qui se joue.
 
 | Sur la page | Ce que c’est |
 |---|---|
@@ -628,10 +665,10 @@ entier — le schéma reste, immobile — et une notice en donne la raison. Pour
 ajouter une plus tard, demandez-le dans une modification (« rends ce schéma
 jouable »).
 
-Il se joue partout où l’écran est vivant : la toile, la démo, un projet exporté.
-Une capture, un PDF, un .pptx ou une impression est une image sur laquelle
-personne ne peut appuyer : ils dessinent le schéma seul, mis en page dans toute
-la boîte. Avec moins de mouvement, le cadre se déplace sans glisser, et une boîte
+Il se joue sur une page web, partout où cette page est vivante : la toile, la
+démo, un projet exporté. Une capture est une image sur laquelle personne ne peut
+appuyer et un document est fixe : tous deux dessinent le schéma seul, mis en page
+dans toute la boîte. Avec moins de mouvement, le cadre se déplace sans glisser, et une boîte
 trop basse pour loger les boutons garde le schéma.
 
 ## Dans un autre format

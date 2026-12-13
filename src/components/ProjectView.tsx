@@ -242,6 +242,7 @@ import IllustratePanel from './IllustratePanel'
 import { blockName, type TextBlock } from '../lib/visuals/textBlocks'
 import { VISUAL_PLAY_SECTION, VISUAL_THEME, VISUALS_CAP, requestAsksForPlay, requestAsksForVisual, themeDrawsVisuals, type VisualFamily } from '../lib/visuals/families'
 import { checkVisualPlay } from '../lib/visuals/check'
+import { stillDocumentNotice, stillDocumentSection, webOnlyAsked, type UsageSubject } from '../lib/visuals/usage'
 import { rankVisualFamilies, type RankedFamily } from '../lib/visuals/choose'
 import { flowFromScreenInstruction, flowScreenName, knownRoutes, loadFlowsOn, missingRoutes, readFlow, saveFlowsOn } from '../lib/flows'
 import { getLang, useT, type TranslationKey } from '../i18n'
@@ -726,7 +727,7 @@ export default function ProjectView({
    * lib/visuals/choose.ts): the picker opens at once, the ranking fills it, and
    * the run waits on the answer — a family, or null when the person cancelled.
    */
-  const [diagramAsk, setDiagramAsk] = useState<{ ranked: RankedFamily[] | null; answer: (family: VisualFamily | null) => void } | null>(null)
+  const [diagramAsk, setDiagramAsk] = useState<{ ranked: RankedFamily[] | null; asked: UsageSubject[]; answer: (family: VisualFamily | null) => void } | null>(null)
   function askDiagram(req: { text: string; screenType: string | null }, settings: Settings, signal: AbortSignal): Promise<VisualFamily | null> {
     return new Promise((resolve) => {
       let open = true
@@ -739,11 +740,14 @@ export default function ProjectView({
       }
       const onAbort = () => answer(null)
       signal.addEventListener('abort', onAbort)
-      setDiagramAsk({ ranked: null, answer })
+      // Every run that asks is a document's: what its request wants that only a
+      // web page carries is said in the picker, before the generation.
+      const asked = webOnlyAsked(req.text, req.screenType === VISUAL_THEME)
+      setDiagramAsk({ ranked: null, asked, answer })
       void rankVisualFamilies({ ...req, lang: getLang() === 'en' ? 'en' : 'fr' }, settings, signal)
         .catch(() => [] as RankedFamily[])
         .then((ranked) => {
-          if (open) setDiagramAsk({ ranked, answer })
+          if (open) setDiagramAsk({ ranked, asked, answer })
         })
     })
   }
@@ -2583,6 +2587,8 @@ export default function ProjectView({
             }
             if (res.locksRestored?.length) setNotice(t('lock.restored', { names: res.locksRestored.join(', '), name: sc.name }))
             if (res.playDropped) visualNotes.push(t('visuals.playDropped', { reason: t(`visuals.playIssue.${res.playDropped}`) }))
+            // Asked of a document, and a web page's: drawn still, and said (lib/visuals/usage.ts).
+            if (res.stillAsked?.length) setNotice(stillDocumentNotice(t, res.stillAsked))
             if (res.visualsRestored) {
               visualNotes.push(t('visuals.restoredOnRestyle', { count: res.visualsRestored, name: sc.name }))
               setNotice(visualNotes.join(' '))
@@ -4499,9 +4505,13 @@ export default function ProjectView({
       // "Make this diagram playable" on the element itself (lib/visuals/play.ts):
       // the section that says how, as editScreen gives it — on a screen that has
       // a diagram the play word is enough, elsewhere the change names one too.
-      const playAsked = requestAsksForPlay(change, /<Visual[\s/>]/.test(screen.code) && capIds.includes(VISUALS_CAP))
+      // Never on a document, which is a still (lib/visuals/usage.ts): the change
+      // is then answered with what to draw instead, and the person is told.
+      const hasVisual = /<Visual[\s/>]/.test(screen.code) && capIds.includes(VISUALS_CAP)
+      const playAsked = !pipeEl.document && requestAsksForPlay(change, hasVisual)
       if (playAsked && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
-      const elementSystem = playAsked ? joinSystem([extraSystem, VISUAL_PLAY_SECTION]) : extraSystem
+      const stillAsked = pipeEl.document ? webOnlyAsked(change, hasVisual) : []
+      const elementSystem = playAsked ? joinSystem([extraSystem, VISUAL_PLAY_SECTION]) : stillAsked.length ? joinSystem([extraSystem, stillDocumentSection(stillAsked)]) : extraSystem
       const caps = resolveCapabilities(capIds)
       const oldCode = screen.code
       const instruction = group && group.length > 1
@@ -4534,6 +4544,7 @@ export default function ProjectView({
       followDesign(screenId, oldCode, res.code)
       if (res.locksRestored?.length) setNotice(t('lock.restored', { names: res.locksRestored.join(', '), name: screen.name }))
       else if (playIssue) setNotice(t('visuals.playDropped', { reason: t(`visuals.playIssue.${playIssue}`) }))
+      else if (stillAsked.length) setNotice(stillDocumentNotice(t, stillAsked))
       if (typed) offerRule(change)
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return
@@ -5226,7 +5237,7 @@ export default function ProjectView({
         />
       )}
       {diagramAsk && (
-        <DiagramPicker ranked={diagramAsk.ranked} onPick={(f) => diagramAsk.answer(f)} onCancel={() => diagramAsk.answer(null)} />
+        <DiagramPicker ranked={diagramAsk.ranked} asked={diagramAsk.asked} onPick={(f) => diagramAsk.answer(f)} onCancel={() => diagramAsk.answer(null)} />
       )}
       {aiVideoAsk && (
         <Modal

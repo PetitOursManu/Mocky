@@ -74,6 +74,11 @@ The plan takes the page's colours as a tint — the town is painted in a warm
 stone, never in the palette itself. With animations on, the buildings rise from
 the back when the plan scrolls into view.
 
+A plan is at home **in print and on the web**
+([Print, web, or both](visuals.md)). On a document — a flyer, a poster — and in
+a capture it is drawn still, in the whole box and without its two buttons: the
+side it shows and the time of day are the ones the page gave it.
+
 ## Switching it on
 
 :::why

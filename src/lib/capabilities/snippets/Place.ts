@@ -452,6 +452,9 @@ function PlaceScene(props) {
   var ref = React.useRef(null);
   var id = React.useState(function () { return 'mocky-place-' + (++mockyPlaceSeq); })[0];
   var hash = typeof p.place === 'string' && /^[a-f0-9]{64}$/.test(p.place) ? p.place : '';
+  // The document around it, when there is one (snippets/Document.ts): a hook
+  // before any return, every render — the page kit is in scope or it is not.
+  var docCtx = typeof MockyDocContext !== 'undefined' ? React.useContext(MockyDocContext) : null;
   var tick = React.useState(0);
   React.useEffect(function () {
     if (!hash || mockyPlaceGet(hash)) return undefined;
@@ -501,7 +504,16 @@ function PlaceScene(props) {
   var colors = (Array.isArray(p.colors) ? p.colors : []).filter(function (c) { return mockyPlaceRgb(c); });
   if (!colors.length) colors = ['#0f766e', '#d97706', '#7c3aed'];
   var pal = mockyPlacePalette(colors, ink, ground, night);
-  var bar = p.controls === false ? 0 : Math.max(30, Math.min(40, H * 0.07));
+  /*
+   * On paper there is nobody to turn it. A plan is at home on a page AND on a
+   * screen (lib/visuals/usage.ts), which is only true if its still is a plan
+   * and not a plan with two buttons printed under it: inside a <Doc>, and in a
+   * capture, the bar is not drawn and the town takes the whole box. "Sans
+   * animation" and reduced motion keep it — they lose the rise, not the hand.
+   */
+  var onPaper = !!docCtx;
+  try { onPaper = onPaper || (typeof window !== 'undefined' && !!window.__mockyStill); } catch (err) {}
+  var bar = p.controls === false || onPaper ? 0 : Math.max(30, Math.min(40, H * 0.07));
   var plotH = H - bar;
   var plotSize = scene ? scene.size : 300;
   var rise = 0;

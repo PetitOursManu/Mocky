@@ -166,4 +166,27 @@ describe('<PlaceScene>', () => {
     expect(bare).toContain('data-mocky-place-mood="night"')
     expect(bare).toContain('data-mocky-place-turn="2"')
   })
+
+  it('is a plan and not a plan with two buttons, in a capture and inside a document', () => {
+    const g = globalThis as { window?: unknown }
+    const before = g.window
+    g.window = { MockyPlaces: { [HASH]: SCENE }, __mockyStill: true }
+    let captured = ''
+    try { captured = html({ place: HASH }) } finally { if (before === undefined) delete g.window; else g.window = before }
+    expect(captured).toContain('data-mocky-place="drawn"')
+    expect(captured.includes('data-mocky-place-control')).toBe(false)
+    expect(captured).toContain('© OpenStreetMap contributors')
+
+    // The page kit declares MockyDocContext before this pack; here it is declared the same way.
+    const inDoc = new Function('React', `var MockyDocContext = React.createContext(null);\n${PlaceSource}\nreturn { PlaceScene: PlaceScene, Ctx: MockyDocContext };`)(React) as {
+      PlaceScene: React.FC<Record<string, unknown>>
+      Ctx: React.Context<unknown>
+    }
+    const props = { place: HASH, width: 900, height: 600, ground: '#ffffff', ink: '#111827' }
+    const onPaper = withScene(() => renderToStaticMarkup(React.createElement(inDoc.Ctx.Provider, { value: { id: 'a4' } }, React.createElement(inDoc.PlaceScene, props))))
+    expect(onPaper).toContain('data-mocky-place="drawn"')
+    expect(onPaper.includes('data-mocky-place-control')).toBe(false)
+    // The same pack on a web page keeps its two buttons.
+    expect(withScene(() => renderToStaticMarkup(React.createElement(inDoc.PlaceScene, props))).match(/data-mocky-place-control=/g)).toHaveLength(2)
+  })
 })

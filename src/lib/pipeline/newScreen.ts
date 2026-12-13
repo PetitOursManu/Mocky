@@ -111,6 +111,7 @@ import type { TranslationKey } from '../../i18n'
 import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, VISUAL_PLAY_SECTION, requestAsksForPlay, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
 import { checkVisualDecor, checkVisualFigures, checkVisualPlay, enforceChosenFamily } from '../visuals/check'
 import { PLACE_CAP, drawsPlace, placeQueryIn, placeSection, resolvePlaceForRun, type PlaceForRun } from '../places'
+import { stillDocumentNotice, stillDocumentSection, webOnlyAsked } from '../visuals/usage'
 import { chosenFamilySection } from '../visuals/choose'
 import { setVisualDirection, visualPaletteOf } from '../visuals/read'
 import { parseColors, readRadius } from '../designTokens'
@@ -1441,11 +1442,25 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // A diagram the visitor can OPERATE (lib/visuals/play.ts): the kit on ANY
     // screen that asks for one — a landing page too, which no sentence above
     // gives it to — and the section that says what a button is. Read off the
-    // request with no model; a run that does not ask is byte-identical.
-    const playAsked = !reproducing && requestAsksForPlay(text, runTheme === VISUAL_THEME)
+    // request with no model; a run that does not ask is byte-identical. Never
+    // on a document: a page that leaves as a PDF has nobody to press it.
+    const playAsked = !reproducing && !pipe.document && requestAsksForPlay(text, runTheme === VISUAL_THEME)
     if (playAsked) {
       if (!capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
       planSection = [planSection, VISUAL_PLAY_SECTION].filter(Boolean).join('\n\n')
+    }
+    /*
+     * A document is a still (lib/visuals/usage.ts), and a request that asks
+     * one for what only a web page carries is ANSWERED. An A4 flyer was asked
+     * for a pop-up card: `pipe.caps` above had taken the interaction kit out of
+     * the offer, the flyer came back without a card, and nothing said why. The
+     * model is told to compose the still (or it writes the 3D transform the
+     * document rules forbid), and the person is told where to ask for the rest.
+     */
+    const stillAsked = pipe.document && !reproducing ? webOnlyAsked(text, runTheme === VISUAL_THEME) : []
+    if (stillAsked.length) {
+      planSection = [planSection, stillDocumentSection(stillAsked)].filter(Boolean).join('\n\n')
+      hooks.notice(stillDocumentNotice(t, stillAsked))
     }
     // A character to draw: how to (lib/characters.ts). Not on a reproduction,
     // where the figure is in the screenshot and is copied, not invented.

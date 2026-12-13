@@ -220,6 +220,21 @@ describe('<Visual> with a machine', () => {
     expect(html({ doc: DOC }).includes(`top:${620 - bar.h + bar.top}px`)).toBe(true)
   })
 
+  it('draws the diagram alone inside a <Doc>: a document is a still (lib/visuals/usage.ts)', () => {
+    // The page kit declares MockyDocContext before the visuals pack; here it is declared the same way.
+    const inDoc = new Function('React', `var MockyDocContext = React.createContext(null);\n${VisualSource}\nreturn { Visual: Visual, Ctx: MockyDocContext };`)(React) as {
+      Visual: React.FC<Record<string, unknown>>
+      Ctx: React.Context<unknown>
+    }
+    const props = { family: 'flow', width: 1180, height: 620, colors: ['#0f766e', '#f59e0b'], ink: '#111827', ground: '#ffffff', doc: DOC }
+    const onPaper = renderToStaticMarkup(React.createElement(inDoc.Ctx.Provider, { value: { id: 'a4' } }, React.createElement(inDoc.Visual, props)))
+    expect(onPaper.includes('<button')).toBe(false)
+    expect(onPaper.includes('data-mocky-visual-play')).toBe(false)
+    expect(onPaper).toContain('Commande')
+    // The same pack with no document around it still plays.
+    expect(renderToStaticMarkup(React.createElement(inDoc.Visual, props))).toContain('data-mocky-visual-play="0"')
+  })
+
   it('stays still when the machine cannot be played or the box is too short for it', () => {
     expect(html({ doc: { ...DOC, play: { events: [{ label: 'Payer', moves: [{ from: 9, to: 1 }] }] } } }).includes('<button')).toBe(false)
     expect(html({ doc: DOC, width: 520, height: 120 }).includes('<button')).toBe(false)
