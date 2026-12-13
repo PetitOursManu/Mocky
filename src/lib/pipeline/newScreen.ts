@@ -108,8 +108,8 @@ import { buildBriefMediaSection, extractBriefMedia } from '../briefMedia'
 import { currentUsageRun, setUsageRun } from '../proxy'
 import { briefFixInstruction, briefImageCount, interactUnused, missingBriefImages } from '../briefCheck'
 import type { TranslationKey } from '../../i18n'
-import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
-import { checkVisualDecor, checkVisualFigures, enforceChosenFamily } from '../visuals/check'
+import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, VISUAL_PLAY_SECTION, requestAsksForPlay, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
+import { checkVisualDecor, checkVisualFigures, checkVisualPlay, enforceChosenFamily } from '../visuals/check'
 import { chosenFamilySection } from '../visuals/choose'
 import { setVisualDirection, visualPaletteOf } from '../visuals/read'
 import { parseColors, readRadius } from '../designTokens'
@@ -1437,6 +1437,15 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     if (creative && capIds.includes(VISUALS_CAP)) {
       planSection = [planSection, VISUAL_CREATIVE_SECTION].filter(Boolean).join('\n\n')
     }
+    // A diagram the visitor can OPERATE (lib/visuals/play.ts): the kit on ANY
+    // screen that asks for one — a landing page too, which no sentence above
+    // gives it to — and the section that says what a button is. Read off the
+    // request with no model; a run that does not ask is byte-identical.
+    const playAsked = !reproducing && requestAsksForPlay(text, runTheme === VISUAL_THEME)
+    if (playAsked) {
+      if (!capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+      planSection = [planSection, VISUAL_PLAY_SECTION].filter(Boolean).join('\n\n')
+    }
     // A character to draw: how to (lib/characters.ts). Not on a reproduction,
     // where the figure is in the screenshot and is copied, not invented.
     const characters = reproducing ? '' : characterSection(text)
@@ -1619,6 +1628,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     if ((req.diagrams === true || req.visualFamily) && pipe.document && !result.truncated && !/<Visual[\s>]/.test(result.code)) {
       hooks.notice(t('visuals.diagramsMissing'))
     }
+    let playRemoved = false
     if (result.code.includes('<Visual') && !result.truncated) {
       try {
         const next = await setVisualDirection(result.code, {
@@ -1649,7 +1659,25 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
       } catch {
         // Q1: the frame cleans the decor again when it draws it.
       }
+      // A playable diagram's machine (lib/visuals/play.ts): one that does not
+      // hold together is taken off whole and the notice names why — the
+      // diagram stays, still. The assistant's own code included, no model.
+      try {
+        const played = await checkVisualPlay(result.code)
+        if (played.removed.length) {
+          playRemoved = true
+          result.code = played.code
+          hooks.updateScreen(screenId, { code: result.code })
+          hooks.notice(t('visuals.playDropped', { reason: t(`visuals.playIssue.${played.removed[0]}`) }))
+        }
+      } catch {
+        // Q1: the component reads the machine tolerantly when it draws it.
+      }
     }
+    // Asked for and not written — no machine, or no diagram at all: said, never
+    // hidden, the sentence a ticked "Schémas" gets when a page comes back
+    // without one. Not after a removal, whose own notice already says why.
+    if (playAsked && !playRemoved && !result.truncated && !/\bplay\s*:/.test(result.code)) hooks.notice(t('visuals.playMissing'))
     // Every picture of the series was paid for; one the page left out is
     // worth a sentence (see lib/ultra/check.ts).
     // What the brief imposed and the code left out (lib/briefCheck.ts), and

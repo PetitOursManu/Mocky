@@ -1,4 +1,4 @@
-import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LAYOUTS } from '../../visuals/families'
+import { VISUAL_BOUNDS, VISUAL_FAMILIES, VISUAL_LAYOUTS, VISUAL_PLAY_BOUNDS } from '../../visuals/families'
 import { PAGE_FORMAT_IDS, typeFloorFor } from '../../pageFormats'
 import { ICON_ALIASES, VISUAL_ICON_STYLES } from '../../visuals/icons'
 import { cleanVisualDecor } from '../../visuals/decor'
@@ -39,6 +39,13 @@ const FLOORS = Object.fromEntries(PAGE_FORMAT_IDS.map((id) => [id, typeFloorFor(
  * already use — and on every still path (a capture, "Sans animation", reduced
  * motion) the markup is the one with no `motion` at all: nothing to settle,
  * nothing an export could catch halfway.
+ *
+ * A diagram may also be PLAYED (`doc.play`, lib/visuals/play.ts): its items are
+ * the states of a small machine, and what this file adds is a frame round the
+ * current one, a row of buttons and a status line UNDER the drawing, in a band
+ * taken off the box before the layout runs — so the diagram is laid out in the
+ * room it really has, and a still of it (a capture, an export) is the diagram
+ * alone, laid out in the whole box.
  *
  * Exported as a STRING, prepended to the generated component before Babel like
  * every snippet pack. Every top-level name is prefixed: the screen's own code
@@ -3240,6 +3247,149 @@ function mockyVisualTimeline(lay) {
   return { header: 0, nodes: nd, links: lk, footer: footer, total: end };
 }
 
+// ---- play -------------------------------------------------------------------
+var MOCKY_VISUAL_PLAY = ${JSON.stringify(VISUAL_PLAY_BOUNDS)};
+
+/**
+ * The machine of a playable diagram as it is played, or null when nothing in it
+ * can be pressed. TOLERANT, and the twin of \`normalPlay\` in lib/visuals/play.ts
+ * (play.test.ts runs one corpus through both): a move that names a step the
+ * family does not draw is dropped, an event with none left goes with it. A new
+ * screen's machine was already held to the strict reading (check.ts); this is
+ * for the screen somebody edited by hand, which must still draw.
+ */
+function mockyVisualPlayClean(raw, count) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.events)) return null;
+  var B = MOCKY_VISUAL_PLAY;
+  var str = function (v, max) { return typeof v === 'string' ? v.trim().slice(0, max) : ''; };
+  var idx = function (v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v < count; };
+  var events = [];
+  for (var k = 0; k < raw.events.length && events.length < B.events; k++) {
+    var ev = raw.events[k];
+    if (!ev || typeof ev !== 'object') continue;
+    var label = str(ev.label, B.labelChars);
+    if (!label || !Array.isArray(ev.moves)) continue;
+    var moves = [], seen = {};
+    for (var m = 0; m < ev.moves.length && moves.length < B.moves; m++) {
+      var mv = ev.moves[m];
+      if (!mv || !idx(mv.from) || !idx(mv.to) || seen[mv.from]) continue;
+      seen[mv.from] = true;
+      moves.push({ from: mv.from, to: mv.to, says: str(mv.says, B.lineChars) });
+    }
+    if (!moves.length) continue;
+    moves.sort(function (a, b) { return a.from - b.from; });
+    events.push({ label: label, moves: moves, refuse: str(ev.refuse, B.lineChars) });
+  }
+  var start = idx(raw.start) ? raw.start : 0;
+  if (!(count > 0) || !events.some(function (e2) { return e2.moves.some(function (mv2) { return mv2.from === start; }); })) return null;
+  return { start: start, hint: str(raw.hint, B.lineChars), again: str(raw.again, B.labelChars), events: events };
+}
+
+/** One press: where the machine is afterwards, and what it says. */
+function mockyVisualPlayPress(machine, at, k) {
+  var ev = machine.events[k];
+  if (!ev) return { at: at, says: '', refused: false };
+  for (var m = 0; m < ev.moves.length; m++) if (ev.moves[m].from === at) return { at: ev.moves[m].to, says: ev.moves[m].says, refused: false };
+  return { at: at, says: ev.refuse, refused: true };
+}
+
+/** How many items the family draws: an index past it names nothing on the page. */
+function mockyVisualPlayCount(family, doc) {
+  var fam = MOCKY_VISUAL_FAMILIES.indexOf(family) >= 0 ? family : 'steps';
+  return Math.min(mockyVisualClean(doc).items.length, MOCKY_VISUAL_BOUNDS[fam].max);
+}
+
+/**
+ * The band under the drawing: one status line, then the buttons. Pure, and
+ * decided BEFORE the layout, off the box alone — the layout is then given the
+ * box less this band, so no family needs to know a diagram can be played.
+ *
+ * The status line reserves the height of the LONGEST sentence the machine can
+ * say, up to three lines: sized to the sentence on show, every press would move
+ * the buttons under the pointer that had just pressed one. The buttons are
+ * packed on the same estimate of a text's width the layout sizes its type with,
+ * a tenth wider, since a real button is a little wider than its words.
+ */
+function mockyVisualPlayBar(machine, W, H, floor) {
+  var u = Math.max(6, Math.min(W, H) / 40);
+  // The size of a card's detail, about: at the size of a footnote (the first
+  // bench) the buttons read as a caption under the diagram, not as its controls.
+  var F = Math.max(11, floor && floor.line ? floor.line : 0, Math.min(u * 1.3, 22));
+  var button = Math.round(F * 2.3), padX = F, gap = Math.round(F * 0.6);
+  var widths = machine.events.map(function (ev) { return mockyVisualTextW(ev.label, F) * 1.1 + padX * 2; });
+  widths.push(machine.again ? mockyVisualTextW(machine.again, F) * 1.1 + padX * 2 + F : button);
+  var rows = 1, line = 0;
+  widths.forEach(function (w) {
+    var ww = Math.min(w, W);
+    if (line === 0) line = ww;
+    else if (line + gap + ww <= W) line += gap + ww;
+    else { rows++; line = ww; }
+  });
+  var lines = 1;
+  var measure = function (t) {
+    if (!t) return;
+    var n = mockyVisualLines(t, F, W * 0.94, 1.05);
+    lines = Math.max(lines, Math.min(3, isFinite(n) ? n : 3));
+  };
+  measure(machine.hint);
+  machine.events.forEach(function (ev) { measure(ev.refuse); ev.moves.forEach(function (mv) { measure(mv.says); }); });
+  var top = Math.round(u * 1.1), statusH = Math.round(lines * F * 1.45);
+  return { F: F, button: button, padX: padX, gap: gap, rows: rows, lines: lines, top: top, statusH: statusH, h: top + statusH + gap + rows * button + (rows - 1) * gap };
+}
+
+/**
+ * The rectangle the frame is drawn round, per item: the object a family draws
+ * for it and the box that holds its words, taken together — a station of a line
+ * is its drawing AND its name. An item drawn as a mark only (a dot on a road,
+ * a bar) gets that mark. Read off the nodes the way a note finds its anchor, so
+ * no family has to say where its states are; null for an item nothing draws.
+ *
+ * "The box that holds its words" is matched on the WORDS, not on the node's
+ * index alone: a cycle sets its title in a centre whose index is 0, and the
+ * first press of the first bench moved the frame off the title and onto the
+ * second step — the first state had never been framed at all.
+ *
+ * And words set straight on a landscape (\`plain\`, or the paper card the atlas
+ * turns them into, \`plate\`) are not a box to frame: their node is the BAND the
+ * layout gave them, far larger than the card that shrinks to its words, and the
+ * frame stood round empty ground beside a road. There the state is its SHAPE —
+ * the numbered dot on the road, the chevron — which is also what a traveller
+ * reads a position off.
+ */
+function mockyVisualPlayAnchors(lay, count) {
+  var out = [], items = (lay.doc && lay.doc.items) || [];
+  var words = [], shapes = [], motifs = [];
+  for (var c = 0; c < count; c++) out.push(null);
+  var itemOf = function (nd) {
+    var i = nd.item != null ? nd.item : nd.tone;
+    return typeof i === 'number' && Math.floor(i) === i && i >= 0 && i < count ? i : -1;
+  };
+  var add = function (i, nd) {
+    var r = out[i];
+    if (!r) { out[i] = { x: nd.x, y: nd.y, w: nd.w, h: nd.h }; return; }
+    var x1 = Math.max(r.x + r.w, nd.x + nd.w), y1 = Math.max(r.y + r.h, nd.y + nd.h);
+    r.x = Math.min(r.x, nd.x); r.y = Math.min(r.y, nd.y); r.w = x1 - r.x; r.h = y1 - r.y;
+  };
+  var BODY = { card: 1, band: 1, centre: 1 }, MARK = { bar: 1, dot: 1, gauge: 1 };
+  lay.nodes.forEach(function (nd) {
+    if (nd.note || nd.reference || nd.g === 'row') return;
+    var i = itemOf(nd);
+    if (i < 0) return;
+    if (nd.kind === 'motif') (motifs[i] = motifs[i] || []).push(nd);
+    else if (BODY[nd.kind] && !words[i] && nd.t && nd.t.label && items[i] && nd.t.label === items[i].label) words[i] = nd;
+    // Its painted shape: a mark, or a box of its own — never a centre, which
+    // is the title's place or the star's.
+    else if (!shapes[i] && (MARK[nd.kind] || ((nd.kind === 'card' || nd.kind === 'band') && !nd.plain && !nd.plate))) shapes[i] = nd;
+  });
+  for (var i = 0; i < count; i++) {
+    var w = words[i];
+    if (motifs[i]) { for (var m = 0; m < motifs[i].length; m++) add(i, motifs[i][m]); if (w) add(i, w); }
+    else if (w && !((w.plain || w.plate) && shapes[i])) add(i, w);
+    else if (shapes[i]) { add(i, shapes[i]); out[i].round = shapes[i].shape === 'circle'; }
+  }
+  return out;
+}
+
 /**
  * A corner radius the direction STATES, in px: a length, or the Tailwind class
  * a DESIGN.md writes (the table readRadius reads, in designTokens.ts). Null
@@ -3397,7 +3547,31 @@ function Visual(props) {
     return function () { live = false; };
   }, [iconNeed]);
 
+  /* Where the machine of a playable diagram is, and the last thing it said:
+     null is its start and its hint, so a machine read again after an edit
+     begins where it says and not where the last one was left. Hooks before any
+     return, every render, like the icons'. */
+  var playAt = React.useState(null);
+  var playSaid = React.useState(null);
+
   var W = size[0], H = size[1];
+  /*
+   * A capture draws the DIAGRAM: a thumbnail, a PDF or a slide with buttons on
+   * it is a picture of a control nobody can press. Only \`__mockyStill\` — "Sans
+   * animation" and reduced motion still play, they only lose the glide. With no
+   * window at all (the suite's static render) the bar is drawn, so it can be read.
+   */
+  var playOff = false;
+  try { playOff = typeof window !== 'undefined' && !!window.__mockyStill; } catch (err) { playOff = true; }
+  var playCount = mockyVisualPlayCount(p.family, p.doc);
+  var machine = playOff ? null : mockyVisualPlayClean(p.doc && p.doc.play, playCount);
+  var playBar = machine ? mockyVisualPlayBar(machine, W, H, floor) : null;
+  // A box the band would take two fifths of is a box for the diagram alone:
+  // short of room a visual gives up its details first, never its drawing.
+  if (playBar && playBar.h > H * 0.4) { machine = null; playBar = null; }
+  // The whole box, kept for the root; from here on H is the drawing's.
+  var boxH = H;
+  if (playBar) H = H - playBar.h;
   // One rendering since 2026-11-30, the atlas plate: a \`look\` an older screen
   // still names (flat, neon, sketch…) is drawn as one.
   var lay = mockyVisualLayout(p.family, p.doc, W, H, { floor: floor, layout: p.layout, subject: typeof p.motifs === 'string' && /<g\\s+id=["']m0["']/.test(p.motifs) });
@@ -7664,6 +7838,66 @@ function Visual(props) {
   }
 
   /*
+   * PLAY: the frame round the current state, then the band under the drawing.
+   * The frame is ONE element that changes place — its left, top, width and
+   * height, never a transform (the pins and the 3D faces own it) — so the eye
+   * follows it from the step it leaves to the step it reaches, which is the
+   * whole of what a press has to show. Laid over the boxes and taking no
+   * pointer: it marks a step, it never covers one. Its colour is the accent,
+   * already measured against the ground at 4.5.
+   */
+  var playNow = -1;
+  if (machine) {
+    playNow = playAt[0] != null && playAt[0] >= 0 && playAt[0] < playCount ? playAt[0] : machine.start;
+    var anchorAt = mockyVisualPlayAnchors(lay, playCount)[playNow];
+    if (anchorAt) {
+      var playPad = Math.max(4, u * 0.5), playLine = Math.max(2, u * 0.2), glide = '420ms ' + MOCKY_VZ_EASE;
+      var frameEl = e('div', { key: 'play-frame', 'aria-hidden': 'true', 'data-mocky-visual-play-frame': '', style: {
+        position: 'absolute', left: anchorAt.x - playPad, top: anchorAt.y - playPad, width: anchorAt.w + 2 * playPad, height: anchorAt.h + 2 * playPad, boxSizing: 'border-box',
+        // Round a round mark (a numbered dot on a road), a ring and not a box.
+        border: playLine.toFixed(1) + 'px solid ' + accent, borderRadius: anchorAt.round ? '50%' : corner(Math.max(6, u * 1.1)), pointerEvents: 'none',
+        transition: stillRef.current ? undefined : 'left ' + glide + ', top ' + glide + ', width ' + glide + ', height ' + glide + ', border-radius ' + glide,
+      } });
+      children.push(tl ? withStyle(frameEl, anim('mocky-vz-fade', MOCKY_VZ_NODE_MS, timing.total * 0.8)) : frameEl);
+    }
+    var said = playSaid[0];
+    var quiet = mockyVisualContrast(muted, ground) >= 4.5 ? muted : ink;
+    var press = function (k) {
+      return function () {
+        var r = mockyVisualPlayPress(machine, playNow, k);
+        // A move with no sentence says where it led; a refusal with none (a
+        // screen edited by hand) says nothing rather than a word of ours.
+        var item = lay.doc.items[r.at];
+        playAt[1](r.at);
+        playSaid[1]({ text: r.says || (r.refused ? '\\u2014' : item ? item.label : ''), refused: r.refused });
+      };
+    };
+    var onDeep = mockyVisualInkOn(deep, [paperHi, '#ffffff', ink]);
+    var buttons = machine.events.map(function (ev, k) {
+      var open = ev.moves.some(function (mv) { return mv.from === playNow; });
+      // What can happen NOW is filled in the deep colour; the rest stays an
+      // outline and still answers a press — with the reason, which is the point.
+      return e('button', { key: 'e' + k, type: 'button', onClick: press(k), 'data-mocky-visual-event': k, 'data-open': open ? 'true' : 'false', style: {
+        font: 'inherit', fontSize: playBar.F, fontWeight: 600, lineHeight: 1, minHeight: playBar.button, padding: '0 ' + playBar.padX.toFixed(1) + 'px', margin: 0, whiteSpace: 'nowrap', cursor: 'pointer',
+        borderRadius: corner(playBar.button / 2), border: '1px solid ' + (open ? deep : line), background: open ? deep : 'transparent', color: open ? onDeep : quiet,
+      } }, ev.label);
+    });
+    // Starting over is offered once something has been pressed, and keeps its
+    // place before that, so the row does not shift at the first press.
+    buttons.push(e('button', { key: 'again', type: 'button', 'aria-label': machine.again || '\\u21ba', 'data-mocky-visual-again': '',
+      onClick: function () { playAt[1](null); playSaid[1](null); },
+      style: { font: 'inherit', fontSize: playBar.F, fontWeight: 500, lineHeight: 1, minHeight: playBar.button, minWidth: playBar.button, padding: machine.again ? '0 ' + (playBar.padX * 0.6).toFixed(1) + 'px' : 0, margin: 0, whiteSpace: 'nowrap', cursor: 'pointer', border: 'none', background: 'transparent', color: quiet, visibility: said ? 'visible' : 'hidden' },
+    }, '\\u21ba' + (machine.again ? ' ' + machine.again : '')));
+    var barEl = e('div', { key: 'play', 'data-mocky-visual-playbar': '', style: { position: 'absolute', left: 0, top: H + playBar.top, width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: playBar.gap } },
+      e('div', { key: 's', role: 'status', 'aria-live': 'polite', 'data-refused': said && said.refused ? 'true' : undefined, style: {
+        minHeight: playBar.statusH, maxWidth: '94%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', textAlign: 'center', fontSize: playBar.F, lineHeight: 1.45,
+        color: said ? (said.refused ? accent : ink) : quiet, fontStyle: said ? 'normal' : 'italic', fontWeight: said && said.refused ? 600 : 400,
+      } }, said ? said.text : machine.hint),
+      e('div', { key: 'b', style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: playBar.gap } }, buttons));
+    children.push(tl ? withStyle(barEl, anim('mocky-vz-fade', MOCKY_VZ_NODE_MS, tl.footer)) : barEl);
+  }
+
+  /*
    * The DECOR (lib/visuals/decor.ts, G5): ornaments the model drew, cleaned by
    * the same allow-list the post-generation check runs, its colours snapped to
    * this visual's own, laid UNDER everything in a 0–100 box stretched to the
@@ -7702,8 +7936,8 @@ function Visual(props) {
 
   var label = lay.doc.title || lay.doc.subtitle || undefined;
   return e('div', {
-    ref: ref, role: 'group', 'aria-label': label, 'data-mocky-visual': lay.family, 'data-mocky-visual-motion': timing ? motion : undefined, className: p.className,
-    style: Object.assign({ position: 'relative', width: p.width ? p.width : '100%', height: p.height ? p.height : '100%', minHeight: size[2] ? H : undefined, color: ink, overflow: 'visible' },
+    ref: ref, role: 'group', 'aria-label': label, 'data-mocky-visual': lay.family, 'data-mocky-visual-motion': timing ? motion : undefined, 'data-mocky-visual-play': machine ? playNow : undefined, className: p.className,
+    style: Object.assign({ position: 'relative', width: p.width ? p.width : '100%', height: p.height ? p.height : '100%', minHeight: size[2] ? boxH : undefined, color: ink, overflow: 'visible' },
       // No sheet of its own: the page shows through (VISUAL_FRAMELESS).
       p.style || {}),
     'data-mocky-visual-look': 'atlas',

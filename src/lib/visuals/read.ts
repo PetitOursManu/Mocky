@@ -407,6 +407,20 @@ export async function dropVisualReference(source: string, index: number): Promis
 }
 
 /**
+ * The source with one visual's `play` taken out — a machine that does not hold
+ * together (`playIssues`), whole: the diagram stays, still. Null when there is
+ * no such literal to edit.
+ */
+export async function dropVisualPlay(source: string, index: number): Promise<string | null> {
+  const found = await visit(source)
+  const el = found?.find((v) => v.index === index)
+  const prop = el?.docNode ? propOf(el.docNode, 'play') : null
+  if (!prop || typeof prop.start !== 'number') return null
+  const out = apply(source, [removal(el!.docNode, prop)])
+  return out === source ? null : out
+}
+
+/**
  * The source with ONE item marked `emphasis` — the star — or none when `item`
  * is null: every other item's `emphasis` is taken out, so there is never two.
  * What "Visual…" writes; no model. Null when the doc is not a literal this can

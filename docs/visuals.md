@@ -574,6 +574,45 @@ canvas), or on a device asking for reduced motion: they draw exactly the visual 
 boxes at the same places. The movement is CSS only (opacity, a small rise, a
 line growing), so it costs no script and no WebGL.
 
+## A playable diagram
+
+:::why
+A diagram shows the order of the steps; it does not show what is NOT allowed —
+that an order cannot ship before it is paid, that a street is crossed only on
+green. Pressing the wrong button and being told why is how a rule is learnt, so
+the steps become the states of a small machine, and a refusal always carries its
+reason.
+:::
+
+Ask for it in words — "a playable diagram of an order's life", "an interactive
+diagram of the refund" — and the generation writes, with the diagram, what can
+happen in it. On a **Visual** screen the word is enough; on another page, name
+the diagram too.
+
+| On the page | What it is |
+|---|---|
+| A frame round one step | Where things stand now. It glides to the next step when something happens |
+| Up to four buttons | What can HAPPEN ("Pay", "Ship", "It rains"), never "Next". The ones possible now are filled |
+| A line of text | What just happened — or, when a button is pressed out of turn, **why it is refused** |
+| ↺ | Starts over, once something has been pressed |
+
+Every button answers at every step: one that is not possible now says why
+instead of doing nothing. The buttons, the line and the frame are drawn by Mocky
+in the visual's own finish; the model writes only the words and the rules.
+
+Before you see it, the machine is checked with no model: every move names a step
+the diagram draws, no button leads to two places from the same step, nothing
+leaves a step that can never be reached, and every button that can be refused
+says why. A machine that fails is removed whole — the diagram stays, still — and
+a notice names the reason. To add one later, ask in an edit ("make this diagram
+playable").
+
+It is played wherever the screen is live: the canvas, the demo, an exported
+project. A capture, a PDF, a .pptx or a print is a picture nobody can press, so
+they draw the diagram alone, laid out in the whole box. With reduced motion the
+frame moves without gliding, and a box too short to hold the buttons keeps the
+diagram.
+
 ## In another size
 
 :::why
@@ -608,3 +647,6 @@ whole catalogue.
 - A family draws at most a fixed number of items (twenty on a line chart, ten or
   twelve on a timeline, a bar chart or a snake, eight in most others); the rest
   are not drawn.
+- A playable diagram is one machine of at most four buttons: it knows where it
+  stands and nothing else. It does not count, remember or compute — no stock, no
+  score, no timer.

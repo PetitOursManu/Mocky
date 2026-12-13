@@ -603,6 +603,47 @@ et le visuel figé sont les mêmes cases aux mêmes places. Le mouvement est en 
 seulement (opacité, une légère montée, une ligne qui pousse) : ni script, ni
 WebGL.
 
+## Un schéma jouable
+
+:::why
+Un schéma montre l’ordre des étapes ; il ne montre pas ce qui n’est PAS permis —
+qu’une commande ne part pas avant d’être payée, qu’on ne traverse qu’au vert.
+C’est en appuyant sur le mauvais bouton, et en lisant pourquoi il refuse, qu’on
+apprend une règle : les étapes deviennent donc les états d’une petite machine,
+et un refus donne toujours sa raison.
+:::
+
+Demandez-le avec des mots — « un schéma jouable de la vie d’une commande », « un
+schéma interactif du remboursement » — et la génération écrit, avec le
+schéma, ce qui peut s’y passer. Sur un écran **Visuel** le mot suffit ; sur une
+autre page, nommez aussi le schéma.
+
+| Sur la page | Ce que c’est |
+|---|---|
+| Un cadre autour d’une étape | Où l’on en est. Il glisse vers l’étape suivante quand quelque chose se passe |
+| Jusqu’à quatre boutons | Ce qui peut ARRIVER (« Payer », « Expédier », « Il pleut »), jamais « Suivant ». Ceux qui sont possibles maintenant sont pleins |
+| Une ligne de texte | Ce qui vient de se passer — ou, quand un bouton est pressé hors de son tour, **pourquoi il est refusé** |
+| ↺ | Recommence, dès qu’un bouton a été pressé |
+
+Chaque bouton répond à chaque étape : celui qui n’est pas possible maintenant dit
+pourquoi au lieu de ne rien faire. Les boutons, la ligne et le cadre sont
+dessinés par Mocky dans le rendu du visuel ; le modèle n’écrit que les mots et
+les règles.
+
+Avant que vous le voyiez, la machine est vérifiée sans modèle : chaque mouvement
+désigne une étape que le schéma dessine, aucun bouton ne mène à deux endroits
+depuis la même étape, rien ne part d’une étape impossible à atteindre, et tout
+bouton qui peut être refusé dit pourquoi. Une machine qui échoue est retirée en
+entier — le schéma reste, immobile — et une notice en donne la raison. Pour en
+ajouter une plus tard, demandez-le dans une modification (« rends ce schéma
+jouable »).
+
+Il se joue partout où l’écran est vivant : la toile, la démo, un projet exporté.
+Une capture, un PDF, un .pptx ou une impression est une image sur laquelle
+personne ne peut appuyer : ils dessinent le schéma seul, mis en page dans toute
+la boîte. Avec moins de mouvement, le cadre se déplace sans glisser, et une boîte
+trop basse pour loger les boutons garde le schéma.
+
 ## Dans un autre format
 
 :::why
@@ -638,3 +679,6 @@ laquelle ; il transmet ensuite votre réponse (`family`, ou `diagram_family` sur
 - Une famille dessine un nombre fixe d’éléments au plus (vingt sur une courbe,
   dix ou douze sur une frise, des barres ou un serpentin, huit dans la plupart des
   autres) ; le reste n’est pas dessiné.
+- Un schéma jouable est une seule machine de quatre boutons au plus : elle sait où
+  elle en est et rien d’autre. Elle ne compte pas, ne retient pas et ne calcule
+  pas — ni stock, ni score, ni minuteur.

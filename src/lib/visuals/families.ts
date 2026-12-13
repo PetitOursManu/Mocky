@@ -346,6 +346,74 @@ export function isVisualMotion(v: unknown): v is VisualMotion {
 }
 
 /**
+ * A PLAYABLE diagram (`doc.play`, lib/visuals/play.ts; plans/visuels.md,
+ * 13/12/2026): the items are the states of a small machine, a few buttons are
+ * its events, and a press the machine does not allow is refused in one sentence
+ * that gives the reason. The WORDS are the model's; the frame that travels from
+ * step to step, the buttons and the status line are drawn by the component, in
+ * the same finish as the rest (G1) — no drawing and no handler is the model's.
+ *
+ * Three rules hold it together. It is written only when the request asks for a
+ * diagram somebody can operate (`requestAsksForPlay`), because a diagram that
+ * grew buttons nobody asked for is a page that changed meaning. It is checked
+ * with no model before anybody presses anything (`checkVisualPlay`): a machine
+ * that does not hold together is taken off whole and the diagram stays still.
+ * And it is drawn only where somebody can press — a capture, an export and a
+ * print get the diagram alone, which is what a still of it has to be.
+ *
+ * The bounds are read by the check, the component (injected as JSON) and the
+ * prompt: retyped in one of them, they drift (the same lesson as VISUAL_BOUNDS).
+ */
+export const VISUAL_PLAY_BOUNDS = { events: 4, moves: 12, labelChars: 28, lineChars: 160 } as const
+
+/** One button: something that HAPPENS, and where it leads from each step that allows it. */
+export interface VisualPlayEvent {
+  label: string
+  /** From which step to which, by item index; `says` is the sentence shown once it has moved. */
+  moves: { from: number; to: number; says?: string }[]
+  /** The sentence said when it is pressed from any other step: the reason, in the subject's terms. */
+  refuse?: string
+}
+
+export interface VisualPlay {
+  /** The step lit first, by item index (0 when absent). */
+  start?: number
+  events: VisualPlayEvent[]
+  /** The first status line: what to press. */
+  hint?: string
+  /** The word of the button that starts over. */
+  again?: string
+}
+
+/*
+ * The words a person uses to ASK for a diagram somebody can operate. On any
+ * screen but a Visual they count only beside a word that asks for a diagram at
+ * all: "un site interactif", "une documentation interactive" name a page, not a
+ * machine, and the first reading of them put buttons under an article's chart.
+ */
+const ASKS_FOR_PLAY = /\bjouables?\b|\bplayable\b|\binteracti(?:fs?|ves?)\b|\bcliquables?\b|\bclickable\b|\bmanipulables?\b|\bmachines? [àa] [ée]tats\b|\bstate[ -]?machines?\b|\bstatecharts?\b|\bsimulateurs?\b|\bsimulators?\b/i
+
+/** Whether the request asks, in words, for a diagram somebody can operate. */
+export function requestAsksForPlay(text: string | null | undefined, visualScreen = false): boolean {
+  return !!text && ASKS_FOR_PLAY.test(text) && (visualScreen || requestAsksForVisual(text))
+}
+
+/**
+ * The section a run gets when the request asked for one. It says what a button
+ * IS before it says how to write one: asked for "buttons", a model writes
+ * Next / Previous, which is a slideshow and not a machine — nothing can be
+ * refused, so nothing is learnt by pressing.
+ */
+export const VISUAL_PLAY_SECTION = `PLAYABLE DIAGRAM: the request asks for a diagram the visitor can OPERATE. Give ONE <Visual> a \`play\` inside its \`doc\`: its items are then the STATES of a small machine, and \`play\` says what can happen — \`play: { start: 0, hint: "…", again: "…", events: [{ label: "…", moves: [{ from: 0, to: 1, says: "…" }], refuse: "…" }] }\`.
+- \`events\` are the buttons, two to ${VISUAL_PLAY_BOUNDS.events}. Each \`label\` names something that HAPPENS — an action or an occurrence ("Order", "It rains", "Pay") — in at most three words: never a state's name, never "Next" or "Previous".
+- \`moves\` say from which item to which this event leads, by item index from 0. An event may be allowed from several states, never twice from the same one. \`says\` is one short sentence about what just happened.
+- \`refuse\` is the one sentence said when the button is pressed from any OTHER state. It gives the REASON in the subject's own terms ("Not yet: the order has not been paid."), never "Not allowed". Every event that is not allowed from every state needs one.
+- \`start\` is the item lit first, and every state a move leaves must be reachable from it. \`hint\` is the first line, telling what to press; \`again\` is the word of the button that starts over.
+- Take a family whose items are the steps of a path the frame can travel: a road, a line with its stops, a conveyor, a row of objects.
+- The machine is TRUE to the text: an order of steps, a condition, a loop the text gives. Never invent a rule to have one more button.
+Mocky draws the buttons, the status line and the frame round the current step: add no button, no state and no handler of your own around the <Visual>. A machine that does not hold together is removed, and the diagram stays still.`
+
+/**
  * Créatif (lib/creative.ts) asked for bolder design, and a diagram drawn in a
  * row of boxes is the office-software chart the person was avoiding: the model
  * is asked for an expressive family, a decor and room.
@@ -465,6 +533,8 @@ export interface VisualDoc {
   criteria?: string[]
   /** A quadrant chart's four zones, top-left, top-right, bottom-left, bottom-right. */
   quadrants?: string[]
+  /** The machine of a playable diagram (VISUAL_PLAY_BOUNDS above); absent, the diagram is still. */
+  play?: VisualPlay
 }
 
 /**

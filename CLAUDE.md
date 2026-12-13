@@ -1361,6 +1361,21 @@ the markup with no motion at all, and once the entrance has played the markup
 goes BACK to that one — a finished animation left Edge drawing the type and the
 bars a shade apart from the still visual, 5,000 pixels of a slide.
 
+**A diagram may be PLAYED** (`doc.play`, `lib/visuals/play.ts`, user doc
+"A playable diagram"): its items are the states of a small machine, the model
+writes the events and the sentences, and `<Visual>` draws a frame round the
+current state, the buttons and a status line. Four things: it is written only
+when the request asks (`requestAsksForPlay`, which also forces the kit on a
+site screen — `VISUAL_PLAY_SECTION`); a machine that does not hold together is
+taken off WHOLE by `checkVisualPlay`, after a new screen and after an edit,
+never repaired; the band is taken off the box BEFORE the layout runs, so no
+family knows a diagram can be played, and `__mockyStill` alone switches it off
+(a capture is the diagram, in the whole box — reduced motion still plays); and
+`mockyVisualPlayClean` in the snippet is the hand-written twin of `normalPlay`,
+held by one corpus in `play.test.ts`. A change to the frame is LOOKED at: its
+anchor is read off the nodes (`mockyVisualPlayAnchors`), and the first bench
+framed a cycle's title instead of its first step.
+
 ## Fonts in a generated page
 
 ~200 self-hosted families (`src/lib/fonts`, user doc `docs/fonts.md`), Latin
