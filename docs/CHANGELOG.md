@@ -32,6 +32,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `créations` | une création n'est jamais un schéma — le schéma interactif d'une page est celui de Mocky | `f883316` |
 | `docs` | capture-docs attend l'ouverture du menu, et s'arrête quand il a fini | `670b5d4` |
 | `edit` | les schémas survivent à une modification et à un restylage | `dc4d191` |
 | `deps` | quatre dépendances indirectes montées pour l'audit npm | `591b782` |
