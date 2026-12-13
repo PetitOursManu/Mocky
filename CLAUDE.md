@@ -1538,6 +1538,17 @@ Four things that will bite you:
    turn it into a loop.
 4. **`AnchorTravel` is one element** (S4). A second copy at a stop is the bug it
    exists to prevent.
+5. **A pop-up card is ONE angle, and its capture is the CLOSED card.**
+   `<PopUp3D>` turns the card back about its bottom edge and each `<PopLayer>`
+   forward by the same about its own foot (`mockyPopPose`, pure), so a standing
+   layer faces the visitor as it did lying down — which is why the closed card
+   can be designed as one finished picture. Three things: the card may not
+   clip (`overflow: hidden` flattens a 3D context; the printed `base` has a box
+   of its own for that); a layer is never taller than the card left above its
+   foot, which is what keeps the open card inside the closed one's box with no
+   measuring; and `__mockyStill` alone draws it closed, with no transform at
+   all — "Sans animation" and reduced motion still open it, at once (S3).
+   Demo: `scripts/kit-lab/demos/interact/popup.jsx`.
 
 ## Neighbourhood plans
 

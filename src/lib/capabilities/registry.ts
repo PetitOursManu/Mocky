@@ -714,6 +714,9 @@ export const CAPABILITIES: Capability[] = [
         'mask slide', 'slides up through a mask', 'through a mask', 'par un masque', 'colour reveal', 'color reveal',
         'snap to', 'snaps to', 'inertia', 'inertie', 'mouse wheel', 'scroll, drag', 'molette', 'scrub', 'requestanimationframe', 'web animations',
         'grows out of', 'fly to', 'flies into', 'shared element',
+        // The pop-up card. Phrases only: "pop-up" alone is a cookie banner.
+        'pop-up card', 'popup card', 'pop-up book', 'popup book', 'carte pop-up', 'carte popup', 'livre pop-up', 'livre popup', 'livre animé',
+        'paper theatre', 'paper theater', 'théâtre de papier', 'theatre de papier', 'diorama',
       ],
       intents: [],
     },
@@ -832,6 +835,20 @@ export const CAPABILITIES: Capability[] = [
         description:
           'The walls of a round room or of a curved passage: a ring of `segments` panels of `height` units around the vertical axis, facing the centre (`inside`, default) or away from it (`inside={false}`, the inner wall of a ring-shaped corridor). Two rings make a corridor; the prints go on <Place3D> just in front of each.',
         tags: ['3d', 'wall', 'ring', 'corridor', 'room'],
+      },
+      {
+        name: 'PopUp3D',
+        signature: '<PopUp3D open="view" tilt={58} aria-label="…" className="w-full h-[520px]" cardClassName="rounded-2xl shadow-2xl" base={<div className="w-full h-full bg-[#f6efe2]" />}><PopLayer at={0.5} shadow={0}>…backdrop…</PopLayer><PopLayer at={0.28} x={8} w={48}>…</PopLayer><PopLayer at={0.08} x={46} w={44}>…the subject…</PopLayer></PopUp3D>',
+        description:
+          'A POP-UP CARD in CSS 3D. Closed, it is a flat picture: its <PopLayer> children lie on the card one over the other, like the plates of an illustration. Open, the card lies back by `tilt` degrees (15–80) and every layer STANDS on it where its foot is, the backdrop far and the subject near — a paper theatre the visitor looks into. Design the CLOSED card as one finished picture first; the same boxes stand up, so nothing has to be drawn twice. `open`: "view" (default — it rises when it scrolls into view and folds when it leaves), "click" (a button: click, Enter or Space raise and fold it — give it an aria-label), "hover" (pointer or focus), or a boolean you hold in state. `base` is what is PRINTED on the card and stays lying on it: its paper, a title, a caption, the ground the layers stand on; `cardClassName` styles the card itself (corners, shadow) — never `overflow-hidden` on it, which flattens the 3D (the base is clipped to the corners for you). Give the PopUp3D a size (a height, or an aspect ratio); open, it never draws above the top of the closed card, so it needs no extra room. `duration` (ms, 1100) and `easing` set the rise; the open card follows the pointer by a few degrees (`sway` 0–1, 0 to hold it still); `onOpenChange(open)` tells the page. Use it for a product, a place, a building or a scene that should come off the page: a hero that rises when the page arrives, a card of a collection, an invitation, a "how it is built" picture in layers. Three to five layers; one PopUp3D in view at a time reads best. No WebGL: it costs no <Scene3D> slot.',
+        tags: ['3d', 'pop-up', 'card', 'paper', 'diorama', 'layers', 'theatre', 'reveal'],
+      },
+      {
+        name: 'PopLayer',
+        signature: '<PopLayer at={0.28} h={0.5} x={8} w={48} shadow={0.3} className="…"><img src="…" alt="…" className="w-full h-full object-contain object-bottom" /></PopLayer>',
+        description:
+          'One standing plane of a <PopUp3D>, a direct or nested child of it. `at` is how far BACK its foot stands, as a share of the card from its front edge: 0 at the very front, at most 0.8; `h` how much of the card\'s height it rises (default and maximum: what is left of the card above its foot, 1 − at); `x` and `w` its left edge and width in percent of the card (default the whole width). Its children fill that box and stand on its foot — a cut-out picture (`object-contain object-bottom`), an SVG you draw, a block of type, a button; whatever is transparent in it shows the layers behind, which is the point. Order the layers from back to front, each with its own `at`: a backdrop at 0.45–0.6 that spans the card, one or two planes between, the subject at 0.05–0.15. `shadow` 0–1 is the shadow it throws on the card behind its foot (0.3; 0 for a backdrop). A layer with an onClick is a keyboard button too.',
+        tags: ['3d', 'pop-up', 'layer', 'plane', 'cut-out'],
       },
       {
         name: 'useScrollProgress',
