@@ -14,6 +14,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `composeur` | « Choisir » sur l'option Schémas — la fenêtre du dessin, ouverte tout de suite | `af3322b` |
 | `visuels` | le choix du dessin — Schémas sur tous les écrans, les dessins travaillés d'abord | `54c0637` |
 | `figures` | figures techniques — un objet réel en relief isométrique, dans les tons de la page | `6d8096f` |
 | `visuels` | impression, web, ou les deux — un document est fixe, et il le dit | `de2cb2f` |
