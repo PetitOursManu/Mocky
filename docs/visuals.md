@@ -1,5 +1,5 @@
 ---
-description: Paste a text, get a diagram of it — a winding road, a mountain, an iceberg, a pyramid, a Venn, a radar — in your project's look, editable and exportable.
+description: Paste a text, get a diagram of it — a winding road, a mountain, an iceberg, a Venn, a radar — in your project's look, editable and exportable.
 badge: New
 ---
 
@@ -14,7 +14,7 @@ the shapes that fit it, you pick one, and Mocky draws it in your project's colou
 
 1. In the composer, choose the screen type **Visual** (in the documents).
 2. Paste or write your text. Nothing else is needed: no instruction on how to
-   draw it. You may still say "as a pyramid" or "as an iceberg".
+   draw it. You may still say "as a mountain" or "as an iceberg".
 3. Pick a size: 16:9 slide (the default), a square, portrait or landscape post,
    or an A4 page.
 4. Generate. Mocky first proposes the diagrams that fit your text, drawn, the
@@ -57,15 +57,11 @@ diagrams arrive by being drawn into the catalogue, one family at a time.
 
 ## The families
 
-A hundred and nineteen families, grouped by what the text does, then by theme:
+A hundred and six families, grouped by what the text does, then by theme:
 
 | Family | For |
 |---|---|
-| Flowchart | Paths, choices, loops |
-| Decision tree | Questions answered yes or no that lead to outcomes, the answers as chips on the branches |
-| Cycle | A process that loops back to its start, on a worn track around its title |
 | Mountain | A climb towards a goal, stage by stage, the last at the summit |
-| Spiral | A progression that comes back to the same ground, higher |
 | Chevrons | Dated or ordered stages on a strip of arrows, their words above and below in turn |
 | Diamonds | Stages as lit diamonds along a line that zigzags, an icon in each |
 | Trend arrow | One big zigzag arrow that rises (or falls): a stage at each bend, its ups and downs |
@@ -76,20 +72,11 @@ A hundred and nineteen families, grouped by what the text does, then by theme:
 | Iceberg | What shows above the water, and what lies beneath |
 | Target | A goal at the centre and the circles around it, with an arrow in its heart |
 | Onion | Layers around a core |
-| Pyramid | A hierarchy, top first |
-| Hub | One central idea and the parts around it, as a constellation |
-| Converging | Several causes or contributions that flow together into one result |
-| Equation | A few ingredients adding up to a result |
-| Puzzle | The pieces that only together make a whole |
 | Venn | Two or three sets and what they share |
 | Segmented ring | Stages or parts around a whole, an icon on each segment, the words outside |
-| Wheel | A whole in equal, named slices, the words inside them, the title at the centre |
-| Tiles | Two to six ideas of equal weight as large coloured tiles, each with its icon |
 | Train | Factors that pull one outcome along together: an engine and a car per item, each car's words held up to it by an arrow |
 | Drop | One subject at the centre and what feeds it: a drop falling into rings of water, the parts on either side led down to it |
-| Positioning | Things placed on two axes (impact / effort…) |
 | Radar | A profile scored on several axes |
-| Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
 
 Ninety more are drawn for a THEME, five for each subject — each an illustrated object per item, at the level of detail of the plates:
 
@@ -202,7 +189,12 @@ assistant (MCP) and **Visual…** no longer propose them. A screen made with one
 before keeps drawing exactly as it did, and keeps its compositions; switching it
 to one of the offered families is still one click. A structure no family fits is laid
 out by the page itself. Four of the sorted-out families (hub, cycle, decision tree
-and converging) came back on 2026-11-30, redrawn as atlas plates.
+and converging) came back on 2026-11-30, redrawn as atlas plates — and left
+again on 2026-12-13 with the flowchart, the equation, the tiles, the pyramid and
+the puzzle: a plate behind them or not, they were still labelled boxes joined by
+lines. The four plainest of what was left went the same day: the word cloud, the
+positioning chart, the spiral and the wheel. What is offered draws its subject (an object per item, a road, a berg, a
+peak) or is a figure of its own (a Venn, rings, a radar).
 
 ## Illustrating a long text
 
@@ -261,7 +253,7 @@ Short of room, it drops its details first and keeps its labels at that size.
 
 :::why
 The content does not depend on the family: the same items can be drawn as steps
-or as a cycle. So switching is writing one word in the screen's code, which costs
+or as a road. So switching is writing one word in the screen's code, which costs
 nothing and keeps every word you had.
 :::
 
@@ -278,7 +270,7 @@ screen; the words stay exactly as they were. It is one model call, made only
 when you click.
 
 To change the words, edit the screen as usual: a sentence in the composer ("add a
-step after testing", "make it a pyramid") rewrites the content like any other
+step after testing", "make it an iceberg") rewrites the content like any other
 edit, or **Fill…** changes a value without a model.
 
 ## Compositions
@@ -295,7 +287,6 @@ the one they always had:
 | Family | Compositions |
 |---|---|
 | Mountain | One summit, A range (a summit per stage, rising to the last, the stages numbered under them) |
-| Pyramid | Bands, Labels beside (a triangle cut in slices, an icon on each, the words beside its slice) |
 | Winding road | Waves, S-bend (the road runs right, turns back in one bend, runs left) |
 | Switchback road | Horizontal, Vertical (down the page in hairpins, the words outside each turn) |
 | Segmented ring | Segments, Arrows (the segments chase each other: a cycle) |
@@ -310,7 +301,6 @@ use them:
 | Timeline | By format, Vertical |
 | Key figures | Grid, One big figure, No boxes |
 | Bars | Bars, Lollipops |
-| Cycle | Boxes, Discs |
 | Card grid | Grid, Bento |
 | Checklist | List, Two columns |
 
@@ -499,14 +489,12 @@ Every family gets a plate under it, and none of it carries a word:
 | Winding road, switchback, chevrons, diamonds, trend arrow | A landscape: a far range with its snow, hills, trees, the sun; the words stand on paper cards |
 | Mountain | A peak lit on one side, its snow, a range behind, foothills and trees, birds |
 | Iceberg | A faceted berg in a sea of three depths |
-| Pyramid | Dunes at its foot, the wind's lines on them, the sun |
-| Hub, ring, wheel, target, spiral, radar | Orbits and a pale halo around what is round |
+| Ring, target, radar | Orbits and a pale halo around what is round |
 | Train | A pale wood behind it, rails and sleepers, the engine's smoke |
 | Drop | The rings of still water, the splash and the drop |
 | Metamorphosis | The branch, its bark lit along the top, a few leaves |
 | Growth | A wooden shelf and a watering can |
-| Cycle | A worn track around its title |
-| Flow, equation, Venn, tiles, quadrant chart, word cloud and the round ones | A map's furniture: a neat line with a graduated border, a compass rose, a scale bar, relief lines in the free corners |
+| Venn and the round ones | A map's furniture: a neat line with a graduated border, a compass rose, a scale bar, relief lines in the free corners |
 
 The plate is decoration in the sense of the rule on decor: drawn in the tints of
 an illustrated map rather than your palette, under every box, and the lines that
@@ -541,8 +529,8 @@ among the alternatives.
 
 In a project set to **Creative**, a diagram is asked not to look like an
 office-software chart: the most expressive family the content allows (a road for
-a plan, a mountain for a climb, an iceberg, a target or a pyramid for levels, a
-puzzle or a Venn for parts) rather than a row of boxes, strong colour fields and
+a plan, a mountain for a climb, an iceberg, a target or an onion for levels, a
+Venn or a ring for parts) rather than a row of boxes, strong colour fields and
 a real share of the page. The palette, the typefaces and the figures do not
 change.
 
@@ -562,7 +550,7 @@ switched in **Visual…** → **Animation** at no cost:
 |---|---|
 | None | The visual is drawn as it is — the default |
 | Reveal | When the visual scrolls into view, the boxes arrive in the order of the content and each connector draws itself out of the box it leaves; bars grow out of their baseline |
-| Flow | The same entrance, then a short pulse keeps running along the connectors, to show which way a process, a cycle or a flowchart goes |
+| Flow | The same entrance, then a short pulse keeps running along the connectors, to show which way a process or a journey goes |
 
 The generation chooses it from the request, and only on a web page:
 a document, a post or a slide is printed or exported, so it stays still. An
@@ -573,6 +561,45 @@ canvas), or on a device asking for reduced motion: they draw exactly the visual 
 — the suite checks that the finished entrance and the still visual are the same
 boxes at the same places. The movement is CSS only (opacity, a small rise, a
 line growing), so it costs no script and no WebGL.
+
+## A playable diagram
+
+:::why
+A diagram shows the order of the steps; it does not show what is NOT allowed —
+that an order cannot ship before it is paid, that a street is crossed only on
+green. Pressing the wrong button and being told why is how a rule is learnt, so
+the steps become the states of a small machine, and a refusal always carries its
+reason.
+:::
+
+Ask for it in words — "a playable diagram of an order's life", "an interactive
+diagram of the refund" — and the generation writes, with the diagram, what can
+happen in it. On a **Visual** screen the word is enough; on another page, name
+the diagram too.
+
+| On the page | What it is |
+|---|---|
+| A frame round one step | Where things stand now. It glides to the next step when something happens |
+| Up to four buttons | What can HAPPEN ("Pay", "Ship", "It rains"), never "Next". The ones possible now are filled |
+| A line of text | What just happened — or, when a button is pressed out of turn, **why it is refused** |
+| ↺ | Starts over, once something has been pressed |
+
+Every button answers at every step: one that is not possible now says why
+instead of doing nothing. The buttons, the line and the frame are drawn by Mocky
+in the visual's own finish; the model writes only the words and the rules.
+
+Before you see it, the machine is checked with no model: every move names a step
+the diagram draws, no button leads to two places from the same step, nothing
+leaves a step that can never be reached, and every button that can be refused
+says why. A machine that fails is removed whole — the diagram stays, still — and
+a notice names the reason. To add one later, ask in an edit ("make this diagram
+playable").
+
+It is played wherever the screen is live: the canvas, the demo, an exported
+project. A capture, a PDF, a .pptx or a print is a picture nobody can press, so
+they draw the diagram alone, laid out in the whole box. With reduced motion the
+frame moves without gliding, and a box too short to hold the buttons keeps the
+diagram.
 
 ## In another size
 
@@ -608,3 +635,6 @@ whole catalogue.
 - A family draws at most a fixed number of items (twenty on a line chart, ten or
   twelve on a timeline, a bar chart or a snake, eight in most others); the rest
   are not drawn.
+- A playable diagram is one machine of at most four buttons: it knows where it
+  stands and nothing else. It does not count, remember or compute — no stock, no
+  score, no timer.

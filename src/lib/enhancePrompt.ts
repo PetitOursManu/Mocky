@@ -133,7 +133,7 @@ export function enhanceContextFor(o: EnhanceOptions): EnhanceContext {
  */
 const CAN_DO = [
   'What the generator can draw — ask for these by what they show, never by a library name:',
-  '- diagrams and infographics drawn from content: steps, a cycle, a timeline, a roadmap, a funnel, a pyramid, a comparison, pros and cons, a mind map, a hub, key figures, a bar or donut chart, a Gantt chart;',
+  '- diagrams and infographics drawn from content: a winding road, a mountain to climb, an iceberg, a target, a Venn, a radar, or a row of drawn objects (a train, plants that grow, stops on a bus line);',
   '- charts for app data (line, bar, area, donut) on dashboards;',
   '- pictures (provided by the generator: say what each picture SHOWS and where it goes, never a URL), also cut into shapes (an arch, a circle, a blob, a stamp);',
   '- entrance and scroll animations, a moving background, a 3D object or field (a globe, waves, particles), a few words written by hand;',

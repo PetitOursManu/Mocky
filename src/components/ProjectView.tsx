@@ -240,7 +240,8 @@ import CampaignPanel, { type PieceResult } from './CampaignPanel'
 import { setDocFormat } from '../lib/visuals/read'
 import IllustratePanel from './IllustratePanel'
 import { blockName, type TextBlock } from '../lib/visuals/textBlocks'
-import { VISUAL_THEME, VISUALS_CAP, requestAsksForVisual, themeDrawsVisuals, type VisualFamily } from '../lib/visuals/families'
+import { VISUAL_PLAY_SECTION, VISUAL_THEME, VISUALS_CAP, requestAsksForPlay, requestAsksForVisual, themeDrawsVisuals, type VisualFamily } from '../lib/visuals/families'
+import { checkVisualPlay } from '../lib/visuals/check'
 import { rankVisualFamilies, type RankedFamily } from '../lib/visuals/choose'
 import { flowFromScreenInstruction, flowScreenName, knownRoutes, loadFlowsOn, missingRoutes, readFlow, saveFlowsOn } from '../lib/flows'
 import { getLang, useT, type TranslationKey } from '../i18n'
@@ -2581,6 +2582,7 @@ export default function ProjectView({
               setNotice(t('project.ultraEditLoss', { what, name: sc.name }))
             }
             if (res.locksRestored?.length) setNotice(t('lock.restored', { names: res.locksRestored.join(', '), name: sc.name }))
+            if (res.playDropped) visualNotes.push(t('visuals.playDropped', { reason: t(`visuals.playIssue.${res.playDropped}`) }))
             if (res.visualsRestored) {
               visualNotes.push(t('visuals.restoredOnRestyle', { count: res.visualsRestored, name: sc.name }))
               setNotice(visualNotes.join(' '))
@@ -4494,6 +4496,12 @@ export default function ProjectView({
       )
       // "Turn this block into a diagram" on a document: the kit, as in screenCapabilities.
       if (pipeEl.document && requestAsksForVisual(change) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+      // "Make this diagram playable" on the element itself (lib/visuals/play.ts):
+      // the section that says how, as editScreen gives it — on a screen that has
+      // a diagram the play word is enough, elsewhere the change names one too.
+      const playAsked = requestAsksForPlay(change, /<Visual[\s/>]/.test(screen.code) && capIds.includes(VISUALS_CAP))
+      if (playAsked && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+      const elementSystem = playAsked ? joinSystem([extraSystem, VISUAL_PLAY_SECTION]) : extraSystem
       const caps = resolveCapabilities(capIds)
       const oldCode = screen.code
       const instruction = group && group.length > 1
@@ -4503,14 +4511,29 @@ export default function ProjectView({
             change,
           )
       const res = await editComponent(
-        settings, instruction, screen.code, extraSystem, undefined, ac.signal,
+        settings, instruction, screen.code, elementSystem, undefined, ac.signal,
         undefined,
         caps,
       )
+      // A machine this edit wrote is held to the reading a new screen's is: one
+      // that does not hold together goes whole, and the notice names why.
+      let playIssue: string | null = null
+      if (playAsked && !res.truncated) {
+        try {
+          const played = await checkVisualPlay(res.code)
+          if (played.removed.length) {
+            res.code = played.code
+            playIssue = played.removed[0]
+          }
+        } catch {
+          // Q1: the component reads the machine tolerantly when it draws it.
+        }
+      }
       noteChange(screenId, info.label ? t('versions.note.modify', { element: info.label.slice(0, 60), change }) : change)
       onUpdateScreen(screenId, { code: res.code, componentName: res.componentName, previousCode: oldCode, caps: capabilitiesFor(capIds, res.code) })
       followDesign(screenId, oldCode, res.code)
       if (res.locksRestored?.length) setNotice(t('lock.restored', { names: res.locksRestored.join(', '), name: screen.name }))
+      else if (playIssue) setNotice(t('visuals.playDropped', { reason: t(`visuals.playIssue.${playIssue}`) }))
       if (typed) offerRule(change)
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return

@@ -24,12 +24,13 @@ describe('other diagrams for the same content', () => {
         { family: 'custom', motifs: "<g id='m1'><image href='x.png'/></g>", why: 'refused whole' },
         { family: 'custom', why: 'no drawing' },
         { family: 'first-aid', why: 'the one it already is' },
-        { family: 'hub', layout: 'nope', why: 'a layout it does not have' },
+        { family: 'ring', layout: 'nope', why: 'a layout it does not have' },
+        { family: 'hub', why: 'a family no longer offered' },
       ],
     })
     const ideas = parseIdeas('Here you go: ' + raw, DOC, { family: 'first-aid' })
     // A made-to-measure idea is refused like an unknown family (G6).
-    expect(ideas.map((i) => [i.family, i.layout])).toEqual([['hub', undefined]])
+    expect(ideas.map((i) => [i.family, i.layout])).toEqual([['ring', undefined]])
     expect(parseIdeas('not json', DOC, { family: null })).toEqual([])
   })
 

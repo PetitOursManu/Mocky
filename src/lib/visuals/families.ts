@@ -346,12 +346,80 @@ export function isVisualMotion(v: unknown): v is VisualMotion {
 }
 
 /**
+ * A PLAYABLE diagram (`doc.play`, lib/visuals/play.ts; plans/visuels.md,
+ * 13/12/2026): the items are the states of a small machine, a few buttons are
+ * its events, and a press the machine does not allow is refused in one sentence
+ * that gives the reason. The WORDS are the model's; the frame that travels from
+ * step to step, the buttons and the status line are drawn by the component, in
+ * the same finish as the rest (G1) — no drawing and no handler is the model's.
+ *
+ * Three rules hold it together. It is written only when the request asks for a
+ * diagram somebody can operate (`requestAsksForPlay`), because a diagram that
+ * grew buttons nobody asked for is a page that changed meaning. It is checked
+ * with no model before anybody presses anything (`checkVisualPlay`): a machine
+ * that does not hold together is taken off whole and the diagram stays still.
+ * And it is drawn only where somebody can press — a capture, an export and a
+ * print get the diagram alone, which is what a still of it has to be.
+ *
+ * The bounds are read by the check, the component (injected as JSON) and the
+ * prompt: retyped in one of them, they drift (the same lesson as VISUAL_BOUNDS).
+ */
+export const VISUAL_PLAY_BOUNDS = { events: 4, moves: 12, labelChars: 28, lineChars: 160 } as const
+
+/** One button: something that HAPPENS, and where it leads from each step that allows it. */
+export interface VisualPlayEvent {
+  label: string
+  /** From which step to which, by item index; `says` is the sentence shown once it has moved. */
+  moves: { from: number; to: number; says?: string }[]
+  /** The sentence said when it is pressed from any other step: the reason, in the subject's terms. */
+  refuse?: string
+}
+
+export interface VisualPlay {
+  /** The step lit first, by item index (0 when absent). */
+  start?: number
+  events: VisualPlayEvent[]
+  /** The first status line: what to press. */
+  hint?: string
+  /** The word of the button that starts over. */
+  again?: string
+}
+
+/*
+ * The words a person uses to ASK for a diagram somebody can operate. On any
+ * screen but a Visual they count only beside a word that asks for a diagram at
+ * all: "un site interactif", "une documentation interactive" name a page, not a
+ * machine, and the first reading of them put buttons under an article's chart.
+ */
+const ASKS_FOR_PLAY = /\bjouables?\b|\bplayable\b|\binteracti(?:fs?|ves?)\b|\bcliquables?\b|\bclickable\b|\bmanipulables?\b|\bmachines? [àa] [ée]tats\b|\bstate[ -]?machines?\b|\bstatecharts?\b|\bsimulateurs?\b|\bsimulators?\b/i
+
+/** Whether the request asks, in words, for a diagram somebody can operate. */
+export function requestAsksForPlay(text: string | null | undefined, visualScreen = false): boolean {
+  return !!text && ASKS_FOR_PLAY.test(text) && (visualScreen || requestAsksForVisual(text))
+}
+
+/**
+ * The section a run gets when the request asked for one. It says what a button
+ * IS before it says how to write one: asked for "buttons", a model writes
+ * Next / Previous, which is a slideshow and not a machine — nothing can be
+ * refused, so nothing is learnt by pressing.
+ */
+export const VISUAL_PLAY_SECTION = `PLAYABLE DIAGRAM: the request asks for a diagram the visitor can OPERATE. Give ONE <Visual> a \`play\` inside its \`doc\`: its items are then the STATES of a small machine, and \`play\` says what can happen — \`play: { start: 0, hint: "…", again: "…", events: [{ label: "…", moves: [{ from: 0, to: 1, says: "…" }], refuse: "…" }] }\`.
+- \`events\` are the buttons, two to ${VISUAL_PLAY_BOUNDS.events}. Each \`label\` names something that HAPPENS — an action or an occurrence ("Order", "It rains", "Pay") — in at most three words: never a state's name, never "Next" or "Previous".
+- \`moves\` say from which item to which this event leads, by item index from 0. An event may be allowed from several states, never twice from the same one. \`says\` is one short sentence about what just happened.
+- \`refuse\` is the one sentence said when the button is pressed from any OTHER state. It gives the REASON in the subject's own terms ("Not yet: the order has not been paid."), never "Not allowed". Every event that is not allowed from every state needs one.
+- \`start\` is the item lit first, and every state a move leaves must be reachable from it. \`hint\` is the first line, telling what to press; \`again\` is the word of the button that starts over.
+- Take a family whose items are the steps of a path the frame can travel: a road, a line with its stops, a conveyor, a row of objects.
+- The machine is TRUE to the text: an order of steps, a condition, a loop the text gives. Never invent a rule to have one more button.
+Mocky draws the buttons, the status line and the frame round the current step: add no button, no state and no handler of your own around the <Visual>. A machine that does not hold together is removed, and the diagram stays still.`
+
+/**
  * Créatif (lib/creative.ts) asked for bolder design, and a diagram drawn in a
  * row of boxes is the office-software chart the person was avoiding: the model
  * is asked for an expressive family, a decor and room.
  */
 export const VISUAL_CREATIVE_SECTION = `CREATIVE DIAGRAMS — this project is in Creative mode, so a diagram must not look like an office-software chart:
-- When the items can be drawn (people, places, objects), a family whose objects ARE them. Otherwise, among the families the content allows, pick the most expressive one: a winding road or a switchback for a plan, a mountain for a climb, a spiral for what grows in turns, an iceberg, a target, an onion or a pyramid for levels, a puzzle or a Venn for parts that combine.
+- When the items can be drawn (people, places, objects), a family whose objects ARE them. Otherwise, among the families the content allows, pick the most expressive one: a winding road or a switchback for a plan, a mountain for a climb, an iceberg, a target or an onion for levels, a Venn or a ring for parts that combine.
 - \`variant\` "solid" for strong colour fields.
 - Give it a \`decor\` that belongs to the page (see the card): a burst behind the highlighted item, hand-drawn marks, a texture, in the palette — sparingly, never under the words.
 - Give it room and scale: it is a centrepiece of the page, not an illustration in a corner.
@@ -465,6 +533,8 @@ export interface VisualDoc {
   criteria?: string[]
   /** A quadrant chart's four zones, top-left, top-right, bottom-left, bottom-right. */
   quadrants?: string[]
+  /** The machine of a playable diagram (VISUAL_PLAY_BOUNDS above); absent, the diagram is still. */
+  play?: VisualPlay
 }
 
 /**
@@ -867,6 +937,16 @@ export const VISUAL_RETIRED: readonly VisualFamily[] = [
   // 2026-12-02: the model no longer draws a diagram from scratch (G6). The
   // person chooses a family; a new one is drawn by hand and added here.
   'custom',
+  // 2026-12-13: "plus de schéma simple" — the user, on a flowchart and a cycle
+  // drawn for the playable diagram: labelled boxes joined by arrows are what
+  // the 29/11 sort was about, and nine of the fourteen it kept were still that,
+  // a plate behind them or not. What stays offered DRAWS its subject (an
+  // object per item, a road, a berg, a peak) or is a figure of its own (a Venn,
+  // rings, a radar). Each comes back the day it is drawn as richly as those.
+  'cycle', 'flow', 'hub', 'converging', 'equation', 'decision-tree', 'tiles', 'pyramid', 'puzzle',
+  // The same day, on the page of the twenty that were left: the four plainest
+  // — words alone, two axes and dots, a list of boxes beside a spiral, a pie.
+  'wordcloud', 'quadrant-chart', 'spiral', 'wheel',
 ]
 
 /** The families the model, an assistant and the switcher are offered, in catalogue order. */
@@ -885,11 +965,10 @@ export function isOfferedFamily(v: unknown): v is VisualFamily {
  * Decided in plans/visuels.md, lot 10; regrouped when the catalogue shrank.
  */
 export const VISUAL_INTENTS: readonly (readonly [string, readonly VisualFamily[]])[] = [
-  ['a process, a journey or a progression', ['flow', 'decision-tree', 'cycle', 'mountain', 'trend-arrow', 'spiral', 'chevrons', 'diamonds', 'switchback', 'winding-road', 'metamorphosis', 'growth', 'coins', 'bus-line', 'toy-blocks', 'film-strip', 'heartbeat', 'plates', 'calendar', 'map-pins', 'phones', 'clipboard', 'conveyor', 'theatre', 'blackboard', 'mugs', 'fireworks', 'sailboats', 'chat-bubbles', 'rubber-stamps', 'tractor', 'pipeline']],
-  ['levels, layers or a hierarchy', ['iceberg', 'target', 'onion', 'pyramid', 'books', 'ladder', 'rocket', 'house', 'podium', 'abacus', 'diplomas', 'banknotes', 'building', 'medals', 'running-track', 'crayons', 'field-rows', 'traffic-light', 'thermometer', 'wind-turbines', 'layer-cake', 'server-rack', 'filing-cabinet', 'stacking-rings', 'silos']],
-  ['parts that combine, surround a whole or overlap', ['hub', 'converging', 'equation', 'puzzle', 'ring', 'wheel', 'venn', 'tiles', 'train', 'ripple', 'first-aid', 'recycling', 'jars', 'tickets', 'folders', 'beehive', 'gears', 'road-signs', 'chain', 'pill-box', 'piggy-bank', 'fruit-tree', 'planet', 'cooking-pot', 'badges', 'signpost', 'stage', 'suitcases', 'laptop', 'keys', 'envelopes', 'balloons', 'crates', 'factory', 'cones', 'frames', 'umbrella', 'bridge', 'medicine-bottles', 'notebooks', 'bank-cards', 'receipt', 'herbarium', 'desks', 'corkboard', 'market-stalls', 'vehicles', 'rooms', 'doors', 'balls', 'jerseys', 'kites', 'pegboard', 'safety-gear', 'padlocks', 'instruments', 'pedestals', 'donation-boxes', 'round-table']],
-  ['things placed or scored on axes', ['quadrant-chart', 'radar']],
-  ['the words a text keeps saying', ['wordcloud']],
+  ['a process, a journey or a progression', ['mountain', 'trend-arrow', 'chevrons', 'diamonds', 'switchback', 'winding-road', 'metamorphosis', 'growth', 'coins', 'bus-line', 'toy-blocks', 'film-strip', 'heartbeat', 'plates', 'calendar', 'map-pins', 'phones', 'clipboard', 'conveyor', 'theatre', 'blackboard', 'mugs', 'fireworks', 'sailboats', 'chat-bubbles', 'rubber-stamps', 'tractor', 'pipeline']],
+  ['levels, layers or a hierarchy', ['iceberg', 'target', 'onion', 'books', 'ladder', 'rocket', 'house', 'podium', 'abacus', 'diplomas', 'banknotes', 'building', 'medals', 'running-track', 'crayons', 'field-rows', 'traffic-light', 'thermometer', 'wind-turbines', 'layer-cake', 'server-rack', 'filing-cabinet', 'stacking-rings', 'silos']],
+  ['parts that combine, surround a whole or overlap', ['ring', 'venn', 'train', 'ripple', 'first-aid', 'recycling', 'jars', 'tickets', 'folders', 'beehive', 'gears', 'road-signs', 'chain', 'pill-box', 'piggy-bank', 'fruit-tree', 'planet', 'cooking-pot', 'badges', 'signpost', 'stage', 'suitcases', 'laptop', 'keys', 'envelopes', 'balloons', 'crates', 'factory', 'cones', 'frames', 'umbrella', 'bridge', 'medicine-bottles', 'notebooks', 'bank-cards', 'receipt', 'herbarium', 'desks', 'corkboard', 'market-stalls', 'vehicles', 'rooms', 'doors', 'balls', 'jerseys', 'kites', 'pegboard', 'safety-gear', 'padlocks', 'instruments', 'pedestals', 'donation-boxes', 'round-table']],
+  ['things scored on several axes', ['radar']],
 ]
 
 export type RefusalReason = 'tooFew' | 'tooMany' | 'exact' | 'values' | 'children' | 'relations' | 'positions' | 'scores' | 'spans' | 'froms' | 'totals' | 'flows' | 'lanes'

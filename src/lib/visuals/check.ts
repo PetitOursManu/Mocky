@@ -7,9 +7,10 @@
  * chart) then draws a bar of nothing for it, which is the honest picture of a
  * text that did not say — and the dialog offers the families that need none.
  */
-import { changeScreenVisual, findScreenVisuals, dropVisualDecor, dropVisualFlowValues, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
+import { changeScreenVisual, findScreenVisuals, dropVisualDecor, dropVisualFlowValues, dropVisualPlay, dropVisualReference, dropVisualValues, VISUAL_COMPONENT } from './read'
 import { ART_LIMITS, cleanVisualDecor } from './decor'
 import { inventedFlows, inventedReference, inventedValues } from './numbers'
+import { playCount, playIssues, type PlayIssue } from './play'
 import type { VisualFamily } from './families'
 
 export interface DroppedFigure {
@@ -81,6 +82,34 @@ export async function checkVisualDecor(code: string): Promise<{ code: string; re
       out = next
       removed++
     }
+  }
+  return { code: out, removed }
+}
+
+/**
+ * A playable diagram's machine (`doc.play`, play.ts) that does not hold
+ * together is taken off WHOLE, never repaired: dropping the one move that
+ * names a missing step leaves buttons whose labels no longer say what they do,
+ * and that is a machine nobody wrote. The diagram stays, still. No model.
+ *
+ * A `play` this cannot read as data (a computed value, a spread) is left
+ * alone — the component reads it tolerantly — and so is one written in a `doc`
+ * that is not a literal: never a guess.
+ */
+export async function checkVisualPlay(code: string): Promise<{ code: string; removed: PlayIssue[] }> {
+  if (!code.includes(`<${VISUAL_COMPONENT}`) || !/\bplay\b/.test(code)) return { code, removed: [] }
+  let out = code
+  const removed: PlayIssue[] = []
+  const visuals = await findScreenVisuals(code)
+  // From the last visual back, so a removal never moves an earlier one.
+  for (const v of [...visuals].reverse()) {
+    if (!v.doc || v.doc.play === undefined) continue
+    const issues = playIssues(v.doc.play, playCount(v.family, v.doc))
+    if (!issues.length) continue
+    const next = await dropVisualPlay(out, v.index)
+    if (next == null) continue
+    out = next
+    removed.unshift(issues[0])
   }
   return { code: out, removed }
 }

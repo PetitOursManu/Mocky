@@ -900,6 +900,7 @@ async function runOnScreen(job: RunnerJob): Promise<RunnerResult> {
       notices.push(t('project.ultraEditLoss', { what, name: screen.name }))
     }
     if (res.visualsRestored) notices.push(t('visuals.restoredOnRestyle', { count: res.visualsRestored, name: screen.name }))
+    if (res.playDropped) notices.push(t('visuals.playDropped', { reason: t(`visuals.playIssue.${res.playDropped}`) }))
     if (res.interactLost) notices.push(interactLossNotice(t, screen.name, res.interactLost))
     if (res.libreLost) notices.push(t('libre.editLoss', { what: describeLibreLoss(res.libreLost), name: screen.name }))
   } else if (kind === 'polish') {

@@ -19,7 +19,9 @@ import { documentPipeline, hintForScreen, thumbFrame } from '../documentMode'
 import { renderedFindings } from '../renderedChecks'
 import { lookAtScreen, videosLost, type Look, type NotSeen } from '../visualCheck'
 import { characterSection } from '../characters'
-import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_RESTYLE_SECTION, requestAsksForVisual } from '../visuals/families'
+import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_PLAY_SECTION, VISUAL_RESTYLE_SECTION, requestAsksForPlay, requestAsksForVisual } from '../visuals/families'
+import { checkVisualPlay } from '../visuals/check'
+import type { PlayIssue } from '../visuals/play'
 import { keepVisualsOnRestyle } from '../visuals/read'
 import { buildDesignPreamble } from '../design'
 import { checkQuality, enforceableFindings, type QualityFinding } from '../quality'
@@ -46,6 +48,9 @@ export function screenCapabilities(screen: Pick<Screen, 'caps' | 'page'>, text: 
   // "Add a diagram" on a flyer made before: the screen's own caps never had
   // the kit, and an edit that cannot name `<Visual>` draws the boxes by hand.
   if (pipe.document && requestAsksForVisual(text) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+  // "Add a playable diagram" on a page that never had the kit: same reason, on
+  // any screen — a diagram somebody operates is a web page's (lib/visuals/play.ts).
+  if (requestAsksForPlay(text) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
   return { capIds, caps: resolveCapabilities(capIds) }
 }
 
@@ -68,6 +73,8 @@ export interface EditedScreen {
   libreLost?: LibreLoss | null
   /** Diagram contents a restyle had changed, written back as they were (lib/visuals/read.ts). */
   visualsRestored?: number
+  /** A playable diagram's machine the edit wrote and that did not hold together: taken off, and why (lib/visuals/play.ts). */
+  playDropped?: PlayIssue
 }
 
 /**
@@ -103,6 +110,9 @@ export async function editScreen(req: {
     characterSection(req.instruction) || undefined,
     hasVisuals ? VISUAL_EDIT_SECTION : undefined,
     hasVisuals && req.restyle ? VISUAL_RESTYLE_SECTION : undefined,
+    // "Make this diagram playable": on a screen that has one the play word is
+    // enough; on any other the request has to ask for a diagram too.
+    capIds.includes(VISUALS_CAP) && requestAsksForPlay(req.instruction, hasVisuals) ? VISUAL_PLAY_SECTION : undefined,
   ])
   const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps, 'edit', !!req.restyle)
   // A restyle keeps what each diagram SAYS and gives it the new direction's
@@ -114,10 +124,25 @@ export async function editScreen(req: {
     code = kept.code
     visualsRestored = kept.restored
   }
+  // A machine the edit wrote is held to the same reading as a new screen's:
+  // one that does not hold together goes whole, and the caller says why.
+  let playDropped: PlayIssue | undefined
+  if (!res.truncated && /<Visual[\s/>]/.test(code)) {
+    try {
+      const played = await checkVisualPlay(code)
+      if (played.removed.length) {
+        code = played.code
+        playDropped = played.removed[0]
+      }
+    } catch {
+      // Q1: the component reads the machine tolerantly when it draws it.
+    }
+  }
   return {
     code,
     componentName: res.componentName,
     visualsRestored,
+    playDropped,
     caps: capabilitiesFor(capIds, code),
     loss: screen.ultra ? ultraLoss(screen.code, code, screen.ultra) : null,
     locksRestored: res.locksRestored,
