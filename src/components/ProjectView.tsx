@@ -242,6 +242,7 @@ import IllustratePanel from './IllustratePanel'
 import { blockName, type TextBlock } from '../lib/visuals/textBlocks'
 import { VISUAL_PLAY_SECTION, VISUAL_THEME, VISUALS_CAP, requestAsksForPlay, requestAsksForVisual, themeDrawsVisuals, type VisualFamily } from '../lib/visuals/families'
 import { checkVisualPlay } from '../lib/visuals/check'
+import { FIGURE_CAP, requestAsksForFigure } from '../lib/figures'
 import { stillDocumentNotice, stillDocumentSection, webOnlyAsked, type UsageSubject } from '../lib/visuals/usage'
 import { rankVisualFamilies, type RankedFamily } from '../lib/visuals/choose'
 import { flowFromScreenInstruction, flowScreenName, knownRoutes, loadFlowsOn, missingRoutes, readFlow, saveFlowsOn } from '../lib/flows'
@@ -2681,7 +2682,10 @@ export default function ProjectView({
          */
         let runFamily: VisualFamily | null = null
         const runDocument = !!composerPageFormat(runThemeId, pageFormatId)
-        if (!siteNew && (runThemeId === VISUAL_THEME || (run.diagrams && runDocument && !themeDrawsVisuals(runThemeId)))) {
+        // A Visual asked for a technical figure draws the object, not a diagram of
+        // the catalogue (lib/figures.ts): there is no family to choose.
+        const figureOnVisual = runThemeId === VISUAL_THEME && requestAsksForFigure(text)
+        if (!siteNew && !figureOnVisual && (runThemeId === VISUAL_THEME || (run.diagrams && runDocument && !themeDrawsVisuals(runThemeId)))) {
           setPhase('diagram')
           runFamily = await askDiagram({ text, screenType: runThemeId }, settings, ac.signal)
           if (!runFamily) throw new DOMException('diagram not chosen', 'AbortError')
@@ -4502,6 +4506,8 @@ export default function ProjectView({
       )
       // "Turn this block into a diagram" on a document: the kit, as in screenCapabilities.
       if (pipeEl.document && requestAsksForVisual(change) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+      // "Turn this block into a technical figure": the kit, as in screenCapabilities.
+      if (requestAsksForFigure(change) && !capIds.includes(FIGURE_CAP)) capIds = [...capIds, FIGURE_CAP]
       // "Make this diagram playable" on the element itself (lib/visuals/play.ts):
       // the section that says how, as editScreen gives it — on a screen that has
       // a diagram the play word is enough, elsewhere the change names one too.

@@ -23,6 +23,8 @@ import { FIELD_TYPES, PAGE_FORMAT_IDS } from '../pageFormats'
 import { VisualSource, VISUAL_EXPORTS } from './snippets/Visual'
 import { PlaceSource, PLACE_EXPORTS } from './snippets/Place'
 import { PLACE_CAP } from '../places'
+import { FigureSource, FIGURE_EXPORTS } from './snippets/Figure'
+import { FIGURE_BOUNDS, FIGURE_CAP, FIGURE_CONTROLS, FIGURE_DETAILS, FIGURE_TONES } from '../figures'
 import { VISUAL_ICON_THEMES } from '../visuals/icons'
 import { POPUP_PHRASES } from '../visuals/usage'
 import { MOTION_EXAMPLE_PACKS } from './packs'
@@ -490,6 +492,44 @@ export const CAPABILITIES: Capability[] = [
         description:
           'A REAL neighbourhood drawn in relief from OpenStreetMap: its buildings at their height, streets with their names, water, parks and trees, on a tile the visitor can turn by quarter turns and switch from day to night. You never draw a map, a plan or a row of houses yourself, and you never invent a place: `place` is EXACTLY the id this prompt gives for the neighbourhood (copy it character for character; any other value draws an empty tile). Everything measurable is the map\'s — do not describe streets, distances or buildings the prompt does not name. `pins` (at most six) mark what the page talks about: `{ label, detail?, at? }` where `at` is the EXACT name of a street or a building listed in this prompt for that place; with no `at` the pin stands at the centre, which is the address that was asked for — so the first pin is usually the page\'s own subject ("Nous sommes ici", the shop\'s name). Write the labels in the language of the request. `colors`, `ink` and `ground` are the page\'s palette, text and background exactly, as for a <Visual>: the town is painted in a warm stone TINTED by them, never in them. `turn` (0–3) is the side it is first seen from, `mood="night"` starts it at night (lit windows) for a dark page; `turnLabel`, `nightLabel` and `dayLabel` are the words of its two buttons (leave them out for signs alone), `controls={false}` removes them, `streets={false}` the street names. Give it a real box: a height (about 480–640px on a page) or a parent that has one; it is wider than tall, so a full-width band suits it. Never put it in a card with a border or a shadow: the tile IS the object. The credit to OpenStreetMap is drawn by the component and must stay; do not add another.',
         tags: ['map', 'plan', 'neighbourhood', 'place', 'address', 'location', 'access', '3d', 'diorama'],
+      },
+    ],
+  },
+  {
+    /**
+     * A technical figure: a real object in isometric relief, in a framed card
+     * (snippets/Figure.ts, lib/figures.ts, user doc `docs/figures.md`). No
+     * trigger word here: the words that ask for one are read by
+     * `requestAsksForFigure`, which forces the pack and brings the section
+     * that says how to build an OBJECT rather than a pile — a keyword alone
+     * would hand a model the vocabulary without the craft. Inferred from code
+     * afterwards like any pack (`IsoFigure` is not a name a model gives its
+     * own component), which keeps it on a copy, a template and an edit.
+     */
+    id: FIGURE_CAP,
+    kind: 'snippet-pack',
+    triggers: { keywords: [], intents: [] },
+    snippets: [{ source: FigureSource, exports: [...FIGURE_EXPORTS] }],
+    components: [
+      {
+        name: 'IsoFigure',
+        signature:
+          '<IsoFigure fig="1" title="DIAL INDICATOR" hint="Slide to lower the plunger" ground="#0b0b0c" ink="#e5e7eb" accent="#f59e0b" solids={[{ k: "box", at: [0, 0, 0], size: [16, 10, 1], tone: "dark", part: "base" }, { k: "cyl", at: [8, 5, 1], r: 0.6, h: 9, tone: "light" }, { k: "box", at: [6, 4, 7], size: [6, 2, 1.5], details: [{ face: "left", kind: "grille", n: 4 }] }, { k: "cyl", at: [11, 5, 5], r: 0.4, h: 2, tone: "accent", part: "plunger" }]} parts={[{ id: "base", label: "Surface plate", detail: "The reference everything is measured from." }, { id: "plunger", label: "Plunger", detail: "It comes down on the part." }]} control={{ kind: "slide", part: "plunger", move: [0, 0, -2], label: "Plunger", readout: { from: 0, to: 10, unit: "mm", decimals: 1 } }} className="w-full h-[560px]" />',
+        description:
+          `A TECHNICAL FIGURE: a real object drawn in isometric relief from a list of SOLIDS, in a framed card with a figure number (\`fig\`), a \`title\`, a \`hint\` and a live readout. You never draw it yourself — no SVG, no CSS boxes: you say what solids the object is made of and where each stands, and the component projects them, lights them in four tones, works out what hides what, fits the whole object in its box and frames it. ` +
+          `SPACE: x runs to the lower right of the screen, y to the lower left, z up; one unit is one fixed real length; coordinates within ±${FIGURE_BOUNDS.grid}, on whole and half units. The visitor sees a solid's top, its +y face (left) and its +x face (right). ` +
+          `SOLIDS (\`solids\`, up to ${FIGURE_BOUNDS.solids}), each \`{ k, …, tone, part }\`: ` +
+          `\`{ k: "box", at: [x, y, z], size: [w, d, h] }\` — \`at\` is its lowest corner (smallest x, y, z), w along x, d along y, h up; add \`slope: { to: "+x" | "-x" | "+y" | "-y", drop }\` for a top that runs DOWN towards that side by \`drop\` (a console, a wedge, a roof), and \`details\` (up to ${FIGURE_BOUNDS.details}) for what is drawn ON a face: \`{ face: "top" | "left" | "right", kind: ${FIGURE_DETAILS.map((k) => `"${k}"`).join(' | ')}, rect: [u0, v0, u1, v1], n, m, accent }\` — a \`panel\` is a recessed plate (a screen, a door, a label), a \`grille\` n lines, \`dots\` an n × m field (buttons, holes, LEDs), a \`slot\` one dark line, \`screws\` four heads at the corners of \`rect\` (what holds a plate); \`rect\` is the share of the face it takes, 0 to 1, left to right then bottom to top. ` +
+          `\`{ k: "cyl", at: [cx, cy, z], r, h }\` — a standing cylinder: \`at\` is the CENTRE of its base; \`r2\` is the radius at its top (a cone with 0, a knob or a nozzle with another); \`mark: true\` draws an index line on its top, which a "turn" control turns. With \`axis: "x"\` or \`"y"\` it LIES along that axis (a shaft, a roller, a lens): \`at\` is then the centre of its first end, \`h\` its length, so its \`at\` z is the height of its axis. ` +
+          `\`{ k: "ball", at: [cx, cy, cz], r }\` — a sphere by its centre (a knob, a bulb, a ball joint). ` +
+          `\`{ k: "rod", from: [x, y, z], to: [x, y, z], via: [[x, y, z]], w }\` — a thin round line through points (a cable, a lever, a leg, a pipe), \`w\` its thickness in units (0.25). ` +
+          `\`tone\`: ${FIGURE_TONES.map((k) => `"${k}"`).join(' | ')} — three greys taken from the page and its ONE accent; \`part\` names the part a solid belongs to. ` +
+          `Solids must not run through each other: one stands ON another (its z is the other's top) or AGAINST it (their faces touch) — two that interpenetrate cannot be ordered and one is drawn over the other. ` +
+          `PARTS (\`parts\`, up to ${FIGURE_BOUNDS.parts}): \`{ id, label, detail }\`; each is numbered on the figure, above the solids that carry its id, and listed in a legend under the card; on a screen, pointing at a line of the legend lights its part. Labels are a few words, details one short sentence. ` +
+          `CONTROL (\`control\`, one, on a web page): \`{ kind: ${FIGURE_CONTROLS.map((k) => `"${k}"`).join(' | ')}, part, move: [dx, dy, dz], label, rest, readout: { from, to, unit, decimals, label } }\`. "slide" is a slider that carries the part's solids by \`move\` from 0 to its full travel; "press" a button held down, with \`states: ["…at rest", "…pressed"]\` in place of \`readout\`; "turn" turns the \`mark\` of the part's cylinders by \`sweep\` degrees (270). \`readout\` is the REAL quantity the control stands for, from \`from\` to \`to\` in \`unit\` — never a percentage of travel. \`rest\` (0 to 1) is where it stands before anyone touches it, and what a print shows. Keep \`move\` short enough that the part does not pass through its neighbours. ` +
+          `COLOURS: \`ground\` is the page's background, \`ink\` its text colour, \`accent\` the direction's accent — the figure is drawn in the page's own tones, dark on a dark page, ink lines on paper on a light one. Never a colour per solid. ` +
+          `Give it a size (a height, or a flex box): it measures its box and fits the object in it. On a document or in an export it is drawn at rest, without its control and its hint. No WebGL: it costs no <Scene3D> slot.`,
+        tags: ['figure', 'isometric', 'technical', 'blueprint', 'object', 'machine', 'exploded', 'explainer', 'diagram'],
       },
     ],
   },

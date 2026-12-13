@@ -37,6 +37,7 @@ import { OrnamentSource, ORNAMENT_EXPORTS } from '../capabilities/snippets/Ornam
 import { HandwritingSource, HANDWRITING_EXPORTS, HANDWRITING_FONTS } from '../capabilities/snippets/Handwriting'
 import { VisualSource, VISUAL_EXPORTS } from '../capabilities/snippets/Visual'
 import { PlaceSource, PLACE_EXPORTS } from '../capabilities/snippets/Place'
+import { FigureSource, FIGURE_EXPORTS } from '../capabilities/snippets/Figure'
 import { InteractSource, INTERACT_EXPORTS } from '../capabilities/snippets/Interact'
 import { Interact3DSource, INTERACT3D_EXPORTS } from '../capabilities/snippets/Interact3D'
 import { cnSource } from '../capabilities/snippets/cn'
@@ -289,6 +290,15 @@ if (typeof window !== 'undefined') window.MockyPlaces = Object.assign(window.Moc
 }
 
 /**
+ * src/components/ui/figure.jsx — `<IsoFigure>`, the technical figure
+ * (lib/figures.ts). SVG paths and React, no library and no data to carry: the
+ * solids are in the screen's own code, so the file is the pack as it is.
+ */
+export function figureJsx(): string {
+  return packJsx(FigureSource, FIGURE_EXPORTS)
+}
+
+/**
  * src/components/ui/flow.jsx — `useFlowState`, `MockyFlow`, `<FlowLink>`.
  *
  * In an exported project every screen is a component of ONE page, so the
@@ -362,6 +372,7 @@ export function uiFiles(opts: { three?: boolean; tegaki?: boolean; icons?: Recor
     ...pack('handwriting', handwritingJsx(opts.tegaki === true), HANDWRITING_EXPORTS),
     ...pack('visuals', visualsJsx(opts.icons), VISUAL_EXPORTS),
     ...pack('place', placeJsx(opts.places), PLACE_EXPORTS),
+    ...pack('figure', figureJsx(), FIGURE_EXPORTS),
     ...pack('flow', flowJsx(), FLOW_EXPORTS),
     ...pack('interact', interactJsx(), [...INTERACT_EXPORTS, ...INTERACT3D_EXPORTS]),
     ...motionExampleFiles(pack),

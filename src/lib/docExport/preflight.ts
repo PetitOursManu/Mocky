@@ -216,6 +216,7 @@ export type NoteCode =
   | 'livePlay'
   | 'livePopup'
   | 'livePlace'
+  | 'liveFigure'
 
 export interface PreflightNote {
   code: NoteCode
@@ -244,7 +245,7 @@ export interface PreflightReport {
 const MAX_ITEMS = 6
 
 /** The line each live subject gets; a plate is a still already and gets none. */
-const LIVE_NOTE: Partial<Record<UsageSubject, NoteCode>> = { motion: 'liveMotion', play: 'livePlay', popup: 'livePopup', place: 'livePlace' }
+const LIVE_NOTE: Partial<Record<UsageSubject, NoteCode>> = { motion: 'liveMotion', play: 'livePlay', popup: 'livePopup', place: 'livePlace', figure: 'liveFigure' }
 
 function uniq<T>(xs: T[]): T[] {
   return [...new Set(xs)]

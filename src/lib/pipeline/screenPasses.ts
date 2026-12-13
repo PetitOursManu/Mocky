@@ -23,6 +23,7 @@ import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_PLAY_SECTION, VISUAL_RESTYLE_S
 import { checkVisualPlay } from '../visuals/check'
 import type { PlayIssue } from '../visuals/play'
 import { stillDocumentSection, webOnlyAsked, type UsageSubject } from '../visuals/usage'
+import { FIGURE_CAP, drawsFigure, figureSection, requestAsksForFigure } from '../figures'
 import { keepVisualsOnRestyle } from '../visuals/read'
 import { buildDesignPreamble } from '../design'
 import { checkQuality, enforceableFindings, type QualityFinding } from '../quality'
@@ -52,6 +53,9 @@ export function screenCapabilities(screen: Pick<Screen, 'caps' | 'page'>, text: 
   // "Add a playable diagram" on a page that never had the kit: same reason, on
   // any screen — a diagram somebody operates is a web page's (lib/visuals/play.ts).
   if (requestAsksForPlay(text) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+  // "Add a technical figure of the pump": the kit, on a web page or a document
+  // alike — a figure is at home on both (lib/figures.ts).
+  if (requestAsksForFigure(text) && !capIds.includes(FIGURE_CAP)) capIds = [...capIds, FIGURE_CAP]
   return { capIds, caps: resolveCapabilities(capIds) }
 }
 
@@ -125,6 +129,9 @@ export async function editScreen(req: {
     // a document, which gets the sentence that says what to draw instead.
     !screen.page && capIds.includes(VISUALS_CAP) && requestAsksForPlay(req.instruction, hasVisuals) ? VISUAL_PLAY_SECTION : undefined,
     stillDocumentSection(stillAsked) || undefined,
+    // A figure asked for on a screen that has none: how to build one. A screen
+    // that has one already carries the card, and the edit says what to change.
+    requestAsksForFigure(req.instruction) && !drawsFigure(screen.code) ? figureSection({ document: !!screen.page }) : undefined,
   ])
   const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps, 'edit', !!req.restyle)
   // A restyle keeps what each diagram SAYS and gives it the new direction's

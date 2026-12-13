@@ -1,7 +1,7 @@
 ---
 description: Flyers, rapports, CV et posts pour les réseaux — des pages fixes que l’on télécharge en PDF, en présentation ou en images.
 badge: Nouveau
-source_hash: a3ecd26253ab
+source_hash: d65955b16d70
 ---
 
 # Documents et posts pour les réseaux sociaux
@@ -323,7 +323,7 @@ Une ligne par question :
 | `Fonds perdus` | Papier seulement : un fond ou une image qui va jusqu’au bord. Le PDF s’arrête au format exact, sans fond perdu : un imprimeur demandera 3 mm de plus, sinon un fin liseré blanc peut apparaître à la coupe. C’est une information : un design qui va jusqu’au bord n’est pas une erreur. |
 | `Texte coupé` | Le texte qui dépasse de la page (avec `Ajuster à la page` juste à côté), et le texte caché par son propre cadre : au-delà d’un `overflow-hidden`, derrière des points de suspension ou une limite de lignes. |
 | `QR codes` | Une case marquée « QR » sans image dedans — l’emplacement que laisse une génération — et la taille imprimée d’un vrai code : sous 2 cm, un téléphone peine. Mocky ne lit pas le code lui-même : scannez-le une fois. |
-| `Mouvement et interaction` | Ce que le document porte et que seul un écran joue, et ce que le fichier montre à la place : l’animation d’un schéma (montré fini), un schéma jouable (sans ses boutons), une carte pop-up (fermée, à plat), un plan de quartier (fixe). Une information, jamais une faute : un fichier est une image fixe. Voir [Impression, web, ou les deux](visuals.md). |
+| `Mouvement et interaction` | Ce que le document porte et que seul un écran joue, et ce que le fichier montre à la place : l’animation d’un schéma (montré fini), un schéma jouable (sans ses boutons), une carte pop-up (fermée, à plat), un plan de quartier (fixe), une figure technique (au repos, sans sa commande). Une information, jamais une faute : un fichier est une image fixe. Voir [Impression, web, ou les deux](visuals.md). |
 | `Fichier pour Canva` | Le nombre d’éléments que le fichier `Tout en éléments séparés` portera en image faute de forme pour les dessiner (ombres, flous, effets), et les mots penchés ou agrandis qui restent dans l’image de la page dans les deux fichiers .pptx. |
 
 Le rapport retient la version dont il parle : après un ajustement ou une

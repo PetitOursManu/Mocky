@@ -112,6 +112,7 @@ import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION,
 import { checkVisualDecor, checkVisualFigures, checkVisualPlay, enforceChosenFamily } from '../visuals/check'
 import { PLACE_CAP, drawsPlace, placeQueryIn, placeSection, resolvePlaceForRun, type PlaceForRun } from '../places'
 import { stillDocumentNotice, stillDocumentSection, webOnlyAsked } from '../visuals/usage'
+import { FIGURE_CAP, drawsFigure, figureSection, requestAsksForFigure, withoutFigureWords } from '../figures'
 import { chosenFamilySection } from '../visuals/choose'
 import { setVisualDirection, visualPaletteOf } from '../visuals/read'
 import { parseColors, readRadius } from '../designTokens'
@@ -1425,10 +1426,27 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // A document: what cannot live on paper out, the page kit in. Identity
     // for every other screen.
     capIds = pipe.caps(capIds)
+    /*
+     * A technical figure (lib/figures.ts): a real object in isometric relief,
+     * asked for in words on a web page or a document — it is at home on both.
+     * The kit is forced with the section that says how to build an OBJECT; the
+     * card alone hands a model the vocabulary without the craft. Read off the
+     * request with no model; a run that does not ask is byte-identical.
+     *
+     * Its words are then taken out of what the diagram readers below are
+     * shown: "an exploded diagram of the pump" asks for ONE drawing.
+     */
+    const figureAsked = !reproducing && requestAsksForFigure(text)
+    const diagramWords = figureAsked ? withoutFigureWords(text) : text
+    const visualPage = runTheme === VISUAL_THEME
+    if (figureAsked) {
+      if (!capIds.includes(FIGURE_CAP)) capIds = [...capIds, FIGURE_CAP]
+      planSection = [planSection, figureSection({ document: pipe.document, visualPage })].filter(Boolean).join('\n\n')
+    }
     // A visual: the component that draws it, whatever the shortlist said (the
     // pack is never a guess — `forcedOnly`, see the registry).
-    const diagramsAsked = req.diagrams === true || !!req.visualFamily || requestAsksForVisual(text)
-    if ((screenDrawsVisuals(runTheme, pipe.document, text, diagramsAsked) || req.visualFamily) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+    const diagramsAsked = req.diagrams === true || !!req.visualFamily || requestAsksForVisual(diagramWords)
+    if ((screenDrawsVisuals(runTheme, pipe.document, diagramWords, diagramsAsked) || req.visualFamily) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
     // A flyer, a poster, a post… asked for a diagram: its brief does not say
     // when to use the kit, so the request's own wish is said here.
     if (!themeDrawsVisuals(runTheme) && pipe.document && diagramsAsked) {
@@ -1444,7 +1462,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // gives it to — and the section that says what a button is. Read off the
     // request with no model; a run that does not ask is byte-identical. Never
     // on a document: a page that leaves as a PDF has nobody to press it.
-    const playAsked = !reproducing && !pipe.document && requestAsksForPlay(text, runTheme === VISUAL_THEME)
+    const playAsked = !reproducing && !pipe.document && requestAsksForPlay(diagramWords, visualPage && !figureAsked)
     if (playAsked) {
       if (!capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
       planSection = [planSection, VISUAL_PLAY_SECTION].filter(Boolean).join('\n\n')
@@ -1457,7 +1475,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      * model is told to compose the still (or it writes the 3D transform the
      * document rules forbid), and the person is told where to ask for the rest.
      */
-    const stillAsked = pipe.document && !reproducing ? webOnlyAsked(text, runTheme === VISUAL_THEME) : []
+    const stillAsked = pipe.document && !reproducing ? webOnlyAsked(diagramWords, visualPage && !figureAsked) : []
     if (stillAsked.length) {
       planSection = [planSection, stillDocumentSection(stillAsked)].filter(Boolean).join('\n\n')
       hooks.notice(stillDocumentNotice(t, stillAsked))
@@ -1722,6 +1740,9 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // hidden, the sentence a ticked "Schémas" gets when a page comes back
     // without one. Not after a removal, whose own notice already says why.
     if (playAsked && !playRemoved && !result.truncated && !/\bplay\s*:/.test(result.code)) hooks.notice(t('visuals.playMissing'))
+    // A figure asked for and not on the page: said, for the reason the missing
+    // diagram and the missing plan are — the request is never dropped in silence.
+    if (figureAsked && !result.truncated && !drawsFigure(result.code)) hooks.notice(t('visuals.figureMissing'))
     // Every picture of the series was paid for; one the page left out is
     // worth a sentence (see lib/ultra/check.ts).
     // What the brief imposed and the code left out (lib/briefCheck.ts), and
