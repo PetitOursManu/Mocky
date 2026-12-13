@@ -1539,6 +1539,48 @@ Four things that will bite you:
 4. **`AnchorTravel` is one element** (S4). A second copy at a stop is the bug it
    exists to prevent.
 
+## Neighbourhood plans
+
+A real neighbourhood drawn in relief from OpenStreetMap: `<PlaceScene place="<hash>">`.
+User doc `docs/places.md`; roadmap `plans/plans-de-quartier.md`.
+
+```
+server/places/osm.js      pure: the Overpass question, and its answer made into a compact SCENE
+server/places/index.js    the service: settings, geocode (queued 1/s, cached), read, store by hash
+server/places/routes.js   /status, /resolve, /<hash> (JSON, the app's) and /<hash>.js (the FRAME's)
+src/lib/places.ts         the place a request names, read with no model; the run's section
+src/lib/capabilities/snippets/Place.ts   the component: view, painter, palette, loader
+```
+
+Five things that will bite you:
+
+1. **The code carries the HASH, never the map.** A scene is 30–60 KB of
+   coordinates; in the screen's code a model would rewrite it at every edit.
+   The frame cannot fetch (`connect-src 'none'`), so it is handed the scene as
+   a SCRIPT from Mocky's origin, like the Phosphor icons — and holds
+   `__mockyStillPending` while it travels.
+2. **`GET /api/places/<64 hex>.js` is open, and it is the only path that is**
+   (`PUBLIC_PLACE_PATH`, mounted in front of `requireUser`): a preview's origin
+   is opaque and carries no session. The hash is the capability, as for
+   `/api/images/<hash>` — do not shorten it.
+3. **Off until an administrator switches it on**, because of what leaves: the
+   address somebody typed. The two service addresses are settings and NOT an
+   SSRF bypass — every call goes through the guard, `redirect: 'manual'`.
+   Nominatim is asked through a queue spaced a second apart and never twice
+   for the same words in a day; a plot is not read again within thirty days.
+4. **The place is read off the request narrowly, with no model**
+   (`placeQueryIn`): a phrase that announces a plan, then where. Loosen it and
+   every brief that mentions a street is sent to a volunteers' geocoder.
+5. **A failure is said and the page is generated without the plan** (Q1): the
+   main Overpass instance answered 502 on the day this was written, which is
+   why `overpass` is a LIST tried in order. And the credit is drawn by the
+   component from the scene — no prop takes it off (ODbL).
+
+An export carries the scenes its screens name (`scenesFor` → `placeJsx` in
+`lib/export/snippets.ts`, the way `visualsJsx` carries the icons). Not done yet,
+and said in the user doc: an edit does not read the map, and the MCP runner's
+token does not open `/api/places`.
+
 ## Removing an element without a model
 
 `lib/screenElements.ts`. The preview tags each JSX element with its RANK in the

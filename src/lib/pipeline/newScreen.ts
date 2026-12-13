@@ -110,6 +110,7 @@ import { briefFixInstruction, briefImageCount, interactUnused, missingBriefImage
 import type { TranslationKey } from '../../i18n'
 import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
 import { checkVisualDecor, checkVisualFigures, enforceChosenFamily } from '../visuals/check'
+import { PLACE_CAP, drawsPlace, placeQueryIn, placeSection, resolvePlaceForRun, type PlaceForRun } from '../places'
 import { chosenFamilySection } from '../visuals/choose'
 import { setVisualDirection, visualPaletteOf } from '../visuals/read'
 import { parseColors, readRadius } from '../designTokens'
@@ -1441,6 +1442,25 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // where the figure is in the screenshot and is copied, not invented.
     const characters = reproducing ? '' : characterSection(text)
     if (characters) planSection = [planSection, characters].filter(Boolean).join('\n\n')
+    // A real neighbourhood to draw (lib/places.ts): the request names a place,
+    // the server reads it off the map, and the run is handed its id — the kit
+    // forced with it, since no keyword could offer a place nobody has read.
+    // No model reads the request for it. A failure is SAID (the plans are
+    // off on this instance, the address was not found, the map is busy) and the
+    // page is generated without the plan: a generation is never held up by a
+    // volunteer's server (Q1). A request that names no place is byte-identical.
+    let placeRun: PlaceForRun | null = null
+    const placeQuery = reproducing ? null : placeQueryIn(text)
+    if (placeQuery) {
+      try {
+        placeRun = await resolvePlaceForRun(placeQuery, signal)
+        if (!capIds.includes(PLACE_CAP)) capIds = [...capIds, PLACE_CAP]
+        planSection = [planSection, placeSection(placeRun)].filter(Boolean).join('\n\n')
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') throw err
+        hooks.notice(t('visuals.placeUnavailable', { place: placeQuery, reason: err instanceof Error ? err.message : String(err) }))
+      }
+    }
     // The person chose the diagram (G6): said last, so it outranks every
     // sentence above that would have let the model pick one.
     if (req.visualFamily) planSection = [planSection, chosenFamilySection(req.visualFamily)].filter(Boolean).join('\n\n')
@@ -1618,6 +1638,15 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // nothing told the person their box had not been honoured.
     if ((req.diagrams === true || req.visualFamily) && pipe.document && !result.truncated && !/<Visual[\s>]/.test(result.code)) {
       hooks.notice(t('visuals.diagramsMissing'))
+    }
+    // The plan the request asked for, read and handed over, and not on the
+    // page: said, for the reason the missing diagram is. And when the map gave
+    // no height for most of the buildings, the relief is the usual one for each
+    // kind — which the person should know before somebody takes it for a survey.
+    if (placeRun && !result.truncated) {
+      const { place } = placeRun
+      if (!drawsPlace(result.code, place.hash)) hooks.notice(t('visuals.placeNotDrawn', { place: place.name || placeQuery || '' }))
+      else if (place.counts.guessedHeights * 2 > place.counts.buildings) hooks.notice(t('visuals.placeGuessedHeights', { count: place.counts.guessedHeights, total: place.counts.buildings }))
     }
     if (result.code.includes('<Visual') && !result.truncated) {
       try {

@@ -52,6 +52,7 @@ export const AUDIT_ACTIONS = [
   'config.text',
   'config.decision',
   'config.images',
+  'config.places',
   'config.video',
   'maintenance.on',
   'maintenance.off',

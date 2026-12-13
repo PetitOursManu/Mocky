@@ -10,6 +10,7 @@
  *  - 'daisyui' : Tailwind + the daisyUI plugin.
  */
 import { iconsFor } from '../visuals/iconData'
+import { scenesFor } from '../places'
 import type { Screen } from '../project'
 import type { ZipEntry } from '../zip'
 import { pascalCase } from '../export'
@@ -514,7 +515,11 @@ export async function buildProjectFiles(
    */
   // The Phosphor icons the visuals name, carried in the file (lib/visuals/iconData.ts).
   const icons = await iconsFor(screens.map((screen) => screen.code || '')).catch(() => ({}))
-  for (const f of uiFiles({ three: usesThree, tegaki: usesTegaki, icons })) {
+  // The neighbourhoods the screens draw, carried the same way (lib/places.ts):
+  // one that cannot be read is left out and its plan draws an empty tile —
+  // an export never fails for a map (Q1).
+  const places = await scenesFor(screens.map((screen) => screen.code || '')).catch(() => ({}))
+  for (const f of uiFiles({ three: usesThree, tegaki: usesTegaki, icons, places })) {
     if (opts.stack === 'shadcn' && (f.path === 'src/lib/utils.js' || f.path === 'src/lib/utils.d.ts')) continue
     files.push({ name: f.path, content: f.content })
   }

@@ -66,6 +66,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
   { id: 'stock-photos', section: 'images', label: 'settings.stockTitle', keywords: 'pexels pixabay photos libres free stock clé api key' },
   { id: 'generated-images', section: 'images', label: 'settings.generatedImagesTitle', keywords: 'images ia ai générées generated génération accès access comptes accounts' },
   { id: 'stock-images', section: 'images', label: 'settings.stockImagesTitle', keywords: 'images gratuites free photos accès access composer' },
+  { id: 'places', section: 'images', label: 'settings.placesTitle', keywords: 'plan quartier carte map neighbourhood neighborhood openstreetmap osm nominatim overpass adresse address rue street' },
   // Videos
   { id: 'videos', section: 'videos', label: 'settings.videoTitle', keywords: 'vidéo video clip séquence sequence scroll frames images par seconde fps' },
   { id: 'video-access', section: 'videos', label: 'settings.videoAccessTitle', keywords: 'vidéo video accès access comptes accounts générées generated gratuites free' },

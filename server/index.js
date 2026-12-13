@@ -13,6 +13,8 @@ import { createMuseRouter } from './muse/routes.js'
 import { createSiteReader } from './muse/fetch/site-reader.js'
 import { BROWSER_USER_AGENT } from './muse/fetch/fetcher.js'
 import { createImages } from './images/index.js'
+import { createPlaces } from './places/index.js'
+import { createPlacesRouter, placeScript, PUBLIC_PLACE_PATH } from './places/routes.js'
 import { sampleSourceImage } from './images/providers/init.js'
 import { createVideos } from './videos/index.js'
 import { PUBLIC_VIDEO_PATH } from './videos/routes.js'
@@ -175,6 +177,10 @@ const diskBudget = createDiskBudget({
 // ---- Muse image service + global Image Library ----
 // Lazy: no provider probe or generation until a request hits /api/images.
 const images = createImages({ dataDir: DATA_DIR, budget: diskBudget })
+// Neighbourhood scenes read off OpenStreetMap (server/places/index.js). Off
+// until an administrator switches them on; every call it makes goes through
+// the SSRF guard — its two addresses are settings, not a bypass.
+const places = createPlaces({ dataDir: DATA_DIR, guard: assertSafeTargetResolved })
 
 // ---- Scroll-sequence videos ----
 // Shares the admin config store with the image service (one Admin screen, one
@@ -2185,6 +2191,23 @@ app.put('/api/admin/images/config', requireAdmin, (req, res) => {
   res.json(images.configStore.publicView())
 })
 
+// Neighbourhood plans (server/places/index.js): a switch and the two
+// OpenStreetMap services it asks. Nothing in it is a secret, so the view is the
+// record itself; the audit still names the fields and never their values.
+app.get('/api/admin/places/config', requireAdmin, (req, res) => {
+  res.json(places.config())
+})
+app.put('/api/admin/places/config', requireAdmin, (req, res) => {
+  const next = places.setConfig(req.body || {})
+  audit.record({
+    action: 'config.places',
+    actor: auditActor(req.user),
+    detail: { fields: changedFields(req.body) },
+    ip: clientIp(req),
+  })
+  res.json(next)
+})
+
 // Really generates a small throwaway image (not stored) to prove the provider
 // works end-to-end. Can test a provider before selecting it via ?provider=.
 app.post('/api/admin/images/test', requireAdmin, async (req, res) => {
@@ -3040,6 +3063,24 @@ app.use(
     next()
   },
   images.router,
+)
+
+/*
+ * Neighbourhood scenes (server/places/routes.js). ONE path is open, for the
+ * reason `PUBLIC_IMAGE_PATH` is: the frame that draws a scene has an opaque
+ * origin and carries no session, so it is handed the scene as a script whose
+ * address is its 64-hex hash — the capability. Everything else is an
+ * account's, and asking for a new plot is throttled: each one is a question to
+ * two services run by volunteers.
+ */
+app.use(
+  '/api/places',
+  (req, res, next) => {
+    if (req.method === 'GET' && PUBLIC_PLACE_PATH.test(req.path)) return placeScript(places)(req, res)
+    return requireUser(req, res, next)
+  },
+  (req, res, next) => (req.method === 'POST' && req.path === '/resolve' ? authRateLimit(12, 60_000, 'places')(req, res, next) : next()),
+  createPlacesRouter({ places }),
 )
 
 /*
