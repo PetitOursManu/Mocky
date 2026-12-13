@@ -1380,7 +1380,8 @@ framed a cycle's title instead of its first step.
 **Print, web, or both** (`lib/visuals/usage.ts`, G7, user doc `docs/visuals.md`,
 "Print, web, or both"). A document is a still: `SUBJECT_USAGE` says where each
 drawing is at home — `print` the plate of a diagram, `web` its animation, a
-playable diagram and a pop-up card, `both` a neighbourhood plan — and the picker,
+playable diagram and a pop-up card, `both` a neighbourhood plan and a technical
+figure — and the picker,
 "Visual…", the run's notice and the pre-export check's `live` line all read it.
 An A4 flyer asked for a pop-up card is why: `DOCUMENT_EXCLUDED_CAPS` took the
 kit away and nothing was said. Three things: a `web` drawing asked of a document
@@ -1629,6 +1630,50 @@ An export carries the scenes its screens name (`scenesFor` → `placeJsx` in
 `lib/export/snippets.ts`, the way `visualsJsx` carries the icons). Not done yet,
 and said in the user doc: an edit does not read the map, and the MCP runner's
 token does not open `/api/places`.
+
+## Technical figures
+
+A real object in isometric relief, in a framed card: `<IsoFigure solids={…}>`.
+User doc `docs/figures.md`; roadmap `plans/figures-techniques.md`. The idea is
+that of the "anatomy" skill (MIT, © 2026 Ryan), asked for by name by the user as
+"the blueprint style"; none of its code is here — its kit is for an agent that
+draws, looks and corrects over several turns, and a generation is one call that
+never sees what it drew.
+
+```
+src/lib/figures.ts                        the vocabulary and its bounds (one object, FIGURE), the words
+                                          that ask for one, the run's section
+src/lib/capabilities/snippets/Figure.ts   the component: projection, four tones, order, fit, card
+scripts/kit-lab/demos/figure/             espresso (web, dark), paper (A4), bare (no size)
+```
+
+Six things that will bite you:
+
+1. **The model names solids, the component does the arithmetic** (G1's rule,
+   for an object): box, cylinder, ball, rod, and what is drawn on a box's face.
+   A new shape is a kind in `FIGURE_KINDS` and a branch in `mockyIsoShapes`,
+   never a path the model writes.
+2. **`mockyIsoOrder` is a topological sort, not a sort by depth.** A centre's
+   depth puts a long low part before the tall thin one behind it — every
+   machine on a base plate. Pairs separated along an axis give the order; two
+   solids that run through each other have none, and the section tells the model
+   so.
+3. **It follows the page, and reads it LATE.** A ground and an ink it is not
+   given are read off the page with `getComputedStyle` — three times after
+   mount, because Tailwind's runtime writes a class a task later (the first
+   render was a white card on a black page), and a capture is held until the
+   second reading (`__mockyStillPending`).
+4. **Its height is a flex BASIS, never a height.** An inline `height: 100%` beat
+   the page's own `h-[640px]`, and a "no height given" test made at mount was
+   wrong at 390 px, where the legend alone passed the threshold. Both were only
+   visible in the kit lab.
+5. **Every word is flat** — the reason isometric was turned down for the
+   diagrams (2026-11-28) does not arise: numbers and legend are HTML, above the
+   drawing. A part's number stands over ONE of its solids, not their middle.
+6. **Its words are taken out of what the diagram readers see**
+   (`withoutFigureWords` in `runNewScreen`): "an exploded diagram of the pump"
+   asks for one drawing, and read twice it got the figure's section and the
+   catalogue's. It is `both` in the usage table: on paper no control, no hint.
 
 ## Removing an element without a model
 

@@ -1665,15 +1665,17 @@ is one somebody drew and checked.
 **The rule.** Whatever has a page format leaves as a PDF or a picture, so
 nothing on it moves, is pressed or stands up. `lib/visuals/usage.ts` is the one
 table of where a drawing is at home — `print` (a diagram's plate), `web` (its
-animation, a playable diagram, a pop-up card) or `both` (a neighbourhood plan) —
+animation, a playable diagram, a pop-up card) or `both` (a neighbourhood plan, a
+technical figure) —
 and everything a person reads about it comes from there: the picker's line, the
 label in "Visual…", the run's notice, the pre-export check. A `web` drawing is
 never written on a document: a new screen (`runNewScreen`) and an edit
 (`editScreen`, the element edit) that are asked for one give the model
 `stillDocumentSection` — what to draw instead — and tell the person
 (`stillDocumentNotice`). The components hold the same line themselves: inside a
-`<Doc>`, a `<Visual>` does not draw its machine and a `<PlaceScene>` does not
-draw its buttons, so a document's preview is its file.
+`<Doc>`, a `<Visual>` does not draw its machine, a `<PlaceScene>` does not draw
+its buttons and an `<IsoFigure>` does not draw its control, so a document's
+preview is its file.
 
 **What it protects.** An A4 flyer was asked for a pop-up card. The document
 pipeline took the interaction kit out of what the model is offered — rightly —

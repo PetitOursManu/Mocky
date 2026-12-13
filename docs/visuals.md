@@ -552,7 +552,7 @@ three labels:
 |---|---|---|
 | `Print` | Composed for a page: the same picture on paper and on a screen | Every diagram of the catalogue |
 | `Web` | Its point is the hand or the movement: on a web page only | A diagram's [animation](#animation), a [playable diagram](#a-playable-diagram), a [pop-up card](interactive-sites.md) |
-| `Print and web` | Complete as a still, and a screen adds to it | A [neighbourhood plan](places.md): a still on paper; on a screen it turns and lights up at night |
+| `Print and web` | Complete as a still, and a screen adds to it | A [neighbourhood plan](places.md): a still on paper; on a screen it turns and lights up at night. A [technical figure](figures.md): at rest on paper; on a screen one of its parts moves |
 
 You meet the label in three places:
 

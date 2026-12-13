@@ -143,6 +143,7 @@ export const docExport = {
     'docExport.check.note.livePlay': 'Un schéma est jouable : le fichier le montre fixe, sans ses boutons. Il se joue sur une page web.',
     'docExport.check.note.livePopup': 'Une carte pop-up : le fichier la montre fermée, à plat. Elle se dresse sur une page web.',
     'docExport.check.note.livePlace': 'Un plan de quartier : le fichier le montre fixe. Le faire tourner et passer du jour à la nuit, c’est à l’écran.',
+    'docExport.check.note.liveFigure': 'Une figure technique : le fichier la montre au repos, sans sa commande. On fait bouger sa pièce à l’écran.',
     'docExport.check.note.tilted':
       '{n} mot(s) penchés ou agrandis restent dans l’image de la page, non modifiables dans les deux fichiers PowerPoint (page {pages}).',
   },
@@ -277,6 +278,7 @@ export const docExport = {
     'docExport.check.note.livePlay': 'A diagram is playable: the file shows it still, without its buttons. It is played on a web page.',
     'docExport.check.note.livePopup': 'A pop-up card: the file shows it closed, lying flat. It stands up on a web page.',
     'docExport.check.note.livePlace': 'A neighbourhood plan: the file shows it still. Turning it and switching from day to night is for a screen.',
+    'docExport.check.note.liveFigure': 'A technical figure: the file shows it at rest, without its control. Its part is moved on a screen.',
     'docExport.check.note.tilted':
       '{n} tilted or scaled word(s) stay in the page’s picture, not editable in either PowerPoint file (page {pages}).',
   },

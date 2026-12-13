@@ -241,7 +241,10 @@ language, except free-photo searches, which work best in English.
   are a web page's: ask for them with \`create_design\` or \`add_screen\` on
   a screen that is NOT a document, never with \`create_visual\`. Asked of a
   document, Mocky draws the still and says so in its notices — repeat that to
-  the person rather than promising buttons. A neighbourhood plan goes on both.
+  the person rather than promising buttons. A neighbourhood plan and a
+  **technical figure** (an object in isometric relief: write "a technical figure
+  of …" or "a blueprint of …" in the brief) go on both — on a document the
+  figure is drawn at rest, without its control.
 - **A magazine or a book** → \`create_publication\` with \`publication\`:
   ${list(PUBLICATION_KINDS)}. It starts with FOUR one-page sheets — front
   cover, two inside pages, back cover — under ONE art direction of its own.

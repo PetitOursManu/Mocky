@@ -35,11 +35,12 @@ describe('the table', () => {
     expect(usageOf('popup')).toBe('web')
     expect(usageOf('motion')).toBe('web')
     expect(usageOf('place')).toBe('both')
+    expect(usageOf('figure')).toBe('both')
   })
 
   it('offers a web page everything, and a document nothing that is only a web page’s', () => {
     for (const s of USAGE_SUBJECTS) expect(offeredOn(s, false), s).toBe(true)
-    expect(USAGE_SUBJECTS.filter((s) => offeredOn(s, true))).toEqual(['plate', 'place'])
+    expect(USAGE_SUBJECTS.filter((s) => offeredOn(s, true))).toEqual(['plate', 'place', 'figure'])
   })
 
   it('has a name and a sentence for each, in both languages', () => {
@@ -133,5 +134,10 @@ describe('what a file shows still', () => {
     expect(await liveIn(page(`<PlaceScene place="${'a'.repeat(64)}" />`))).toEqual(['place'])
     // A component of the screen's own whose name only begins the same is not one.
     expect(await liveIn(page('<PopUp3DLegend />'))).toEqual([])
+  })
+
+  it('finds a technical figure only when it has a part to move: at rest it is a still already', async () => {
+    expect(await liveIn(page('<IsoFigure solids={[]} parts={[]} />'))).toEqual([])
+    expect(await liveIn(page('<IsoFigure solids={[]} control={{ kind: "slide", part: "a", move: [0, 0, -1] }} />'))).toEqual(['figure'])
   })
 })

@@ -1,5 +1,5 @@
 ---
-source_hash: dcccec7eb8d5
+source_hash: ac4602486547
 ---
 
 # Invariants
@@ -1797,7 +1797,8 @@ peut montrer à une personne a été dessiné et vérifié par quelqu’un.
 **La règle.** Tout ce qui a un format de page sort en PDF ou en image : rien n’y
 bouge, ne s’y presse ni ne s’y dresse. `lib/visuals/usage.ts` est la seule table
 qui dit où un dessin est chez lui — `print` (la planche d’un schéma), `web` (son
-animation, un schéma jouable, une carte pop-up) ou `both` (un plan de quartier) —
+animation, un schéma jouable, une carte pop-up) ou `both` (un plan de quartier,
+une figure technique) —
 et tout ce qu’une personne en lit vient de là : la ligne du choix de schéma,
 l’étiquette dans « Visuel… », la notice de la génération, le contrôle avant
 export. Un dessin `web` n’est jamais écrit sur un document : un nouvel écran
@@ -1805,8 +1806,8 @@ export. Un dessin `web` n’est jamais écrit sur un document : un nouvel écran
 à qui on en demande un donnent au modèle `stillDocumentSection` — quoi dessiner à
 la place — et le disent à la personne (`stillDocumentNotice`). Les composants
 tiennent eux-mêmes la même ligne : dans un `<Doc>`, un `<Visual>` ne dessine pas
-sa machine et un `<PlaceScene>` ne dessine pas ses boutons, si bien que l’aperçu
-d’un document est son fichier.
+sa machine, un `<PlaceScene>` ne dessine pas ses boutons et un `<IsoFigure>` ne
+dessine pas sa commande, si bien que l’aperçu d’un document est son fichier.
 
 **Ce qu’elle protège.** Un flyer A4 a reçu la demande d’une carte pop-up. Le
 pipeline des documents a retiré le kit d’interaction de ce qui est proposé au

@@ -31,6 +31,7 @@
  */
 
 import type { TranslationKey } from '../../i18n'
+import { figureMoves } from '../figures'
 import { PLACE_COMPONENT } from '../places'
 import { requestAsksForPlay } from './families'
 
@@ -40,16 +41,19 @@ export type Usage = (typeof USAGES)[number]
 /**
  * What the table is about. `plate` is a `<Visual>` as every family draws it;
  * `motion` its entrance and its pulse (VISUAL_MOTIONS); `play` the machine of a
- * playable diagram; `popup` a `<PopUp3D>`; `place` a `<PlaceScene>`.
+ * playable diagram; `popup` a `<PopUp3D>`; `place` a `<PlaceScene>`; `figure` a
+ * technical figure, `<IsoFigure>` (lib/figures.ts).
  */
-export const USAGE_SUBJECTS = ['plate', 'motion', 'play', 'popup', 'place'] as const
+export const USAGE_SUBJECTS = ['plate', 'motion', 'play', 'popup', 'place', 'figure'] as const
 export type UsageSubject = (typeof USAGE_SUBJECTS)[number]
 
 /**
  * The table. A neighbourhood plan is `both` and a pop-up card is not, though
  * each has a still: the plan's still is the whole plan — the turning and the
  * night are a bonus — while a pop-up card lying closed is an illustration
- * somebody could have asked for by that name.
+ * somebody could have asked for by that name. A technical figure is `both` for
+ * the plan's reason: at rest it is the whole object with its parts named, and
+ * the control that moves one of them is what a screen adds.
  */
 export const SUBJECT_USAGE: Record<UsageSubject, Usage> = {
   plate: 'print',
@@ -57,6 +61,7 @@ export const SUBJECT_USAGE: Record<UsageSubject, Usage> = {
   play: 'web',
   popup: 'web',
   place: 'both',
+  figure: 'both',
 }
 
 export function usageOf(subject: UsageSubject): Usage {
@@ -161,5 +166,7 @@ export async function liveIn(code: string): Promise<UsageSubject[]> {
   }
   if (/<PopUp3D[\s/>]/.test(code)) out.push('popup')
   if (new RegExp(`<${PLACE_COMPONENT}[\\s/>]`).test(code)) out.push('place')
+  // A figure with nothing to move is a still already, like a plate.
+  if (figureMoves(code)) out.push('figure')
   return out
 }

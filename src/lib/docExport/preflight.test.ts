@@ -144,9 +144,9 @@ describe('preflightChecks', () => {
     // Nothing live: the line is there and says so — a check that vanishes cannot be read as "clean".
     const none = preflightChecks([page()], a4).find((c) => c.id === 'live')!
     expect(none).toEqual({ id: 'live', status: 'na', notes: [] })
-    const live = preflightChecks([page()], a4, undefined, ['motion', 'play', 'popup', 'place']).find((c) => c.id === 'live')!
+    const live = preflightChecks([page()], a4, undefined, ['motion', 'play', 'popup', 'place', 'figure']).find((c) => c.id === 'live')!
     expect(live.status).toBe('info')
-    expect(live.notes.map((n) => n.code)).toEqual(['liveMotion', 'livePlay', 'livePopup', 'livePlace'])
+    expect(live.notes.map((n) => n.code)).toEqual(['liveMotion', 'livePlay', 'livePopup', 'livePlace', 'liveFigure'])
     expect(live.notes.every((n) => n.level === 'info')).toBe(true)
     // A plate is a still already: it has no line, and alone it leaves the check without object.
     expect(preflightChecks([page()], a4, undefined, ['plate']).find((c) => c.id === 'live')!.status).toBe('na')

@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 93365672460d
+source_hash: fc7dc7095d13
 ---
 
 # Visuels
@@ -580,7 +580,7 @@ dessin porte l’une de trois étiquettes :
 |---|---|---|
 | `Impression` | Composé pour une page : la même image sur le papier et à l’écran | Tous les schémas du catalogue |
 | `Web` | Son intérêt est la main ou le mouvement : sur une page web seulement | L’[animation](#animation) d’un schéma, un [schéma jouable](#un-schéma-jouable), une [carte pop-up](interactive-sites.md) |
-| `Impression et web` | Complet à l’arrêt, et l’écran y ajoute quelque chose | Un [plan de quartier](places.md) : fixe sur le papier ; à l’écran, il tourne et s’éclaire la nuit |
+| `Impression et web` | Complet à l’arrêt, et l’écran y ajoute quelque chose | Un [plan de quartier](places.md) : fixe sur le papier ; à l’écran, il tourne et s’éclaire la nuit. Une [figure technique](figures.md) : au repos sur le papier ; à l’écran, une de ses pièces bouge |
 
 Vous croisez l’étiquette à trois endroits :
 
