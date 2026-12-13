@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { isOfferedFamily, VISUAL_OFFERED, type VisualFamily } from '../lib/visuals/families'
 import { DIAGRAM_PROPOSALS, type DiagramRanking } from '../lib/visuals/choose'
-import { defaultDrawing, drawingsFor, orderDrawings, type DrawingChoice, type DrawingKind, type Support } from '../lib/visuals/drawings'
+import { defaultDrawing, drawingsFor, orderDrawings, type DrawingChoice, type DrawingKind, type DrawingPick, type Support } from '../lib/visuals/drawings'
 import { stillDocumentNotice, usageOf, webOnlyAsked } from '../lib/visuals/usage'
 import { placeQueryIn } from '../lib/places'
 import Preview from './Preview'
@@ -41,11 +41,8 @@ const PALETTE = ['#2647A7', '#F04624', '#28945B', '#E0A800']
 type Samples = Record<string, Record<string, unknown>>
 type Selected = { kind: DrawingKind } | { kind: 'family'; family: VisualFamily }
 
-/** What the run is given: the drawing, and where the screen goes (the person's answer when the window asked). */
-export interface DiagramPick {
-  choice: DrawingChoice
-  support: Support
-}
+/** What the run is given: the drawing, and where the screen goes (lib/visuals/drawings.ts). */
+export type DiagramPick = DrawingPick
 
 /** A screen that draws one family with the gallery's sample for it. */
 function thumbCode(family: VisualFamily, sample: Record<string, unknown> | undefined): string {

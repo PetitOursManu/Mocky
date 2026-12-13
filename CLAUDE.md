@@ -1325,7 +1325,16 @@ LOOKED at in `scripts/kit-lab/picker.html` (`?support=print|web|ask`), which
 mounts it alone with a ranking of its own. In Auto the toggle is hidden and the
 decision's `diagrams` answer is still a document's — except when Auto is not
 sure of the type, where a yes opens the window on its question
-(`autoWantsDrawing`). MCP: `suggest_visual_families` returns `ask` and
+(`autoWantsDrawing`). **"Choisir"** on the option opens the same window NOW:
+the pick waits in `preDrawing` and the run takes it without asking again, as
+long as `pickFits` — a drawing chosen for a web page is not carried onto a
+flyer. Its button is `OptionActionPill` (ComposerOptions.tsx), and three things
+about it were only found by MEASURING it in a browser
+(`scripts/kit-lab/options.html`): it is a SIBLING of the switch's button, never
+inside it; the caller gives it ONE position (`relative` in a row, `absolute` in
+a tile's head — both, and it was laid out in the flow, the width of the tile);
+and its label is cut by a span inside it, because `overflow: hidden` on the
+button clips the 44 px `before` box a finger meets. MCP: `suggest_visual_families` returns `ask` and
 `drawings`, and `drawing` / `place` on `create_design` and `add_screen`.
 
 **No frame** either (`VISUAL_FRAMELESS`): the layout paints no sheet, the map

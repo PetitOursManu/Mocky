@@ -10,6 +10,24 @@ de référence, pas un résultat d'essai.
 
 ---
 
+## 13/12/2026 — « Choisir », sur l'option Schémas
+
+L'utilisateur, après un essai concluant de la fenêtre : un bouton « Choisir »
+sur la case Schémas, entre son icône et son interrupteur, utilisable au doigt.
+Il ouvre la même fenêtre tout de suite ; le choix attend (`preDrawing`), la
+case le nomme (« Choisi : … », le bouton devient « Changer ») et la génération
+suivante le prend sans reposer la question, tant qu'il convient encore au
+support (`pickFits`). Dans les deux composeurs (tuile et ligne).
+
+Mesuré dans un navigateur (`scripts/kit-lab/options.html`, 320, 360 et 1280 px,
+pointeur tactile émulé) : la cible fait 44 px de haut, un appui sur le bouton
+ne bascule pas l'interrupteur et inversement. La mesure a trouvé deux défauts
+que la lecture ne voyait pas — le bouton étiré sous la phrase (deux classes de
+position), puis une cible rognée à 24 px (`overflow: hidden`) — et le jambage du
+« g » de « Changer » coupé.
+
+Pas vu dans l'application elle-même, seulement au banc.
+
 ## 13/12/2026 — le choix du dessin, pour tous les écrans
 
 Après le correctif A5, l'essai de l'utilisateur a rendu un schéma de Mocky.

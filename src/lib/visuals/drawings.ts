@@ -44,6 +44,25 @@ export type DrawingChoice =
   /** `place`: the address or the name of the place, as the person wrote it. */
   | { kind: 'place'; place: string }
 
+/** What the window answers: the drawing, and where the screen goes (the person's own answer when it asked). */
+export interface DrawingPick {
+  choice: DrawingChoice
+  support: Support
+}
+
+/**
+ * Whether a drawing chosen AHEAD of the run (the composer's "Choisir") still
+ * fits the screen about to be made. `support`: where that screen goes, or null
+ * when nothing says — the pick's own answer then stands. A drawing chosen for
+ * a web page and a type changed to Flyer since: the choice is not carried over
+ * in silence, the window opens again.
+ */
+export function pickFits(pick: DrawingPick | null | undefined, support: Support | null): pick is DrawingPick {
+  if (!pick) return false
+  if (support && pick.support !== support) return false
+  return pick.choice.kind === 'family' || offeredOn(pick.choice.kind, (support ?? pick.support) === 'print')
+}
+
 /** A worked drawing as the decision model ranked it; null when a text model answered. */
 export interface RankedDrawing {
   id: DrawingKind
