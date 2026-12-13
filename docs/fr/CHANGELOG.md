@@ -14,6 +14,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `places` | plans de quartier — un vrai quartier en relief d'après OpenStreetMap | `6cd831b` |
 | `kits` | neuf packs d'interface d'après les exemples de motion.dev | `b39f624` |
 | `muse` | le lecteur de sites mesure l'échelle, les espacements, les surfaces et le mouvement | `70a7405` |
 | `admin` | un panneau Admin plus lisible | `344523a` |
