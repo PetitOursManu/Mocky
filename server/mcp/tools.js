@@ -59,7 +59,8 @@ import { z } from 'zod'
 import { registerPrompts } from './prompts.js'
 import { parseProjects } from '../merge.js'
 import { VISUAL_FAMILY_USES, VISUAL_FORMATS, VISUAL_OFFERED_IDS } from './visual-families.js'
-import { SCREEN_TYPES, PAGE_FORMATS, FOLDS, CAMPAIGN_FORMATS, PUBLICATION_KINDS, inferPageFormat } from './screen-types.js'
+import { SCREEN_TYPES, PAGE_FORMATS, FOLDS, CAMPAIGN_FORMATS, PUBLICATION_KINDS, inferPageFormat, supportOfType } from './screen-types.js'
+import { DRAWING_IDS, DRAWING_SUPPORT, DRAWING_USES, drawingsFor } from '../decision/diagrams.js'
 import { buildGuide } from './guide.js'
 import { gateTools, levelOf, READ_TOOLS } from './levels.js'
 import {
@@ -889,6 +890,11 @@ export function buildMcpServer(deps) {
       screenName: typeof args.screen_name === 'string' && args.screen_name.trim() ? args.screen_name.trim() : undefined,
       // The diagram the person chose (G6); the runner holds the page to it.
       visualFamily: VISUAL_OFFERED_IDS.includes(args.diagram_family) ? args.diagram_family : undefined,
+      // The worked drawing the person chose (suggest_visual_families): the
+      // page's ONE drawing. A drawing its screen cannot carry is not refused
+      // here — the page is drawn still and the job's notices say so (G7).
+      drawing: DRAWING_IDS.includes(args.drawing) ? args.drawing : undefined,
+      drawingPlace: args.drawing === 'place' && typeof args.place === 'string' && args.place.trim() ? args.place.trim().slice(0, 200) : undefined,
       projectId: project ? project.id : undefined,
       projectName: project ? undefined : args.project_name || undefined,
       device: args.device || inferDevice(`${args.brief} ${args.kind || ''}`) || 'desktop',
@@ -959,6 +965,15 @@ export function buildMcpServer(deps) {
       .enum(VISUAL_OFFERED_IDS)
       .optional()
       .describe('For a visual (screen_type "visual") or a document asked for diagrams: the diagram family the PERSON chose among suggest_visual_families\' proposals. The page\'s diagram is drawn with it; the model may only adapt its objects to the subject.'),
+    drawing: z
+      .enum(DRAWING_IDS)
+      .optional()
+      .describe(
+        'The WORKED drawing the PERSON chose among suggest_visual_families\' proposals, instead of a diagram_family: ' +
+          DRAWING_IDS.map((id) => `${id} = ${DRAWING_USES[id]} (${DRAWING_SUPPORT[id] === 'web' ? 'a web page only' : 'paper and web'})`).join('; ') +
+          '. It is the page\'s one drawing. With "place", give the address in `place`.',
+      ),
+    place: z.string().max(200).optional().describe('With drawing "place": the address or the name of the real place to draw, as the person gave it — "12 rue des Lilas, Lyon".'),
     picture_subject: z
       .string()
       .max(300)
@@ -1224,38 +1239,74 @@ export function buildMcpServer(deps) {
   server.registerTool(
     'suggest_visual_families',
     {
-      title: 'Propose the diagrams a text could be drawn as',
+      title: 'Propose the drawings a text could be drawn as',
       description:
-        'Reads a text and ranks the Mocky diagrams that could draw it, the most relevant first, each with what it draws. ' +
-        'Show the person the proposals and ASK which one they want: the choice is theirs, not yours. If they do not choose, the first. ' +
-        (level === 'write' ? 'Call it BEFORE create_visual (or add_screen / create_design for a visual or a document with diagrams), and pass the choice as family (create_visual) or diagram_family. ' : '') +
+        'Reads a text and proposes what could draw it: first the WORKED drawings that fit (a diagram the visitor operates, a technical figure of an object, a pop-up card, a neighbourhood plan), then the Mocky diagrams of the catalogue, the most relevant first, each with what it draws. ' +
+        'What can be proposed depends on where the screen goes — paper (a document, a PDF, a picture: still drawings only) or the web (a page used on a screen: drawings to handle too). Give `screen_type` or `support` when you know; when you do not, the answer tells you to ASK the person "paper or web?" first, then call again with their answer. ' +
+        'Show the person the proposals and ASK which one they want: both choices are theirs, not yours. If they do not choose a drawing, the first. ' +
+        (level === 'write' ? 'Call it BEFORE create_visual, add_screen or create_design, and pass the choice as `drawing` (a worked drawing), or as family (create_visual) / diagram_family (a diagram of the catalogue). ' : '') +
         'Changes nothing; one quick model call.',
       inputSchema: {
         text: z.string().min(1).max(4000).describe('The person\'s request or the text to draw, as they wrote it.'),
         language: z.enum(['fr', 'en']).optional().describe('The language of the answer. Default: the text\'s.'),
+        screen_type: z.enum(SCREEN_TYPE_IDS).optional().describe('The type of the screen the drawing is for, when it is known: it says whether the screen is paper or web.'),
+        support: z.enum(['paper', 'web']).optional().describe('Where the screen goes, as the PERSON answered: "paper" (a document, a PDF, a picture) or "web" (a page used on a screen). Needed only when screen_type is not known.'),
       },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async ({ text: body, language }) => {
+    async ({ text: body, language, screen_type: type, support: said }) => {
       const lang = language || (briefLanguage(body) === 'en' ? 'en' : 'fr')
       const fr = lang === 'fr'
-      let ranked = { families: [] }
+      // The type says it; else the person's own answer; else nobody knows, and the person is asked.
+      const support = supportOfType(type) || (said === 'paper' ? 'print' : said === 'web' ? 'web' : null)
+      let ranked = { families: [], drawings: [] }
       if (deps.rankVisualFamilies) {
         try {
-          ranked = await deps.rankVisualFamilies({ text: body, lang })
+          ranked = await deps.rankVisualFamilies({ text: body, lang, ...(support ? { support } : {}) })
         } catch {
-          ranked = { families: [] }
+          ranked = { families: [], drawings: [] }
         }
       }
-      const proposals = ranked.families.map((f, i) => ({ id: f.id, use: VISUAL_FAMILY_USES[f.id], best: i === 0 }))
-      const lines = proposals.length
-        ? proposals.map((f, i) => `${i + 1}. ${f.id}${i === 0 ? (fr ? ' (le plus pertinent)' : ' (most relevant)') : ''}: ${f.use}`)
-        : [fr ? 'Aucun classement possible : propose à la personne quelques familles de list_visual_families.' : 'No ranking could be made: offer the person a few families from list_visual_families.']
+      const proposals = (ranked.families || []).map((f, i) => ({ id: f.id, use: VISUAL_FAMILY_USES[f.id], best: i === 0 }))
+      // The worked drawings this support can carry: the ones the decision
+      // found relevant first, then the others — the person may still want one.
+      const fits = (ranked.drawings || []).map((d) => d.id).filter((id) => drawingsFor(support).includes(id))
+      const drawings = [...fits, ...drawingsFor(support).filter((id) => !fits.includes(id))].map((id) => ({
+        id,
+        use: DRAWING_USES[id],
+        support: DRAWING_SUPPORT[id] === 'web' ? 'web' : 'paper and web',
+        fits: fits.includes(id),
+      }))
+      const where = (d) => (d.support === 'web' ? (fr ? 'page web seulement' : 'a web page only') : fr ? 'papier et web' : 'paper and web')
+      const lines = []
+      if (!support) {
+        lines.push(
+          fr
+            ? 'AVANT TOUT, demande à la personne : « C’est pour le papier (un document, un PDF, une image) ou pour le web (une page consultée à l’écran) ? » Sur le papier seuls les dessins fixes sont possibles. Rappelle ensuite cet outil avec support, ou tiens-en compte dans les propositions ci-dessous.'
+            : 'FIRST, ask the person: "Is this for paper (a document, a PDF, a picture) or for the web (a page used on a screen)?" On paper only still drawings are possible. Then call this tool again with support, or apply their answer to the proposals below.',
+          '',
+        )
+      }
+      lines.push(fr ? 'Dessins travaillés (à proposer en premier) :' : 'Worked drawings (propose these first):')
+      for (const d of drawings) lines.push(`- ${d.id}${d.fits ? (fr ? ' (convient à cette demande)' : ' (fits this request)') : ''} [${where(d)}]: ${d.use}`)
+      lines.push('', fr ? 'Schémas du catalogue :' : 'Diagrams of the catalogue:')
+      if (proposals.length) proposals.forEach((f, i) => lines.push(`${i + 1}. ${f.id}${i === 0 ? (fr ? ' (le plus pertinent)' : ' (most relevant)') : ''}: ${f.use}`))
+      else lines.push(fr ? 'Aucun classement possible : propose à la personne quelques familles de list_visual_families.' : 'No ranking could be made: offer the person a few families from list_visual_families.')
       const ask =
         level === 'write'
-          ? fr ? 'Demande à la personne lequel elle veut, puis passe-le en family (create_visual) ou diagram_family.' : 'Ask the person which one they want, then pass it as family (create_visual) or diagram_family.'
+          ? fr
+            ? 'Demande à la personne lequel elle veut, puis passe-le : un dessin travaillé en `drawing` (add_screen, create_design ; avec `place` pour un plan de quartier), un schéma du catalogue en family (create_visual) ou diagram_family.'
+            : 'Ask the person which one they want, then pass it: a worked drawing as `drawing` (add_screen, create_design; with `place` for a neighbourhood plan), a diagram of the catalogue as family (create_visual) or diagram_family.'
           : fr ? 'Demande à la personne lequel elle veut.' : 'Ask the person which one they want.'
-      return { content: [text([...lines, '', ask].join('\n'))], structuredContent: { proposals } }
+      return {
+        content: [text([...lines, '', ask].join('\n'))],
+        structuredContent: {
+          support: support === 'print' ? 'paper' : support,
+          ...(support ? {} : { ask: { question: fr ? 'Papier ou web ?' : 'Paper or web?', options: ['paper', 'web'] } }),
+          drawings,
+          proposals,
+        },
+      }
     },
   )
 

@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 60f11a25b649
+source_hash: c4e9d0d9ff2f
 ---
 
 # Visuels
@@ -40,14 +40,39 @@ choix est désormais le vôtre : Mocky propose, vous décidez, et le schéma cho
 est celui qui est dessiné.
 :::
 
-Quand une génération va dessiner un schéma — le type **Visuel**, ou un document
-avec **Schémas** activé (par vous, ou par Auto) — Mocky lit d’abord votre demande
-et **classe le catalogue** : le modèle de décision (Jev) quand l’instance en a un,
-le modèle de texte sinon. Une fenêtre montre alors les six premiers, chacun
-dessiné avec un contenu d’exemple, le plus pertinent en premier et déjà
-sélectionné. **Générer** prend celui qui est sélectionné ; **Voir tous les
-schémas** ouvre tout le catalogue ; **Annuler** vous rend le composeur avec votre
-demande dedans.
+Cochez **Schémas** dans le composeur — il est là pour tous les types d’écran —
+ou choisissez le type **Visuel**, et avant toute génération une fenêtre s’ouvre.
+Elle contient trois choses, dans cet ordre.
+
+**Où va l’écran.** Un document — un flyer, une affiche, un rapport, une
+publication — sort en PDF ou en image ; une page web se consulte à l’écran. Le
+type que vous avez choisi le dit, et la fenêtre l’indique. Quand vous n’avez
+choisi aucun type et que rien n’a pu trancher, la fenêtre **demande** : `Papier`
+ou `Web`, un clic. Rien n’est proposé avant votre réponse, parce que la suite en
+dépend. Sans type, `Papier` fait une page dont le dessin est le sujet ; pour un
+flyer ou une affiche, choisissez ce type dans le composeur.
+
+**Les dessins travaillés**, en premier, chacun dessiné avec un exemple :
+
+| Dessin | Ce que c’est | Proposé pour |
+|---|---|---|
+| [Schéma jouable](#un-schéma-jouable) | Le schéma, que le visiteur fait avancer avec des boutons | Le web |
+| [Figure technique](figures.md) | L’objet lui-même, en relief, avec ses pièces nommées | Le papier et le web |
+| [Carte pop-up](interactive-sites.md) | Le sujet en théâtre de papier, dont les plans se dressent | Le web |
+| [Plan de quartier](places.md) | Le vrai quartier en relief, lu sur la carte — vous tapez l’adresse dans la fenêtre | Le papier et le web, là où l’instance lit les cartes |
+
+**Les schémas du catalogue**, ensuite : Mocky lit votre demande et **classe le
+catalogue** — le modèle de décision (Jev) quand l’instance en a un, le modèle de
+texte sinon — et la fenêtre montre les six premiers, chacun dessiné avec un
+contenu d’exemple. **Voir tous les schémas** ouvre tout le catalogue.
+
+C’est le dessin le plus *pertinent* qui est sélectionné à l’ouverture, pas le
+plus travaillé : un dessin travaillé ne passe devant que si votre demande le
+nomme (« un blueprint de la pompe ») ou si le modèle de décision l’a choisi — le
+programme d’un festival est une frise. **Générer** prend celui qui est
+sélectionné ; **Annuler** vous rend le composeur avec votre demande dedans. Ce
+que vous avez choisi est alors le seul dessin de la page, quels que soient les
+autres mots de la demande.
 
 La génération apprend ensuite quelle famille dessiner, et Mocky vérifie le
 résultat : un schéma dessiné avec une autre famille, ou que le modèle a dessiné

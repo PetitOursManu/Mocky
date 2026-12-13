@@ -424,6 +424,12 @@ Mocky draws the buttons, the status line and the frame round the current step: a
  * (2026-12-13). So: one diagram, by `<Visual>`, in the section's colours, and
  * its buttons are the only controls for what the request says the visitor does.
  */
+/** The same for a diagram of the catalogue a person chose for a web page and that is not operated: who draws it, once, in which colours. */
+export const VISUAL_ON_PAGE_SECTION = `THE DIAGRAM ON THIS PAGE is drawn by ONE <Visual>, and by nothing else: no SVG, chart, illustration or boxes of your own for it, no component of your own and no custom component that draws the same thing, and no second drawing of it beside the first.
+- It is drawn in the section's own colours: \`ground\` is the section's background, \`ink\` its text colour, \`colors\` the page's accents. Never a white card on a dark section.
+- Give it a box of its own with a real height (a \`h-[520px]\` or more, the full width of its column): it is the section's subject, not an ornament beside a list.
+- It may enter in the order of its content: \`motion="reveal"\`.`
+
 export const VISUAL_PLAY_ON_PAGE_SECTION = `THE DIAGRAM ON THIS PAGE is drawn by ONE <Visual>, and by nothing else: no SVG, chart, illustration or boxes of your own for it, no component of your own and no custom component that draws the same thing, and no second drawing of it beside the first.
 - Whatever the request says the visitor DOES with it — choose, compare, move on, a slider, a hover — is its \`play\`: the diagram's buttons are its only controls. Write no slider, input, tab or hover panel of your own for the same job; say what each state means in that item's \`detail\`.
 - It is drawn in the section's own colours: \`ground\` is the section's background, \`ink\` its text colour, \`colors\` the page's accents. Never a white card on a dark section.

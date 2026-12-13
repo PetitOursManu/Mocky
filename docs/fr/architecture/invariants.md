@@ -1,5 +1,5 @@
 ---
-source_hash: 64a4f727ed66
+source_hash: 378b6f832e7e
 ---
 
 # Invariants
@@ -1812,6 +1812,19 @@ modèle peut adapter l’OBJET d’un élément (`motifs`) et ajouter un `decor`
 famille sur mesure est retirée de toutes les offres (carte, idées, assistant). Un
 assistant reçoit le même classement (`suggest_visual_families`) et a pour
 consigne de demander à sa personne.
+
+Depuis le 13/12/2026 le choix est plus large, et c’est toujours celui de la
+personne (`lib/visuals/drawings.ts`) : « Schémas » est proposé sur TOUS les types
+d’écran, et la fenêtre propose d’abord les dessins travaillés — schéma à
+manipuler, figure technique, carte pop-up, plan de quartier — puis les familles
+du catalogue. Ce qu’elle propose est demandé à la table des usages (G7) : des
+dessins fixes pour un document, des dessins à manipuler pour une page web. Quand
+rien ne dit où va l’écran, la fenêtre DEMANDE — papier ou web — et ne propose rien
+avant la réponse ; un assistant reçoit la même question à poser à sa personne. Le
+choix voyage dans `NewScreenRequest.drawing` et devient le SEUL dessin de la
+génération : aucun mot de la demande n’en réclame un autre. Celui qui est
+sélectionné à l’ouverture est le plus pertinent, jamais le plus travaillé
+(`defaultDrawing`).
 
 **Ce qu’elle protège.** Un schéma que la personne n’a pas choisi, ou dessiné à
 partir de rien sous le niveau des planches — les deux défauts qui rendaient un

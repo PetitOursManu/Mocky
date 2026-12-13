@@ -10,6 +10,35 @@ de référence, pas un résultat d'essai.
 
 ---
 
+## 13/12/2026 — le choix du dessin, pour tous les écrans
+
+Après le correctif A5, l'essai de l'utilisateur a rendu un schéma de Mocky.
+Sa demande ensuite : que les dessins travaillés de la journée soient proposés
+AVANT les anciens schémas ; que le bouton Schémas existe pour tous les types
+d'écran ; que la fenêtre propose des dessins fixes ou à manipuler selon le type ;
+qu'elle demande « papier ou web » quand le type n'est pas sûr ; et que le MCP
+renvoie ce choix à l'assistant, qui le pose à son utilisateur. Fait :
+
+- `lib/visuals/drawings.ts` : les quatre dessins travaillés (ce sont des sujets
+  de la table des usages), ce qu'un support peut recevoir, l'ordre, celui qui
+  est sélectionné à l'ouverture ;
+- le classement (`server/decision/diagrams.js`) pose un choix de plus, dont
+  « aucun » est la réponse habituelle ;
+- la fenêtre (`DiagramPicker.tsx`) : où va l'écran (dit, ou demandé), les
+  dessins travaillés dessinés en vrai, puis le catalogue ; l'adresse d'un plan
+  de quartier s'y tape ;
+- le composeur : Schémas sur tous les types ; le choix voyage en
+  `NewScreenRequest.drawing` et devient le seul dessin de la génération ;
+- MCP : `suggest_visual_families` renvoie `ask` et `drawings`, `create_design`
+  et `add_screen` prennent `drawing` et `place`.
+
+Reste : rien de cela n'a été vu avec un vrai modèle, sauf la fenêtre, regardée
+au banc (`scripts/kit-lab/picker.html`). En Auto, Schémas n'est décidé que pour
+un document ou quand le type n'est pas sûr : la question posée au modèle de
+décision parle encore d'un document. Une demande qui nomme un dessin en mots
+sans que Schémas soit coché ne passe pas par la fenêtre. La carte pop-up choisie
+dans la fenêtre a une consigne neuve (`POPUP_CHOSEN_SECTION`), jamais essayée.
+
 ## 13/12/2026 — le premier schéma interactif d'un vrai modèle, et ce qu'il a montré
 
 Premier essai de l'utilisateur sur son instance : une page de tarifs « avec un

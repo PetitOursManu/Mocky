@@ -108,10 +108,11 @@ import { buildBriefMediaSection, extractBriefMedia } from '../briefMedia'
 import { currentUsageRun, setUsageRun } from '../proxy'
 import { briefFixInstruction, briefImageCount, interactUnused, missingBriefImages } from '../briefCheck'
 import type { TranslationKey } from '../../i18n'
-import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, VISUAL_PLAY_ON_PAGE_SECTION, VISUAL_PLAY_SECTION, requestAsksForPlay, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
+import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, VISUAL_ON_PAGE_SECTION, VISUAL_PLAY_ON_PAGE_SECTION, VISUAL_PLAY_SECTION, requestAsksForPlay, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
 import { checkVisualDecor, checkVisualFigures, checkVisualPlay, enforceChosenFamily } from '../visuals/check'
-import { PLACE_CAP, drawsPlace, placeQueryIn, placeSection, resolvePlaceForRun, type PlaceForRun } from '../places'
-import { stillDocumentNotice, stillDocumentSection, webOnlyAsked } from '../visuals/usage'
+import { PLACE_CAP, PLACE_COMPONENT, drawsPlace, placeQueryIn, placeSection, resolvePlaceForRun, type PlaceForRun } from '../places'
+import { POPUP_CHOSEN_SECTION, visualPageNote, type DrawingChoice } from '../visuals/drawings'
+import { offeredOn, stillDocumentNotice, stillDocumentSection, webOnlyAsked, type UsageSubject } from '../visuals/usage'
 import { FIGURE_CAP, drawsFigure, figureSection, requestAsksForFigure, withoutFigureWords } from '../figures'
 import { chosenFamilySection } from '../visuals/choose'
 import { setVisualDirection, visualPaletteOf } from '../visuals/read'
@@ -260,6 +261,14 @@ export interface NewScreenRequest {
    * if the model wrote another. Absent, the model picks as before.
    */
   visualFamily?: VisualFamily
+  /**
+   * The drawing the PERSON chose in the picker (lib/visuals/drawings.ts): a
+   * diagram of the catalogue, a diagram to operate, a technical figure, a
+   * pop-up card or a neighbourhood plan. It is then the run's ONE drawing — the
+   * request's words are not read for another. Absent: the words decide, as
+   * they did before the window offered these (an assistant, Schémas off).
+   */
+  drawing?: DrawingChoice
   /** A companion screen's place in the flow (`companionSection`), appended to the plan. */
   flowContext?: string
   /** The route this screen answers to, for a companion screen. */
@@ -1436,8 +1445,15 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      * Its words are then taken out of what the diagram readers below are
      * shown: "an exploded diagram of the pump" asks for ONE drawing.
      */
-    const figureAsked = !reproducing && requestAsksForFigure(text)
-    const diagramWords = figureAsked ? withoutFigureWords(text) : text
+    /*
+     * The drawing a PERSON chose (lib/visuals/drawings.ts) is the run's one
+     * drawing: with it, no word of the request asks for another. A page of
+     * prices whose brief says "interactif" and whose person picked a figure
+     * gets the figure — not the figure and a playable diagram beside it.
+     */
+    const chosen = !reproducing && req.drawing ? req.drawing.kind : null
+    const figureAsked = !reproducing && (chosen ? chosen === 'figure' : requestAsksForFigure(text))
+    const diagramWords = chosen ? '' : figureAsked ? withoutFigureWords(text) : text
     const visualPage = runTheme === VISUAL_THEME
     if (figureAsked) {
       if (!capIds.includes(FIGURE_CAP)) capIds = [...capIds, FIGURE_CAP]
@@ -1462,12 +1478,24 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // gives it to — and the section that says what a button is. Read off the
     // request with no model; a run that does not ask is byte-identical. Never
     // on a document: a page that leaves as a PDF has nobody to press it.
-    const playAsked = !reproducing && !pipe.document && requestAsksForPlay(diagramWords, visualPage && !figureAsked)
+    const playAsked = !reproducing && !pipe.document && (chosen ? chosen === 'play' : requestAsksForPlay(diagramWords, visualPage && !figureAsked))
     if (playAsked) {
       if (!capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
       // On a page that is not a Visual, nothing else says the diagram is the
       // kit's to draw, once: a landing page drew a second one by hand.
       planSection = [planSection, VISUAL_PLAY_SECTION, visualPage ? '' : VISUAL_PLAY_ON_PAGE_SECTION].filter(Boolean).join('\n\n')
+    }
+    // A diagram of the catalogue chosen for a WEB page, not to be operated: the
+    // page is told the same thing — who draws it, once, in which colours.
+    if (chosen === 'family' && !pipe.document && !playAsked) {
+      planSection = [planSection, VISUAL_ON_PAGE_SECTION].filter(Boolean).join('\n\n')
+    }
+    // A pop-up card the person chose: the interaction kit, which a keyword
+    // would have brought, and what goes ON the card, which a keyword never said.
+    const popupChosen = chosen === 'popup' && !pipe.document
+    if (popupChosen) {
+      if (!capIds.includes('interact')) capIds = [...capIds, 'interact']
+      planSection = [planSection, POPUP_CHOSEN_SECTION].filter(Boolean).join('\n\n')
     }
     /*
      * A document is a still (lib/visuals/usage.ts), and a request that asks
@@ -1477,7 +1505,11 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      * model is told to compose the still (or it writes the 3D transform the
      * document rules forbid), and the person is told where to ask for the rest.
      */
-    const stillAsked = pipe.document && !reproducing ? webOnlyAsked(diagramWords, visualPage && !figureAsked) : []
+    // A drawing CHOSEN for a document that only a web page carries (an
+    // assistant can pass one; the window does not offer it) is answered the
+    // same way as one asked for in words: never dropped in silence.
+    const stillAsked: UsageSubject[] =
+      !pipe.document || reproducing ? [] : chosen ? (chosen !== 'family' && !offeredOn(chosen, true) ? [chosen] : []) : webOnlyAsked(diagramWords, visualPage && !figureAsked)
     if (stillAsked.length) {
       planSection = [planSection, stillDocumentSection(stillAsked)].filter(Boolean).join('\n\n')
       hooks.notice(stillDocumentNotice(t, stillAsked))
@@ -1494,12 +1526,15 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // page is generated without the plan: a generation is never held up by a
     // volunteer's server (Q1). A request that names no place is byte-identical.
     let placeRun: PlaceForRun | null = null
-    const placeQuery = reproducing ? null : placeQueryIn(text)
+    // The place the person typed in the picker, or the one the request announces.
+    const placeQuery = reproducing ? null : req.drawing ? (req.drawing.kind === 'place' ? req.drawing.place.trim() || placeQueryIn(text) : null) : placeQueryIn(text)
+    // A plan chosen with nowhere to read: said, like every plan that is not drawn.
+    if (chosen === 'place' && !placeQuery) hooks.notice(t('visuals.placeNoAddress'))
     if (placeQuery) {
       try {
         placeRun = await resolvePlaceForRun(placeQuery, signal)
         if (!capIds.includes(PLACE_CAP)) capIds = [...capIds, PLACE_CAP]
-        planSection = [planSection, placeSection(placeRun)].filter(Boolean).join('\n\n')
+        planSection = [planSection, placeSection(placeRun), visualPage ? `- ${visualPageNote(PLACE_COMPONENT)}` : ''].filter(Boolean).join('\n\n')
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') throw err
         hooks.notice(t('visuals.placeUnavailable', { place: placeQuery, reason: err instanceof Error ? err.message : String(err) }))
@@ -1543,7 +1578,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
         // And a screen whose subject is a drawing the kit makes — a diagram the
         // visitor operates, a figure, a plan — neither makes nor is offered an
         // element of its own (A5): the page is handed ONE component for the job.
-        }, { libre: !!req.libre, drawn: playAsked || figureAsked || !!placeRun || (diagramsAsked && capIds.includes(VISUALS_CAP)) })
+        }, { libre: !!req.libre, drawn: playAsked || figureAsked || popupChosen || !!placeRun || (diagramsAsked && capIds.includes(VISUALS_CAP)) })
         creations = stage.offered
         if (stage.made.length) hooks.notice(t('library.creations.made', { names: stage.made.join(', ') }))
         if (stage.screenOnly?.length) hooks.notice(t('library.creations.screenOnly', { names: stage.screenOnly.join(', ') }))
@@ -1685,7 +1720,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // "Schémas" ticked and no <Visual> in the page: said, never hidden. A flyer
     // came back with numbered steps and a line drawn between them by hand, and
     // nothing told the person their box had not been honoured.
-    if ((req.diagrams === true || req.visualFamily) && pipe.document && !result.truncated && !/<Visual[\s>]/.test(result.code)) {
+    // On a web page too, once a person chose a diagram of the catalogue for it.
+    if ((req.diagrams === true || req.visualFamily) && (pipe.document || !!req.visualFamily) && !result.truncated && !/<Visual[\s>]/.test(result.code)) {
       hooks.notice(t('visuals.diagramsMissing'))
     }
     // The plan the request asked for, read and handed over, and not on the
@@ -1750,6 +1786,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     // A figure asked for and not on the page: said, for the reason the missing
     // diagram and the missing plan are — the request is never dropped in silence.
     if (figureAsked && !result.truncated && !drawsFigure(result.code)) hooks.notice(t('visuals.figureMissing'))
+    // The same for a pop-up card the person chose in the picker.
+    if (popupChosen && !result.truncated && !/<PopUp3D[\s/>]/.test(result.code)) hooks.notice(t('visuals.drawingMissing', { what: t('visuals.usage.subject.popup') }))
     // Every picture of the series was paid for; one the page left out is
     // worth a sentence (see lib/ultra/check.ts).
     // What the brief imposed and the code left out (lib/briefCheck.ts), and

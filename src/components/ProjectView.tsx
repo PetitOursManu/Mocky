@@ -18,7 +18,7 @@ import {
 } from '../lib/screenElements'
 import { deriveName, designForProject, newId, type AttachedMedia, type Hotspot, type Project, type ProjectUltra, type Screen, headline } from '../lib/project'
 import { filmMedia } from '../lib/screenMedia'
-import type { Plan } from '../lib/api'
+import { api, type Plan } from '../lib/api'
 import { useMedia, usePhone } from '../lib/usePhone'
 import { useTimeAgo } from '../lib/timeAgo'
 import { getSyncState, onSyncState, type SyncState } from '../lib/sync'
@@ -87,7 +87,7 @@ import FillDialog from './FillDialog'
 import BrandPicker from './BrandPicker'
 import RulesDialog, { ruleOfferOn, setRuleOfferOn } from './RulesDialog'
 import DirectionsDialog from './DirectionsDialog'
-import DiagramPicker from './DiagramPicker'
+import DiagramPicker, { type DiagramPick } from './DiagramPicker'
 import { appendRule, projectRulesSection, ruleList, suggestRule } from '../lib/rules'
 import { applyFill, type FillField, type FillRefusal } from '../lib/fillFields'
 import { buildZip, downloadZip, downloadTsx } from '../lib/export'
@@ -243,8 +243,9 @@ import { blockName, type TextBlock } from '../lib/visuals/textBlocks'
 import { VISUAL_PLAY_SECTION, VISUAL_THEME, VISUALS_CAP, requestAsksForPlay, requestAsksForVisual, themeDrawsVisuals, type VisualFamily } from '../lib/visuals/families'
 import { checkVisualPlay } from '../lib/visuals/check'
 import { FIGURE_CAP, requestAsksForFigure } from '../lib/figures'
-import { stillDocumentNotice, stillDocumentSection, webOnlyAsked, type UsageSubject } from '../lib/visuals/usage'
-import { rankVisualFamilies, type RankedFamily } from '../lib/visuals/choose'
+import { stillDocumentNotice, stillDocumentSection, webOnlyAsked } from '../lib/visuals/usage'
+import { rankDiagramChoices, type DiagramRanking } from '../lib/visuals/choose'
+import type { DrawingChoice, Support } from '../lib/visuals/drawings'
 import { flowFromScreenInstruction, flowScreenName, knownRoutes, loadFlowsOn, missingRoutes, readFlow, saveFlowsOn } from '../lib/flows'
 import { getLang, useT, type TranslationKey } from '../i18n'
 import { Banner, Button, Icon, IconButton, MockyLoader, Modal, Select, type IconName } from '../ui'
@@ -728,28 +729,36 @@ export default function ProjectView({
    * lib/visuals/choose.ts): the picker opens at once, the ranking fills it, and
    * the run waits on the answer — a family, or null when the person cancelled.
    */
-  const [diagramAsk, setDiagramAsk] = useState<{ ranked: RankedFamily[] | null; asked: UsageSubject[]; answer: (family: VisualFamily | null) => void } | null>(null)
-  function askDiagram(req: { text: string; screenType: string | null }, settings: Settings, signal: AbortSignal): Promise<VisualFamily | null> {
+  const [diagramAsk, setDiagramAsk] = useState<{
+    ranking: DiagramRanking | null
+    /** Where the screen goes, when its type says it; null: the window asks. */
+    support: Support | null
+    text: string
+    places: boolean
+    answer: (pick: DiagramPick | null) => void
+  } | null>(null)
+  function askDiagram(req: { text: string; screenType: string | null; support: Support | null }, settings: Settings, signal: AbortSignal): Promise<DiagramPick | null> {
     return new Promise((resolve) => {
       let open = true
-      const answer = (family: VisualFamily | null) => {
+      const answer = (pick: DiagramPick | null) => {
         if (!open) return
         open = false
         signal.removeEventListener('abort', onAbort)
         setDiagramAsk(null)
-        resolve(family)
+        resolve(pick)
       }
       const onAbort = () => answer(null)
       signal.addEventListener('abort', onAbort)
-      // Every run that asks is a document's: what its request wants that only a
-      // web page carries is said in the picker, before the generation.
-      const asked = webOnlyAsked(req.text, req.screenType === VISUAL_THEME)
-      setDiagramAsk({ ranked: null, asked, answer })
-      void rankVisualFamilies({ ...req, lang: getLang() === 'en' ? 'en' : 'fr' }, settings, signal)
-        .catch(() => [] as RankedFamily[])
-        .then((ranked) => {
-          if (open) setDiagramAsk({ ranked, asked, answer })
-        })
+      const base = { support: req.support, text: req.text, answer }
+      setDiagramAsk({ ...base, ranking: null, places: false })
+      // The ranking and whether this instance reads maps: asked together, and
+      // neither holds the window up — a plan nobody can read is not offered.
+      void Promise.all([
+        rankDiagramChoices({ ...req, lang: getLang() === 'en' ? 'en' : 'fr' }, settings, signal).catch((): DiagramRanking => ({ families: [], drawings: [] })),
+        api.places.status().then((p) => !!p.enabled).catch(() => false),
+      ]).then(([ranking, places]) => {
+        if (open) setDiagramAsk({ ...base, ranking, places })
+      })
     })
   }
   function askAiVideo(): Promise<'ai' | 'motion' | 'none'> {
@@ -1313,16 +1322,17 @@ export default function ProjectView({
    * document and the chips must not say it will be.
    */
   const composerPage = composerPageFormat(siteShots.length > 0 && siteMode === 'reproduce' ? null : themeId, pageFormatId)
-  // A document whose type draws diagrams only when asked: a report, a post or
-  // a visual already has the kit, and a web screen has the charts instead.
-  const diagramsOffered = !!composerPage && !themeDrawsVisuals(themeId)
-  // Always shown, greyed where it cannot apply, with the reason: hidden, it was
-  // looked for on a web page and read as missing. A report, a post or a visual
-  // draws diagrams already; a web page or an app screen has charts instead.
-  const diagramsIncluded = themeDrawsVisuals(themeId)
-  const diagramsUnavailable = diagramsOffered
-    ? null
-    : t(diagramsIncluded ? 'composer.diagramsIncluded' : 'composer.diagramsNeedsDocument')
+  /*
+   * "Schémas" is there for EVERY type of screen since 2026-12-13 (the user's
+   * rule, after their first real page): it used to be a document's alone, and a
+   * web page could reach a playable diagram or a technical figure only by words
+   * nobody had been told. Ticked, the run opens the picker, which offers what
+   * that screen can carry (lib/visuals/drawings.ts). A Visual always opens it —
+   * the page IS the drawing — so its toggle is on and says so.
+   */
+  const diagramsIncluded = themeId === VISUAL_THEME
+  const diagramsOffered = !diagramsIncluded
+  const diagramsUnavailable = diagramsOffered ? null : t('composer.diagramsIncluded')
   /** The folds the composer offers right now: none unless the type folds and the size can take one. */
   const composerFolds = composerPage && themeFolds(themeId) ? foldsFor(composerPage) : []
   const composerFold = foldId && composerFolds.includes(foldId) ? foldId : null
@@ -2639,6 +2649,8 @@ export default function ProjectView({
         // the request as when the composer had none (and no screenshots, which
         // decide the shape themselves). For THIS run only, like every Auto answer.
         let runThemeId = themeId
+        /** Auto reads the request as one to be drawn — kept even when the type it would apply to is not known. */
+        let autoWantsDrawing = false
         if (autoMode) {
           setPhase('auto')
           try {
@@ -2649,6 +2661,7 @@ export default function ProjectView({
                 : await askAuto(text, settings, siteNew ? site.mode : null, ac.signal)
             runThemeId = type
             run = runOptionsFor(decision, offered, manual)
+            autoWantsDrawing = decision.options.diagrams?.on === true
             setAutoLast({ decision, offered })
             if (decision.video) {
               let choice = decision.video.value
@@ -2681,15 +2694,26 @@ export default function ProjectView({
          * one first (G6). Not on site screenshots: the screenshot is the shape.
          */
         let runFamily: VisualFamily | null = null
-        const runDocument = !!composerPageFormat(runThemeId, pageFormatId)
-        // A Visual asked for a technical figure draws the object, not a diagram of
-        // the catalogue (lib/figures.ts): there is no family to choose.
-        const figureOnVisual = runThemeId === VISUAL_THEME && requestAsksForFigure(text)
-        if (!siteNew && !figureOnVisual && (runThemeId === VISUAL_THEME || (run.diagrams && runDocument && !themeDrawsVisuals(runThemeId)))) {
+        /** What the person chose in the picker: the run's one drawing (lib/visuals/drawings.ts). */
+        let runDrawing: DrawingChoice | null = null
+        /*
+         * On EVERY type of screen since 2026-12-13, and what the window offers
+         * follows where the screen goes: a still drawing for a document, one to
+         * handle for a web page. No type at all — the person chose none and Auto
+         * was not sure of one — and the window ASKS, paper or web, rather than
+         * guess: a guess is how a flyer was offered a pop-up card.
+         */
+        if (!siteNew && (runThemeId === VISUAL_THEME || run.diagrams || (autoWantsDrawing && !runThemeId))) {
           setPhase('diagram')
-          runFamily = await askDiagram({ text, screenType: runThemeId }, settings, ac.signal)
-          if (!runFamily) throw new DOMException('diagram not chosen', 'AbortError')
-          setNotice((prev) => [prev, t('visuals.picker.chosen', { name: t(`visuals.family.${runFamily}`) })].filter(Boolean).join(' '))
+          const support: Support | null = runThemeId ? (composerPageFormat(runThemeId, pageFormatId) ? 'print' : 'web') : null
+          const pick = await askDiagram({ text, screenType: runThemeId, support }, settings, ac.signal)
+          if (!pick) throw new DOMException('diagram not chosen', 'AbortError')
+          runDrawing = pick.choice
+          if (pick.choice.kind === 'family') runFamily = pick.choice.family
+          // "Paper" with no type: a page whose subject is the drawing (the window says so).
+          if (!runThemeId && pick.support === 'print') runThemeId = VISUAL_THEME
+          const name = pick.choice.kind === 'family' ? t(`visuals.family.${pick.choice.family}`) : t(`visuals.usage.subject.${pick.choice.kind}`)
+          setNotice((prev) => [prev, t('visuals.picker.chosen', { name })].filter(Boolean).join(' '))
         }
         // Motion Ultra switched on by Auto in a project that never set it up:
         // the run gets the first series size allowed, and the PROJECT is not
@@ -2741,8 +2765,12 @@ export default function ProjectView({
             // Absent rather than false when off, so the request is the one it
             // always was (snippets/Flow.ts).
             ...(run.flows ? { flows: true } : {}),
-            ...(run.diagrams ? { diagrams: true } : {}),
+            // "The facts drawn as diagrams" is a document's sentence, and only
+            // when the person chose a diagram of the catalogue: a figure, a
+            // plan or a pop-up card is the page's subject, not its facts.
+            ...(runDrawing ? (runDrawing.kind === 'family' ? { diagrams: true } : {}) : run.diagrams ? { diagrams: true } : {}),
             ...(runFamily ? { visualFamily: runFamily } : {}),
+            ...(runDrawing ? { drawing: runDrawing } : {}),
             ...(composerFold ? { foldId: composerFold } : {}),
             ...(projectBrand() ? { brand: projectBrand() } : {}),
             ...(run.creative ? { creative: true } : {}),
@@ -5243,7 +5271,7 @@ export default function ProjectView({
         />
       )}
       {diagramAsk && (
-        <DiagramPicker ranked={diagramAsk.ranked} asked={diagramAsk.asked} onPick={(f) => diagramAsk.answer(f)} onCancel={() => diagramAsk.answer(null)} />
+        <DiagramPicker ranking={diagramAsk.ranking} support={diagramAsk.support} text={diagramAsk.text} places={diagramAsk.places} onPick={(pick) => diagramAsk.answer(pick)} onCancel={() => diagramAsk.answer(null)} />
       )}
       {aiVideoAsk && (
         <Modal

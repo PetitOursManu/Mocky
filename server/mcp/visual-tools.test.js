@@ -104,3 +104,92 @@ describe('list_visual_families', () => {
     expect(runner.enqueue).not.toHaveBeenCalled()
   })
 })
+
+/**
+ * The drawing a PERSON chooses, through an assistant (2026-12-13): the tool
+ * hands the assistant the question — paper or web? — and the proposals, the
+ * assistant puts them to its person, and the answer comes back as parameters.
+ * The same ranking the composer's window shows, the worked drawings first.
+ */
+describe('suggest_visual_families', () => {
+  const ranked = { families: [{ id: 'conveyor', p: 0.6 }, { id: 'gears', p: 0.2 }], drawings: [{ id: 'figure', p: 0.7 }] }
+  const withRanking = () => {
+    const { deps } = setup({ level: 'read' })
+    deps.rankVisualFamilies = vi.fn(async () => ranked)
+    return deps
+  }
+  const said = (out) => out.content.map((c) => c.text).join('\n')
+
+  it('asks "paper or web?" through the assistant when nothing says where the screen goes', async () => {
+    const deps = withRanking()
+    const out = await call(deps, 'suggest_visual_families', { text: 'Comment marche la pompe' })
+    expect(out.structuredContent.ask).toEqual({ question: 'Papier ou web ?', options: ['paper', 'web'] })
+    expect(out.structuredContent.support).toBeNull()
+    expect(said(out)).toMatch(/AVANT TOUT, demande à la personne/)
+    // The decision is not told a support nobody gave.
+    expect(deps.rankVisualFamilies.mock.calls[0][0]).toEqual({ text: 'Comment marche la pompe', lang: 'fr' })
+    // Everything is still proposed, each drawing saying where it can go.
+    expect(out.structuredContent.drawings.map((d) => d.id)).toEqual(['figure', 'play', 'popup', 'place'])
+    expect(out.structuredContent.drawings.find((d) => d.id === 'popup').support).toBe('web')
+    expect(out.structuredContent.drawings.find((d) => d.id === 'figure')).toMatchObject({ support: 'paper and web', fits: true })
+  })
+
+  it('takes the person’s answer back, and offers paper only what is complete as a still', async () => {
+    const deps = withRanking()
+    const out = await call(deps, 'suggest_visual_families', { text: 'Comment marche la pompe', support: 'paper' })
+    expect(out.structuredContent.ask).toBeUndefined()
+    expect(out.structuredContent.support).toBe('paper')
+    expect(out.structuredContent.drawings.map((d) => d.id)).toEqual(['figure', 'place'])
+    expect(deps.rankVisualFamilies.mock.calls[0][0].support).toBe('print')
+    expect(said(out)).not.toMatch(/AVANT TOUT/)
+  })
+
+  it('reads where the screen goes off its type, with no question', async () => {
+    const deps = withRanking()
+    const flyer = await call(deps, 'suggest_visual_families', { text: 'Le programme', screen_type: 'flyer' })
+    expect(flyer.structuredContent).toMatchObject({ support: 'paper' })
+    expect(flyer.structuredContent.ask).toBeUndefined()
+    expect(flyer.structuredContent.drawings.map((d) => d.id)).not.toContain('play')
+    const landing = await call(deps, 'suggest_visual_families', { text: 'Le programme', screen_type: 'landing' })
+    expect(landing.structuredContent.support).toBe('web')
+    expect(landing.structuredContent.drawings.map((d) => d.id)).toEqual(['figure', 'play', 'popup', 'place'])
+  })
+
+  it('proposes the worked drawings before the catalogue, and still names the catalogue’s best', async () => {
+    const out = await call(withRanking(), 'suggest_visual_families', { text: 'Comment marche la pompe', support: 'web' })
+    const text = said(out)
+    expect(text.indexOf('Dessins travaillés')).toBeLessThan(text.indexOf('Schémas du catalogue'))
+    expect(text).toMatch(/figure \(convient à cette demande\)/)
+    expect(out.structuredContent.proposals[0]).toMatchObject({ id: 'conveyor', best: true })
+  })
+
+  it('still answers when nothing could be ranked', async () => {
+    const { deps } = setup({ level: 'read' })
+    const out = await call(deps, 'suggest_visual_families', { text: 'x', support: 'web' })
+    expect(out.structuredContent.drawings).toHaveLength(4)
+    expect(out.structuredContent.drawings.every((d) => d.fits === false)).toBe(true)
+    expect(out.structuredContent.proposals).toEqual([])
+  })
+})
+
+describe('the drawing the person chose, handed to a job', () => {
+  const brief = 'Post Instagram pour la Semaine du goût, du 12 au 18 octobre, chez Elisa30'
+
+  it('travels as the job’s one drawing, with its address for a plan', async () => {
+    const { deps, runner } = setup()
+    await call(deps, 'create_design', { brief, screen_type: 'landing', drawing: 'place', place: ' 12 rue des Lilas, Lyon ' })
+    expect(runner.enqueue.mock.calls[0][1]).toMatchObject({ drawing: 'place', drawingPlace: '12 rue des Lilas, Lyon' })
+    await call(deps, 'create_design', { brief, screen_type: 'landing', drawing: 'figure', place: 'ignored without a plan' })
+    expect(runner.enqueue.mock.calls[1][1].drawing).toBe('figure')
+    expect(runner.enqueue.mock.calls[1][1].drawingPlace).toBeUndefined()
+  })
+
+  it('is absent from a job nobody chose a drawing for, and a stranger is refused by the schema', async () => {
+    const { deps, runner } = setup()
+    await call(deps, 'create_design', { brief, screen_type: 'landing' })
+    expect(runner.enqueue.mock.calls[0][1].drawing).toBeUndefined()
+    const out = await call(deps, 'create_design', { brief, screen_type: 'landing', drawing: 'hologram' })
+    expect(out.isError).toBe(true)
+    expect(runner.enqueue).toHaveBeenCalledTimes(1)
+  })
+})

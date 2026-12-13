@@ -67,6 +67,7 @@ import { isScreenThemeId } from '../lib/screenThemes'
 import { canvasScale, isPageFormat } from '../lib/pageFormats'
 import { isOfferedFamily } from '../lib/visuals/families'
 import { stillDocumentNotice } from '../lib/visuals/usage'
+import { isDrawingKind } from '../lib/visuals/drawings'
 import { translate, type TranslationKey } from '../i18n'
 import Preview, { previewDocument } from '../components/Preview'
 
@@ -124,6 +125,9 @@ export interface RunnerJob {
   screenName?: string
   /** The diagram family the person chose (suggest_visual_families, G6). */
   visualFamily?: string
+  /** The worked drawing the person chose instead (lib/visuals/drawings.ts), and its address for a plan. */
+  drawing?: string
+  drawingPlace?: string
   muse?: boolean
   lang?: 'fr' | 'en'
   /**
@@ -398,6 +402,11 @@ async function run(job: RunnerJob): Promise<RunnerResult> {
     themeId: isScreenThemeId(job.screenType) ? job.screenType : null,
     pageFormatId: isPageFormat(job.pageFormat) ? job.pageFormat : null,
     ...(isOfferedFamily(job.visualFamily) ? { visualFamily: job.visualFamily } : {}),
+    // The person's worked drawing is the run's one drawing; a family alone
+    // keeps reading the brief's words, as it did before this field.
+    ...(isDrawingKind(job.drawing)
+      ? { drawing: job.drawing === 'place' ? { kind: 'place' as const, place: job.drawingPlace || '' } : { kind: job.drawing } }
+      : {}),
     redesign: false,
     museConfig,
     museAvail: job.muse ? await museAvailable().catch(() => false) : false,

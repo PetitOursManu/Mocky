@@ -3686,13 +3686,13 @@ app.post('/api/capture/visit', requireUser, async (req, res) => {
  * shows). Charged like the audit: the decision model where the account may use
  * it, the text model else.
  */
-async function rankVisualFamiliesFor(user, { text, lang }) {
+async function rankVisualFamiliesFor(user, { text, lang, support }) {
   const textTarget = textTargetFor(user, 'inspiration')
   const charge = (provider) => (u) => spend.record({ userId: user.id, projectId: null, provider, source: 'instance', ...u })
   const llm = textTarget ? makeLlm({ ...textTarget, trusted: true, onUsage: charge(textTarget.id) }) : null
   const target = decisionTargetFor(user)
   const decider = makeDecider({ target, llm, onUsage: target ? charge(target.id) : undefined })
-  return rankDiagrams(diagramInputFrom({ text, lang }), { decider })
+  return rankDiagrams(diagramInputFrom({ text, lang, support }), { decider })
 }
 
 async function auditStoredProject(user, project, { lang, goal, expected, newGrid } = {}) {
