@@ -14,6 +14,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `figures` | figures techniques — un objet réel en relief isométrique, dans les tons de la page | `6d8096f` |
 | `visuels` | impression, web, ou les deux — un document est fixe, et il le dit | `de2cb2f` |
 | `places` | plans de quartier — un vrai quartier en relief d'après OpenStreetMap | `6cd831b` |
 | `interact` | la carte pop-up — une image à plat qui se dresse en relief | `545a323` |
