@@ -57,12 +57,11 @@ diagrams arrive by being drawn into the catalogue, one family at a time.
 
 ## The families
 
-A hundred and ten families, grouped by what the text does, then by theme:
+A hundred and six families, grouped by what the text does, then by theme:
 
 | Family | For |
 |---|---|
 | Mountain | A climb towards a goal, stage by stage, the last at the summit |
-| Spiral | A progression that comes back to the same ground, higher |
 | Chevrons | Dated or ordered stages on a strip of arrows, their words above and below in turn |
 | Diamonds | Stages as lit diamonds along a line that zigzags, an icon in each |
 | Trend arrow | One big zigzag arrow that rises (or falls): a stage at each bend, its ups and downs |
@@ -75,12 +74,9 @@ A hundred and ten families, grouped by what the text does, then by theme:
 | Onion | Layers around a core |
 | Venn | Two or three sets and what they share |
 | Segmented ring | Stages or parts around a whole, an icon on each segment, the words outside |
-| Wheel | A whole in equal, named slices, the words inside them, the title at the centre |
 | Train | Factors that pull one outcome along together: an engine and a car per item, each car's words held up to it by an arrow |
 | Drop | One subject at the centre and what feeds it: a drop falling into rings of water, the parts on either side led down to it |
-| Positioning | Things placed on two axes (impact / effort…) |
 | Radar | A profile scored on several axes |
-| Word cloud | The words a text keeps coming back to, the heavier larger, every one level and editable |
 
 Ninety more are drawn for a THEME, five for each subject — each an illustrated object per item, at the level of detail of the plates:
 
@@ -196,7 +192,8 @@ out by the page itself. Four of the sorted-out families (hub, cycle, decision tr
 and converging) came back on 2026-11-30, redrawn as atlas plates — and left
 again on 2026-12-13 with the flowchart, the equation, the tiles, the pyramid and
 the puzzle: a plate behind them or not, they were still labelled boxes joined by
-lines. What is offered draws its subject (an object per item, a road, a berg, a
+lines. The four plainest of what was left went the same day: the word cloud, the
+positioning chart, the spiral and the wheel. What is offered draws its subject (an object per item, a road, a berg, a
 peak) or is a figure of its own (a Venn, rings, a radar).
 
 ## Illustrating a long text
@@ -492,12 +489,12 @@ Every family gets a plate under it, and none of it carries a word:
 | Winding road, switchback, chevrons, diamonds, trend arrow | A landscape: a far range with its snow, hills, trees, the sun; the words stand on paper cards |
 | Mountain | A peak lit on one side, its snow, a range behind, foothills and trees, birds |
 | Iceberg | A faceted berg in a sea of three depths |
-| Ring, wheel, target, spiral, radar | Orbits and a pale halo around what is round |
+| Ring, target, radar | Orbits and a pale halo around what is round |
 | Train | A pale wood behind it, rails and sleepers, the engine's smoke |
 | Drop | The rings of still water, the splash and the drop |
 | Metamorphosis | The branch, its bark lit along the top, a few leaves |
 | Growth | A wooden shelf and a watering can |
-| Venn, quadrant chart, word cloud and the round ones | A map's furniture: a neat line with a graduated border, a compass rose, a scale bar, relief lines in the free corners |
+| Venn and the round ones | A map's furniture: a neat line with a graduated border, a compass rose, a scale bar, relief lines in the free corners |
 
 The plate is decoration in the sense of the rule on decor: drawn in the tints of
 an illustrated map rather than your palette, under every box, and the lines that

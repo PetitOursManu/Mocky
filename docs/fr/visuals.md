@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 032a4cc2c070
+source_hash: a049b5630164
 ---
 
 # Visuels
@@ -64,12 +64,11 @@ cartons et ses bras peuvent prendre votre sujet. Les nouveaux schémas arrivent 
 
 ## Les familles
 
-Cent dix familles, rangées par ce que fait le texte, puis par thème :
+Cent six familles, rangées par ce que fait le texte, puis par thème :
 
 | Famille | Pour |
 |---|---|
 | Montagne | Une ascension vers un but, étape par étape, la dernière au sommet |
-| Spirale | Une progression qui revient au même endroit, plus haut |
 | Chevrons | Des étapes datées ou ordonnées sur une bande de flèches, leurs mots au-dessus et au-dessous en alternance |
 | Losanges | Des étapes en losanges éclairés le long d’une ligne en zigzag, une icône dans chacun |
 | Flèche de tendance | Une grande flèche en dents de scie qui monte (ou descend) : une étape à chaque coude, ses hauts et ses bas |
@@ -82,12 +81,9 @@ Cent dix familles, rangées par ce que fait le texte, puis par thème :
 | Oignon | Des couches autour d’un cœur |
 | Venn | Deux ou trois ensembles et ce qu’ils partagent |
 | Anneau de segments | Des étapes ou des parties autour d’un tout, une icône sur chaque segment, les mots à l’extérieur |
-| Roue | Un tout en parts égales et nommées, les mots dedans, le titre au centre |
 | Train | Des facteurs qui tirent un même résultat : une locomotive et un wagon par élément, les mots de chaque wagon reliés à lui par une flèche |
 | Goutte | Un sujet au centre et ce qui l’alimente : une goutte qui tombe dans des cercles d’eau, les parties de chaque côté reliées à elle |
-| Positionnement | Des éléments placés sur deux axes (impact / effort…) |
 | Radar | Un profil noté sur plusieurs axes |
-| Nuage de mots | Les mots auxquels un texte revient, les plus lourds plus grands, tous à plat et modifiables |
 
 Quatre-vingt-dix autres sont dessinées pour un THÈME, cinq par sujet — chacune un objet illustré par élément, au niveau de détail des planches :
 
@@ -205,7 +201,9 @@ Quatre des familles écartées (moyeu, cycle, arbre de décision et convergence)
 sont revenues le 30/11/2026, redessinées en planches d’atlas — et sont reparties
 le 13/12/2026 avec le logigramme, l’équation, les tuiles, la pyramide et le
 puzzle : avec ou sans planche derrière, c’étaient encore des cases étiquetées
-reliées par des traits. Ce qui est proposé dessine son sujet (un objet par
+reliées par des traits. Les quatre plus dépouillées de ce qui restait sont
+parties le même jour : le nuage de mots, le positionnement, la spirale et la
+roue. Ce qui est proposé dessine son sujet (un objet par
 élément, une route, un iceberg, un sommet) ou est une figure à part entière (un
 Venn, des anneaux, un radar).
 
@@ -515,12 +513,12 @@ Chaque famille a une planche sous elle, et rien n’y porte un mot :
 | Route sinueuse, lacets, chevrons, losanges, flèche de tendance | Un paysage : une chaîne au loin et sa neige, des collines, des arbres, le soleil ; les mots tiennent sur des cartons de papier |
 | Montagne | Un sommet éclairé d’un côté, sa neige, une chaîne derrière, des contreforts et des arbres, des oiseaux |
 | Iceberg | Un iceberg à facettes dans une mer en trois profondeurs |
-| Anneau, roue, cible, spirale, radar | Des orbites et un halo pâle autour de ce qui est rond |
+| Anneau, cible, radar | Des orbites et un halo pâle autour de ce qui est rond |
 | Train | Un bois pâle derrière lui, des rails et leurs traverses, la fumée de la locomotive |
 | Goutte | Les cercles de l’eau calme, l’éclaboussure et la goutte |
 | Métamorphose | La branche, son écorce éclairée sur le dessus, quelques feuilles |
 | Pousse | Une étagère en bois et un arrosoir |
-| Venn, positionnement, nuage de mots et les familles rondes | Le mobilier d’une carte : un cadre au bord gradué, une rose des vents, une échelle, des courbes de niveau dans les coins libres |
+| Venn et les familles rondes | Le mobilier d’une carte : un cadre au bord gradué, une rose des vents, une échelle, des courbes de niveau dans les coins libres |
 
 La planche est un décor au sens de la règle sur le décor : dessinée dans les
 teintes d’une carte illustrée plutôt que dans votre palette, sous chaque case,

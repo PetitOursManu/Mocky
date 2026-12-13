@@ -55,10 +55,12 @@ MCP), `relations` n'est plus décrit au modèle (plus aucune famille proposée n
 le lit), et un écran déjà fait continue de se dessiner. Le schéma jouable
 recommande désormais une route, une ligne, un convoyeur, une rangée d'objets.
 
-À trancher avec l'utilisateur, sur la planche des vingt familles abstraites
-restantes : Venn, oignon, cible, anneau, roue, spirale, positionnement, radar,
-nuage de mots, chevrons, losanges, flèche de tendance. Une famille retirée
-revient le jour où elle est dessinée au niveau des autres.
+Puis, sur la planche des vingt familles non thématiques restantes, il retire
+les quatre plus dépouillées : nuage de mots, positionnement, spirale et roue.
+Il en reste 106. Plus aucune famille proposée ne lit `axes`, `quadrants` ni les
+positions `x` / `y` : ils sortent de la carte du modèle. Gardées : Venn, oignon,
+cible, anneau, radar, chevrons, losanges, flèche de tendance. Une famille
+retirée revient le jour où elle est dessinée au niveau des autres.
 
 ## 30/11/2026 — le rendu « Atlas », d'après la page de Codex
 

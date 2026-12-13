@@ -189,6 +189,7 @@ export const VISUAL_RETIRED = [
   'custom',
   // 2026-12-13, "plus de schéma simple": the families of labelled boxes.
   'cycle', 'flow', 'hub', 'converging', 'equation', 'decision-tree', 'tiles', 'pyramid', 'puzzle',
+  'wordcloud', 'quadrant-chart', 'spiral', 'wheel',
 ]
 
 /** The families an assistant is offered, in catalogue order. */
