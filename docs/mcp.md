@@ -44,7 +44,7 @@ account makes for itself, read-only or read and write.
 | `write_publication_pack` | For a campaign project: the [publication pack](campaign.md#publication-pack) — a caption with hashtags for Instagram, Facebook and LinkedIn and a text alternative per piece, in one model call — kept in the campaign and handed back to the assistant. |
 | `create_visual` | A [visual](visuals.md) of a text — its ideas as a winding road, a mountain, an iceberg, a Venn, a radar… — in a new project. The text is passed as written; a figure it does not give is taken out. |
 | `list_visual_families` | The shapes a visual can take and what each is for. Changes nothing. |
-| `suggest_visual_families` | The diagrams a text could be drawn as, ranked, the most relevant first — the assistant shows them to you and asks which one. Changes nothing. |
+| `suggest_visual_families` | What a text could be drawn as: the worked drawings first (a playable diagram, a technical figure, a pop-up card, a neighbourhood plan), then the diagrams of the catalogue, the most relevant first — the assistant shows them to you and asks which one. When nothing says whether the screen is for paper or for the web, it hands the assistant that question to put to you, and takes your answer back. Changes nothing. |
 | `check_document` | The [pre-export check](documents.md#checking-before-you-export) of a document: picture sharpness, margins and safe zones, bleed, cut text, QR codes, what Canva flattens. Changes nothing, calls no model. |
 
 And seven prompts (the "/" menu in Claude), each a starting message that already

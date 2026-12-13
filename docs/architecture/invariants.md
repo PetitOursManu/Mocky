@@ -1679,6 +1679,18 @@ model may adapt an item's OBJECT (`motifs`) and add a `decor`; the made-to-measu
 family is retired from every offer (card, ideas, assistant). An assistant gets
 the same ranking (`suggest_visual_families`) and is told to ask its person.
 
+Since 2026-12-13 the choice is wider and it is still the person's
+(`lib/visuals/drawings.ts`): "Diagrams" is offered on EVERY type of screen, and
+the window proposes the worked drawings first — a diagram to operate, a
+technical figure, a pop-up card, a neighbourhood plan — then the catalogue's
+families. What it offers is asked of the usage table (G7): still drawings for a
+document, drawings to handle for a web page. When nothing says where the screen
+goes, the window ASKS — paper or web — and proposes nothing before the answer;
+an assistant is handed the same question to put to its person. The choice
+travels as `NewScreenRequest.drawing` and is then the run's ONE drawing: no
+word of the request asks for another. The one selected when the window opens is
+the most relevant, never the most worked (`defaultDrawing`).
+
 **What it protects.** A diagram the person did not choose, or one drawn from
 nothing below the plates' level — the two defects that made a generated diagram
 unreliable. The catalogue grows by hand, so every diagram a person can be shown

@@ -36,13 +36,38 @@ choice is now yours: Mocky proposes, you decide, and the diagram you pick is the
 one drawn.
 :::
 
-When a generation is going to draw a diagram — the **Visual** type, or a
-document with **Diagrams** switched on (by you, or by Auto) — Mocky reads your
-request first and **ranks the catalogue**: the decision model (Jev) where the
-instance has one, the text model otherwise. A window then shows the first six,
-each drawn with sample content, the most relevant first and already selected.
-**Generate** takes the one selected; **See every diagram** opens the whole
-catalogue; **Cancel** gives you the composer back with your request in it.
+Tick **Diagrams** in the composer — it is there for every type of screen — or
+pick the **Visual** type, and before anything is generated a window opens. It
+holds three things, in this order.
+
+**Where the screen goes.** A document — a flyer, a poster, a report, a post —
+leaves as a PDF or a picture; a web page is used on a screen. The type you
+chose says which, and the window states it. When you chose no type and nothing
+could decide, the window **asks**: `Paper` or `Web`, one click. Nothing is
+proposed before you answer, because what follows depends on it. With no type,
+`Paper` makes a page whose subject is the drawing; for a flyer or a poster,
+pick that type in the composer.
+
+**The worked drawings**, first, each drawn with an example:
+
+| Drawing | What it is | Offered for |
+|---|---|---|
+| [Playable diagram](#a-playable-diagram) | The diagram, which the visitor moves on with buttons | The web |
+| [Technical figure](figures.md) | The object itself, in relief, with its parts named | Paper and the web |
+| [Pop-up card](interactive-sites.md) | The subject as a paper theatre whose layers stand up | The web |
+| [Neighbourhood plan](places.md) | The real neighbourhood in relief, read off the map — you type the address in the window | Paper and the web, where the instance reads maps |
+
+**The diagrams of the catalogue**, after them: Mocky reads your request and
+**ranks the catalogue** — the decision model (Jev) where the instance has one,
+the text model otherwise — and the window shows the first six, each drawn with
+sample content. **See every diagram** opens the whole catalogue.
+
+The most *relevant* drawing is selected when the window opens, not the most
+worked one: a worked drawing leads only when your request names it ("a
+blueprint of the pump") or the decision model chose it — a festival's programme
+is a timeline. **Generate** takes the one selected; **Cancel** gives you the
+composer back with your request in it. What you chose is then the page's one
+drawing, whatever other words the request uses.
 
 The generation is then told which family to draw, and Mocky checks the result:
 a diagram drawn with another family, or one the model drew from scratch, is set

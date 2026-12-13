@@ -228,13 +228,23 @@ language, except free-photo searches, which work best in English.
   default). Mocky reads the key facts (dates, place, price, URL) out of the
   brief and writes them verbatim on every piece; one art direction, one key
   visual. Put every fact in \`brief\`.
-- **A diagram — a visual, or a document asked for diagrams** → the PERSON
-  chooses it. Call \`suggest_visual_families\` with their text, show them the
-  proposals (the name and what each draws; the first is the most relevant),
-  ASK which one, and pass it as \`family\` (\`create_visual\`) or
-  \`diagram_family\` (\`add_screen\`, \`create_design\`). If they do not
-  choose, the first. Mocky never draws a diagram of its own: the chosen one is
-  drawn, its objects at most adapted to the subject.
+- **A drawing — a diagram, a figure, a plan, a pop-up card** → the PERSON
+  chooses it, on any type of screen. Call \`suggest_visual_families\` with
+  their text and, when you know it, the \`screen_type\`. It answers with the
+  WORKED drawings that screen can carry (a diagram the visitor operates, a
+  technical figure of an object, a pop-up card, a neighbourhood plan), then the
+  diagrams of the catalogue, the most relevant first. Show them — the worked
+  ones first — and ASK which one. Pass a worked drawing as \`drawing\`
+  (\`add_screen\`, \`create_design\`; with \`place\` for a plan), a diagram of
+  the catalogue as \`family\` (\`create_visual\`) or \`diagram_family\`. If
+  they do not choose, the first diagram. Mocky never draws a diagram of its
+  own: the chosen one is drawn, its objects at most adapted to the subject.
+- **Paper or web?** → what can be drawn depends on it, so when neither the
+  person nor the screen type says, \`suggest_visual_families\` answers with
+  that question (\`ask\`): put it to the person — "paper or web?" — and call the
+  tool again with \`support\`. Never answer it for them. For paper with no
+  type of its own, use \`screen_type: "visual"\`: a page whose subject is the
+  drawing.
 - **Print, web, or both** → a DOCUMENT (anything with a page size: a flyer, a
   poster, a post, a visual) leaves as a PDF or a picture, so nothing on it
   moves, is pressed or stands up. A **playable diagram** and a **pop-up card**

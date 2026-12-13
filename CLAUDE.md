@@ -1307,6 +1307,27 @@ the conveyor's piece through `itemArt`), never invent a diagram. `custom` is
 retired (rendering kept for old screens) and `m0` is ignored outside it. MCP:
 `suggest_visual_families` (read) and `diagram_family`; the guide says to ASK the
 person. New diagrams come by drawing families into the catalogue, by hand.
+**The window is for every screen, and it offers the worked drawings first**
+(2026-12-13, `lib/visuals/drawings.ts`, `DiagramPicker.tsx`). The user, after
+their first real page: "Schémas" on every type; the four worked drawings — a
+diagram to operate, a technical figure, a pop-up card, a neighbourhood plan —
+before the catalogue; what is offered follows where the screen goes (the usage
+table, G7); and when nothing says where it goes, the window ASKS, paper or web.
+Five things: the choice travels as `NewScreenRequest.drawing` and is the run's
+ONE drawing — with it, `runNewScreen` reads no word of the request for another
+(`chosen`); the first selected is the most RELEVANT, never the most worked
+(`defaultDrawing` — a festival's programme is a timeline, not a technical
+figure of a festival); the worked drawings are ranked by the same decision call
+as the families, one more `choice` whose "none" is the usual answer
+(`server/decision/diagrams.js`, mirrored by hand, `tests/drawings-mirror.test.js`);
+"Paper" with no type makes a Visual, and the window says so; and the window is
+LOOKED at in `scripts/kit-lab/picker.html` (`?support=print|web|ask`), which
+mounts it alone with a ranking of its own. In Auto the toggle is hidden and the
+decision's `diagrams` answer is still a document's — except when Auto is not
+sure of the type, where a yes opens the window on its question
+(`autoWantsDrawing`). MCP: `suggest_visual_families` returns `ask` and
+`drawings`, and `drawing` / `place` on `create_design` and `add_screen`.
+
 **No frame** either (`VISUAL_FRAMELESS`): the layout paints no sheet, the map
 families lose their neat line, and the landscapes fade at their edges
 (`fadeEdges`) — a diagram in a box read as a picture pasted on the page.

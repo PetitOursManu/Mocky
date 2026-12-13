@@ -137,7 +137,9 @@ request and chooses the options it runs with:
 - **Muse**, **Creative** and **Flows** ([Motion Ultra](motion-ultra.md) and
   [Creations](creations.md) are not asked: they always run);
 - **Diagrams**, on a document that draws them only when asked (a flyer, a
-  poster, a menu…): whether its information should be drawn as diagrams;
+  poster, a menu…): whether its information should be drawn as diagrams. When
+  it answers yes and is not sure of the screen's type, the drawing window
+  opens and asks you `Paper` or `Web` rather than guess;
 - **the hero's scroll video**, on a page: none, a free clip or a Motion film —
   and an AI clip only as a suggestion you confirm (see
   [Muse](muse/overview.md#scroll-driven-video));

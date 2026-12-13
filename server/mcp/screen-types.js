@@ -44,6 +44,20 @@ export const SCREEN_TYPES = {
 }
 
 /**
+ * The types that are a screen of an app or a site; every other one is a
+ * document — pages that leave as a PDF or a picture (lib/screenThemes.ts,
+ * `document`; tests/drawings-mirror.test.js holds the two lists together).
+ * What a drawing may be offered to depends on it: a diagram to operate or a
+ * pop-up card is a web page's (lib/visuals/usage.ts).
+ */
+export const WEB_SCREEN_TYPES = ['dashboard', 'planning', 'kanban', 'table', 'landing', 'pricing', 'product', 'checkout', 'auth', 'onboarding', 'settings', 'messaging', 'booking', 'article', 'portfolio']
+
+/** Where a screen of this type goes: 'web', 'print', or null for a type nobody named. */
+export function supportOfType(id) {
+  return SCREEN_TYPES[id] ? (WEB_SCREEN_TYPES.includes(id) ? 'web' : 'print') : null
+}
+
+/**
  * A document's page sizes — the composer's format chips. A MIRROR of
  * PageFormatId in src/lib/pageFormats.ts, held equal by `tools.test.js`.
  *

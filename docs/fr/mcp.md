@@ -1,5 +1,5 @@
 ---
-source_hash: 3601ecddfd05
+source_hash: 1f7f0366285b
 ---
 
 # Connecter un assistant (MCP)
@@ -50,7 +50,7 @@ clé fixe que le compte crée pour lui-même, en lecture seule ou en lecture +
 | `write_publication_pack` | Pour un projet de campagne : le [pack de publication](campaign.md#pack-de-publication) — une légende avec ses hashtags pour Instagram, Facebook et LinkedIn et un texte alternatif par création, en un appel au modèle — gardé dans la campagne et rendu à l’assistant. |
 | `create_visual` | Un [visuel](visuals.md) d’un texte — ses idées en route sinueuse, en montagne, en iceberg, en Venn, en radar… — dans un nouveau projet. Le texte est passé tel quel ; un chiffre qu’il ne donne pas est retiré. |
 | `list_visual_families` | Les formes qu’un visuel peut prendre et à quoi sert chacune. Ne change rien. |
-| `suggest_visual_families` | Les schémas qui pourraient dessiner un texte, classés, le plus pertinent en premier — l’assistant vous les montre et vous demande lequel. Ne change rien. |
+| `suggest_visual_families` | Ce qui pourrait dessiner un texte : les dessins travaillés d’abord (schéma jouable, figure technique, carte pop-up, plan de quartier), puis les schémas du catalogue, le plus pertinent en premier — l’assistant vous les montre et vous demande lequel. Quand rien ne dit si l’écran est pour le papier ou pour le web, il confie cette question à l’assistant pour qu’il vous la pose, et reprend votre réponse. Ne change rien. |
 | `check_document` | La [vérification avant export](documents.md#contrôler-avant-dexporter) d’un document : netteté des images, marges et zones sûres, fonds perdus, texte coupé, QR codes, ce que Canva aplatit. Ne change rien, n’appelle aucun modèle. |
 
 Et sept prompts (le menu « / » de Claude), chacun un message de départ qui nomme

@@ -17,6 +17,7 @@
 import { proxyHeaders } from '../proxy'
 import type { Settings } from '../settings'
 import { FAMILY_USE, isOfferedFamily, type VisualFamily } from './families'
+import { isDrawingKind, type RankedDrawing, type Support } from './drawings'
 
 /** How many families the picker draws. Mirrors DIAGRAM_PROPOSALS in server/decision/diagrams.js. */
 export const DIAGRAM_PROPOSALS = 6
@@ -40,25 +41,60 @@ export function readRanking(raw: unknown): RankedFamily[] {
   return out
 }
 
-/** Ask. Never throws but on an abort: a ranking that failed is an empty one, and the picker shows the catalogue. */
+/** The worked drawings of a server answer (lib/visuals/drawings.ts), made safe to read the same way. */
+export function readDrawings(raw: unknown): RankedDrawing[] {
+  const list = raw && typeof raw === 'object' && Array.isArray((raw as { drawings?: unknown }).drawings) ? (raw as { drawings: unknown[] }).drawings : []
+  const out: RankedDrawing[] = []
+  for (const d of list) {
+    const id = d && typeof d === 'object' ? (d as { id?: unknown }).id : null
+    if (!isDrawingKind(id) || out.some((x) => x.id === id)) continue
+    const p = (d as { p?: unknown }).p
+    out.push({ id, p: typeof p === 'number' && Number.isFinite(p) ? p : null })
+  }
+  return out
+}
+
+/** What the window is filled with: the catalogue's families and the worked drawings, each ranked for the request. */
+export interface DiagramRanking {
+  families: RankedFamily[]
+  drawings: RankedDrawing[]
+}
+
+/**
+ * Ask for both, in one call. Never throws but on an abort: a ranking that
+ * failed is an empty one, and the picker shows the catalogue. `support`: where
+ * the screen goes, when it is known — the decision is then not offered a
+ * drawing that screen cannot carry.
+ */
+export async function rankDiagramChoices(
+  req: { text: string; lang: 'fr' | 'en'; screenType: string | null; support?: Support | null },
+  settings: Settings,
+  signal?: AbortSignal,
+): Promise<DiagramRanking> {
+  try {
+    const { support, ...rest } = req
+    const res = await fetch('/api/muse/visual-families', {
+      method: 'POST',
+      headers: proxyHeaders(settings),
+      body: JSON.stringify({ ...rest, ...(support ? { support } : {}), model: settings.model }),
+      signal,
+    })
+    if (!res.ok) return { families: [], drawings: [] }
+    const raw = await res.json().catch(() => null)
+    return { families: readRanking(raw), drawings: readDrawings(raw) }
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') throw err
+    return { families: [], drawings: [] }
+  }
+}
+
+/** The families alone, for the callers that choose among the catalogue only ("Illustrate a text"). */
 export async function rankVisualFamilies(
   req: { text: string; lang: 'fr' | 'en'; screenType: string | null },
   settings: Settings,
   signal?: AbortSignal,
 ): Promise<RankedFamily[]> {
-  try {
-    const res = await fetch('/api/muse/visual-families', {
-      method: 'POST',
-      headers: proxyHeaders(settings),
-      body: JSON.stringify({ ...req, model: settings.model }),
-      signal,
-    })
-    if (!res.ok) return []
-    return readRanking(await res.json().catch(() => null))
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') throw err
-    return []
-  }
+  return (await rankDiagramChoices(req, settings, signal)).families
 }
 
 /**
