@@ -245,7 +245,7 @@ import { checkVisualPlay } from '../lib/visuals/check'
 import { FIGURE_CAP, requestAsksForFigure } from '../lib/figures'
 import { stillDocumentNotice, stillDocumentSection, webOnlyAsked } from '../lib/visuals/usage'
 import { rankDiagramChoices, type DiagramRanking } from '../lib/visuals/choose'
-import type { DrawingChoice, Support } from '../lib/visuals/drawings'
+import { pickFits, type DrawingChoice, type Support } from '../lib/visuals/drawings'
 import { flowFromScreenInstruction, flowScreenName, knownRoutes, loadFlowsOn, missingRoutes, readFlow, saveFlowsOn } from '../lib/flows'
 import { getLang, useT, type TranslationKey } from '../i18n'
 import { Banner, Button, Icon, IconButton, MockyLoader, Modal, Select, type IconName } from '../ui'
@@ -506,6 +506,8 @@ export default function ProjectView({
    * diagram is a wish about one piece, not a project setting.
    */
   const [diagramsOn, setDiagramsOn] = useState(false)
+  /** The drawing chosen ahead of the run with "Choisir"; consumed by the next new screen. */
+  const [preDrawing, setPreDrawing] = useState<DiagramPick | null>(null)
   /** The screen "Générer le parcours…" was asked of: its dialog asks how many screens. */
   const [flowCountFor, setFlowCountFor] = useState<string | null>(null)
   const toggleFlows = useCallback(() => {
@@ -1333,6 +1335,40 @@ export default function ProjectView({
   const diagramsIncluded = themeId === VISUAL_THEME
   const diagramsOffered = !diagramsIncluded
   const diagramsUnavailable = diagramsOffered ? null : t('composer.diagramsIncluded')
+  /*
+   * "Choisir", on the Schémas option: the same window, opened NOW rather than
+   * at the next generation (the user, after their first run through it). The
+   * choice waits in `preDrawing` and the run takes it without asking again —
+   * as long as it still fits where the screen goes (`pickFits`): a drawing
+   * chosen for a web page is not carried onto a flyer in silence.
+   */
+  const composerSupport: Support | null = themeId ? (composerPage ? 'print' : 'web') : null
+  const preChosen = pickFits(preDrawing, composerSupport) ? preDrawing : null
+  const preChosenName = preChosen
+    ? preChosen.choice.kind === 'family'
+      ? t(`visuals.family.${preChosen.choice.family}`)
+      : t(`visuals.usage.subject.${preChosen.choice.kind}`)
+    : null
+  const diagramsAction = {
+    label: t(preChosen ? 'composer.diagramsChange' : 'composer.diagramsChoose'),
+    title: t('composer.diagramsChooseTitle'),
+    onClick: () => void chooseDiagramNow(),
+  }
+  const diagramsHint = preChosenName ? t('composer.diagramsChosen', { name: preChosenName }) : diagramsUnavailable || t('composer.diagramsHint')
+  function toggleDiagrams() {
+    const next = !diagramsOn
+    setDiagramsOn(next)
+    // Switched off: what was chosen for it is forgotten with it.
+    if (!next) setPreDrawing(null)
+  }
+  async function chooseDiagramNow() {
+    if (diagramAsk) return
+    const ac = new AbortController()
+    const pick = await askDiagram({ text: prompt.trim(), screenType: themeId, support: composerSupport }, loadSettings(), ac.signal)
+    if (!pick) return
+    setPreDrawing(pick)
+    setDiagramsOn(true)
+  }
   /** The folds the composer offers right now: none unless the type folds and the size can take one. */
   const composerFolds = composerPage && themeFolds(themeId) ? foldsFor(composerPage) : []
   const composerFold = foldId && composerFolds.includes(foldId) ? foldId : null
@@ -2706,7 +2742,9 @@ export default function ProjectView({
         if (!siteNew && (runThemeId === VISUAL_THEME || run.diagrams || (autoWantsDrawing && !runThemeId))) {
           setPhase('diagram')
           const support: Support | null = runThemeId ? (composerPageFormat(runThemeId, pageFormatId) ? 'print' : 'web') : null
-          const pick = await askDiagram({ text, screenType: runThemeId, support }, settings, ac.signal)
+          // Chosen ahead with "Choisir", and still right for this screen: not asked twice.
+          const ahead = !autoMode && pickFits(preDrawing, support) ? preDrawing : null
+          const pick = ahead ?? (await askDiagram({ text, screenType: runThemeId, support }, settings, ac.signal))
           if (!pick) throw new DOMException('diagram not chosen', 'AbortError')
           runDrawing = pick.choice
           if (pick.choice.kind === 'family') runFamily = pick.choice.family
@@ -2859,6 +2897,8 @@ export default function ProjectView({
         const outcome = await runNewScreen(request, hooks)
         if (outcome.slop) setSlopAdvisory(outcome.slop)
         if (outcome.error) setError(outcome.error)
+        // The drawing chosen ahead was for THIS screen: the next request is another subject.
+        else setPreDrawing(null)
         /*
          * The pages the new screen leads to and nobody asked for by name — a
          * sign-in's account page, a shop's cart (lib/pipeline/flowCompanions.ts).
@@ -5599,9 +5639,11 @@ export default function ProjectView({
         onMuseChange={updateMuse}
         flowsOn={flowsOn}
         onToggleFlows={toggleFlows}
-        onToggleDiagrams={() => setDiagramsOn((v) => !v)}
+        onToggleDiagrams={toggleDiagrams}
         diagramsOn={diagramsOffered ? diagramsOn : diagramsIncluded}
         diagramsUnavailable={diagramsUnavailable}
+        diagramsHint={diagramsHint}
+        diagramsAction={diagramsAction}
         brandOn={!!project.useBrand}
         onToggleBrand={brandAvailable && onSetUseBrand ? toggleBrand : undefined}
         brandChoices={brands.length > 1 ? brands.map((b) => ({ id: b.id, name: b.name || b.id })) : undefined}
@@ -7294,11 +7336,12 @@ export default function ProjectView({
                 <OptionToggle
                   icon="grid"
                   label={t('composer.diagrams')}
-                  hint={diagramsUnavailable || t('composer.diagramsHint')}
+                  hint={diagramsHint}
                   on={diagramsOffered ? diagramsOn : diagramsIncluded}
                   disabled={!diagramsOffered}
-                  onClick={() => setDiagramsOn((v) => !v)}
+                  onClick={toggleDiagrams}
                   title={diagramsUnavailable || t(diagramsOn ? 'composer.diagramsOnTitle' : 'composer.diagramsOffTitle')}
+                  action={diagramsAction}
                 />
               )}
               {/* The project's rules (lib/rules.ts): for edits as much as for new screens. */}

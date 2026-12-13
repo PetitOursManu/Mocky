@@ -25,7 +25,7 @@ import BrandPicker from './BrandPicker'
 import ModelPicker from './ModelPicker'
 import MuseReads from './MuseReads'
 import type { TextModels } from '../lib/textModels'
-import { ComposerModeSwitch, OPTION_TILE, OptionTile, OptionTileAction, OptionTileChoice } from './ComposerOptions'
+import { ComposerModeSwitch, OPTION_TILE, OptionTile, OptionTileAction, OptionTileChoice, type OptionActionButton } from './ComposerOptions'
 import { FromMyDesigns } from './DesignModels'
 import type { ProjectTemplate } from '../lib/templates'
 
@@ -61,6 +61,10 @@ type Props = {
   onToggleDiagrams?: () => void
   /** Why "Schémas" cannot be used with this type, when it cannot: the tile is greyed and says so. */
   diagramsUnavailable?: string | null
+  /** The tile's sentence: what it does, or the drawing already chosen with "Choisir". */
+  diagramsHint?: string
+  /** "Choisir": opens the drawing window now (ProjectView owns it). */
+  diagramsAction?: OptionActionButton
   /** The account's brand for this project (lib/brand.ts): drawn only when a brand exists. */
   brandOn?: boolean
   onToggleBrand?: () => void
@@ -166,6 +170,8 @@ export default function Welcome({
   diagramsOn,
   onToggleDiagrams,
   diagramsUnavailable = null,
+  diagramsHint,
+  diagramsAction,
   brandOn,
   onToggleBrand,
   brandChoices,
@@ -454,10 +460,11 @@ export default function Welcome({
               <OptionTile
                 icon="grid"
                 label={t('composer.diagrams')}
-                hint={diagramsUnavailable || t('composer.diagramsHint')}
+                hint={diagramsHint || diagramsUnavailable || t('composer.diagramsHint')}
                 on={!!diagramsOn}
                 onClick={onToggleDiagrams}
                 disabled={!!diagramsUnavailable}
+                action={diagramsAction}
                 title={diagramsUnavailable || t(diagramsOn ? 'composer.diagramsOnTitle' : 'composer.diagramsOffTitle')}
               />
             )}

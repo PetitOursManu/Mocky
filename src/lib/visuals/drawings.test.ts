@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DRAWING_KINDS, POPUP_CHOSEN_SECTION, defaultDrawing, drawingsFor, drawingsNamedIn, isDrawingKind, orderDrawings, visualPageNote } from './drawings'
+import { DRAWING_KINDS, POPUP_CHOSEN_SECTION, defaultDrawing, drawingsFor, drawingsNamedIn, isDrawingKind, orderDrawings, pickFits, visualPageNote, type DrawingPick } from './drawings'
 import { SUBJECT_USAGE } from './usage'
 
 /**
@@ -78,5 +78,40 @@ describe('what the generation is told', () => {
   it('makes the chosen drawing the page’s own on a Visual', () => {
     expect(visualPageNote('PlaceScene')).toContain('no <Visual>')
     expect(visualPageNote('PlaceScene')).toContain('<PlaceScene>')
+  })
+})
+
+/**
+ * "Choisir", on the Schémas option: the drawing is chosen ahead of the run, and
+ * the run takes it without asking again — while it still fits the screen.
+ */
+describe('a drawing chosen ahead of the run', () => {
+  const play: DrawingPick = { choice: { kind: 'play' }, support: 'web' }
+  const figure: DrawingPick = { choice: { kind: 'figure' }, support: 'print' }
+  const family: DrawingPick = { choice: { kind: 'family', family: 'conveyor' }, support: 'web' }
+
+  it('is taken when the screen still goes where it was chosen for', () => {
+    expect(pickFits(play, 'web')).toBe(true)
+    expect(pickFits(figure, 'print')).toBe(true)
+    expect(pickFits(family, 'web')).toBe(true)
+  })
+
+  it('is not carried onto another support in silence: the window opens again', () => {
+    // Chosen for a web page, and the type was changed to Flyer since.
+    expect(pickFits(play, 'print')).toBe(false)
+    expect(pickFits(family, 'print')).toBe(false)
+    expect(pickFits(figure, 'web')).toBe(false)
+  })
+
+  it('stands on its own answer when nothing says where the screen goes', () => {
+    expect(pickFits(play, null)).toBe(true)
+    expect(pickFits(figure, null)).toBe(true)
+    // Never a drawing its own support cannot carry, wherever it came from.
+    expect(pickFits({ choice: { kind: 'popup' }, support: 'print' }, null)).toBe(false)
+  })
+
+  it('is nothing when nothing was chosen', () => {
+    expect(pickFits(null, 'web')).toBe(false)
+    expect(pickFits(undefined, null)).toBe(false)
   })
 })

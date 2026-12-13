@@ -32,6 +32,51 @@ export function OptionGroup({ label, children }: { label: string; children: Reac
 export const OPTION_ROW =
   'tap-target flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-50'
 
+/**
+ * Something an option lets the person DO besides switching it — "Choisir" on
+ * Schémas, which opens the drawing window now instead of at the next
+ * generation (asked for by the user on 2026-12-13, with "usable on a phone").
+ */
+export interface OptionActionButton {
+  label: string
+  onClick: () => void
+  title?: string
+}
+
+/**
+ * The action's own button. A SIBLING of the switch's button, never inside it:
+ * a button in a button is not HTML, and on a phone the tap went to the outer
+ * one. It also stays usable where the switch is disabled (a Visual is always
+ * drawn, and its drawing can still be chosen).
+ *
+ * The pill is 24 px high because that is what fits between a tile's icon and
+ * its switch; the `before` box around it is what a finger meets — 44 px high,
+ * on every pointer, since a taller target costs a mouse nothing.
+ *
+ * Two things the first version got wrong, both found by measuring it in a
+ * browser (scripts/kit-lab/options.html) and neither by reading it:
+ *  - the caller says how it is POSITIONED (`relative` in a row, `absolute` in a
+ *    tile's head) — both classes on one element, and the tile's pill was laid
+ *    out in the flow, stretched to the tile's width under its sentence;
+ *  - the label is cut by a span INSIDE it, never by the button: `overflow:
+ *    hidden` on the button clips the `before` box, and the 44 px target was the
+ *    24 px pill again.
+ */
+function OptionActionPill({ action, className }: { action: OptionActionButton; className: string }) {
+  return (
+    <button
+      type="button"
+      onClick={tapped(action.onClick)}
+      title={action.title}
+      data-option-action=""
+      className={`inline-flex h-6 shrink-0 items-center rounded-full border border-line bg-raised px-2 text-caption font-medium text-ink transition hover:border-ink/40 hover:bg-ink/5 before:absolute before:-inset-x-1.5 before:-inset-y-2.5 before:content-[''] ${className}`}
+    >
+      {/* Its own line height: at 1, the box that cuts an over-long label cut the tail of every "g" too. */}
+      <span className="min-w-0 truncate leading-[1.35]">{action.label}</span>
+    </button>
+  )
+}
+
 /** An on/off option: icon, name, one line of what it does, and a switch. */
 export function OptionToggle({
   icon,
@@ -42,6 +87,7 @@ export function OptionToggle({
   title,
   disabled,
   sweep = false,
+  action,
 }: {
   icon: IconName
   label: string
@@ -52,9 +98,11 @@ export function OptionToggle({
   disabled?: boolean
   /** Muse's hint: the name washes in the accent while it is off (`.muse-sweep`). */
   sweep?: boolean
+  /** A button of its own at the end of the row, beside the switch's. */
+  action?: OptionActionButton
 }) {
-  return (
-    <button type="button" onClick={tapped(onClick)} title={title} disabled={disabled} aria-pressed={on} className={OPTION_ROW}>
+  const row = (
+    <button type="button" onClick={tapped(onClick)} title={title} disabled={disabled} aria-pressed={on} className={`${OPTION_ROW}${action ? ' flex-1' : ''}`}>
       <Icon name={icon} size={16} className={`shrink-0 ${on ? 'text-accent-ink' : sweep ? 'muse-sweep-icon' : 'text-ink-faint'}`} />
       <span className="min-w-0 flex-1">
         <span className={`block truncate text-body-sm font-medium ${on ? 'text-ink' : 'text-ink-muted'}`}>
@@ -64,6 +112,13 @@ export function OptionToggle({
       </span>
       <Switch on={on} />
     </button>
+  )
+  if (!action) return row
+  return (
+    <div className="flex min-w-0 items-center gap-1.5">
+      {row}
+      <OptionActionPill action={action} className="relative mr-1" />
+    </div>
   )
 }
 
@@ -140,6 +195,7 @@ export function OptionTile({
   title,
   sweep = false,
   disabled = false,
+  action,
   children,
 }: {
   icon: IconName
@@ -149,6 +205,12 @@ export function OptionTile({
   onClick: () => void
   title?: string
   sweep?: boolean
+  /**
+   * A button of its own in the tile's head, between the icon and the switch
+   * (`OptionActionPill`). It is placed OVER the head, as a sibling: the head is
+   * part of the switch's button.
+   */
+  action?: OptionActionButton
   /**
    * Shown and greyed rather than hidden: an option that appears only on some
    * types was looked for on the others and read as missing. The tile's
@@ -163,14 +225,16 @@ export function OptionTile({
   children?: ReactNode
 }) {
   return (
-    <div className={`${OPTION_TILE} ${tileLook(on)} ${disabled ? 'opacity-50' : ''}`}>
+    // With an action the tile is not greyed whole: its switch may be disabled
+    // while the action is not (a Visual's drawing is always on, and choosable).
+    <div className={`${OPTION_TILE} relative ${tileLook(on)} ${disabled && !action ? 'opacity-50' : ''}`}>
       <button
         type="button"
         onClick={tapped(onClick)}
         title={title}
         aria-pressed={on}
         disabled={disabled}
-        className="flex min-w-0 flex-1 flex-col gap-1.5 text-left disabled:cursor-not-allowed"
+        className={`flex min-w-0 flex-1 flex-col gap-1.5 text-left disabled:cursor-not-allowed ${disabled && action ? 'opacity-50' : ''}`}
       >
         <span className="flex w-full items-center justify-between">
           <Icon name={icon} size={18} className={on ? 'text-accent-ink' : sweep ? 'muse-sweep-icon' : 'text-ink-faint'} />
@@ -181,6 +245,9 @@ export function OptionTile({
         </span>
         {!children && <span className="text-caption leading-snug text-ink-faint">{hint}</span>}
       </button>
+      {/* 38 px from the left: the tile's padding, its icon and a gap. Never
+          wider than what the switch leaves, on a 320 px phone too. */}
+      {action && <OptionActionPill action={action} className="absolute left-[38px] top-[9px] max-w-[calc(100%-5.25rem)]" />}
       {children}
     </div>
   )

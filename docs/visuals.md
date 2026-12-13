@@ -40,6 +40,12 @@ Tick **Diagrams** in the composer — it is there for every type of screen — o
 pick the **Visual** type, and before anything is generated a window opens. It
 holds three things, in this order.
 
+You can also open it yourself: **Choose**, on the Diagrams option, opens the
+same window now. The option then names what you chose and the button reads
+**Change**; the next generation takes that drawing without asking again. A
+choice made for a web page is not carried onto a flyer: change the type, and
+the window opens again. Switching Diagrams off forgets it.
+
 **Where the screen goes.** A document — a flyer, a poster, a report, a post —
 leaves as a PDF or a picture; a web page is used on a screen. The type you
 chose says which, and the window states it. When you chose no type and nothing

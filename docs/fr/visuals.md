@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: c4e9d0d9ff2f
+source_hash: 3de5426843f8
 ---
 
 # Visuels
@@ -43,6 +43,12 @@ est celui qui est dessiné.
 Cochez **Schémas** dans le composeur — il est là pour tous les types d’écran —
 ou choisissez le type **Visuel**, et avant toute génération une fenêtre s’ouvre.
 Elle contient trois choses, dans cet ordre.
+
+Vous pouvez aussi l’ouvrir vous-même : **Choisir**, sur l’option Schémas, ouvre
+la même fenêtre tout de suite. L’option nomme alors ce que vous avez choisi et le
+bouton devient **Changer** ; la prochaine génération prend ce dessin sans
+reposer la question. Un choix fait pour une page web n’est pas reporté sur un
+flyer : changez le type, et la fenêtre se rouvre. Désactiver Schémas l’oublie.
 
 **Où va l’écran.** Un document — un flyer, une affiche, un rapport, une
 publication — sort en PDF ou en image ; une page web se consulte à l’écran. Le
