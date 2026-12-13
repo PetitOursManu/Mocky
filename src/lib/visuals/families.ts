@@ -416,6 +416,20 @@ export const VISUAL_PLAY_SECTION = `PLAYABLE DIAGRAM: the request asks for a dia
 Mocky draws the buttons, the status line and the frame round the current step: add no button, no state and no handler of your own around the <Visual>. A machine that does not hold together is removed, and the diagram stays still.`
 
 /**
+ * What a WEB PAGE is told beside it, when the request asked one for a playable
+ * diagram. A Visual's brief already says "never draw the diagram yourself", and
+ * a document's says the facts ARE the diagram; a landing page was told nothing,
+ * and one came back with a mountain drawn by hand in a white line, a second
+ * mountain in a custom component beside it, and a slider under each
+ * (2026-12-13). So: one diagram, by `<Visual>`, in the section's colours, and
+ * its buttons are the only controls for what the request says the visitor does.
+ */
+export const VISUAL_PLAY_ON_PAGE_SECTION = `THE DIAGRAM ON THIS PAGE is drawn by ONE <Visual>, and by nothing else: no SVG, chart, illustration or boxes of your own for it, no component of your own and no custom component that draws the same thing, and no second drawing of it beside the first.
+- Whatever the request says the visitor DOES with it — choose, compare, move on, a slider, a hover — is its \`play\`: the diagram's buttons are its only controls. Write no slider, input, tab or hover panel of your own for the same job; say what each state means in that item's \`detail\`.
+- It is drawn in the section's own colours: \`ground\` is the section's background, \`ink\` its text colour, \`colors\` the page's accents. Never a white card on a dark section.
+- Give it a box of its own with a real height (a \`h-[520px]\` or more, the full width of its column): it is the section's subject, not an ornament beside a list.`
+
+/**
  * Créatif (lib/creative.ts) asked for bolder design, and a diagram drawn in a
  * row of boxes is the office-software chart the person was avoiding: the model
  * is asked for an expressive family, a decor and room.

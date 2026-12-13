@@ -26,6 +26,14 @@ assistant do not go through it.
 Films are not included. A Motion Ultra film renders on the server, and code
 written by a model does not run there.
 
+Neither is anything Mocky already draws: a diagram or an infographic, a diagram
+the visitor operates, a technical figure, a neighbourhood plan, a pop-up card.
+Those are drawn by Mocky's own components, from the page's content and in the
+page's colours; a second one made here would be a cruder copy beside the first.
+A proposal that is one is not made, and a notice says so. On a screen whose
+request asks for one of those drawings, no element at all is made or offered —
+frames, animations and transitions still are.
+
 ## What happens before one is kept
 
 1. **Rules, with no model involved.** A path may only be path commands, a CSS

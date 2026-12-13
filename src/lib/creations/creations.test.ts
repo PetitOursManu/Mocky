@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import * as Babel from '@babel/standalone'
 import { detectComponentName } from '../generate'
 import { checkElementSource, checkUsage, isCssValue, isFramePath, keyframesProblem } from './check'
-import { buildCreation, creationsSection, inlineCreations, parseVerdict, runCreationStage, testScreen, type Creation, type StageDeps } from './stage'
+import { KIT_DRAWS, buildCreation, creationsSection, inlineCreations, isKitDrawing, parseVerdict, runCreationStage, testScreen, type Creation, type StageDeps } from './stage'
+import type { UsageSubject } from '../visuals/usage'
 
 const parses = (code: string) => {
   Babel.transform(code, { presets: [['react', { runtime: 'classic' }]], filename: 'x.jsx' })
@@ -239,6 +240,97 @@ describe('the stage', () => {
   it('proposes no more than its limit', async () => {
     const many = ['CustomA1', 'CustomB1', 'CustomC1'].map((name) => ({ ...element, name, source: `function ${name}(){return <div />}`, usage: `<${name} />` }))
     expect((await runCreationStage('b', deps({ proposal: many }))).made).toHaveLength(2)
+  })
+})
+
+/**
+ * A5: a creation is never a drawing a closed catalogue owns. A pricing page
+ * asked for "un schéma interactif" got a `CustomMountainPlanner` made here, in
+ * slate and white on a charcoal page, and a second mountain drawn by hand
+ * beside it — while the playable diagram it had asked for was used nowhere.
+ */
+describe('a drawing the kit owns', () => {
+  const planner = { ...element, name: 'CustomMountainDiagram', description: 'An interactive mountain diagram that recommends a plan by team size.', source: 'function CustomMountainDiagram(){return <div />}', usage: '<CustomMountainDiagram />' }
+  const blob = { kind: 'frame', name: 'CustomBlob', description: 'A soft blob.', path: 'M0 0L100 0L100 100Z', ratio: 1 }
+  const lib = (c: Partial<Creation>): Creation => ({ id: c.name!, kind: 'element', name: 'CustomThing', description: 'd', usage: '<CustomThing />', source: 'function CustomThing() { return <b />; }', createdAt: 1, review: '', ...c })
+
+  it('is recognised by what a proposal says it is, with the words a request is read with', () => {
+    expect(isKitDrawing(planner)).toBe(true)
+    expect(isKitDrawing({ kind: 'element', name: 'CustomOrgChart', description: 'Who reports to whom.' })).toBe(true)
+    expect(isKitDrawing({ kind: 'element', name: 'CustomSteps', description: 'Une frise des étapes du projet.' })).toBe(true)
+    expect(isKitDrawing({ kind: 'element', name: 'CustomPump', description: 'A technical drawing of the pump.' })).toBe(true)
+    // A price toggle and a plan card are not drawings; "plan" is a pricing word.
+    expect(isKitDrawing({ kind: 'element', name: 'CustomPriceToggle', description: 'Switches monthly and yearly prices.' })).toBe(false)
+    expect(isKitDrawing({ kind: 'element', name: 'CustomPlanCard', description: 'A card for one plan.' })).toBe(false)
+    // Only an element can BE one: a frame is a path, whatever it is called.
+    expect(isKitDrawing({ kind: 'frame', name: 'CustomChartFrame', description: 'A frame shaped like a diagram.' })).toBe(false)
+    expect(isKitDrawing(null)).toBe(false)
+  })
+
+  it('is refused before a line of it is built, rendered or reviewed', async () => {
+    const d = deps({ proposal: [planner] })
+    const r = await runCreationStage('une page de tarifs avec un schéma interactif', d)
+    expect(r.refused).toEqual([{ name: 'CustomMountainDiagram', reason: 'kit' }])
+    expect(r.made).toEqual([])
+    expect(r.offered).toEqual([])
+    expect(d.render).not.toHaveBeenCalled()
+    expect(d.save).not.toHaveBeenCalled()
+    expect(d.ask.mock.calls.some((c) => c[2] === 'creation-review')).toBe(false)
+  })
+
+  it('is what the proposer is told the kit already has, drawing by drawing', async () => {
+    const d = deps({ proposal: [] })
+    await runCreationStage('b', d)
+    const system = d.ask.mock.calls[0][0]
+    for (const line of KIT_DRAWS) expect(system).toContain(line)
+    expect(system).toContain('NEVER propose a diagram')
+    // One line per drawing of lib/visuals/usage.ts: a new subject there has no line here until it is written.
+    const said: Record<UsageSubject, RegExp> = {
+      plate: /diagrams and infographics/,
+      motion: /enter one after the other/,
+      play: /the visitor OPERATES/,
+      popup: /pop-up cards/,
+      place: /neighbourhood/,
+      figure: /technical figures/,
+    }
+    for (const [subject, words] of Object.entries(said)) expect(KIT_DRAWS.some((l) => words.test(l)), subject).toBe(true)
+  })
+
+  describe('on a screen whose subject is one (a playable diagram, a figure, a plan)', () => {
+    it('makes no element at all, whatever it is called, and says so to the proposer', async () => {
+      const d = deps()
+      const r = await runCreationStage('b', d, { drawn: true })
+      expect(r.refused).toEqual([{ name: 'CustomThing', reason: 'kit' }])
+      expect(r.made).toEqual([])
+      expect(d.render).not.toHaveBeenCalled()
+      expect(d.ask.mock.calls[0][1]).toContain('Propose no "element"')
+      // Every other screen is asked exactly what it was asked before.
+      const plain = deps()
+      await runCreationStage('b', plain)
+      expect(plain.ask.mock.calls[0][1]).toBe('The request:\n\nb')
+    })
+
+    it('still makes a frame: a path cannot be a diagram', async () => {
+      const r = await runCreationStage('b', deps({ proposal: [blob] }), { drawn: true })
+      expect(r.made).toEqual(['CustomBlob'])
+    })
+
+    it('is offered no element of the library either, only what cannot draw the same thing', async () => {
+      const list = async () => [lib({ name: 'CustomThing' }), lib({ name: 'CustomBlob', kind: 'frame' })]
+      const r = await runCreationStage('b', deps({ list, proposal: [] }), { drawn: true })
+      expect(r.offered.map((c) => c.name)).toEqual(['CustomBlob'])
+      expect((await runCreationStage('b', deps({ list, proposal: [] }))).offered.map((c) => c.name)).toEqual(['CustomThing', 'CustomBlob'])
+    })
+  })
+
+  it('is offered to no screen once it is in a library, and is not proposed twice', async () => {
+    const list = async () => [lib({ name: 'CustomMountainDiagram', description: 'An interactive mountain diagram.' }), lib({ name: 'CustomThing' })]
+    const d = deps({ list, proposal: [planner] })
+    const r = await runCreationStage('b', d)
+    expect(r.offered.map((c) => c.name)).toEqual(['CustomThing'])
+    // Already there under that name: skipped, not refused again and not rebuilt.
+    expect(r.refused).toEqual([])
+    expect(d.ask.mock.calls[0][1]).not.toContain('CustomMountainDiagram')
   })
 })
 

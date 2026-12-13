@@ -1,7 +1,7 @@
 ---
 description: Quand Mocky n’a pas le cadre, l’animation, la transition ou l’élément demandé, le modèle peut le créer. Chaque création est contrôlée avant d’être gardée.
 badge: Nouveau
-source_hash: 048cffb0a69d
+source_hash: 3ae1ffb2b9fd
 ---
 
 # Créations
@@ -27,6 +27,15 @@ reproduire, un document et un écran écrit par un assistant n’y passent pas.
 
 Les films ne sont pas concernés. Un film Motion Ultra se calcule sur le serveur,
 et du code écrit par un modèle n’y est pas exécuté.
+
+Ne l’est pas non plus ce que Mocky dessine déjà : un schéma ou une infographie,
+un schéma que le visiteur manipule, une figure technique, un plan de quartier,
+une carte pop-up. Ces dessins sont faits par les composants de Mocky, à partir
+du contenu de la page et dans ses couleurs ; un second, fabriqué ici, serait une
+copie plus grossière à côté du premier. Une proposition qui en est un n’est pas
+fabriquée, et une notice le dit. Sur un écran dont la demande réclame l’un de
+ces dessins, aucun élément n’est fabriqué ni proposé — les cadres, les
+animations et les transitions le restent.
 
 ## Ce qui se passe avant d’en garder une
 

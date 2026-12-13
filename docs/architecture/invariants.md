@@ -21,7 +21,7 @@ There are fourteen series:
 - **V1 to V8**, introduced by versions, branches, approval links and working prototypes.
 - **C1 to C3**, introduced by Campaign Studio.
 - **P1 to P3**, introduced by folded leaflets and publications.
-- **A1 to A4**, introduced by what a model makes for itself.
+- **A1 to A5**, introduced by what a model makes for itself.
 - **S1 to S5**, introduced by interactive sites.
 - **G1 to G7**, introduced by visuals.
 - **L1 to L5**, introduced by Libre mode.
@@ -1504,6 +1504,30 @@ and it holds still in the three places U2 names.
 built at runtime. Nothing may start trusting a creation for having passed: it
 runs where any generated screen runs, under I2, and it never reaches the server,
 another account, or a Motion Ultra film.
+
+### A5. A creation is never a drawing a catalogue owns
+
+**The rule.** A diagram, an infographic, a diagram the visitor operates, a
+technical figure, a neighbourhood plan and a pop-up card are drawn by Mocky's
+own components (`lib/visuals/usage.ts` lists them). The proposer is told so,
+drawing by drawing (`KIT_DRAWS`), and what it proposes is read with no model
+(`isKitDrawing`, the words a request is read with): an `element` that says it is
+one is refused before a line of it is built, and one already in a library is
+offered to no screen. On a screen whose request asks for such a drawing
+(`runCreationStage(…, { drawn })`), no `element` at all is made or offered —
+frames, animations and transitions still are. A web page asked for a playable
+diagram is told the same thing from the other side
+(`VISUAL_PLAY_ON_PAGE_SECTION`): one diagram, by `<Visual>`, whose buttons are
+its only controls.
+
+**What it protects.** A pricing page asked for "un schéma interactif". The
+proposer's list of what the kit has predated every one of those components, so
+it judged a diagram missing and made a `CustomMountainPlanner` — slate and
+white on a page of charcoal and orange, since a creation is built with nothing
+of the page. The page's author, handed it, drew a second mountain by hand beside
+it, with a second slider; the playable diagram the request was about was in the
+prompt and used nowhere. It is also G6 by another door: the model never invents
+a diagram.
 
 
 ---

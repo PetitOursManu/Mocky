@@ -1,5 +1,5 @@
 ---
-source_hash: ac4602486547
+source_hash: 64a4f727ed66
 ---
 
 # Invariants
@@ -26,7 +26,7 @@ Il y a quatorze séries :
 - **V1 à V8**, apportés par les versions, les branches, les liens de validation et les prototypes qui fonctionnent.
 - **C1 à C3**, apportés par la Campagne.
 - **P1 à P3**, apportés par les dépliants et les publications.
-- **A1 à A4**, introduites par ce qu’un modèle fabrique lui-même.
+- **A1 à A5**, introduites par ce qu’un modèle fabrique lui-même.
 - **S1 à S5**, apportées par les sites interactifs.
 - **G1 à G7**, apportées par les visuels.
 - **L1 à L5**, apportées par le mode Libre.
@@ -1620,6 +1620,32 @@ par du code construit à l’exécution. Rien ne doit se mettre à faire confian
 création parce qu’elle a passé ces règles : elle s’exécute là où s’exécute tout
 écran généré, sous I2, et n’atteint jamais le serveur, un autre compte ni un film
 Motion Ultra.
+
+### A5. Une création n’est jamais un dessin qu’un catalogue possède
+
+**La règle.** Un schéma, une infographie, un schéma que le visiteur manipule,
+une figure technique, un plan de quartier et une carte pop-up sont dessinés par
+les composants de Mocky (`lib/visuals/usage.ts` en tient la liste). Celui qui
+propose les créations le sait, dessin par dessin (`KIT_DRAWS`), et ce qu’il
+propose est lu sans modèle (`isKitDrawing`, avec les mots qui servent à lire une
+demande) : un `element` qui dit en être un est refusé avant qu’une ligne en soit
+construite, et celui qui est déjà dans une bibliothèque n’est proposé à aucun
+écran. Sur un écran dont la demande réclame un tel dessin
+(`runCreationStage(…, { drawn })`), aucun `element` n’est fabriqué ni proposé —
+les cadres, les animations et les transitions le restent. Une page web à qui on
+demande un schéma jouable reçoit la même consigne par l’autre bout
+(`VISUAL_PLAY_ON_PAGE_SECTION`) : un seul schéma, par `<Visual>`, dont les
+boutons sont les seules commandes.
+
+**Ce qu’elle protège.** Une page de tarifs a reçu la demande d’« un schéma
+interactif ». La liste de ce que le kit possède, telle que la connaissait celui
+qui propose, datait d’avant tous ces composants : il a jugé qu’un schéma
+manquait et a fabriqué un `CustomMountainPlanner` — ardoise et blanc sur une
+page charbon et orange, puisqu’une création est construite sans rien de la page.
+L’auteur de la page, qui l’a reçu, a dessiné à la main une seconde montagne à
+côté, avec un second curseur ; le schéma jouable que la demande visait était
+dans la consigne et n’a servi nulle part. C’est aussi G6 par une autre porte :
+le modèle n’invente jamais un schéma.
 
 
 ---

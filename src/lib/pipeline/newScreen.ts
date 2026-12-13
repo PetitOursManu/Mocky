@@ -108,7 +108,7 @@ import { buildBriefMediaSection, extractBriefMedia } from '../briefMedia'
 import { currentUsageRun, setUsageRun } from '../proxy'
 import { briefFixInstruction, briefImageCount, interactUnused, missingBriefImages } from '../briefCheck'
 import type { TranslationKey } from '../../i18n'
-import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, VISUAL_PLAY_SECTION, requestAsksForPlay, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
+import { VISUAL_THEME, VISUALS_CAP, visualAskedSection, VISUAL_CREATIVE_SECTION, VISUAL_PLAY_ON_PAGE_SECTION, VISUAL_PLAY_SECTION, requestAsksForPlay, requestAsksForVisual, screenDrawsVisuals, themeDrawsVisuals, type VisualFamily } from '../visuals/families'
 import { checkVisualDecor, checkVisualFigures, checkVisualPlay, enforceChosenFamily } from '../visuals/check'
 import { PLACE_CAP, drawsPlace, placeQueryIn, placeSection, resolvePlaceForRun, type PlaceForRun } from '../places'
 import { stillDocumentNotice, stillDocumentSection, webOnlyAsked } from '../visuals/usage'
@@ -1465,7 +1465,9 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     const playAsked = !reproducing && !pipe.document && requestAsksForPlay(diagramWords, visualPage && !figureAsked)
     if (playAsked) {
       if (!capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
-      planSection = [planSection, VISUAL_PLAY_SECTION].filter(Boolean).join('\n\n')
+      // On a page that is not a Visual, nothing else says the diagram is the
+      // kit's to draw, once: a landing page drew a second one by hand.
+      planSection = [planSection, VISUAL_PLAY_SECTION, visualPage ? '' : VISUAL_PLAY_ON_PAGE_SECTION].filter(Boolean).join('\n\n')
     }
     /*
      * A document is a still (lib/visuals/usage.ts), and a request that asks
@@ -1538,11 +1540,16 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
           ask: askModel(settings, signal),
         // A Libre screen may keep, for itself alone, a creation the review did
         // not approve for the library (lib/creations/stage.ts, ADR 002 phase 5).
-        }, { libre: !!req.libre })
+        // And a screen whose subject is a drawing the kit makes — a diagram the
+        // visitor operates, a figure, a plan — neither makes nor is offered an
+        // element of its own (A5): the page is handed ONE component for the job.
+        }, { libre: !!req.libre, drawn: playAsked || figureAsked || !!placeRun || (diagramsAsked && capIds.includes(VISUALS_CAP)) })
         creations = stage.offered
         if (stage.made.length) hooks.notice(t('library.creations.made', { names: stage.made.join(', ') }))
         if (stage.screenOnly?.length) hooks.notice(t('library.creations.screenOnly', { names: stage.screenOnly.join(', ') }))
-        if (stage.refused.length) hooks.notice(t('library.creations.refused', { names: stage.refused.map((r) => r.name).join(', ') }))
+        const owned = stage.refused.filter((r) => r.reason === 'kit'), dropped = stage.refused.filter((r) => r.reason !== 'kit')
+        if (owned.length) hooks.notice(t('library.creations.kit', { names: owned.map((r) => r.name).join(', ') }))
+        if (dropped.length) hooks.notice(t('library.creations.refused', { names: dropped.map((r) => r.name).join(', ') }))
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') throw err
         hooks.notice(t('library.creations.failed'))

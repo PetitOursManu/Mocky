@@ -609,7 +609,10 @@ reason.
 
 Ask for it **on a web page**, in words — "a playable diagram of an order's
 life", "an interactive diagram of the refund" — and the generation writes, with
-the diagram, what can happen in it. A document is a still
+the diagram, what can happen in it. The page gets ONE diagram, drawn by Mocky in
+the section's own colours, and its buttons are its only controls: what the
+request says the visitor does with it becomes those buttons, not a slider or a
+panel beside it. A document is a still
 ([Print, web, or both](#print-web-or-both)): asked of a flyer, a poster or a
 Visual, the diagram is drawn alone and a notice says where to ask for the
 playable one.

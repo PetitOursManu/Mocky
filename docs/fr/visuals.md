@@ -1,7 +1,7 @@
 ---
 description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: fc7dc7095d13
+source_hash: 60f11a25b649
 ---
 
 # Visuels
@@ -640,7 +640,10 @@ et un refus donne toujours sa raison.
 
 Demandez-le **sur une page web**, avec des mots — « un schéma jouable de la vie
 d’une commande », « un schéma interactif du remboursement » — et la génération
-écrit, avec le schéma, ce qui peut s’y passer. Un document est fixe
+écrit, avec le schéma, ce qui peut s’y passer. La page reçoit UN schéma, dessiné
+par Mocky dans les couleurs de sa section, et ses boutons sont ses seules
+commandes : ce que la demande fait faire au visiteur devient ces boutons, pas un
+curseur ni un panneau à côté. Un document est fixe
 ([Impression, web, ou les deux](#impression-web-ou-les-deux)) : demandé à un
 flyer, à une affiche ou à un Visuel, le schéma est dessiné seul et une notice dit
 où demander celui qui se joue.
