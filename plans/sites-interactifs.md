@@ -20,6 +20,36 @@ résultat d'essai.
 | HTML autonome | **Plus tard**, étape séparée. La v1 vise l'aperçu et l'export projet existant |
 | Portée | Vasari, Stride et Zestwell sont **des exemples parmi d'autres** à venir. Aucun composant n'est taillé pour un cas : chaque brief nouveau doit se ramener au même catalogue fermé (formes de produit, dispositions de galerie, gestes). Les briefs sont gardés en corpus (`bench/briefs/`) et rejoués à chaque étape |
 
+## 13/12/2026 — la carte pop-up
+
+Demande de l'utilisateur : reprendre à notre façon l'IDÉE d'une image à plat qui
+se dresse en relief hors de sa carte, sans rien reprendre du skill étudié (sa
+licence est non commerciale, `docs/license.md`). Rien n'en est copié, et la
+mécanique est autre : là-bas une figure isométrique projetée par une caméra
+three.js ; ici des plans en CSS `preserve-3d`, sans contexte WebGL (S3).
+
+- `<PopUp3D>` et `<PopLayer>` (`snippets/Interact3D.ts`) : la carte tourne en
+  arrière autour de son bord bas, chaque plan tourne en avant du même angle
+  autour de son pied (`mockyPopPose`, pure). Fermée, c'est une image finie ;
+  ouverte, un théâtre de papier. Le décor se dresse d'abord, le sujet en dernier.
+- Ouverture à l'arrivée à l'écran (défaut), au clic (un bouton, clavier compris),
+  au survol ou tenue par la page ; la carte ouverte suit le pointeur.
+- Un plan n'est jamais plus haut que ce qui reste de carte au-dessus de son
+  pied : la carte ouverte tient dans la boîte de la carte fermée sans mesure.
+- Capture : la carte FERMÉE, sans aucune transformation (html2canvas ne rend pas
+  la 3D CSS). « Sans animation » et mouvement réduit : ouverte d'un coup.
+- Déclenchée par les mots du brief (carte pop-up, théâtre de papier, diorama…),
+  décrite dans la carte du kit, démo `scripts/kit-lab/demos/interact/popup.jsx`.
+
+Regardé dans le vrai document d'aperçu (kit-lab) : fermée, en montée, ouverte,
+suivie du pointeur, refermée, les trois modes d'animation et la vignette. Un
+défaut trouvé là et corrigé : ouverte, la scène tombait dans la moitié basse de
+sa boîte.
+
+Reste : une vraie génération (le modèle compose-t-il une carte fermée qui se
+lit comme UNE image ?), et des photos détourées comme plans (le détourage
+existe, `server/images/cutout.js`, rien ne le branche encore à la carte).
+
 ## 1. Le parcours réel d'un prompt (ce qui compte pour ces trois cas)
 
 ```
