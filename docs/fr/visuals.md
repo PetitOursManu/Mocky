@@ -1,7 +1,7 @@
 ---
-description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, pyramide, Venn, radar — dans le style du projet, modifiable et exportable.
+description: Collez un texte, obtenez-en le schéma — route sinueuse, montagne, iceberg, Venn, radar — dans le style du projet, modifiable et exportable.
 badge: Nouveau
-source_hash: 9e3ecb768bea
+source_hash: 032a4cc2c070
 ---
 
 # Visuels
@@ -17,7 +17,7 @@ la dessine dans les couleurs et les polices du projet.
 
 1. Dans le composeur, choisissez le type d’écran **Visuel** (parmi les documents).
 2. Collez ou écrivez votre texte. Rien d’autre n’est nécessaire : aucune consigne
-   sur la façon de le dessiner. Vous pouvez tout de même dire « en pyramide » ou
+   sur la façon de le dessiner. Vous pouvez tout de même dire « en montagne » ou
    « en iceberg ».
 3. Choisissez une taille : diapositive 16:9 (par défaut), post carré, portrait
    ou paysage, ou page A4.
@@ -64,13 +64,10 @@ cartons et ses bras peuvent prendre votre sujet. Les nouveaux schémas arrivent 
 
 ## Les familles
 
-Cent dix-neuf familles, rangées par ce que fait le texte, puis par thème :
+Cent dix familles, rangées par ce que fait le texte, puis par thème :
 
 | Famille | Pour |
 |---|---|
-| Logigramme | Des chemins, des choix, des retours |
-| Arbre de décision | Des questions à réponse oui ou non qui mènent à des issues, les réponses en pastilles sur les branches |
-| Cycle | Un processus qui revient à son début, sur une piste usée autour de son titre |
 | Montagne | Une ascension vers un but, étape par étape, la dernière au sommet |
 | Spirale | Une progression qui revient au même endroit, plus haut |
 | Chevrons | Des étapes datées ou ordonnées sur une bande de flèches, leurs mots au-dessus et au-dessous en alternance |
@@ -83,15 +80,9 @@ Cent dix-neuf familles, rangées par ce que fait le texte, puis par thème :
 | Iceberg | Ce qui se voit au-dessus de l’eau, et ce qui est dessous |
 | Cible | Un objectif au centre et les cercles autour, une flèche en plein cœur |
 | Oignon | Des couches autour d’un cœur |
-| Pyramide | Une hiérarchie, le sommet d’abord |
-| Moyeu | Une idée centrale et les parties autour, en constellation |
-| Convergence | Plusieurs causes ou apports qui se rejoignent en un seul résultat |
-| Équation | Quelques ingrédients qui donnent un résultat |
-| Puzzle | Les pièces qui ne font un tout qu’ensemble |
 | Venn | Deux ou trois ensembles et ce qu’ils partagent |
 | Anneau de segments | Des étapes ou des parties autour d’un tout, une icône sur chaque segment, les mots à l’extérieur |
 | Roue | Un tout en parts égales et nommées, les mots dedans, le titre au centre |
-| Tuiles | Deux à six idées de même poids en grandes tuiles colorées, chacune avec son icône |
 | Train | Des facteurs qui tirent un même résultat : une locomotive et un wagon par élément, les mots de chaque wagon reliés à lui par une flèche |
 | Goutte | Un sujet au centre et ce qui l’alimente : une goutte qui tombe dans des cercles d’eau, les parties de chaque côté reliées à elle |
 | Positionnement | Des éléments placés sur deux axes (impact / effort…) |
@@ -211,7 +202,12 @@ l’une d’elles avant se dessine toujours exactement pareil, et garde ses
 compositions ; le passer à l’une des familles proposées reste un clic. Une structure
 qu’aucune famille ne dessine est mise en page par la page elle-même.
 Quatre des familles écartées (moyeu, cycle, arbre de décision et convergence)
-sont revenues le 30/11/2026, redessinées en planches d’atlas.
+sont revenues le 30/11/2026, redessinées en planches d’atlas — et sont reparties
+le 13/12/2026 avec le logigramme, l’équation, les tuiles, la pyramide et le
+puzzle : avec ou sans planche derrière, c’étaient encore des cases étiquetées
+reliées par des traits. Ce qui est proposé dessine son sujet (un objet par
+élément, une route, un iceberg, un sommet) ou est une figure à part entière (un
+Venn, des anneaux, un radar).
 
 ## Illustrer un texte long
 
@@ -274,7 +270,7 @@ ses détails et garde ses libellés à cette taille.
 
 :::why
 Le contenu ne dépend pas de la famille : les mêmes éléments se dessinent en étapes
-ou en cycle. Changer, c’est donc écrire un mot dans le code de l’écran, ce qui ne
+ou en route. Changer, c’est donc écrire un mot dans le code de l’écran, ce qui ne
 coûte rien et garde chacun de vos mots.
 :::
 
@@ -292,7 +288,7 @@ l’écrit sur l’écran ; les mots restent exactement les mêmes. C’est un a
 modèle, fait seulement quand vous cliquez.
 
 Pour changer les mots, retouchez l’écran comme d’habitude : une phrase dans le
-composeur (« ajoute une étape après les tests », « passe-le en pyramide ») réécrit le
+composeur (« ajoute une étape après les tests », « passe-le en iceberg ») réécrit le
 contenu comme toute retouche, ou **Remplir…** change une valeur sans modèle.
 
 ## Les compositions
@@ -309,7 +305,6 @@ celle qu’elles avaient toujours :
 | Famille | Compositions |
 |---|---|
 | Montagne | Un sommet, Une chaîne (un sommet par étape, de plus en plus haut, les étapes numérotées dessous) |
-| Pyramide | En bandes, Libellés à côté (un triangle découpé en tranches, une icône sur chacune, les mots en face de leur tranche) |
 | Route sinueuse | En vagues, En S (la route part à droite, revient d’un seul virage et repart à gauche) |
 | Route en lacets | Horizontale, Verticale (de haut en bas en épingles, les mots à l’extérieur de chaque virage) |
 | Anneau de segments | Segments, Flèches (les segments se poursuivent : un cycle) |
@@ -324,7 +319,6 @@ les écrans qui s’en servent :
 | Frise | Selon le format, Verticale |
 | Chiffres clés | Grille, Un grand chiffre, Sans cases |
 | Barres | Barres, Sucettes |
-| Cycle | Cases, Disques |
 | Grille de cartes | Grille, Bento |
 | Liste à cocher | Liste, Deux colonnes |
 
@@ -521,14 +515,12 @@ Chaque famille a une planche sous elle, et rien n’y porte un mot :
 | Route sinueuse, lacets, chevrons, losanges, flèche de tendance | Un paysage : une chaîne au loin et sa neige, des collines, des arbres, le soleil ; les mots tiennent sur des cartons de papier |
 | Montagne | Un sommet éclairé d’un côté, sa neige, une chaîne derrière, des contreforts et des arbres, des oiseaux |
 | Iceberg | Un iceberg à facettes dans une mer en trois profondeurs |
-| Pyramide | Des dunes à son pied, les lignes du vent, le soleil |
-| Moyeu, anneau, roue, cible, spirale, radar | Des orbites et un halo pâle autour de ce qui est rond |
+| Anneau, roue, cible, spirale, radar | Des orbites et un halo pâle autour de ce qui est rond |
 | Train | Un bois pâle derrière lui, des rails et leurs traverses, la fumée de la locomotive |
 | Goutte | Les cercles de l’eau calme, l’éclaboussure et la goutte |
 | Métamorphose | La branche, son écorce éclairée sur le dessus, quelques feuilles |
 | Pousse | Une étagère en bois et un arrosoir |
-| Cycle | Une piste usée autour de son titre |
-| Logigramme, équation, Venn, tuiles, positionnement, nuage de mots et les familles rondes | Le mobilier d’une carte : un cadre au bord gradué, une rose des vents, une échelle, des courbes de niveau dans les coins libres |
+| Venn, positionnement, nuage de mots et les familles rondes | Le mobilier d’une carte : un cadre au bord gradué, une rose des vents, une échelle, des courbes de niveau dans les coins libres |
 
 La planche est un décor au sens de la règle sur le décor : dessinée dans les
 teintes d’une carte illustrée plutôt que dans votre palette, sous chaque case,
@@ -567,8 +559,8 @@ comme un moyeu ou des tuiles, qui passe dans les alternatives.
 
 Dans un projet en **Créatif**, un schéma ne doit pas ressembler à un graphique
 de bureautique : la famille la plus expressive que le contenu permet (une route
-pour un plan, une montagne pour une ascension, un iceberg, une cible ou une
-pyramide pour des niveaux, un puzzle ou un Venn pour des parties) plutôt
+pour un plan, une montagne pour une ascension, un iceberg, une cible ou un
+oignon pour des niveaux, un Venn ou un anneau pour des parties) plutôt
 qu’une rangée de cases, des aplats de couleur francs et une vraie part de la
 page. La palette, les polices et les chiffres ne changent pas.
 
@@ -589,7 +581,7 @@ coût :
 |---|---|
 | Aucune | Le visuel est dessiné tel quel — par défaut |
 | Apparition | Quand le visuel arrive à l’écran, les cases entrent dans l’ordre du contenu et chaque liaison se trace depuis la case qu’elle quitte ; les barres poussent depuis leur base |
-| Flux | La même entrée, puis une courte impulsion court le long des liaisons, pour montrer le sens d’un processus, d’un cycle ou d’un logigramme |
+| Flux | La même entrée, puis une courte impulsion court le long des liaisons, pour montrer le sens d’un processus ou d’un parcours |
 
 La génération la choisit d’après la demande, et seulement sur une page web : un
 document, une publication ou une diapositive est imprimé ou exporté, il reste

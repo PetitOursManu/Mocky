@@ -43,6 +43,23 @@ au-dessus ; aucun réglage dans « Visuel… » (retirer la machine se demande d
 une modification) ; `familyRefusal` ne sait pas qu'une famille qui dessine moins
 d'éléments rend des mouvements injouables — le composant les ignore alors.
 
+### Le même jour : « plus de schéma simple »
+
+Devant le logigramme et le cycle du banc d'essai, l'utilisateur : « je ne veux
+plus voir de schéma comme cela dans Mocky ». Neuf familles quittent l'offre
+(`VISUAL_RETIRED`, miroir MCP compris) : cycle, logigramme, moyeu, convergence,
+équation, arbre de décision, tuiles, pyramide, puzzle — des cases étiquetées
+reliées par des traits, planche derrière ou non. Il en reste 110. Leurs mots
+sortent des consignes (carte du modèle, brief Visuel, section Créatif, outil
+MCP), `relations` n'est plus décrit au modèle (plus aucune famille proposée ne
+le lit), et un écran déjà fait continue de se dessiner. Le schéma jouable
+recommande désormais une route, une ligne, un convoyeur, une rangée d'objets.
+
+À trancher avec l'utilisateur, sur la planche des vingt familles abstraites
+restantes : Venn, oignon, cible, anneau, roue, spirale, positionnement, radar,
+nuage de mots, chevrons, losanges, flèche de tendance. Une famille retirée
+revient le jour où elle est dessinée au niveau des autres.
+
 ## 30/11/2026 — le rendu « Atlas », d'après la page de Codex
 
 Retour de l'utilisateur après les lots 1 à 5 : « toujours moche », il manque

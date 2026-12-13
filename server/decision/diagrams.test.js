@@ -14,9 +14,10 @@ describe('the diagrams a request could be drawn as (G6)', () => {
   })
 
   it('ranks by the decision model’s probabilities, its answer first', async () => {
-    const probabilities = { conveyor: 0.5, gears: 0.2, factory: 0.15, chain: 0.1, venn: 0.03, hub: 0.01, ring: 0.005, tiles: 0.0001 }
+    // `hub` and `tiles` were retired on 2026-12-13: a decision model that still names one is not followed.
+    const probabilities = { conveyor: 0.5, gears: 0.2, factory: 0.15, chain: 0.1, hub: 0.04, venn: 0.03, wheel: 0.01, ring: 0.005, tiles: 0.0001 }
     const out = await rankDiagrams({ text: 'De la planche au meuble', lang: 'fr' }, { decider: fake('jev', { diagram: { type: 'choice', value: 'conveyor', probabilities } }) })
-    expect(out.families.map((f) => f.id)).toEqual(['conveyor', 'gears', 'factory', 'chain', 'venn', 'hub'])
+    expect(out.families.map((f) => f.id)).toEqual(['conveyor', 'gears', 'factory', 'chain', 'venn', 'wheel'])
     expect(out.families).toHaveLength(DIAGRAM_PROPOSALS)
     expect(out.families[0].p).toBe(0.5)
   })

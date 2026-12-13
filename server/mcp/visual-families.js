@@ -187,6 +187,8 @@ export const VISUAL_RETIRED = [
   'progress', 'pictogram', 'funnel', 'hero-stat', 'quote-stat', 'big-list', 'waterfall', 'slope',
   'bullet', 'gauge', 'bubbles', 'sankey', 'swimlane', 'hourglass', 'heatmap',
   'custom',
+  // 2026-12-13, "plus de schéma simple": the families of labelled boxes.
+  'cycle', 'flow', 'hub', 'converging', 'equation', 'decision-tree', 'tiles', 'pyramid', 'puzzle',
 ]
 
 /** The families an assistant is offered, in catalogue order. */

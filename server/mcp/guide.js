@@ -382,7 +382,7 @@ a rule.
 | \`update_template\` | Write that project back into its template. |
 | \`create_campaign\` | One brief made into several formats (poster, flyer, posts, story), in a new project. |
 | \`create_publication\` | A magazine or a book: four pages (covers and two inside pages) under one art direction, in a new project; \`add_screen\` then adds pages one at a time. |
-| \`create_visual\` | A text made into ONE visual (a diagram: a winding road, a mountain, a pyramid, an iceberg, a Venn, a radar…), in a new project. Pass the text itself, and the family the PERSON chose. |
+| \`create_visual\` | A text made into ONE visual (a diagram: a winding road, a mountain, an iceberg, a Venn, a radar…), in a new project. Pass the text itself, and the family the PERSON chose. |
 | \`suggest_visual_families\` | Before any diagram: the families that could draw the text, ranked. Show them to the person and ASK which one; pass it as \`family\` (create_visual) or \`diagram_family\` (add_screen, create_design). Unanswered: the first. |
 | \`list_visual_families\` | Every shape a visual can take, when the person wants to see the whole catalogue. |
 | \`get_design\` | To wait for a design that is still running. |
