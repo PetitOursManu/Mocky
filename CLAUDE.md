@@ -24,7 +24,7 @@ Dockerfile).
 
 | Document | Why |
 |---|---|
-| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G6 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
+| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A4 (what a model makes for itself), S1–S5 (interactive sites), G1–G7 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
 | `docs/architecture/overview.md` | How the pieces fit. |
 | `docs/adr/001-muse.md` | Why Muse is shaped the way it is. A historical record — do not "correct" it when the code moves on. |
 | `docs/DESIGN-SYSTEM.md` | Mocky's own visual language. |
@@ -1272,7 +1272,7 @@ data: URL of the path. Three things:
 ## Visuals (a text as a diagram)
 
 The screen type `visual` and `<Visual family doc>` (user doc `docs/visuals.md`,
-invariants G1–G6, roadmap `plans/visuels.md`). The model names one of the
+invariants G1–G7, roadmap `plans/visuels.md`). The model names one of the
 families of `lib/visuals/families.ts` and writes the CONTENT; the layout in
 `snippets/Visual.ts` draws it. Three things:
 
@@ -1361,6 +1361,38 @@ the markup with no motion at all, and once the entrance has played the markup
 goes BACK to that one — a finished animation left Edge drawing the type and the
 bars a shade apart from the still visual, 5,000 pixels of a slide.
 
+**A diagram may be PLAYED** (`doc.play`, `lib/visuals/play.ts`, user doc
+"A playable diagram"): its items are the states of a small machine, the model
+writes the events and the sentences, and `<Visual>` draws a frame round the
+current state, the buttons and a status line. Four things: it is written only
+when the request asks (`requestAsksForPlay`, which also forces the kit on a
+site screen — `VISUAL_PLAY_SECTION`); a machine that does not hold together is
+taken off WHOLE by `checkVisualPlay`, after a new screen and after an edit,
+never repaired; the band is taken off the box BEFORE the layout runs, so no
+family knows a diagram can be played, and `__mockyStill` or a `<Doc>` around it
+switches it off (a capture and a document are the diagram, in the whole box —
+reduced motion still plays); and
+`mockyVisualPlayClean` in the snippet is the hand-written twin of `normalPlay`,
+held by one corpus in `play.test.ts`. A change to the frame is LOOKED at: its
+anchor is read off the nodes (`mockyVisualPlayAnchors`), and the first bench
+framed a cycle's title instead of its first step.
+
+**Print, web, or both** (`lib/visuals/usage.ts`, G7, user doc `docs/visuals.md`,
+"Print, web, or both"). A document is a still: `SUBJECT_USAGE` says where each
+drawing is at home — `print` the plate of a diagram, `web` its animation, a
+playable diagram and a pop-up card, `both` a neighbourhood plan — and the picker,
+"Visual…", the run's notice and the pre-export check's `live` line all read it.
+An A4 flyer asked for a pop-up card is why: `DOCUMENT_EXCLUDED_CAPS` took the
+kit away and nothing was said. Three things: a `web` drawing asked of a document
+is ANSWERED (`webOnlyAsked` → `stillDocumentSection` for the model,
+`stillDocumentNotice` for the person) in `runNewScreen`, `editScreen` and the
+element edit — a new pass that edits a document does the same; the card's
+phrases are `POPUP_PHRASES`, spread into the interaction kit's triggers, so the
+words that offer it to a web page are the words a document answers; and a new
+drawing that needs a hand goes in the table as `web`, or it is asked of a flyer
+in silence again. The Visual type is a document, so a playable diagram is asked
+for on a web page.
+
 ## Fonts in a generated page
 
 ~200 self-hosted families (`src/lib/fonts`, user doc `docs/fonts.md`), Latin
@@ -1408,7 +1440,8 @@ onto its last keyframe — the word faded out.
 `lib/docExport/preflight.ts`, at the top of the download dialog
 (`DocumentPreflight.tsx`): the document opened by `openSettledDocument`, like
 the fit, and measured — photo resolution, safe zone, bleed, cut text, QR codes,
-what the Canva .pptx flattens. Two rules: the walk (`inspectPage`) only REPORTS
+what the Canva .pptx flattens, and what the file shows still (`live`, read off
+the code by `liveIn`, never measured). Two rules: the walk (`inspectPage`) only REPORTS
 numbers and every threshold is in `preflightChecks`, the pure half the tests
 reach; and it never makes a file or calls a model. In the in-app browser of
 the desktop app the offscreen document does not render (Local Network Access
@@ -1538,6 +1571,19 @@ Four things that will bite you:
    turn it into a loop.
 4. **`AnchorTravel` is one element** (S4). A second copy at a stop is the bug it
    exists to prevent.
+5. **A pop-up card is ONE angle, and its capture is the CLOSED card.**
+   `<PopUp3D>` turns the card back about its bottom edge and each `<PopLayer>`
+   forward by the same about its own foot (`mockyPopPose`, pure), so a standing
+   layer faces the visitor as it did lying down — which is why the closed card
+   can be designed as one finished picture. Three things: the card may not
+   clip (`overflow: hidden` flattens a 3D context; the printed `base` has a box
+   of its own for that); a layer is never taller than the card left above its
+   foot, which is what keeps the open card inside the closed one's box with no
+   measuring; and `__mockyStill` alone draws it closed, with no transform at
+   all — "Sans animation" and reduced motion still open it, at once (S3).
+   Demo: `scripts/kit-lab/demos/interact/popup.jsx`. It is a web page's: a
+   document never gets the kit, and a request that asks one for a card is told
+   so (`lib/visuals/usage.ts`, G7).
 
 ## Neighbourhood plans
 
@@ -1552,7 +1598,7 @@ src/lib/places.ts         the place a request names, read with no model; the run
 src/lib/capabilities/snippets/Place.ts   the component: view, painter, palette, loader
 ```
 
-Five things that will bite you:
+Six things that will bite you:
 
 1. **The code carries the HASH, never the map.** A scene is 30–60 KB of
    coordinates; in the screen's code a model would rewrite it at every edit.
@@ -1575,6 +1621,9 @@ Five things that will bite you:
    main Overpass instance answered 502 on the day this was written, which is
    why `overpass` is a LIST tried in order. And the credit is drawn by the
    component from the scene — no prop takes it off (ODbL).
+6. **On paper it has no buttons.** A plan is the one drawing at home in print
+   AND on the web (`lib/visuals/usage.ts`): inside a `<Doc>` and under
+   `__mockyStill` the control bar is not drawn and the town takes the box.
 
 An export carries the scenes its screens name (`scenesFor` → `placeJsx` in
 `lib/export/snippets.ts`, the way `visualsJsx` carries the icons). Not done yet,

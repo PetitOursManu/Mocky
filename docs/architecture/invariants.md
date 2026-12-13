@@ -23,7 +23,7 @@ There are fourteen series:
 - **P1 to P3**, introduced by folded leaflets and publications.
 - **A1 to A4**, introduced by what a model makes for itself.
 - **S1 to S5**, introduced by interactive sites.
-- **G1 to G6**, introduced by visuals.
+- **G1 to G7**, introduced by visuals.
 - **L1 to L5**, introduced by Libre mode.
 
 Plus two unnumbered rules that carry just as much weight: the SSRF guard, and the
@@ -1659,6 +1659,29 @@ the same ranking (`suggest_visual_families`) and is told to ask its person.
 nothing below the plates' level — the two defects that made a generated diagram
 unreliable. The catalogue grows by hand, so every diagram a person can be shown
 is one somebody drew and checked.
+
+### G7. A document is a still, and a request for more is answered
+
+**The rule.** Whatever has a page format leaves as a PDF or a picture, so
+nothing on it moves, is pressed or stands up. `lib/visuals/usage.ts` is the one
+table of where a drawing is at home — `print` (a diagram's plate), `web` (its
+animation, a playable diagram, a pop-up card) or `both` (a neighbourhood plan) —
+and everything a person reads about it comes from there: the picker's line, the
+label in "Visual…", the run's notice, the pre-export check. A `web` drawing is
+never written on a document: a new screen (`runNewScreen`) and an edit
+(`editScreen`, the element edit) that are asked for one give the model
+`stillDocumentSection` — what to draw instead — and tell the person
+(`stillDocumentNotice`). The components hold the same line themselves: inside a
+`<Doc>`, a `<Visual>` does not draw its machine and a `<PlaceScene>` does not
+draw its buttons, so a document's preview is its file.
+
+**What it protects.** An A4 flyer was asked for a pop-up card. The document
+pipeline took the interaction kit out of what the model is offered — rightly —
+and the flyer came back without a card and without a word. And a playable
+diagram on a document showed buttons in the preview that its PDF did not have.
+Both are the same defect: a silence where a sentence was owed. A new drawing
+that needs a hand joins the table as `web`, or it is asked of a flyer in
+silence too.
 
 ## Series L — Libre mode
 

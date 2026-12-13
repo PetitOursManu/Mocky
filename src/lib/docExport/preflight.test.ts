@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getPageFormat } from '../pageFormats'
 import {
+  CHECK_IDS,
   PX_PER_MM,
   edgesReached,
   fitOf,
@@ -86,6 +87,7 @@ describe('preflightChecks', () => {
       text: 'ok',
       qr: 'na',
       canva: 'ok',
+      live: 'na',
     })
   })
 
@@ -136,5 +138,21 @@ describe('preflightChecks', () => {
       { code: 'tilted', level: 'warn', pages: [2], items: [], n: 4 },
     ])
     expect(preflightChecks([page({ flattened: null })], a4).find((c) => c.id === 'canva')!.status).toBe('na')
+  })
+
+  it('says what the file shows still, as information and never as a fault', () => {
+    // Nothing live: the line is there and says so — a check that vanishes cannot be read as "clean".
+    const none = preflightChecks([page()], a4).find((c) => c.id === 'live')!
+    expect(none).toEqual({ id: 'live', status: 'na', notes: [] })
+    const live = preflightChecks([page()], a4, undefined, ['motion', 'play', 'popup', 'place']).find((c) => c.id === 'live')!
+    expect(live.status).toBe('info')
+    expect(live.notes.map((n) => n.code)).toEqual(['liveMotion', 'livePlay', 'livePopup', 'livePlace'])
+    expect(live.notes.every((n) => n.level === 'info')).toBe(true)
+    // A plate is a still already: it has no line, and alone it leaves the check without object.
+    expect(preflightChecks([page()], a4, undefined, ['plate']).find((c) => c.id === 'live')!.status).toBe('na')
+  })
+
+  it('keeps one line per check id, in the order the dialog shows them', () => {
+    expect(preflightChecks([page()], a4).map((c) => c.id)).toEqual(CHECK_IDS)
   })
 })

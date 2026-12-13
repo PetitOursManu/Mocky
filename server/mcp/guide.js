@@ -235,6 +235,13 @@ language, except free-photo searches, which work best in English.
   \`diagram_family\` (\`add_screen\`, \`create_design\`). If they do not
   choose, the first. Mocky never draws a diagram of its own: the chosen one is
   drawn, its objects at most adapted to the subject.
+- **Print, web, or both** → a DOCUMENT (anything with a page size: a flyer, a
+  poster, a post, a visual) leaves as a PDF or a picture, so nothing on it
+  moves, is pressed or stands up. A **playable diagram** and a **pop-up card**
+  are a web page's: ask for them with \`create_design\` or \`add_screen\` on
+  a screen that is NOT a document, never with \`create_visual\`. Asked of a
+  document, Mocky draws the still and says so in its notices — repeat that to
+  the person rather than promising buttons. A neighbourhood plan goes on both.
 - **A magazine or a book** → \`create_publication\` with \`publication\`:
   ${list(PUBLICATION_KINDS)}. It starts with FOUR one-page sheets — front
   cover, two inside pages, back cover — under ONE art direction of its own.
@@ -382,7 +389,7 @@ a rule.
 | \`update_template\` | Write that project back into its template. |
 | \`create_campaign\` | One brief made into several formats (poster, flyer, posts, story), in a new project. |
 | \`create_publication\` | A magazine or a book: four pages (covers and two inside pages) under one art direction, in a new project; \`add_screen\` then adds pages one at a time. |
-| \`create_visual\` | A text made into ONE visual (a diagram: a winding road, a mountain, a pyramid, an iceberg, a Venn, a radar…), in a new project. Pass the text itself, and the family the PERSON chose. |
+| \`create_visual\` | A text made into ONE visual (a diagram: a winding road, a mountain, an iceberg, a Venn, a radar…), in a new project. Pass the text itself, and the family the PERSON chose. |
 | \`suggest_visual_families\` | Before any diagram: the families that could draw the text, ranked. Show them to the person and ASK which one; pass it as \`family\` (create_visual) or \`diagram_family\` (add_screen, create_design). Unanswered: the first. |
 | \`list_visual_families\` | Every shape a visual can take, when the person wants to see the whole catalogue. |
 | \`get_design\` | To wait for a design that is still running. |

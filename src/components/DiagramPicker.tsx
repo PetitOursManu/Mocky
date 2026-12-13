@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { isOfferedFamily, VISUAL_OFFERED, type VisualFamily } from '../lib/visuals/families'
 import { DIAGRAM_PROPOSALS, type RankedFamily } from '../lib/visuals/choose'
+import { stillDocumentNotice, type UsageSubject } from '../lib/visuals/usage'
 import Preview from './Preview'
 import { FamilyGlyph } from './ScreenVisualDialog'
-import { Button, Modal, Spinner } from '../ui'
+import UsageBadge from './UsageBadge'
+import { Banner, Button, Modal, Spinner } from '../ui'
 import { useT } from '../i18n'
 
 /**
@@ -16,6 +18,12 @@ import { useT } from '../i18n'
  * ranking proposes, it never narrows.
  *
  * Cancel gives the composer back with the request still in it.
+ *
+ * It is also where a person learns what a diagram on a DOCUMENT is
+ * (lib/visuals/usage.ts) — every run that opens this picker is one: a still
+ * plate, said once at the top rather than on each of six identical cards, with
+ * where to ask for the ones that move. And a request that asked this document
+ * for one of those is answered HERE, before a generation is paid for.
  */
 
 const PALETTE = ['#2647A7', '#F04624', '#28945B', '#E0A800']
@@ -36,11 +44,14 @@ function thumbCode(family: VisualFamily, sample: Record<string, unknown> | undef
 
 export default function DiagramPicker({
   ranked,
+  asked = [],
   onPick,
   onCancel,
 }: {
   /** The ranking, most relevant first; null while it is being made. */
   ranked: RankedFamily[] | null
+  /** What the request asked for that only a web page carries (`webOnlyAsked`). */
+  asked?: readonly UsageSubject[]
   onPick: (family: VisualFamily) => void
   onCancel: () => void
 }) {
@@ -89,6 +100,15 @@ export default function DiagramPicker({
       }
     >
       <p className="text-body-sm text-ink-muted">{t('visuals.picker.lead')}</p>
+      <div className="mt-3 flex items-start gap-2">
+        <UsageBadge usage="print" />
+        <p className="min-w-0 flex-1 text-caption text-ink-muted">{t('visuals.picker.usage')}</p>
+      </div>
+      {asked.length > 0 && (
+        <div className="mt-2">
+          <Banner tone="info">{stillDocumentNotice(t, asked)}</Banner>
+        </div>
+      )}
       {ranked === null && (
         <p className="mt-4 flex items-center gap-2 text-body-sm text-ink-faint">
           <Spinner /> {t('visuals.picker.ranking')}

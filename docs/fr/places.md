@@ -1,7 +1,7 @@
 ---
 description: Demandez le plan d’un vrai quartier : il est dessiné en relief d’après OpenStreetMap — bâtiments, rues, eau et arbres — sur une dalle que le visiteur tourne et fait passer du jour à la nuit.
 badge: Nouveau
-source_hash: 10b4f202b723
+source_hash: 941170143d69
 ---
 
 # Plans de quartier
@@ -76,6 +76,12 @@ et laissé de côté sinon.
 Le plan prend les couleurs de la page comme une teinte — la ville est peinte
 dans une pierre chaude, jamais dans la palette elle-même. Avec les animations,
 les bâtiments se lèvent depuis le fond quand le plan arrive à l’écran.
+
+Un plan va **à l’impression comme sur le web**
+([Impression, web, ou les deux](visuals.md)). Sur un document — un flyer, une
+affiche — et dans une capture, il est dessiné fixe, dans toute la boîte et sans
+ses deux boutons : le côté qu’il montre et l’heure du jour sont ceux que la page
+lui a donnés.
 
 ## L’activer
 

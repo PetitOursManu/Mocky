@@ -718,7 +718,7 @@ describe.skipIf(!can)('an assistant designs a screen through Mocky', () => {
     // The pre-export check: measured in the runner, worded, nothing written.
     const checked = await run('check_document', { screen_id: 's-flyer' })
     expect(checked.structuredContent.pages).toBe(1)
-    expect(checked.structuredContent.checks.map((c) => c.id)).toEqual(['pictures', 'margins', 'bleed', 'text', 'qr', 'canva'])
+    expect(checked.structuredContent.checks.map((c) => c.id)).toEqual(['pictures', 'margins', 'bleed', 'text', 'qr', 'canva', 'live'])
     expect(said(checked)).toMatch(/Fonds perdus/)
 
     // The pack: the captions handed back, kept in the campaign, the alt on the piece.

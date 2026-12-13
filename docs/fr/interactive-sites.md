@@ -1,7 +1,7 @@
 ---
 description: Décrivez une page que le visiteur manipule — une étagère à faire glisser, un produit qui voyage le long de la page, une galerie à parcourir —, apportez vos images, et obtenez-la qui fonctionne dès le premier aperçu.
 badge: Nouveau
-source_hash: 09d62c7fe63e
+source_hash: ab0c5f02d895
 ---
 
 # Sites interactifs
@@ -15,8 +15,8 @@ interactions qui fonctionnent dès le premier aperçu.
 
 Rien à activer. Quand votre description parle de faire glisser, d’une étagère ou
 d’un carrousel, de découpes dans une planche d’images, d’un curseur
-personnalisé, d’un texte qui glisse dans un masque ou d’une vue qui grandit
-depuis un élément, la génération reçoit le kit d’interaction. Une page ordinaire
+personnalisé, d’un texte qui glisse dans un masque, d’une vue qui grandit depuis
+un élément ou d’une carte pop-up, la génération reçoit le kit d’interaction. Une page ordinaire
 est générée exactement comme avant.
 
 ## Apportez vos images
@@ -51,10 +51,47 @@ lit avant tout le reste :
 | Une boîte vue par sa tranche et sa jaquette, un produit vu de face et de dos | Une boîte en 3D éclairée, qui s’ombre en tournant |
 | Un produit qui voyage de section en section et se pose sur sa carte | Un seul objet, jamais deux copies |
 | Une galerie ou une salle à parcourir | Une caméra dans un espace 3D ; un clic ouvre l’œuvre réellement touchée |
+| Une carte pop-up, un théâtre de papier, une image qui se dresse hors de la page | Une carte qui se couche pendant que ses plans se dressent dessus, chacun à sa profondeur |
 
 La 3D est dessinée sans WebGL : elle ne consomme aucun contexte graphique et
 fonctionne dans plusieurs aperçus à la fois. Un volume cliquable est aussi un
 bouton au clavier.
+
+## Une carte pop-up
+
+:::why
+Un produit ou un lieu montré à plat est une image parmi d’autres ; la même image
+dressée hors de sa page, on regarde DEDANS. Et comme la carte fermée doit de
+toute façon être une image finie, le relief ne coûte aucun second dessin : les
+plans couchés sur la carte sont ceux qui se dressent.
+:::
+
+Demandez « une carte pop-up de la boutique », « le produit qui se dresse hors de
+sa carte », « un théâtre de papier de la rue ». La page porte alors une carte qui
+est une image à plat quand elle est fermée — ses plans couchés les uns sur les
+autres — et qui se couche en s’ouvrant, chaque plan debout là où est son pied :
+le décor au fond, le sujet devant, chacun avec son ombre sur la carte.
+
+| Elle s’ouvre | Quand |
+|---|---|
+| Toute seule | Elle arrive à l’écran, et se replie quand elle en sort — par défaut |
+| Au clic | La carte est un bouton : un clic, Entrée ou Espace la lèvent et la replient |
+| Au survol | Le pointeur, ou le focus du clavier |
+
+Ouverte, la carte suit le pointeur de quelques degrés : c’est ce qui permet à
+l’œil de mesurer la distance entre deux plans. Ce qui est imprimé sur la carte
+elle-même — un titre, une légende, le sol — reste couché dessus.
+
+Sans animation, ou sur un appareil qui demande moins de mouvement, la carte est
+ouverte d’un coup, sans la montée. Dans une vignette, une capture ou un export,
+c’est la carte **fermée** : ils sont dessinés sans 3D, et la carte fermée est une
+image.
+
+Une carte pop-up est faite pour une **page web**
+([Impression, web, ou les deux](visuals.md)). Demandée à un document — un flyer,
+une affiche, une publication —, elle n’est pas dessinée : rien ne se dresse sur
+le papier. La page reçoit la même scène en une seule image à plat, et une notice
+dit de demander la carte sur une page web.
 
 ## Après la génération
 
@@ -87,7 +124,9 @@ peut lire sa trace — appels, durées, jetons et prix — à `/api/runs/<id>`.
 ## Limites
 
 - Les vignettes, captures et exports dessinent la 3D à plat : html2canvas ne rend
-  pas la 3D CSS. L’aperçu fait foi.
+  pas la 3D CSS. L’aperçu fait foi. Une carte pop-up y est dessinée fermée.
+- Les plans d’une carte pop-up sont des surfaces plates : un objet se dresse, il
+  ne tourne pas. Pour un volume vu de plusieurs côtés, demandez une boîte en 3D.
 - Les polices viennent du catalogue de Mocky. Pour les caractères japonais ou
   chinois, il propose Noto Sans JP et Noto Serif SC ([Polices](fonts.md)) ; une
   autre police CJK nommée dans une description est remplacée par l’une d’elles.

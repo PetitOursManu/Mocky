@@ -460,6 +460,217 @@ var AnchorTravel = function (props) {
       display: pose.opacity <= 0.01 ? 'none' : undefined,
     }, props.style || null),
   }, body);
+};
+
+/* ---------- A card whose picture stands up off it ---------- */
+
+/*
+ * A pop-up card: CLOSED it is a flat picture, its layers lying on the card one
+ * over the other like the plates of an illustration; OPEN the card lies back
+ * and every layer stands on it where its foot is, the backdrop far, the subject
+ * near — a paper theatre. The whole of it is one angle: the card turns back by
+ * it about its bottom edge, and each layer turns FORWARD by the same about its
+ * own foot, so a layer that has stood up faces the visitor exactly as it did
+ * lying down. That is what lets the closed card be designed as a picture: the
+ * layers are the same boxes in both states, only the floor between them opens.
+ *
+ * It fits its box by construction, with no measuring: a layer is never taller
+ * than what is left of the card above its foot (\`h <= 1 - at\`), and a standing
+ * layer's foot is no higher on screen than it was lying down, so nothing an
+ * open card draws can rise past the top of the closed one.
+ *
+ * Planes in CSS \`preserve-3d\`, like everything in this file (S3): no WebGL
+ * context, a link on a layer is the element under the pointer. Which also
+ * means the CARD may not clip — \`overflow: hidden\` flattens a 3D context, and
+ * a card given it shows its layers painted flat on a tilted sheet. The printed
+ * \`base\` is clipped by a box of its own instead.
+ *
+ * Three ways it stops moving, and they are not the same. "Sans animation" and
+ * reduced motion arrive at the end state at once, as the rest of the pack does.
+ * A CAPTURE draws the closed card: html2canvas draws CSS 3D flat, so a
+ * thumbnail of the open card would be its layers thrown one on the other at
+ * the wrong places — and the closed card is a picture this component was
+ * given, drawn with no transform at all.
+ */
+var MockyPopContext = React.createContext(null);
+// How far back a foot may stand, as a share of the card: past it a layer has
+// no card left to lie on.
+var MOCKY_POP_BACK = 0.8;
+// The backdrop stands first and the subject last, this share of the opening
+// apart: all at once, a pop-up reads as a picture being tilted.
+var MOCKY_POP_LAG = 0.35;
+/**
+ * Where the card and one layer are, \`p\` of the way open. Pure. \`card\` is the
+ * card's angle back, \`layer\` the layer's angle forward FROM THE CARD (both in
+ * degrees), \`rise\` how far that layer has stood (0 lying, 1 upright).
+ */
+var mockyPopPose = function (p, tilt, at) {
+  var t = Math.max(0, Math.min(1, p));
+  var back = Math.max(0, Math.min(MOCKY_POP_BACK, at)) / MOCKY_POP_BACK;
+  var rise = Math.max(0, Math.min(1, t * (1 + MOCKY_POP_LAG) - MOCKY_POP_LAG * (1 - back)));
+  return { card: tilt * t, layer: -tilt * rise, rise: rise };
+};
+/** A layer's box on the card, as shares: its foot, its height, its span. */
+var mockyPopBox = function (props) {
+  var at = mockyIxNum(props.at, 0, MOCKY_POP_BACK, 0);
+  var h = Math.min(1 - at, mockyIxNum(props.h, 0.02, 1, 1 - at));
+  var x = mockyIxNum(props.x, 0, 99, 0);
+  var w = Math.min(100 - x, mockyIxNum(props.w, 1, 100, 100 - x));
+  return { at: at, h: h, x: x, w: w };
+};
+var PopUp3D = React.forwardRef(function (props, outerRef) {
+  var e = React.createElement;
+  var box = React.useRef(null);
+  var merged = React.useMemo(function () { return mockyMergeRefs(box, outerRef); }, [outerRef]);
+  var held = props.open === true || props.open === false;
+  var mode = held ? 'held' : props.open === 'click' || props.open === 'hover' ? props.open : 'view';
+  var own = React.useState(false), mine = own[0], setMine = own[1];
+  var flat = false;
+  try { flat = typeof window !== 'undefined' && !!window.__mockyStill; } catch (_) { flat = false; }
+  var isOpen = !flat && (held ? props.open : mine);
+  // Opened by coming into view, closed by leaving it — two thresholds, or a
+  // card resting on the edge of the screen opens and closes at every pixel.
+  React.useEffect(function () {
+    if (mode !== 'view') return undefined;
+    var el = box.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setMine(true); return undefined; }
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        var r = entries[i].intersectionRatio;
+        if (r >= 0.55) setMine(true);
+        else if (r <= 0.15) setMine(false);
+      }
+    }, { threshold: [0, 0.15, 0.55, 1] });
+    io.observe(el);
+    return function () { io.disconnect(); };
+  }, [mode]);
+  var told = React.useRef(isOpen);
+  React.useEffect(function () {
+    if (told.current === isOpen) return;
+    told.current = isOpen;
+    if (typeof props.onOpenChange === 'function') props.onOpenChange(isOpen);
+  }, [isOpen]);
+  var tilt = mockyIxNum(props.tilt, 15, 80, 58);
+  var p = useTweened(isOpen ? 1 : 0, { duration: mockyIxNum(props.duration, 0, 6000, 1100), easing: props.easing || [0.2, 0.8, 0.2, 1] });
+  /* The open card answers the pointer by a few degrees: two planes a
+     hand's width apart only read as apart once they move against each other.
+     One value chased frame by frame, and the loop stops when it has arrived. */
+  var swayMax = mockyIxNum(props.sway, 0, 1, 1);
+  var sw = React.useState([0, 0]), sway = sw[0], setSway = sw[1];
+  var aim = React.useRef({ to: [0, 0], at: [0, 0], raf: 0 });
+  var chase = function () {
+    var a = aim.current;
+    if (a.raf) return;
+    var step = function () {
+      a.raf = 0;
+      var nx = a.at[0] + (a.to[0] - a.at[0]) * 0.14, ny = a.at[1] + (a.to[1] - a.at[1]) * 0.14;
+      var there = Math.abs(a.to[0] - nx) < 0.02 && Math.abs(a.to[1] - ny) < 0.02;
+      a.at = there ? [a.to[0], a.to[1]] : [nx, ny];
+      setSway(a.at);
+      if (!there) a.raf = requestAnimationFrame(step);
+    };
+    a.raf = requestAnimationFrame(step);
+  };
+  React.useEffect(function () { return function () { cancelAnimationFrame(aim.current.raf); }; }, []);
+  React.useEffect(function () {
+    if (isOpen) return;
+    aim.current.to = [0, 0];
+    if (aim.current.at[0] || aim.current.at[1]) chase();
+  }, [isOpen]);
+  var rest = {};
+  for (var k in props) if (/^(on[A-Z]|data-|aria-|role$|tabIndex$|id$|title$)/.test(k) && k !== 'onOpenChange') rest[k] = props[k];
+  var call = function (name, ev) { if (typeof props[name] === 'function') props[name](ev); };
+  rest.onPointerMove = function (ev) {
+    call('onPointerMove', ev);
+    if (!(swayMax > 0) || !isOpen || mockyIxStill() || !box.current) return;
+    var r = box.current.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var nx = Math.max(-1, Math.min(1, ((ev.clientX - r.left) / r.width - 0.5) * 2));
+    var ny = Math.max(-1, Math.min(1, ((ev.clientY - r.top) / r.height - 0.5) * 2));
+    aim.current.to = [nx * 7 * swayMax, ny * -4 * swayMax];
+    chase();
+  };
+  rest.onPointerLeave = function (ev) {
+    call('onPointerLeave', ev);
+    if (mode === 'hover') setMine(false);
+    aim.current.to = [0, 0];
+    chase();
+  };
+  if (mode === 'click') {
+    // A card somebody opens is a button, for the keyboard too (S3).
+    if (rest.tabIndex == null) rest.tabIndex = 0;
+    if (!rest.role) rest.role = 'button';
+    rest['aria-pressed'] = isOpen;
+    rest.onClick = function (ev) { call('onClick', ev); if (!ev.defaultPrevented) setMine(function (v) { return !v; }); };
+    rest.onKeyDown = function (ev) {
+      call('onKeyDown', ev);
+      if (ev.defaultPrevented || ev.target !== ev.currentTarget) return;
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setMine(function (v) { return !v; }); }
+    };
+  } else if (mode === 'hover') {
+    // Hover has no keyboard: focus opens it, as it would a menu.
+    if (rest.tabIndex == null) rest.tabIndex = 0;
+    rest.onPointerEnter = function (ev) { call('onPointerEnter', ev); setMine(true); };
+    rest.onFocus = function (ev) { call('onFocus', ev); setMine(true); };
+    rest.onBlur = function (ev) { call('onBlur', ev); setMine(false); };
+  }
+  var className = typeof props.className === 'string' ? props.className : '';
+  var placed = /(^|\\s)(?:[\\w-]+:)*(absolute|fixed|sticky|relative)(\\s|$)/.test(className);
+  var card = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 };
+  if (!flat) {
+    /* An open card is SHORTER than a closed one — its floor is seen at an
+       angle — and, hinged on its bottom edge, the first bench left the scene
+       sitting in the lower half of its box under a band of empty page. It is
+       lifted by half of what it gave up: read off the layers when they are
+       direct children, off a usual backdrop otherwise. */
+    var cos = Math.cos(tilt * Math.PI / 180), reach = 0;
+    React.Children.forEach(props.children, function (c) {
+      if (!c || !c.props || c.type !== PopLayer) return;
+      var lb = mockyPopBox(c.props);
+      reach = Math.max(reach, lb.at * cos + lb.h);
+    });
+    reach = Math.min(1, Math.max(reach || 0.5 * cos + 0.5, cos));
+    card.transformStyle = 'preserve-3d';
+    card.transformOrigin = '50% 100%';
+    card.transform = 'translateY(' + (-(1 - reach) * 50 * p).toFixed(2) + '%) rotateY(' + sway[0].toFixed(2) + 'deg) rotateX(' + (tilt * p + sway[1] * p).toFixed(2) + 'deg)';
+  }
+  return e('div', Object.assign(rest, {
+    ref: merged, className: className, 'data-mocky-popup': isOpen ? 'open' : 'closed',
+    style: Object.assign(placed ? {} : { position: 'relative' }, flat ? null : { perspective: mockyIxNum(props.perspective, 200, 10000, 1600) + 'px', perspectiveOrigin: '50% 30%' }, mode === 'click' ? { cursor: 'pointer' } : null, props.style || null),
+  }),
+    e('div', { 'data-mocky-popup-card': '', className: props.cardClassName, style: Object.assign(card, props.cardStyle || null) },
+      props.base != null ? e('div', { 'data-mocky-popup-base': '', style: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: 'inherit', overflow: 'hidden' } }, props.base) : null,
+      e(MockyPopContext.Provider, { value: { p: flat ? 0 : p, tilt: tilt, flat: flat } }, props.children)));
+});
+var PopLayer = function (props) {
+  var e = React.createElement;
+  var ctx = React.useContext(MockyPopContext);
+  var b = mockyPopBox(props);
+  var pose = ctx && !ctx.flat ? mockyPopPose(ctx.p, ctx.tilt, b.at) : null;
+  var rest = {};
+  for (var k in props) if (/^(on[A-Z]|data-|aria-|role$|tabIndex$|id$|title$)/.test(k)) rest[k] = props[k];
+  mockyPressable(props, rest);
+  var style = { position: 'absolute', left: b.x + '%', width: b.w + '%', bottom: (b.at * 100).toFixed(2) + '%', height: (b.h * 100).toFixed(2) + '%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center' };
+  if (pose) {
+    // Lifted off the card by a hair, the nearer layer the higher: lying down,
+    // coplanar planes are drawn in an order the browser picks per frame.
+    style.transformOrigin = '50% 100%';
+    style.transform = 'translateZ(' + ((1 - b.at) * 4).toFixed(1) + 'px) rotateX(' + pose.layer.toFixed(2) + 'deg)';
+    style.backfaceVisibility = 'hidden';
+    style.WebkitBackfaceVisibility = 'hidden';
+  }
+  var layer = e('div', Object.assign(rest, { 'data-mocky-pop-layer': '', className: props.className, style: Object.assign(style, props.style || null) }), props.children);
+  var cast = mockyIxNum(props.shadow, 0, 1, 0.3);
+  if (!pose || !(cast > 0)) return layer;
+  // What a standing layer no longer covers is bare card: the shadow it throws
+  // behind its foot is what says it stands ON the card and not above it.
+  return e(React.Fragment, null,
+    e('div', { 'aria-hidden': true, 'data-mocky-pop-shadow': '', style: {
+      position: 'absolute', left: b.x + '%', width: b.w + '%', bottom: (b.at * 100).toFixed(2) + '%', height: (b.h * 42).toFixed(2) + '%',
+      background: 'radial-gradient(ellipse 50% 100% at 50% 100%, rgba(0,0,0,' + cast + '), rgba(0,0,0,0) 72%)',
+      opacity: pose.rise.toFixed(3), transform: 'translateZ(0.5px)', pointerEvents: 'none',
+    } }),
+    layer);
 };`
 
-export const INTERACT3D_EXPORTS = ['useTweened', 'useViewportSize', 'MaskRise', 'Box3D', 'Space3D', 'Place3D', 'Ring3D', 'MockySpace', 'useScrollProgress', 'AnchorTravel'] as const
+export const INTERACT3D_EXPORTS = ['useTweened', 'useViewportSize', 'MaskRise', 'Box3D', 'Space3D', 'Place3D', 'Ring3D', 'MockySpace', 'useScrollProgress', 'AnchorTravel', 'PopUp3D', 'PopLayer'] as const

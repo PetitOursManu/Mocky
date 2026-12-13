@@ -66,6 +66,7 @@ import { auditScreen, type AuditReport } from '../lib/audit'
 import { isScreenThemeId } from '../lib/screenThemes'
 import { canvasScale, isPageFormat } from '../lib/pageFormats'
 import { isOfferedFamily } from '../lib/visuals/families'
+import { stillDocumentNotice } from '../lib/visuals/usage'
 import { translate, type TranslationKey } from '../i18n'
 import Preview, { previewDocument } from '../components/Preview'
 
@@ -900,6 +901,8 @@ async function runOnScreen(job: RunnerJob): Promise<RunnerResult> {
       notices.push(t('project.ultraEditLoss', { what, name: screen.name }))
     }
     if (res.visualsRestored) notices.push(t('visuals.restoredOnRestyle', { count: res.visualsRestored, name: screen.name }))
+    if (res.playDropped) notices.push(t('visuals.playDropped', { reason: t(`visuals.playIssue.${res.playDropped}`) }))
+    if (res.stillAsked?.length) notices.push(stillDocumentNotice(t, res.stillAsked))
     if (res.interactLost) notices.push(interactLossNotice(t, screen.name, res.interactLost))
     if (res.libreLost) notices.push(t('libre.editLoss', { what: describeLibreLoss(res.libreLost), name: screen.name }))
   } else if (kind === 'polish') {

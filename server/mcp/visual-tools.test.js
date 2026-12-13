@@ -66,11 +66,11 @@ describe('create_visual', () => {
 
   it('starts on a slide, and passes the family the person asked for', async () => {
     const { deps, runner } = setup()
-    await call(deps, 'create_visual', { text: TEXT, family: 'pyramid' })
+    await call(deps, 'create_visual', { text: TEXT, family: 'iceberg' })
     const job = runner.enqueue.mock.calls[0][1]
     expect(job.pageFormat).toBe('slides')
     // The person's choice travels as the job's family (G6), held by the runner.
-    expect(job.visualFamily).toBe('pyramid')
+    expect(job.visualFamily).toBe('iceberg')
   })
 
   it('refuses a retired family before anything is queued', async () => {

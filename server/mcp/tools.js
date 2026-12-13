@@ -1153,7 +1153,7 @@ export function buildMcpServer(deps) {
     {
       title: 'Turn a text into a visual (diagram) in a new Mocky project',
       description:
-        'Makes ONE visual of a text — its ideas as a winding road, a mountain to climb, a flowchart, a spiral, an iceberg, a target, a pyramid, layers of an onion, a puzzle, an equation, a Venn, a quadrant chart or a radar — in a NEW project, and returns a picture and a link. ' +
+        'Makes ONE visual of a text — its ideas as a winding road, a mountain to climb, an iceberg, a target, layers of an onion, a Venn, a radar, or a row of drawn objects — in a NEW project, and returns a picture and a link. ' +
         'Pass the person\'s text itself, not a summary: the figures it shows must be in it (a figure the text does not give is removed). ' +
         'The PERSON chooses the diagram: first call suggest_visual_families with the text, show the person the proposals (the name and what each draws, the first being the most relevant) and ask which one they want; pass their choice as family. With no family, Mocky takes the most relevant one. Mocky never draws a diagram of its own: the model may only adapt the chosen one\'s objects to the subject. ' +
         'For an existing project, use add_screen with screen_type "visual". Same waiting as create_design.',

@@ -10,6 +10,97 @@ de référence, pas un résultat d'essai.
 
 ---
 
+## 13/12/2026 — impression, web, ou les deux
+
+Demande de l'utilisateur, après un essai : un flyer A4 à qui il avait demandé
+une carte pop-up est revenu sans carte et sans un mot, et rien ne disait que les
+trois dessins ajoutés ce jour-là (schéma jouable, carte pop-up, plan de
+quartier) ne vont pas tous sur le papier. Décidé avec lui : trois étiquettes —
+`Impression`, `Web`, `Impression et web` — et une règle, *un document est fixe*.
+Fait (invariant G7) :
+
+- `lib/visuals/usage.ts` : la table (`SUBJECT_USAGE`), ce qu'une demande réclame
+  à un document et qu'il ne peut pas porter (`webOnlyAsked`, lu sans modèle), la
+  consigne au modèle (`stillDocumentSection`), la phrase à la personne
+  (`stillDocumentNotice`), ce qu'un code porte et qu'un fichier montre fixe
+  (`liveIn`) ;
+- un nouvel écran et une modification (écran entier, élément, runner MCP)
+  répondent : le schéma jouable n'est plus écrit sur un document — l'écran
+  Visuel compris, qui en est un — et la carte pop-up demandée à un document est
+  dessinée à plat, avec la notice ;
+- dans les composants : un `<Visual>` dans un `<Doc>` ne dessine plus sa machine
+  (l'aperçu montrait des boutons que le PDF n'avait pas), un `<PlaceScene>` sur
+  le papier ne dessine plus ses deux boutons ;
+- l'étiquette (`UsageBadge.tsx`) dans le choix du schéma — avec la réponse à la
+  demande AVANT la génération — et dans « Visuel… », où l'animation n'est plus
+  proposée sur un document ;
+- le contrôle avant export gagne la ligne `Mouvement et interaction`.
+
+Reste, et rien de cela n'a été essayé dans l'application avec un vrai modèle :
+
+- **Un schéma jouable SEUL sur le web.** L'écran Visuel est un document ; un
+  schéma jouable se demande donc dans une page web, qui passe par Muse et Motion
+  Ultra. Une destination « web » pour le type Visuel serait le chemin court — à
+  décider avec l'utilisateur ;
+- **Le style « blueprint ».** L'utilisateur parlait d'un rendu technique à
+  utiliser sur les deux supports (idée d'un skill étudié, rien n'en est repris).
+  Il n'existe pas dans Mocky : le rendu de ce nom a été retiré le 30/11 avec les
+  autres, et l'isométrique écarté le 28/11. S'il est dessiné, il entre dans la
+  table comme `both` ;
+- le plan de quartier sur un document n'a pas été vu dans un vrai PDF.
+
+## 13/12/2026 — schémas jouables
+
+Demande de l'utilisateur : reprendre à notre façon l'IDÉE d'un schéma qu'on
+manipule (une machine à états derrière le dessin, des boutons qui sont des
+événements, un geste interdit refusé avec sa raison), sans rien reprendre du
+skill étudié — sa licence est non commerciale, donc incompatible avec la nôtre
+(`docs/license.md`). Rien n'en a été copié : ni code, ni dessin, ni texte. Fait :
+
+- `doc.play` (`families.ts`, `lib/visuals/play.ts`) : un départ, jusqu'à quatre
+  événements, chacun avec ses mouvements par indice d'élément, une phrase par
+  mouvement et la phrase de refus ; le modèle n'écrit que des mots et des règles ;
+- dans `<Visual>` : un cadre autour de l'état courant, qui glisse d'une étape à
+  l'autre (rond autour d'un repère rond), une ligne d'état et les boutons dans
+  une bande prise sur la boîte AVANT la mise en page — aucune famille ne sait
+  qu'un schéma peut être joué ; rendu atlas, rien de dessiné à la main ;
+- un contrôle sans modèle (`checkVisualPlay`), après un nouvel écran et après une
+  modification : une machine qui ne tient pas est retirée entière, avec la raison ;
+- demandé par les mots de la demande (`requestAsksForPlay`), le kit forcé aussi
+  sur un écran de site, la section `VISUAL_PLAY_SECTION` ;
+- une capture, un export ou une impression dessinent le schéma seul.
+
+Regardé dans Edge sur huit cas (logigramme, cycle, route sinueuse, ligne de
+bus, convoyeur, échelle, chevrons, logigramme en largeur de téléphone) : clics,
+refus, retour au départ, géométrie de la bande. Deux défauts trouvés là et
+corrigés : le cadre entourait le titre d'un cycle au lieu de sa première étape,
+et les boutons étaient à la taille d'une note de bas de page.
+
+Reste : une vraie génération dans l'application (le modèle écrit-il une machine
+juste ?) ; sur le convoyeur le cadre entoure les mots et pas la machine dessinée
+au-dessus ; aucun réglage dans « Visuel… » (retirer la machine se demande dans
+une modification) ; `familyRefusal` ne sait pas qu'une famille qui dessine moins
+d'éléments rend des mouvements injouables — le composant les ignore alors.
+
+### Le même jour : « plus de schéma simple »
+
+Devant le logigramme et le cycle du banc d'essai, l'utilisateur : « je ne veux
+plus voir de schéma comme cela dans Mocky ». Neuf familles quittent l'offre
+(`VISUAL_RETIRED`, miroir MCP compris) : cycle, logigramme, moyeu, convergence,
+équation, arbre de décision, tuiles, pyramide, puzzle — des cases étiquetées
+reliées par des traits, planche derrière ou non. Il en reste 110. Leurs mots
+sortent des consignes (carte du modèle, brief Visuel, section Créatif, outil
+MCP), `relations` n'est plus décrit au modèle (plus aucune famille proposée ne
+le lit), et un écran déjà fait continue de se dessiner. Le schéma jouable
+recommande désormais une route, une ligne, un convoyeur, une rangée d'objets.
+
+Puis, sur la planche des vingt familles non thématiques restantes, il retire
+les quatre plus dépouillées : nuage de mots, positionnement, spirale et roue.
+Il en reste 106. Plus aucune famille proposée ne lit `axes`, `quadrants` ni les
+positions `x` / `y` : ils sortent de la carte du modèle. Gardées : Venn, oignon,
+cible, anneau, radar, chevrons, losanges, flèche de tendance. Une famille
+retirée revient le jour où elle est dessinée au niveau des autres.
+
 ## 30/11/2026 — le rendu « Atlas », d'après la page de Codex
 
 Retour de l'utilisateur après les lots 1 à 5 : « toujours moche », il manque

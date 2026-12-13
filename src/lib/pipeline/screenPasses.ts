@@ -19,7 +19,10 @@ import { documentPipeline, hintForScreen, thumbFrame } from '../documentMode'
 import { renderedFindings } from '../renderedChecks'
 import { lookAtScreen, videosLost, type Look, type NotSeen } from '../visualCheck'
 import { characterSection } from '../characters'
-import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_RESTYLE_SECTION, requestAsksForVisual } from '../visuals/families'
+import { VISUALS_CAP, VISUAL_EDIT_SECTION, VISUAL_PLAY_SECTION, VISUAL_RESTYLE_SECTION, requestAsksForPlay, requestAsksForVisual } from '../visuals/families'
+import { checkVisualPlay } from '../visuals/check'
+import type { PlayIssue } from '../visuals/play'
+import { stillDocumentSection, webOnlyAsked, type UsageSubject } from '../visuals/usage'
 import { keepVisualsOnRestyle } from '../visuals/read'
 import { buildDesignPreamble } from '../design'
 import { checkQuality, enforceableFindings, type QualityFinding } from '../quality'
@@ -46,6 +49,9 @@ export function screenCapabilities(screen: Pick<Screen, 'caps' | 'page'>, text: 
   // "Add a diagram" on a flyer made before: the screen's own caps never had
   // the kit, and an edit that cannot name `<Visual>` draws the boxes by hand.
   if (pipe.document && requestAsksForVisual(text) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
+  // "Add a playable diagram" on a page that never had the kit: same reason, on
+  // any screen — a diagram somebody operates is a web page's (lib/visuals/play.ts).
+  if (requestAsksForPlay(text) && !capIds.includes(VISUALS_CAP)) capIds = [...capIds, VISUALS_CAP]
   return { capIds, caps: resolveCapabilities(capIds) }
 }
 
@@ -68,6 +74,14 @@ export interface EditedScreen {
   libreLost?: LibreLoss | null
   /** Diagram contents a restyle had changed, written back as they were (lib/visuals/read.ts). */
   visualsRestored?: number
+  /** A playable diagram's machine the edit wrote and that did not hold together: taken off, and why (lib/visuals/play.ts). */
+  playDropped?: PlayIssue
+  /**
+   * What the instruction asked of a DOCUMENT that only a web page carries (lib/visuals/usage.ts):
+   * drawn still, and the caller says so — an edit that quietly does half of what was asked is the
+   * silence the table was written against.
+   */
+  stillAsked?: UsageSubject[]
 }
 
 /**
@@ -94,6 +108,9 @@ export async function editScreen(req: {
   // The kit AND the tag: `Visual` is a name a model gives its own components,
   // and the kit's declaration would collide with that one.
   const hasVisuals = capIds.includes(VISUALS_CAP) && /<Visual[\s/>]/.test(screen.code)
+  // A document is a still: what the instruction asks of it that is a web
+  // page's is drawn as its still, and reported.
+  const stillAsked = screen.page ? webOnlyAsked(req.instruction, hasVisuals) : []
   // `hintForScreen`: a document keeps its page hint on every edit.
   // "Add a little baker waving" is an edit too (lib/characters.ts). The
   // diagrams' rules ride only on a screen that has one.
@@ -103,6 +120,11 @@ export async function editScreen(req: {
     characterSection(req.instruction) || undefined,
     hasVisuals ? VISUAL_EDIT_SECTION : undefined,
     hasVisuals && req.restyle ? VISUAL_RESTYLE_SECTION : undefined,
+    // "Make this diagram playable": on a screen that has one the play word is
+    // enough; on any other the request has to ask for a diagram too. Never on
+    // a document, which gets the sentence that says what to draw instead.
+    !screen.page && capIds.includes(VISUALS_CAP) && requestAsksForPlay(req.instruction, hasVisuals) ? VISUAL_PLAY_SECTION : undefined,
+    stillDocumentSection(stillAsked) || undefined,
   ])
   const res = await editComponent(req.settings, req.instruction, screen.code, extraSystem, req.images, req.signal, req.onPartial, caps, 'edit', !!req.restyle)
   // A restyle keeps what each diagram SAYS and gives it the new direction's
@@ -114,10 +136,26 @@ export async function editScreen(req: {
     code = kept.code
     visualsRestored = kept.restored
   }
+  // A machine the edit wrote is held to the same reading as a new screen's:
+  // one that does not hold together goes whole, and the caller says why.
+  let playDropped: PlayIssue | undefined
+  if (!res.truncated && /<Visual[\s/>]/.test(code)) {
+    try {
+      const played = await checkVisualPlay(code)
+      if (played.removed.length) {
+        code = played.code
+        playDropped = played.removed[0]
+      }
+    } catch {
+      // Q1: the component reads the machine tolerantly when it draws it.
+    }
+  }
   return {
     code,
     componentName: res.componentName,
     visualsRestored,
+    playDropped,
+    ...(stillAsked.length ? { stillAsked } : {}),
     caps: capabilitiesFor(capIds, code),
     loss: screen.ultra ? ultraLoss(screen.code, code, screen.ultra) : null,
     locksRestored: res.locksRestored,

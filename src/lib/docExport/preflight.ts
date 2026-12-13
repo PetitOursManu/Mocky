@@ -9,6 +9,7 @@ import { makeClipper, makeTiltTest, snapshotPage } from './measure'
 import { SLIDES_SCALE } from './raster'
 import { externalPictures, openSettledDocument } from './render'
 import type { Rect } from './types'
+import { liveIn, type UsageSubject } from '../visuals/usage'
 
 /**
  * "Contrôler avant d'exporter": the document opened the way the export reads
@@ -194,8 +195,8 @@ export interface PageFacts {
 
 // ── the report ──────────────────────────────────────────────────────────────
 
-export type CheckId = 'pictures' | 'margins' | 'bleed' | 'text' | 'qr' | 'canva'
-export const CHECK_IDS: CheckId[] = ['pictures', 'margins', 'bleed', 'text', 'qr', 'canva']
+export type CheckId = 'pictures' | 'margins' | 'bleed' | 'text' | 'qr' | 'canva' | 'live'
+export const CHECK_IDS: CheckId[] = ['pictures', 'margins', 'bleed', 'text', 'qr', 'canva', 'live']
 
 export type NoteCode =
   | 'lowRes'
@@ -211,6 +212,10 @@ export type NoteCode =
   | 'qrOk'
   | 'flattened'
   | 'tilted'
+  | 'liveMotion'
+  | 'livePlay'
+  | 'livePopup'
+  | 'livePlace'
 
 export interface PreflightNote {
   code: NoteCode
@@ -237,6 +242,9 @@ export interface PreflightReport {
 }
 
 const MAX_ITEMS = 6
+
+/** The line each live subject gets; a plate is a still already and gets none. */
+const LIVE_NOTE: Partial<Record<UsageSubject, NoteCode>> = { motion: 'liveMotion', play: 'livePlay', popup: 'livePopup', place: 'livePlace' }
 
 function uniq<T>(xs: T[]): T[] {
   return [...new Set(xs)]
@@ -266,12 +274,15 @@ function result(id: CheckId, notes: (PreflightNote | null)[], na = false): Check
  * reports what the page IS.
  *
  * `unnamed(nth)` words a picture with no alt text ("image 2"), in the
- * interface's language.
+ * interface's language. `live` is what the document's CODE carries that only a
+ * screen plays (`liveIn`, lib/visuals/usage.ts) — read, not measured: the file
+ * is drawn still, so there is nothing of it left on the page to walk.
  */
 export function preflightChecks(
   facts: PageFacts[],
   format: Pick<PageFormat, 'id' | 'kind' | 'w' | 'h'>,
   unnamed: (nth: number) => string = (n) => `#${n}`,
+  live: readonly UsageSubject[] = [],
 ): CheckResult[] {
   const print = format.kind === 'print'
   const needs = pictureNeeds(format.kind)
@@ -325,7 +336,17 @@ export function preflightChecks(
   // A QR placeholder's note lists pages, not items: the count says it all.
   for (const c of [qr, canva]) for (const x of c.notes) if (x.code !== 'qrSmall' && x.code !== 'qrOk') x.items = []
 
-  return [pictures, margins, bleed, text, qr, canva]
+  // What moves or is handled, said BEFORE the file says it by showing nothing:
+  // a PDF of a playable diagram is the diagram without its buttons, and a
+  // person who finds that out in the print shop was never told a document is a
+  // still. Information, never a fault — the still is what a file is.
+  const moving = result(
+    'live',
+    live.map((s) => (LIVE_NOTE[s] ? { code: LIVE_NOTE[s]!, level: 'info' as const, pages: [], items: [] } : null)),
+    live.every((s) => !LIVE_NOTE[s]),
+  )
+
+  return [pictures, margins, bleed, text, qr, canva, moving]
 }
 
 // ── the walk ────────────────────────────────────────────────────────────────
@@ -533,7 +554,7 @@ export async function runPreflight(screen: Pick<Screen, 'code' | 'page' | 'caps'
       opts.onProgress?.(i + 1, pages.length)
       facts.push(await inspectPage(frame.win, pages[i], i, format))
     }
-    return { code: screen.code, pages: pages.length, checks: preflightChecks(facts, format, opts.unnamed) }
+    return { code: screen.code, pages: pages.length, checks: preflightChecks(facts, format, opts.unnamed, await liveIn(screen.code)) }
   } finally {
     close()
   }

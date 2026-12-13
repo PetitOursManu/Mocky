@@ -114,3 +114,109 @@ describe('SheetCrop as a mask', () => {
     expect(out.match(/scaleX\(-1\)/g)?.length).toBe(2)
   })
 })
+
+const pop = new Function(
+  'React',
+  `${InteractSource}\n${Interact3DSource}
+return { PopUp3D, PopLayer, mockyPopPose, mockyPopBox };`,
+)(React) as {
+  PopUp3D: React.FC<Record<string, unknown>>
+  PopLayer: React.FC<Record<string, unknown>>
+  mockyPopPose: (p: number, tilt: number, at: number) => { card: number; layer: number; rise: number }
+  mockyPopBox: (props: Record<string, unknown>) => { at: number; h: number; x: number; w: number }
+}
+
+describe('a pop-up card', () => {
+  const h = React.createElement
+  const card = (props: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      h(pop.PopUp3D, { 'aria-label': 'La boulangerie', base: h('div', null, 'papier'), ...props },
+        h(pop.PopLayer, { at: 0.5, shadow: 0 }, 'ciel'),
+        h(pop.PopLayer, { at: 0.1, x: 40, w: 40 }, 'boutique')),
+    )
+
+  it('opens by one angle: the card back, every layer forward by the same', () => {
+    expect(pop.mockyPopPose(0, 58, 0.3)).toEqual({ card: 0, layer: -0, rise: 0 })
+    expect(pop.mockyPopPose(1, 58, 0.3)).toEqual({ card: 58, layer: -58, rise: 1 })
+    // Open, a layer faces the visitor exactly as it did lying down: the two angles cancel.
+    for (const at of [0, 0.2, 0.5, 0.8]) expect(pop.mockyPopPose(1, 40, at).card + pop.mockyPopPose(1, 40, at).layer).toBe(0)
+  })
+
+  it('stands the backdrop first and the subject last, and never goes back down', () => {
+    const back = pop.mockyPopPose(0.4, 58, 0.8), front = pop.mockyPopPose(0.4, 58, 0)
+    expect(back.rise).toBeGreaterThan(front.rise)
+    let last = { b: 0, f: 0 }
+    for (let p = 0; p <= 1.0001; p += 0.05) {
+      const b = pop.mockyPopPose(p, 58, 0.8).rise, f = pop.mockyPopPose(p, 58, 0).rise
+      expect(b).toBeGreaterThanOrEqual(last.b)
+      expect(f).toBeGreaterThanOrEqual(last.f)
+      expect(b).toBeGreaterThanOrEqual(f)
+      last = { b, f }
+    }
+    // Out of range, a progress is the nearest end — a tween that overshoots tears nothing.
+    expect(pop.mockyPopPose(1.4, 58, 0.2).rise).toBe(1)
+    expect(pop.mockyPopPose(-1, 58, 0.2).card).toBe(0)
+  })
+
+  it('keeps a layer on its card: never taller than what is left above its foot', () => {
+    expect(pop.mockyPopBox({ at: 0.7, h: 0.9 })).toMatchObject({ at: 0.7, w: 100, x: 0 })
+    expect(pop.mockyPopBox({ at: 0.7, h: 0.9 }).h).toBeCloseTo(0.3, 9)
+    expect(pop.mockyPopBox({ at: 3 }).at).toBe(0.8)
+    expect(pop.mockyPopBox({ at: 0.25 }).h).toBe(0.75)
+    expect(pop.mockyPopBox({ x: 70, w: 60 })).toMatchObject({ x: 70, w: 30 })
+    expect(pop.mockyPopBox({})).toEqual({ at: 0, h: 1, x: 0, w: 100 })
+  })
+
+  it('draws the closed card as it lies, and the open one in depth with its shadows', () => {
+    const closed = card({ open: false })
+    expect(closed).toContain('data-mocky-popup="closed"')
+    expect(closed).toContain('rotateX(0.00deg)')
+    expect(closed.includes('rotateX(-58')).toBe(false)
+    const open = card({ open: true })
+    expect(open).toContain('data-mocky-popup="open"')
+    expect(open).toContain('rotateY(0.00deg) rotateX(58.00deg)')
+    expect(open.match(/rotateX\(-58\.00deg\)/g)).toHaveLength(2)
+    // The backdrop asked for no shadow; the shop throws one, fully there once it stands.
+    expect(open.match(/data-mocky-pop-shadow/g)).toHaveLength(1)
+    expect(open).toContain('opacity:1.000')
+    // What is printed on the card is clipped by a box of its own, never by the card.
+    expect(open).toMatch(/data-mocky-popup-base=""[^>]*overflow:hidden/)
+    expect(/data-mocky-popup-card=""[^>]*overflow:hidden/.test(open)).toBe(false)
+  })
+
+  it('waits for the page before it opens on its own, and is a button when a click opens it', () => {
+    expect(card({})).toContain('data-mocky-popup="closed"')
+    const click = card({ open: 'click' })
+    expect(click).toMatch(/role="button"/)
+    expect(click).toMatch(/tabindex="0"/)
+    expect(click).toMatch(/aria-pressed="false"/)
+    expect(click).toContain('aria-label="La boulangerie"')
+    // "view" is nothing to press: no role it cannot honour.
+    expect(card({}).includes('role="button"')).toBe(false)
+    expect(card({ open: 'hover' })).toMatch(/tabindex="0"/)
+  })
+
+  it('is the flat card in a capture, with no transform for html2canvas to get wrong', () => {
+    const g = globalThis as { window?: unknown }
+    const before = g.window
+    g.window = { __mockyStill: true }
+    try {
+      const still = card({ open: true })
+      expect(still).toContain('data-mocky-popup="closed"')
+      expect(still.includes('rotateX')).toBe(false)
+      expect(still.includes('perspective')).toBe(false)
+      expect(still.includes('preserve-3d')).toBe(false)
+      expect(still.includes('data-mocky-pop-shadow')).toBe(false)
+      expect(still).toContain('boutique')
+    } finally {
+      if (before === undefined) delete g.window
+      else g.window = before
+    }
+  })
+
+  it('draws a layer on its own as a plain box', () => {
+    const alone = renderToStaticMarkup(h(pop.PopLayer, { at: 0.2 }, 'seul'))
+    expect(alone).toContain('bottom:20.00%')
+    expect(alone.includes('rotateX')).toBe(false)
+  })
+})

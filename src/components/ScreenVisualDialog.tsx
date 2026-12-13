@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import UsageBadge from './UsageBadge'
 import { isOfferedFamily, visualLayoutsFor, VISUAL_FAMILIES, VISUAL_OFFERED, VISUAL_MOTIONS, VISUAL_THEME, VISUAL_VARIANTS, familyRefusal, type VisualFamily, type VisualMotion, type VisualVariant } from '../lib/visuals/families'
 import { themeDocumentFormats } from '../lib/screenThemes'
 import type { PageFormatId } from '../lib/pageFormats'
@@ -463,9 +464,13 @@ export default function ScreenVisualDialog({
                 )
               })}
             </div>
+            {/* A document is a still (lib/visuals/usage.ts): its switch is not
+                there, and the line says where the movement lives instead of
+                offering a button that writes an attribute nothing ever plays. */}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className="text-body-sm text-ink-muted">{t('visuals.motion')}</span>
-              {VISUAL_MOTIONS.map((motion: VisualMotion) => {
+              <UsageBadge usage="web" />
+              {!page && VISUAL_MOTIONS.map((motion: VisualMotion) => {
                 const on = (v.motion ?? 'none') === motion
                 return (
                   <Button key={motion} variant="ghost" active={on} size="sm" aria-pressed={on} onClick={() => !on && void apply(v.index, { motion })}>
@@ -474,7 +479,14 @@ export default function ScreenVisualDialog({
                 )
               })}
             </div>
-            <p className="mt-1 text-caption text-ink-faint">{t('visuals.motion.help')}</p>
+            <p className="mt-1 text-caption text-ink-faint">{t(page ? 'visuals.motion.onDocument' : 'visuals.motion.help')}</p>
+            {v.doc?.play !== undefined && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className="text-body-sm text-ink-muted">{t('visuals.play.label')}</span>
+                <UsageBadge usage="web" />
+                <span className="text-caption text-ink-faint">{t(page ? 'visuals.play.onDocument' : 'visuals.play.onWeb')}</span>
+              </div>
+            )}
             {v.decor != null && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span className="text-body-sm text-ink-muted">{t('visuals.decor')}</span>
