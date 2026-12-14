@@ -2943,7 +2943,16 @@ export default function ProjectView({
     // list changed — so clicking "No animation" after typing the prompt left the
     // stale 'auto' in the captured closure, and the button did nothing the
     // generation could see.
-  }, [prompt, screens, selectedIds, presetId, themeId, pageFormatId, annotations, addScreenAndShow, onUpdateScreen, onRemoveScreen, onRenameProject, onSetDesign, museConfig, museAvail, project, pinnedImages, t, museVision, videoAvail, motionAvail, redesign, ultraActive, ultraCount, effectiveImageSource, runPicturesOff, docPictureSource, docImageChoice, imageGenOk, stockImagesUsable, siteShots, siteMode, flowsOn, autoMode, autoImageShown, autoDocImageShown, ultraCounts, onSetCreative, onSetCreations, libreOn])
+    /*
+     * `diagramsOn` and `preDrawing` are in this list since 2026-12-14. Neither
+     * was: "Choisir", a drawing picked, "Générer" — with no word typed in
+     * between, nothing in the list had moved, so this function was still the
+     * one made before the pick, and it asked the person to choose a second
+     * time. The Schémas switch had the same hole and was never caught, because
+     * typing the request re-makes the function on every key. A state the run
+     * reads goes here; tests/composer-run-deps.test.js reads this file for it.
+     */
+  }, [prompt, screens, selectedIds, presetId, themeId, pageFormatId, annotations, addScreenAndShow, onUpdateScreen, onRemoveScreen, onRenameProject, onSetDesign, museConfig, museAvail, project, pinnedImages, t, museVision, videoAvail, motionAvail, redesign, ultraActive, ultraCount, effectiveImageSource, runPicturesOff, docPictureSource, docImageChoice, imageGenOk, stockImagesUsable, siteShots, siteMode, flowsOn, autoMode, autoImageShown, autoDocImageShown, ultraCounts, onSetCreative, onSetCreations, libreOn, diagramsOn, preDrawing])
 
   function cancelGenerate() {
     abortRef.current?.abort()
