@@ -738,16 +738,20 @@ export function cueFrames(count, durationInFrames, { step = CUE_STEP_FRAMES, off
  * it rather than losing its last block, and a second notion of "an element
  * arrives" is the drift this whole file exists to prevent.
  */
-export function layerCues(layers, durationInFrames) {
+export function layerCues(layers, durationInFrames, { skip = null, offset = 2 } = {}) {
   const list = Array.isArray(layers) ? layers : []
+  // A CARRIED block (see `carriedLayers`) does not arrive: it was already on the
+  // frame. It takes no rank, and the blocks that do arrive wait for its journey.
+  const skipped = (i) => Boolean(skip && skip.has(i))
   const ranks = list.map((layer, i) => {
+    if (skipped(i)) return null
     const asked = Number(layer?.enter)
     return Number.isInteger(asked) && asked >= 0 ? asked : i
   })
-  const distinct = [...new Set(ranks)].sort((a, b) => a - b)
-  const cues = cueFrames(distinct.length, durationInFrames, { offset: 2 })
+  const distinct = [...new Set(ranks.filter((r) => r !== null))].sort((a, b) => a - b)
+  const cues = cueFrames(distinct.length, durationInFrames, { offset })
   const byRank = new Map(distinct.map((rank, i) => [rank, cues[i]]))
-  return ranks.map((rank) => byRank.get(rank) ?? 0)
+  return ranks.map((rank) => (rank === null ? 0 : (byRank.get(rank) ?? 0)))
 }
 
 /**
@@ -2503,6 +2507,10 @@ export function typeScale(role, text, box, { tracking = 0, mono = false, nowrap 
 export const DECLARED_SHARE = {
   solidScene: { small: 0.42, medium: 0.62, large: 0.86 },
   separator: { short: 0.18, measure: 0.62, full: 1 },
+  // A drawing whose right size depends on its LOOK: a numbered plate wants the
+  // frame, an object alone wants a corner. `size` is the one word a document
+  // writes for it, and `blocks/isoFigure.jsx` reads this same row.
+  isoFigure: { small: 0.42, medium: 0.62, large: 0.94 },
 }
 
 /** A named share, or the middle one. Same `Object.hasOwn` argument as everywhere else in this file. */
@@ -2770,6 +2778,20 @@ export const BLOCK_APPETITE = {
     runs: (b) => runs(b?.lines).map((line) => ({ role: 'body', text: line?.text, mono: true, nowrap: true })),
   },
   solidScene: { fixed: 22, fills: 'minor', runs: () => [] },
+
+  // ── DRAWINGS ──
+  // The page's technical figure. A square, like a solid — an isometric object
+  // is drawn to its own proportions inside its box — and on the field tier,
+  // because a figure in a scene is what the scene is about. Its words are the
+  // plate's legend, one caption line per part that cannot wrap (a label broken
+  // in two reads as two parts); a `mark` sets none.
+  isoFigure: {
+    // A plate is a field-tier subject; a mark is read at a glance, which is
+    // `animatedIcon`'s tier — the figure leaves the headline the scene.
+    fixed: (b) => (b?.look === 'mark' ? 8 : 22),
+    fills: 'minor',
+    runs: (b) => (b?.look === 'mark' ? [] : runs(b?.parts).map((p) => ({ role: 'body', text: p?.label, nowrap: true }))),
+  },
   /*
    * A line of type with thickness — so a line of type's appetite, plus the room
    * the thickness projects into.
@@ -3039,7 +3061,13 @@ export function furnitureCeiling(blocks, safeHeight) {
 /** A block as the solver sees it: its furniture, and its runs of text. */
 export function blockShape(block) {
   const appetite = blockAppetite(block?.kind)
-  return { fixed: appetite.fixed, runs: appetite.runs(block ?? {}) }
+  // `fixed` may be read off the block, for the one kind whose right size is a
+  // matter of STYLE rather than of kind: an `isoFigure` plate is a scene, the
+  // same drawing as a `mark` is a pictogram beside a headline. Measured on the
+  // first version, a mark in a corner still asked for the field tier and left a
+  // display heading a band of 129 px on 16:9.
+  const fixed = typeof appetite.fixed === 'function' ? appetite.fixed(block ?? {}) : appetite.fixed
+  return { fixed, runs: appetite.runs(block ?? {}) }
 }
 
 /** How tall a block draws at a given unit, across a given measure. */
@@ -4457,11 +4485,174 @@ export function backgroundKind(background) {
   return typeof kind === 'string' && BACKGROUND_SURFACES.includes(kind) ? kind : 'hairlines'
 }
 
+// ── Carrying a block from one scene into the next ───────────────────────────
+
+/*
+ * ONE ELEMENT THAT TRAVELS, instead of a cut between two layouts.
+ *
+ * A composed scene was a grid that holds still, and a film was a sequence of
+ * such grids — so the best a model could write was the layout every generator
+ * writes: words on one side, a picture on the other, scene after scene. The
+ * user's words, 2026-12-14: "un simple texte à gauche avec l'animation à droite
+ * c'est fainéant". What a designer does instead is STAGE a subject: the machine
+ * fills the frame while it comes apart, then steps aside and the words arrive in
+ * the room it left; or it stays in the middle, shrinks, and a title settles over
+ * it. Each of those is two layouts and one object moving between them.
+ *
+ * So a block may carry a `key`, and a block in the NEXT scene with the same key
+ * and the same kind is the same element: it is not faded in, it starts exactly
+ * where and how large the last scene left it (`drawnRect`, at the far end of
+ * that scene's drift), and travels to its own box over `carryFramesFor` frames.
+ * The other blocks of the scene wait for it (`CARRY_LEAD`). It is drawn in its
+ * NEW box and moved there by a transform — the "first, last, invert, play"
+ * technique — so a figure carried from a plate into a mark is laid out once, as
+ * a mark, and a heading carried into a narrower column is not re-wrapped on
+ * every frame.
+ *
+ * Adjacent scenes only, and the same kind only: an element that skipped a scene
+ * would be a ghost, and a heading that turned into a chart is two elements.
+ */
+
+/** The share of the receiving scene a journey takes, and its bounds in frames (0.6 s to 1.4 s). */
+export const CARRY_SHARE = 0.4
+export const CARRY_MIN_FRAMES = 18
+export const CARRY_MAX_FRAMES = 42
+/** How far into the journey the blocks that do arrive start arriving. */
+export const CARRY_LEAD = 0.55
+
+/** How long a carried block travels in a scene of this length. Never past the tail every cue keeps. */
+export function carryFramesFor(durationInFrames) {
+  const d = Math.max(1, Math.floor(Number(durationInFrames) || 1))
+  const wanted = Math.round(d * CARRY_SHARE)
+  return Math.max(1, Math.min(Math.max(CARRY_MIN_FRAMES, Math.min(CARRY_MAX_FRAMES, wanted)), d - MIN_CUE_TAIL_FRAMES))
+}
+
+/** How far a carried block has travelled on this frame of its new scene, eased by the house curve. */
+export function carryProgress(frame, durationInFrames) {
+  return easeOutCubic(progressAt(Number(frame) || 0, carryFramesFor(durationInFrames)))
+}
+
+/**
+ * The rectangle a block really DRAWS in the box it was given, in frame pixels —
+ * its extent (`blockExtent`), placed the way the wrapper places it: centred
+ * down the box, and across it by the zone's own alignment.
+ */
+export function drawnRect(block, box, unit, base, align) {
+  const extent = blockExtent(block, box, base, unit)
+  const width = align === 'stretch' ? box.width : Math.min(box.width, extent.width)
+  const height = Math.min(box.height, extent.height)
+  const left = align === 'flex-start' ? box.left : align === 'flex-end' ? box.left + box.width - width : box.left + (box.width - width) / 2
+  return { left, top: box.top + (box.height - height) / 2, width, height }
+}
+
+/**
+ * Which blocks of `scene` are carried in from `previous`, by layer index, each
+ * with where it was drawn there and where it is drawn here. Pure; both scenes
+ * laid out at the same frame size.
+ */
+export function carriedLayers(previous, scene, width, height) {
+  const out = new Map()
+  const keyed = (s) => (Array.isArray(s?.layers) ? s.layers : []).some((l) => typeof l?.key === 'string')
+  if (!keyed(previous) || !keyed(scene)) return out
+  const base = frameBase(width, height)
+  const rects = (s) => {
+    const byKey = new Map()
+    for (const zone of composedLayout(s, width, height).zones) {
+      for (const { block, index, box, unit } of zone.layers) {
+        if (typeof block?.key !== 'string' || byKey.has(block.key)) continue
+        byKey.set(block.key, { kind: block.kind, index, block, box, unit, align: zone.align, rect: drawnRect(block, box, unit, base, zone.align) })
+      }
+    }
+    return byKey
+  }
+  const before = rects(previous)
+  for (const [key, here] of rects(scene)) {
+    const there = before.get(key)
+    if (!there || there.kind !== here.kind) continue
+    // `was` is the block as the last scene drew it — its layout, its box, its
+    // unit — for the copy that leaves with it (`carryFade`).
+    // `reshaped`: the two layouts do not have the same proportions — a heading
+    // that wrapped differently, a chart given a narrower column — so one scale
+    // cannot carry the old drawing onto the new, and the two must hand over.
+    const aspect = (r) => r.width / Math.max(1, r.height)
+    const reshaped = Math.abs(aspect(there.rect) - aspect(here.rect)) / Math.max(0.01, aspect(here.rect)) > CARRY_SAME_SHAPE
+    out.set(here.index, { from: there.rect, to: here.rect, reshaped, was: { block: there.block, box: there.box, unit: there.unit, align: there.align } })
+  }
+  return out
+}
+
+/**
+ * The transform that draws a block laid out at `to` as if it were at `from`,
+ * `t` of the way along: a translation of its centre and one uniform scale,
+ * about the centre of `to`. At 1 it is the identity — the resting frame is the
+ * one every legibility measurement was made on.
+ */
+export function carryTransform(from, to, t) {
+  const k = Math.min(1, Math.max(0, Number(t) || 0))
+  const fx = from.left + from.width / 2
+  const fy = from.top + from.height / 2
+  const tx = to.left + to.width / 2
+  const ty = to.top + to.height / 2
+  const s0 = Math.min(from.width / Math.max(1, to.width), from.height / Math.max(1, to.height))
+  const scale = s0 + (1 - s0) * k
+  // `+ 0` turns a -0 into 0: the resting frame is the identity, and a test can say so.
+  return { x: (fx - tx) * (1 - k) + 0, y: (fy - ty) * (1 - k) + 0, scale, origin: { x: tx, y: ty } }
+}
+
+/**
+ * The OTHER copy: the block as the last scene laid it out, moved along the same
+ * journey — its centre to the new centre, its size to the new size — about its
+ * own centre. A block that changes SHAPE on the way (a heading that wraps on two
+ * lines and then on one, a wide chart given a narrow column) cannot be drawn by
+ * one uniform scale of either layout; it is drawn by both, the old one leaving
+ * as the new one arrives — what a presentation tool calls a magic move.
+ */
+export function ghostTransform(from, to, t) {
+  const k = Math.min(1, Math.max(0, Number(t) || 0))
+  const fx = from.left + from.width / 2
+  const fy = from.top + from.height / 2
+  const tx = to.left + to.width / 2
+  const ty = to.top + to.height / 2
+  const s1 = Math.min(to.width / Math.max(1, from.width), to.height / Math.max(1, from.height))
+  return { x: (tx - fx) * k + 0, y: (ty - fy) * k + 0, scale: 1 + (s1 - 1) * k, origin: { x: fx, y: fy } }
+}
+
+/**
+ * How much of each copy shows, `t` of the way along. The old one is all there
+ * on the first frame — so the cut is the last scene's own last frame — and gone
+ * before the end; the new one is gone on the first frame and all there well
+ * before the end, so the resting frame is the new layout alone.
+ */
+export const CARRY_SAME_SHAPE = 0.06
+export const CARRY_GHOST_OUT = 0.42
+export const CARRY_FRESH_FROM = 0.3
+export const CARRY_FRESH_IN = 0.42
+/**
+ * `lin` is the journey's share of TIME, not the eased distance: a hand-over on
+ * the eased curve was over in five frames and read as a flash, and the first
+ * render on the linear one with a long crossover showed both headings at once.
+ * Two cases. The same shape: the new copy is the old one drawn again, so it
+ * shows whole from the first frame and the old one only lifts off the
+ * differences (a plate's numbers). A new shape: the old leaves first, the new
+ * arrives after, and they cross for a handful of frames.
+ */
+export function carryFade(lin, reshaped = true) {
+  const k = Math.min(1, Math.max(0, Number(lin) || 0))
+  const ghost = Math.max(0, 1 - k / CARRY_GHOST_OUT)
+  if (!reshaped) return { ghost, fresh: 1 }
+  return { ghost, fresh: Math.min(1, Math.max(0, (k - CARRY_FRESH_FROM) / CARRY_FRESH_IN)) }
+}
+
 /** The composable variant: a stack that drifts, a cascade that lands on it, and a ground. */
-function composedMotion(entry, frame, { ground: paints = true } = {}) {
+function composedMotion(entry, frame, { ground: paints = true, carried = null, enterFrames = 0 } = {}) {
   const { scene, durationInFrames } = entry
   const layers = Array.isArray(scene?.layers) ? scene.layers : []
-  const cues = layerCues(layers, durationInFrames)
+  const carrying = Boolean(carried && carried.size)
+  // While something travels, the words wait: they arrive in the space it is
+  // leaving, a little after it has started to leave it — never under it.
+  const cues = carrying
+    ? layerCues(layers, durationInFrames, { skip: carried, offset: enterFrames + Math.round(carryFramesFor(durationInFrames) * CARRY_LEAD) })
+    : layerCues(layers, durationInFrames)
   const life = progressAt(frame, Math.max(1, durationInFrames - 1))
   const kind = backgroundKind(scene?.background)
 
@@ -4476,8 +4667,19 @@ function composedMotion(entry, frame, { ground: paints = true } = {}) {
     // Halfway through the scene the stack is where it would have been all along;
     // it arrives a little low and leaves a little high.
     drift: (0.5 - life) * COMPOSED_BLOCK_DRIFT,
+    // How far a carried block has travelled, 0 where the last scene left it to
+    // 1 in its own box. Reported only when something is carried: a term is
+    // reported only when the composition draws it.
+    ...(carrying
+      ? {
+          carry: carryProgress(frame - enterFrames, durationInFrames),
+          carryTime: progressAt(Number(frame) - enterFrames, carryFramesFor(durationInFrames)),
+        }
+      : {}),
     layers: layers.map((layer, i) =>
-      cueProgress(
+      carrying && carried.has(i)
+        ? 1
+        : cueProgress(
         frame,
         cues[i],
         // The longer span for an arrival the WRAPPER draws, too: a fade or a blur
@@ -4553,7 +4755,14 @@ export function sceneMotion(template, entry, frame, paints = {}) {
     at,
     // Normalised the same way, and for the same reason: a caller that passes
     // nothing, or a shape this build does not know, gets the ordinary film.
-    { ground: paints?.ground !== false },
+    {
+      ground: paints?.ground !== false,
+      // The blocks this scene CARRIES in from the last one, by index, and how
+      // long the cut into it overlaps — the journey starts once the overlap is
+      // over, so the two copies of the carried block coincide while both show.
+      carried: paints?.carried instanceof Set ? paints.carried : null,
+      enterFrames: Math.max(0, Number(entry?.enterFrames) || 0),
+    },
   )
 }
 
@@ -5131,6 +5340,10 @@ export const FIELD_PAINTS = {
   // is. It carries no second ink: there is no light in that scene at all.
   globe: 'accent',
   solidScene: 'solid',
+  // Every face mixed between the ground and the DISPLAY ink, and the accent
+  // leaning towards one of the two — `isoTones` says why that is the whole of
+  // what it paints, which is exactly the pair `type` names.
+  isoFigure: 'type',
   /*
    * The two picture stages, and they paint TWO surfaces rather than one.
    *

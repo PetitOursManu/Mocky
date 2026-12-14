@@ -981,8 +981,8 @@ Ten things, and the first one is not negotiable.
       both directions. `blocks/index.js` is a map and nothing else, so
       twenty-seven people can each own one file without touching the same line.
 11. **A Motion Ultra KIND is a doorway into that catalogue, never a sixth template.**
-    `server/video/kinds.js` — nine of them (`hero`, `background`, `opening`,
-    `banner`, `showcase`, `figure`, `globe`, `mark`, `story`; `opening` is Muse's
+    `server/video/kinds.js` — ten of them (`hero`, `background`, `opening`,
+    `banner`, `showcase`, `figure`, `exploded`, `globe`, `mark`, `story`; `opening` is Muse's
     Vidéo · Motion: rich and wordless, scrubbed at the top of a page), and each resolves to nothing
     but a subset of `BLOCK_KINDS`, a subset of `BACKGROUND_KINDS`, one
     `ASPECT_RATIOS` value and a window inside `TEMPLATE_LIMITS.composed`. What
@@ -1114,6 +1114,48 @@ Ten things, and the first one is not negotiable.
     Remotion's `<Freeze>`, so no composition knows a loop exists. It is counted in
     `totalDurationMs` on all three sides, or a mirrored film dies on its own
     deadline halfway through.
+
+16. **Mocky's own DRAWINGS come into films as the `drawing` family**, first
+    `isoFigure` (2026-12-14): the page's technical figure, exploded. Three
+    things. Its geometry is COPIED from `snippets/Figure.ts` into
+    `blocks/iso.js` and held by `iso.test.js`, which evaluates the page's own
+    source — a next derived drawing (plan, pop-up card) does the same, never a
+    second drawing of the same thing. Its numbers are coordinates in the
+    OBJECT's grid, the one exception to "no coordinate". And **the look decides
+    the place**: a `plate` wants the frame, a `mark` a corner, so
+    `BLOCK_APPETITE.fixed` may be a function of the block (`blockShape`) and
+    every card in the compose prompt ends with `place it` (`BLOCK_NOTES.where`,
+    the user's rule: the model must know where a style renders well before it
+    anchors it). A new block writes its `where` too. The drawing carries the
+    page's WHOLE vocabulary (rod, slope, face details) plus a finish computed
+    from the solids alone (`isoFinish`: shadows, shaded walls, catch-lights,
+    seams) — "moche" was the verdict on the version without; detail must not
+    depend on the model.
+
+17. **A block that TRAVELS: `key`** (2026-12-14). A block of the same kind and
+    key in the next scene is one element (`carriedLayers`): it starts on the
+    last scene's `drawnRect`, is drawn in its new box and moved there by a
+    transform, the other blocks wait (`CARRY_LEAD`), and a block whose layout
+    changed shape hands over to its old copy (`ghostTransform`, `carryFade`).
+    The prompt teaches it as STAGING; the user's complaint was every film being
+    words-left, picture-right. `drawnRect` must stay what the wrapper really
+    draws: a block that draws OUTSIDE its extent breaks the cut (the plate's
+    legend did, until it was set around the square).
+
+18. **A free scene has a KIT: `window.Mocky`** (`worker/video/freeKit.js`,
+    2026-12-14), loaded before the model's code — curves and springs, a camera,
+    Mocky's technical figure as lines that draw themselves and parts that come
+    apart, masked words, grain and light. One plain script: the worker reads it
+    as text into the scene's sandboxed document, the browser preview imports the
+    SAME file `?raw` — never a second copy. Pure functions only (no clock, no
+    die), backtick-free, its figure held to `blocks/iso.js` by
+    `tests/free-kit.test.js`. The prompt teaches DIRECTING (shots, a moving
+    camera, transformations, one hero moment, contrasting tempos) because the
+    user's verdict on every film before it was "PowerPoint 2010". The worked
+    example is `worker/video/freeExamples/espresso.html`; a change to the kit is
+    LOOKED at by rendering it. The Motion panel OPENS on this free scene ("Film
+    créatif") wherever the account may write one; the block montage is the
+    second tab.
 
 ## 3D in a generated page
 

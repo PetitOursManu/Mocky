@@ -21,8 +21,19 @@
 //     FRAME_BUDGET_MS, or the render fails by name. The worker's own deadline
 //     (`renderBudgetMs`) bounds the whole film above that.
 //
-// The page is plain text built here; this file imports nothing, so the worker's
-// validator and the tests can load it where no engine is installed.
+// The page is plain text built here; this file imports nothing but `node:fs`,
+// so the worker's validator and the tests can load it where no engine is installed.
+
+import fs from 'node:fs'
+
+/**
+ * The kit every free scene finds in `window.Mocky` (`freeKit.js`): curves, a
+ * camera, Mocky's own technical figure as lines that draw themselves, masked
+ * words, grain and light. Read once, as text, and put in the scene's own
+ * sandboxed document before the model's code — it is Mocky's code, under the
+ * scene's policy, reaching nothing the scene could not.
+ */
+export const FREE_KIT_SOURCE = fs.readFileSync(new URL('./freeKit.js', import.meta.url), 'utf8')
 
 export const FREE_SCENE_KIND = 'free-scene'
 /** One scene's code. Large enough for shaders and a hundred lines of canvas, not for a library. */
@@ -267,6 +278,7 @@ export function freeSceneDocument(scene, images = []) {
 <meta http-equiv="Content-Security-Policy" content="${SCENE_CSP}">
 <style>html,body{margin:0;padding:0;width:${width}px;height:${height}px;overflow:hidden;background:#000}</style>
 <script>(${freeSceneBootstrap.toString()})(window);</script>
+<script>${FREE_KIT_SOURCE}</script>
 </head><body>
 ${freePicturesMarkup(images)}
 ${scene.html}

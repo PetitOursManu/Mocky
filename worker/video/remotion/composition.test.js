@@ -198,6 +198,13 @@ import {
   MESH_SHAPES,
   auroraBands,
   meshBlobs,
+  carriedLayers,
+  carryTransform,
+  carryFramesFor,
+  CARRY_LEAD,
+  CARRY_MAX_FRAMES,
+  carryFade,
+  ghostTransform,
 } from './composition.js'
 
 const scene = (durationMs, extra = {}) => ({
@@ -3597,6 +3604,7 @@ const POOREST = {
   funTitle: { kind: 'funTitle', text: 'Go' },
   typewriter: { kind: 'typewriter', text: 'Un' },
   handwriting: { kind: 'handwriting', text: 'Oui', hand: 'parisienne' },
+  isoFigure: { kind: 'isoFigure', solids: Array.from({ length: 12 }, (_, i) => ({ k: 'box', x: i, y: 0, z: 0, w: 1, d: 1, h: 1, axis: 'z', tone: 'body' })), parts: [], look: 'mark', motion: 'explode', size: 'small' },
   animatedList: { kind: 'animatedList', items: ['Un'] },
   counter: { kind: 'counter', to: 9, from: 0, prefix: null, suffix: null, label: null },
   logoType: { kind: 'logoType', text: 'M' },
@@ -3644,6 +3652,7 @@ const LONGEST = {
   funTitle: { kind: 'funTitle', text: filler(40) },
   typewriter: { kind: 'typewriter', text: filler(120) },
   handwriting: { kind: 'handwriting', text: filler(40), hand: 'parisienne' },
+  isoFigure: { kind: 'isoFigure', solids: Array.from({ length: 120 }, (_, i) => ({ k: 'box', x: (i % 40) - 20, y: 0, z: Math.floor(i / 40), w: 1, d: 1, h: 1, axis: 'z', tone: 'body', part: `p${i % 6}` })), parts: Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, label: filler(28), away: '+z' })), look: 'plate', motion: 'breathe', size: 'large' },
   animatedList: { kind: 'animatedList', items: Array.from({ length: 6 }, () => filler(60)) },
   counter: { kind: 'counter', to: 1000000, prefix: filler(8), suffix: filler(8), label: filler(40) },
   logoType: { kind: 'logoType', text: filler(24) },
@@ -3740,12 +3749,13 @@ for (const [ratio, { width, height }] of FRAMES) {
 }
 
 /** The share a document itself asked for, which is divided out before a fill is judged. */
+// Every kind with a share table asks for its share by `size`, except the rule,
+// which asks by `extent`. Read off the table so a third kind with a share — the
+// `isoFigure`, whose right size depends on its look — needs no line here.
 const asked = (block) =>
-  block.kind === 'separator'
-    ? DECLARED_SHARE.separator[block.extent]
-    : block.kind === 'solidScene'
-      ? DECLARED_SHARE.solidScene[block.size]
-      : 1
+  Object.hasOwn(DECLARED_SHARE, block.kind)
+    ? (DECLARED_SHARE[block.kind][block.kind === 'separator' ? block.extent : block.size] ?? 1)
+    : 1
 
 describe('the type scale', () => {
   /**
@@ -5085,6 +5095,84 @@ describe('the grounds that move in colour', () => {
         }
       }
       expect(shapes(0)).toHaveLength(MESH_SHAPES)
+    }
+  })
+})
+
+describe('a block carried from one scene into the next', () => {
+  const figure = (over = {}) => ({
+    kind: 'isoFigure',
+    solids: Array.from({ length: 12 }, (_, i) => ({ k: 'box', x: i * 2, y: 0, z: 0, w: 2, d: 2, h: 2 + i, axis: 'z', tone: 'body' })),
+    parts: [],
+    look: 'plate',
+    motion: 'explode',
+    size: 'large',
+    key: 'machine',
+    ...over,
+  })
+  const alone = { durationMs: 4000, layers: [figure({ anchor: 'center' })] }
+  const aside = {
+    durationMs: 4000,
+    layers: [{ kind: 'heading', text: 'Moudre juste', level: 'display', anchor: 'center-left' }, figure({ anchor: 'center-right', look: 'mark', motion: 'open', size: 'medium' })],
+  }
+
+  it('pairs the blocks of two adjacent scenes that share a key and a kind, and nothing else', () => {
+    const legs = carriedLayers(alone, aside, 1920, 1080)
+    expect([...legs.keys()]).toEqual([1])
+    // A heading that happens to share the key is not the same element.
+    const renamed = { ...aside, layers: [aside.layers[0], { kind: 'heading', text: 'x', key: 'machine', anchor: 'center-right' }] }
+    expect(carriedLayers(alone, renamed, 1920, 1080).size).toBe(0)
+    // No key, no journey.
+    expect(carriedLayers({ layers: [{ kind: 'heading', text: 'a' }] }, aside, 1920, 1080).size).toBe(0)
+  })
+
+  /** The whole promise: on the first frame it IS where the last scene left it, on the last it is in its own box. */
+  it('starts exactly on the last scene’s rectangle and rests, untransformed, on its own', () => {
+    const { from, to } = carriedLayers(alone, aside, 1920, 1080).get(1)
+    expect(from.width).toBeGreaterThan(to.width)
+    const start = carryTransform(from, to, 0)
+    const centre = { x: to.left + to.width / 2 + start.x, y: to.top + to.height / 2 + start.y }
+    expect(centre.x).toBeCloseTo(from.left + from.width / 2, 6)
+    expect(centre.y).toBeCloseTo(from.top + from.height / 2, 6)
+    expect(Math.min(to.width * start.scale, to.height * start.scale)).toBeCloseTo(Math.min(from.width, from.height), 6)
+    expect(carryTransform(from, to, 1)).toMatchObject({ x: 0, y: 0, scale: 1 })
+  })
+
+  it('travels inside the scene, and the words wait for it', () => {
+    const entry = { scene: aside, durationInFrames: 120, enterFrames: 0 }
+    const carried = new Set([1])
+    const first = sceneMotion('composed', entry, 0, { carried })
+    expect(first.carry).toBe(0)
+    expect(first.layers[1]).toBe(1)
+    expect(sceneMotion('composed', entry, carryFramesFor(120), { carried }).carry).toBe(1)
+    const plain = layerCues(aside.layers, 120)
+    const waiting = layerCues(aside.layers, 120, { skip: carried, offset: Math.round(carryFramesFor(120) * CARRY_LEAD) })
+    expect(waiting[0]).toBeGreaterThan(plain[0])
+    // Nothing carried, nothing reported: the term exists only when it is drawn.
+    expect(sceneMotion('composed', entry, 0)).not.toHaveProperty('carry')
+  })
+
+  /** A block that changes SHAPE is drawn twice: the old layout leaves as the new one arrives. */
+  it('hands over from the old layout to the new one, and each copy rests where it should', () => {
+    const { from, to, was } = carriedLayers(alone, aside, 1920, 1080).get(1)
+    expect(was.block.look).toBe('plate')
+    expect(carryFade(0)).toEqual({ ghost: 1, fresh: 0 })
+    expect(carryFade(1)).toEqual({ ghost: 0, fresh: 1 })
+    // The same shape: the new copy is there from the first frame, the old lifts off.
+    expect(carryFade(0, false)).toEqual({ ghost: 1, fresh: 1 })
+    // A square figure carried into a square keeps its shape; a heading rewrapped does not.
+    expect(carriedLayers(alone, aside, 1920, 1080).get(1).reshaped).toBe(false)
+    // The leaving copy starts as itself and ends on the new rectangle's centre.
+    expect(ghostTransform(from, to, 0)).toMatchObject({ x: 0, y: 0, scale: 1 })
+    const end = ghostTransform(from, to, 1)
+    expect(from.left + from.width / 2 + end.x).toBeCloseTo(to.left + to.width / 2, 6)
+    expect(from.top + from.height / 2 + end.y).toBeCloseTo(to.top + to.height / 2, 6)
+  })
+
+  it('keeps every journey inside the scene that makes it', () => {
+    for (const frames of [30, 45, 90, 120, 240, 600]) {
+      expect(carryFramesFor(frames)).toBeLessThanOrEqual(Math.max(1, frames - MIN_CUE_TAIL_FRAMES))
+      expect(carryFramesFor(frames)).toBeLessThanOrEqual(CARRY_MAX_FRAMES)
     }
   })
 })

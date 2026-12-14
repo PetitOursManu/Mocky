@@ -1,0 +1,282 @@
+<style>html,body{margin:0;background:#0a1a33}canvas{display:block}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+var W = 1920, H = 1080
+var cv = document.getElementById('c'), ctx = cv.getContext('2d')
+var layer = document.createElement('canvas'); layer.width = W; layer.height = H
+var lx = layer.getContext('2d')
+var K = window.Mocky, E = K.ease, seg = K.seg
+
+var BLUE = '#0a1a33', BLUE_LINE = '#6ec1ff', ESPRESSO = '#120d0a', CREAM = '#efe6da', AMBER = '#f5a524', MUTED = '#9c8e80'
+
+var fig = K.iso.figure({
+  solids: [
+    { k: 'box', x: -4, y: -4, z: 0, w: 56, d: 84, h: 2, tone: 'dark', details: [{ face: 'top', kind: 'screws', rect: [4, 3, 96, 97] }] },
+    { k: 'box', x: 0, y: 0, z: 2, w: 48, d: 40, h: 68, details: [{ face: 'left', kind: 'panel', rect: [6, 80, 94, 95] }, { face: 'right', kind: 'grille', rect: [15, 8, 85, 30], n: 5 }] },
+    { k: 'box', x: 10, y: 40, z: 42, w: 28, d: 16, h: 10, slope: { to: '+y', drop: 3 } },
+    { k: 'box', x: 2, y: 2, z: 70, w: 44, d: 36, h: 1, tone: 'light', part: 'warmer', details: [{ face: 'top', kind: 'grille', n: 7 }] },
+    { k: 'box', x: 28, y: 6, z: 71, w: 14, d: 14, h: 2, tone: 'dark', part: 'warmer' },
+    { k: 'cyl', x: 35, y: 13, z: 73, w: 4, h: 2, tone: 'light', part: 'warmer' },
+    { k: 'cyl', x: 24, y: 48, z: 37, w: 12, h: 5, tone: 'light' },
+    { k: 'cyl', x: 24, y: 48, z: 33, w: 14, h: 4, tone: 'dark', part: 'filter' },
+    { k: 'cyl', x: 24, y: 55, z: 35, w: 3, h: 18, axis: 'y', tone: 'dark', part: 'filter' },
+    { k: 'cyl', x: 22, y: 48, z: 31, w: 2, h: 2, tone: 'light', part: 'filter' },
+    { k: 'cyl', x: 26, y: 48, z: 31, w: 2, h: 2, tone: 'light', part: 'filter' },
+    { k: 'box', x: 6, y: 40, z: 2, w: 36, d: 32, h: 6, tone: 'dark', part: 'tray' },
+    { k: 'box', x: 8, y: 42, z: 8, w: 32, d: 28, h: 1, tone: 'light', part: 'tray', details: [{ face: 'top', kind: 'grille', n: 8, rect: [6, 6, 94, 94] }] },
+    { k: 'cyl', x: 24, y: 54, z: 9, w: 10, cap: 12, h: 10, tone: 'light', part: 'cup' },
+    { k: 'cyl', x: 24, y: 54, z: 19, w: 10, h: 1, tone: 'accent', part: 'cup' },
+    { k: 'ball', x: 31, y: 54, z: 14, w: 4, tone: 'light', part: 'cup' },
+    { k: 'cyl', x: 7, y: 40, z: 63, w: 4, h: 1, axis: 'y', tone: 'accent' },
+    { k: 'cyl', x: 13, y: 40, z: 63, w: 4, h: 1, axis: 'y', tone: 'light' },
+    { k: 'cyl', x: 19, y: 40, z: 63, w: 4, h: 1, axis: 'y', tone: 'light' },
+    { k: 'cyl', x: 39, y: 40, z: 63, w: 8, h: 2, axis: 'y', tone: 'light', part: 'gauge' },
+    { k: 'cyl', x: 48, y: 30, z: 54, w: 6, h: 4, axis: 'x', tone: 'dark' },
+    { k: 'rod', x: 42, y: 41, z: 48, via: [{ x: 44, y: 50, z: 42 }], to: { x: 44, y: 52, z: 22 }, w: 1, tone: 'light' },
+    { k: 'box', x: 48, y: 14, z: 58, w: 2, d: 6, h: 6, tone: 'dark' },
+    { k: 'rod', x: 51, y: 17, z: 61, to: { x: 58, y: 17, z: 74 }, w: 1, tone: 'light', part: 'lever' },
+    { k: 'ball', x: 58, y: 17, z: 74, w: 4, tone: 'accent', part: 'lever' }
+  ],
+  parts: [
+    { id: 'lever', label: 'Levier', away: '+z' },
+    { id: 'warmer', label: 'Chauffe-tasses', away: '+z' },
+    { id: 'filter', label: 'Porte-filtre', away: '+y' },
+    { id: 'cup', label: 'Tasse', away: '+y' },
+    { id: 'tray', label: 'Égouttoir', away: '+y' }
+  ]
+})
+
+var CX = 960, CY = 540, SIZE = 1180   // the figure's place in WORLD pixels
+var SANS = 'system-ui, "Segoe UI", Inter, Helvetica, Arial, sans-serif'
+var MONO = 'ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace'
+
+// ── the spread of each part: out one after another with a bounce, then slammed home ──
+function spread(t) {
+  return function (id, i) {
+    var out = 1.35 * K.spring(K.stagger(t, i, 4.1, 0.2, 1.3), 0.32)
+    var back = E.inExpo(seg(t, 10.05 + i * 0.03, 10.55))
+    return out * (1 - back)
+  }
+}
+
+// ── the camera, as a function of time: pull back, push in, dive, whip out, settle aside ──
+function camera(t) {
+  var gauge = fig.point('gauge', { at: [CX, CY], size: SIZE, spread: spread(t) })
+  var x = CX, y = CY, z = 1, roll = 0
+  // 0–3.6: a slow pull back from a close, tilted start.
+  var a = E.outCubic(seg(t, 0, 3.6))
+  z = K.mix(1.38, 1.0, a); roll = K.mix(-0.05, 0, a); y = K.mix(CY - 60, CY, a)
+  // 4–7.4: a slow push in while the parts leave.
+  var b = E.inOutSine(seg(t, 4.0, 7.4))
+  z *= K.mix(1, 1.08, b); x = K.mix(x, CX + 20, b); y = K.mix(y, CY - 30, b)
+  // 7.5–8.7: dive into the gauge.
+  var c = E.inOutExpo(seg(t, 7.5, 8.7))
+  x = K.mix(x, gauge[0], c); y = K.mix(y, gauge[1], c); z = K.mix(z, 9.5, c)
+  // 9.8–10.45: whip back out, a little wide.
+  var d = E.inOutExpo(seg(t, 9.8, 10.45))
+  x = K.mix(x, CX, d); y = K.mix(y, CY, d); z = K.mix(z, 0.96, d)
+  // 10.9–12.1: settle the machine to the right of frame for the title.
+  var e = E.outExpo(seg(t, 10.9, 12.1))
+  x = K.mix(x, CX - 400, e); z = K.mix(z, 0.82, e); y = K.mix(y, CY + 20, e)
+  // A breath of hand-held drift all along, and the impact when the parts slam home.
+  x += K.noise(t * 0.6, 3) * 5; y += K.noise(t * 0.6, 4) * 4
+  var hit = seg(t, 10.55, 11.1)
+  var shake = hit > 0 && hit < 1 ? 16 * (1 - hit) * (1 - hit) : 0
+  return { x: x, y: y, zoom: z, roll: roll, shake: shake, t: t }
+}
+
+function grid(ctx, t, cam, alpha) {
+  if (alpha <= 0) return
+  ctx.save()
+  K.camera(ctx, W, H, { x: cam.x * 0.6 + CX * 0.4, y: cam.y * 0.6 + CY * 0.4, zoom: 1 + (cam.zoom - 1) * 0.5, roll: cam.roll * 0.5 })
+  ctx.lineWidth = 1
+  for (var gx = -2000; gx <= 4000; gx += 40) {
+    var major = gx % 200 === 0
+    ctx.strokeStyle = K.color.alpha(BLUE_LINE, (major ? 0.16 : 0.06) * alpha)
+    ctx.beginPath(); ctx.moveTo(gx, -2000); ctx.lineTo(gx, 3000); ctx.stroke()
+  }
+  for (var gy = -2000; gy <= 3000; gy += 40) {
+    var major2 = gy % 200 === 0
+    ctx.strokeStyle = K.color.alpha(BLUE_LINE, (major2 ? 0.16 : 0.06) * alpha)
+    ctx.beginPath(); ctx.moveTo(-2000, gy); ctx.lineTo(4000, gy); ctx.stroke()
+  }
+  ctx.restore()
+}
+
+// The figure on its own layer, so the light can sweep across IT and nothing else.
+function drawFigure(t, cam, blur) {
+  lx.setTransform(1, 0, 0, 1, 0, 0)
+  lx.clearRect(0, 0, W, H)
+  K.camera(lx, W, H, cam)
+  var drawn = E.inOutCubic(seg(t, 0.25, 2.9))
+  var fill = E.inOutCubic(seg(t, 2.85, 3.7))
+  var line = K.color.mix(BLUE_LINE, '#3a3029', fill)
+  fig.draw(lx, { at: [CX, CY], size: SIZE, spread: spread(t), draw: drawn, fill: fill, line: line, ground: ESPRESSO, ink: CREAM, accent: AMBER, finish: fill })
+  K.fx.sweep(lx, W, H, E.inOutSine(seg(t, 3.5, 4.6)), '#fff4e0', 0.16)
+  ctx.save()
+  if (blur) ctx.filter = 'blur(' + blur.toFixed(1) + 'px)'
+  ctx.drawImage(layer, 0, 0)
+  ctx.restore()
+}
+
+// Construction lines: the three axes through the object, drawn fast, gone once it is drawn.
+function construction(t, cam) {
+  var on = E.outExpo(seg(t, 0.1, 0.9)), off = 1 - seg(t, 2.4, 3.0)
+  if (on <= 0 || off <= 0) return
+  ctx.save(); K.camera(ctx, W, H, cam)
+  ctx.strokeStyle = K.color.alpha(BLUE_LINE, 0.35 * off); ctx.lineWidth = 1.2; ctx.setLineDash([10, 8])
+  var L = 1400 * on, dirs = [[0.866, 0.5], [-0.866, 0.5], [0, -1]]
+  for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(CX - dirs[i][0] * L, CY - dirs[i][1] * L); ctx.lineTo(CX + dirs[i][0] * L, CY + dirs[i][1] * L); ctx.stroke() }
+  ctx.setLineDash([])
+  // The dimension under it: a rule, two ticks, a number.
+  var d = E.outCubic(seg(t, 1.6, 2.4))
+  if (d > 0) {
+    var y0 = CY + SIZE * 0.43, xa = CX - 360, xb = CX - 360 + 720 * d
+    ctx.strokeStyle = K.color.alpha(BLUE_LINE, 0.8 * off); ctx.lineWidth = 1.5
+    ctx.beginPath(); ctx.moveTo(xa, y0); ctx.lineTo(xb, y0); ctx.moveTo(xa, y0 - 12); ctx.lineTo(xa, y0 + 12); ctx.moveTo(xb, y0 - 12); ctx.lineTo(xb, y0 + 12); ctx.stroke()
+    ctx.fillStyle = K.color.alpha(BLUE_LINE, d * off); ctx.font = '500 22px ' + MONO; ctx.textAlign = 'center'
+    ctx.fillText('560 mm', CX, y0 - 18)
+  }
+  ctx.restore()
+}
+
+// The labels of the exploded view: a leader that draws itself, then the words.
+function callouts(t, cam) {
+  var fade = 1 - seg(t, 7.3, 7.7)
+  if (fade <= 0) return
+  ctx.save(); K.camera(ctx, W, H, cam)
+  var sp = spread(t), sides = { lever: 1, warmer: 1, filter: -1, cup: -1, tray: -1 }
+  var rows = { lever: -420, warmer: -300, filter: -40, cup: 90, tray: 230 }
+  fig.parts.forEach(function (p, i) {
+    var k = K.stagger(t, i, 4.7, 0.2, 0.7)
+    if (k <= 0) return
+    var a = fig.point(p.id, { at: [CX, CY], size: SIZE, spread: sp })
+    var side = sides[p.id], lx2 = CX + (side > 0 ? 430 : -600), ly = CY + rows[p.id]
+    var draw = E.outCubic(k)
+    var mx = K.mix(a[0], lx2, draw), my = K.mix(a[1], ly, draw)
+    ctx.globalAlpha = fade
+    ctx.strokeStyle = K.color.alpha(CREAM, 0.55); ctx.lineWidth = 1.5
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(mx, my); ctx.stroke()
+    ctx.fillStyle = AMBER; ctx.beginPath(); ctx.arc(a[0], a[1], 4, 0, Math.PI * 2); ctx.fill()
+    var tp = seg(t, 4.95 + i * 0.2, 5.7 + i * 0.2)
+    if (tp > 0) {
+      ctx.textAlign = side > 0 ? 'left' : 'right'
+      var tx = lx2 + side * 16
+      ctx.fillStyle = K.color.alpha(AMBER, Math.min(1, tp * 2))
+      ctx.font = '600 22px ' + MONO
+      ctx.fillText('0' + (i + 1), tx, ly - 34 + (1 - E.outExpo(tp)) * 14)
+      ctx.save(); ctx.beginPath(); ctx.rect(side > 0 ? tx - 10 : tx - 600, ly - 30, 610, 50); ctx.clip()
+      ctx.fillStyle = CREAM; ctx.font = '700 40px ' + SANS
+      ctx.fillText(p.label, tx, ly + 10 + (1 - E.outExpo(tp)) * 48)
+      ctx.restore()
+    }
+  })
+  ctx.restore()
+}
+
+// The gauge, close up: its own drawing, at a size a dial deserves.
+function dial(t) {
+  var show = E.outCubic(seg(t, 8.25, 8.75)) * (1 - E.inCubic(seg(t, 9.75, 10.0)))
+  if (show <= 0) return
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = show
+  var cx = 760, cy = 560, R = 330
+  ctx.fillStyle = '#1b1511'; ctx.beginPath(); ctx.arc(cx, cy, R + 26, 0, Math.PI * 2); ctx.fill()
+  ctx.strokeStyle = '#3d3229'; ctx.lineWidth = 6; ctx.stroke()
+  var a0 = Math.PI * 0.75, a1 = Math.PI * 2.25
+  for (var i = 0; i <= 60; i++) {
+    var aa = K.mix(a0, a1, i / 60), big = i % 5 === 0
+    ctx.strokeStyle = i >= 40 && i <= 50 ? AMBER : K.color.alpha(CREAM, big ? 0.9 : 0.4)
+    ctx.lineWidth = big ? 4 : 2
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(aa) * (R - (big ? 34 : 18)), cy + Math.sin(aa) * (R - (big ? 34 : 18))); ctx.lineTo(cx + Math.cos(aa) * R, cy + Math.sin(aa) * R); ctx.stroke()
+    if (big) { ctx.fillStyle = K.color.alpha(CREAM, 0.8); ctx.font = '600 26px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i / 5), cx + Math.cos(aa) * (R - 66), cy + Math.sin(aa) * (R - 66)) }
+  }
+  // The needle swings up to nine bars and settles, with the weight of a real one.
+  var v = 9 * K.spring(seg(t, 8.55, 9.55), 0.45)
+  var an = K.mix(a0, a1, v / 12)
+  ctx.strokeStyle = AMBER; ctx.lineWidth = 8; ctx.lineCap = 'round'
+  ctx.beginPath(); ctx.moveTo(cx - Math.cos(an) * 40, cy - Math.sin(an) * 40); ctx.lineTo(cx + Math.cos(an) * (R - 46), cy + Math.sin(an) * (R - 46)); ctx.stroke()
+  ctx.fillStyle = '#2a211b'; ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = AMBER; ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill()
+  // The number, huge, beside it.
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = CREAM; ctx.font = '900 420px ' + SANS
+  ctx.fillText(String(Math.round(v)), 1180, 720)
+  ctx.fillStyle = AMBER; ctx.font = '800 110px ' + SANS
+  ctx.fillText('bar', 1190 + K.text.width(ctx, String(Math.round(v)), { size: 420, weight: 900, family: SANS }), 720)
+  ctx.fillStyle = K.color.alpha(CREAM, 0.6); ctx.font = '500 30px ' + MONO
+  ctx.fillText('PRESSION D’EXTRACTION', 1188, 380)
+  ctx.restore()
+}
+
+function impact(t, cam) {
+  var k = seg(t, 10.55, 11.35)
+  if (k <= 0 || k >= 1) return
+  ctx.save(); K.camera(ctx, W, H, cam)
+  var base = fig.point(null, { at: [CX, CY], size: SIZE, spread: 0 })
+  ctx.strokeStyle = K.color.alpha(AMBER, (1 - k) * 0.8); ctx.lineWidth = 6 * (1 - k) + 1
+  ctx.beginPath(); ctx.ellipse(CX, CY + SIZE * 0.33, 120 + 900 * E.outExpo(k), (120 + 900 * E.outExpo(k)) * 0.5, 0, 0, Math.PI * 2); ctx.stroke()
+  ctx.restore()
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = K.color.alpha('#fff4e0', 0.22 * Math.max(0, 1 - k * 5)); ctx.fillRect(0, 0, W, H); ctx.restore()
+}
+
+function title(t) {
+  if (t < 10.9) return
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0)
+  var x = 150
+  ctx.fillStyle = K.color.alpha(AMBER, seg(t, 11.0, 11.4)); ctx.font = '600 26px ' + MONO
+  ctx.fillText('MACHINE À LEVIER — 01', x, 360)
+  K.text.reveal(ctx, 'Neuf bars,', x, 500, { size: 128, weight: 850, color: CREAM, progress: seg(t, 11.1, 12.0) })
+  var w1 = K.text.reveal(ctx, 'au bout du ', x, 640, { size: 128, weight: 850, color: CREAM, progress: seg(t, 11.35, 12.2) })
+  K.text.reveal(ctx, 'bras.', x + w1, 640, { size: 128, weight: 850, color: AMBER, progress: seg(t, 11.75, 12.45) })
+  var r = E.outExpo(seg(t, 12.2, 12.9))
+  ctx.fillStyle = AMBER; ctx.fillRect(x, 700, 420 * r, 6)
+  ctx.globalAlpha = seg(t, 12.5, 13.1)
+  ctx.fillStyle = MUTED; ctx.font = '500 36px ' + SANS
+  ctx.fillText('Pas de pompe. Un levier, et votre bras.', x, 790 + (1 - E.outExpo(seg(t, 12.5, 13.2))) * 20)
+  ctx.restore()
+}
+
+window.render = function (t) {
+  var cam = camera(t)
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  // The blueprint, then the espresso ground opening over it from the cup.
+  ctx.fillStyle = BLUE; ctx.fillRect(0, 0, W, H)
+  var open = E.inOutCubic(seg(t, 2.75, 3.75))
+  grid(ctx, t, cam, (1 - seg(t, 3.4, 4.0)) * seg(t, 0, 0.6))
+  if (open > 0) {
+    ctx.save(); K.camera(ctx, W, H, cam)
+    var cup = fig.point('cup', { at: [CX, CY], size: SIZE, spread: 0 })
+    var g = ctx.createRadialGradient(cup[0], cup[1], 0, cup[0], cup[1], 2600 * open)
+    g.addColorStop(0, '#2a1d14'); g.addColorStop(0.35, ESPRESSO); g.addColorStop(1, '#070504')
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cup[0], cup[1], 2600 * open, 0, Math.PI * 2); ctx.fill()
+    ctx.restore()
+  }
+  // The HUD of the blueprint: a figure number typed, a scale.
+  var hud = seg(t, 0.3, 0.6) * (1 - seg(t, 2.9, 3.3))
+  if (hud > 0) {
+    ctx.save(); ctx.fillStyle = K.color.alpha(BLUE_LINE, hud); ctx.font = '500 26px ' + MONO
+    var label = 'FIG. 01 — MACHINE À LEVIER', n = Math.floor(label.length * seg(t, 0.4, 1.6))
+    ctx.fillText(label.slice(0, n), 120, 120)
+    ctx.textAlign = 'right'; ctx.fillText('ÉCH. 1:5', W - 120, H - 100)
+    ctx.restore()
+  }
+  construction(t, cam)
+  // While the camera whips, the figure streaks: drawn at the last few instants, fainter.
+  var whip = seg(t, 9.8, 10.45)
+  if (whip > 0 && whip < 1) {
+    K.fx.blur(ctx, t, 0.07, 5, function (tt) { drawFigure(tt, camera(tt), 0) })
+  } else {
+    var diveBlur = 16 * E.inCubic(seg(t, 8.2, 8.7)) * (1 - seg(t, 9.75, 9.95))
+    drawFigure(t, cam, diveBlur)
+  }
+  // Darken the world under the dial.
+  var dim = E.outCubic(seg(t, 8.2, 8.7)) * (1 - seg(t, 9.75, 10.0))
+  if (dim > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = K.color.alpha('#070504', 0.72 * dim); ctx.fillRect(0, 0, W, H); ctx.restore() }
+  callouts(t, cam)
+  dial(t)
+  impact(t, cam)
+  title(t)
+  K.fx.vignette(ctx, W, H, 0.5)
+  K.fx.grain(ctx, W, H, Math.round(t * 30), 0.045)
+}
+</script>

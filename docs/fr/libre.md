@@ -1,7 +1,7 @@
 ---
 description: En mode Libre, le modèle écrit ses propres styles, animations, SVG et dessins sur canvas au lieu de choisir dans les catalogues de Mocky. L’aperçu reste isolé de la même façon.
 badge: Nouveau
-source_hash: 62fba0475999
+source_hash: feff7e05ed2c
 ---
 
 # Le mode Libre
@@ -67,8 +67,9 @@ pour qu’une scène reparte quand elle est rendue.
 Depuis 2026-11-29 les scènes libres ne sont plus réservées à Libre : tout compte
 qui exporte des films les a (voir [Export vidéo](video-export.md#free-scenes)).
 
-Avec l’export de films en plus, le panneau Motion Ultra a un onglet **Scène
-libre** : le modèle écrit lui-même une scène de film — canvas, SVG, CSS animé —,
+Avec l’export de films en plus, le panneau Motion Ultra s’ouvre sur son onglet
+**Film créatif** : le modèle réalise lui-même une scène de film — canvas, SVG,
+CSS animé, et les dessins de Mocky grâce à son kit —,
 vous la voyez jouer dans un aperçu en bac à sable, et le worker de rendu la filme
 image par image dans un bac à sable sans réseau. De deux à vingt secondes, une
 scène ; le détail est dans [Export vidéo](video-export.md#free-scenes).

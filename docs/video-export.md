@@ -177,6 +177,7 @@ than cards — not permission to describe its own rendering.
 | Misc | `separator`, `progressBar` |
 | Set pieces | `codeBlock`, `solidScene`, `extrudedType` |
 | Fields in volume | `particleField`, `waveMesh`, `depthGrid` |
+| Drawings | `isoFigure` — the page's technical figure, exploded |
 | Grounds | `solid`, `gradient`, `hairlines`, `gridPulse`, `particles`, `image` |
 
 **The five stay, whole and renderable.** Saved drafts and the queue's journal are
@@ -866,6 +867,92 @@ word. A line no hand can write is set as plain type in the heading face.
 It is one line in a headline's role (`display`, `nowrap`), held inside its box by
 the ink's own proportions, because a script runs wider than the type the scale
 estimates. Forty characters: handwriting is read slowly and written slower still.
+
+#### A real object, taken apart
+
+`isoFigure` is the first of Mocky's own **drawings** to come into a film: the
+page's technical figure (`<IsoFigure>`, [Technical figures](figures.md)) drawn
+by the worker, its named parts coming apart and back — an exploded view. The
+document names solids out of the page's own vocabulary — `box` (with an
+optional `slope` and up to four `details` on a face: panel, grille, dots, slot,
+screws), `cyl` (`w` its diameter, `cap` the diameter of its top for a cup or a
+cone), `ball`, `rod` (from `x y z` through `via` to `to`) — at whole-unit
+positions in the OBJECT's own grid (±200, so a small part still gets whole
+numbers), with a `tone` and an optional `part`; and up to six `parts`, each with
+a label and the way it leaves (`+z` up, `+x` to the lower right, `+y` to the
+lower left, a minus the other way). Those numbers are coordinates, and they are
+the one exception to "no coordinate": they say that the lid sits on the box,
+never where the drawing goes on the frame.
+
+**The geometry is the page's, copied and held.** The worker image carries
+nothing but `worker/video/`, so `blocks/iso.js` copies the projection, the
+painter's order (a topological sort, not a sort by depth), the fit and the
+shapes of all four solids with their slopes and face details, and `iso.test.js`
+evaluates the page's own `FigureSource` and asks both for the same answers — on
+the page kit's espresso machine (`blocks/isoFixtures.js`), which uses every one
+of them. The first version left the rod, the slope and the details out; rendered,
+it was a pile of grey boxes, and the user's word for it was "moche".
+
+**The finish is Mocky's, whatever model wrote the solids.** Over the copied
+drawing `isoFrame` lays a shadow under the object, a contact shadow where one
+solid rests on another (fading as it lifts off), a shade down every wall, a
+catch-light along the front edges of every top, a sheen on a standing cylinder,
+a seam and screws on a large bare face, a rim on a large cap, and in an exploded
+view the dashed path each part travelled. All of it out of `isoTones`, so the
+`type` claim `FIELD_PAINTS` makes for the block stays true. A model that wrote
+twelve plain boxes still gets a drawing that looks made; one that wrote eighty
+detailed solids gets the same finish over its detail.
+
+**The motion.** Parts leaving the same way are ranked, the outermost
+travelling furthest; a solid naming no part is the body and stays put.
+`explode`, `assemble`, `breathe` (whole at both ends, for a loop or a scroll),
+and `open` / `closed`, which hold still — what a figure carried into the next
+scene wants (below). The view is fitted ONCE on the assembled and the fully
+exploded object together, so the drawing never rescales while it opens.
+
+**The look decides the place, and the model is told so.** A `plate` is a
+numbered technical plate — numbers beside the object, each joined to its part
+by a hairline from the side the part is on, and a legend — and it wants the
+frame, anchored at the centre. A `mark` is the object alone, a small thing
+beside a headline or in a corner. `BLOCK_APPETITE.fixed` may be read off the
+block (`blockShape`): a mark weighs what a pictogram does. The drawing always
+fills its square and the numbers and legend are set AROUND it, so a figure
+carried from a plate into a mark does not jump.
+
+That rule is wider than this block. **Every card in the compose prompt ends
+with `place it`**: where that block renders well — across the frame, in a large
+cell, beside a heading, in a corner — because a style that reads at one size
+falls apart at another.
+
+The Motion Ultra panel offers it as a kind of its own, **Exploded view**
+(`exploded` in `server/video/kinds.js`), and a `showcase` may use it as a mark
+beside a product's name.
+
+#### A block that travels: `key`
+
+A composed scene was a grid that holds still, so the best a model could write
+was the layout every generator writes — words on one side, a picture on the
+other, scene after scene ("fainéant", in the user's word). Every block now takes
+a fourth shared field, `key`. A block of the same kind with the same key in the
+NEXT scene is one element that travels (`carriedLayers` in `composition.js`):
+it starts exactly where and as large as the last scene drew it (`drawnRect`, at
+the far end of that scene's drift), glides and scales into its new box over
+`carryFramesFor` frames (a share of the scene, 0.6 s to 1.4 s), and the other
+blocks wait for it (`CARRY_LEAD`) and arrive in the room it leaves.
+
+It is drawn in its NEW box and moved there by a transform, so it is laid out
+once. When the two layouts do not have the same proportions — a heading that
+wrapped differently, a chart given a narrower column — one scale cannot carry
+one onto the other, and the old layout leaves along the same journey while the
+new one arrives (`ghostTransform`, `carryFade`): what a presentation tool calls
+a magic move. Same proportions, the new copy is whole from the first frame and
+the old one only lifts off what differs, such as a plate's numbers.
+
+The prompt teaches it as **staging**, with four named patterns (reveal then step
+aside, stand back for the title, the signature that stays, the title that
+becomes a header) and one rule: a film that has a subject stages it at least
+once, and is never only side-by-side scenes. Between two scenes that carry
+something over the same ground, `transitionOut: "none"` makes the cut disappear.
 
 #### A zone, and a rank
 
@@ -2600,9 +2687,14 @@ The user chose to reopen films to the model's own code (ADR 002, D6). The foundi
 :::
 
 For every account that may export films (since 2026-11-29; before, only the
-[Libre](libre.md) list), the panel has a second tab, **Free scene**: the model
-writes ONE scene as a small HTML page with its own `render(t)`, it is previewed
-live in a sandboxed frame, and the worker films it frame by frame.
+[Libre](libre.md) list), the panel OPENS on **Creative film** — the free
+scene — and the block montage is its second tab, **Block montage** (since
+2026-12-14: the user's verdict on the montage was "a PowerPoint 2010
+presentation", and a directed scene is what a film here should be by default).
+The model writes ONE scene as a small HTML page with its own `render(t)`, it is
+previewed live in a sandboxed frame, and the worker films it frame by frame. It
+lasts twelve seconds unless the person says otherwise, room for four to six
+shots, and the pictures already chosen in the montage are offered to it.
 
 The two films a page makes by itself also travel as free scenes, but the model
 does not write them: see [A page's own film](#page-films).
@@ -2638,6 +2730,44 @@ does not write them: see [A page's own film](#page-films).
   that tries every way out against a canary server in a real browser; the canary
   hears nothing. `worker/video/freeScene.render.test.js` does the same through the
   real producer, where it is installed.
+
+### The kit, and directing {#free-kit}
+
+The first films made with Mocky — composed and free alike — came back, in the
+user's words, like "a PowerPoint 2010 presentation": a model writing a canvas
+from nothing spends itself on plumbing (easing, projection, text layout) and has
+nothing left for the idea, and it had none of Mocky's own drawings, so the
+machine on the page became three grey rectangles in the film.
+
+So every free scene finds **`window.Mocky`** loaded before its own code — the
+kit, `worker/video/freeKit.js`, one plain script put in the scene's sandboxed
+document by the worker and imported as text by the browser's preview
+(`src/lib/video/free.ts`, `?raw`), so both draw the same thing:
+
+| | |
+|---|---|
+| `Mocky.ease`, `Mocky.spring` | Curves that accelerate, overshoot and settle — never linear |
+| `Mocky.seg`, `Mocky.stagger` | The share of a time window; the same, per item of a cascade |
+| `Mocky.noise` | Smooth deterministic noise, for drift and hand-held motion |
+| `Mocky.camera` | A 2D camera looking at a world point: pan, zoom, roll, shake |
+| `Mocky.iso.figure` | Mocky's [technical figure](figures.md), in the film vocabulary, as lines that **draw themselves** (`draw`), turn into matter (`fill`) and come apart part by part (`spread`, a number or a function per part); `point()` aims a camera or a label at a part |
+| `Mocky.text.reveal` | Words rising out of a mask, word by word or letter by letter |
+| `Mocky.fx` | Vignette, grain, a light sweep across the subject, motion blur |
+
+Everything in it is a pure function — no clock, no die — and its figure is held
+to the film blocks' (`tests/free-kit.test.js`: the same bounds, order and
+exploded view on the espresso machine).
+
+The prompt (`freeSceneSystem`) then teaches **directing**: think in four to six
+shots with a camera that moves; transform rather than appear (a line drawing
+that turns into matter, a ground that opens from one point, a detail that
+becomes a full-frame dial); one hero moment built up to and hit; contrasting
+tempos; scale as drama; choreographed type; and a list of what reads as a
+slideshow, never to be written. The worked example is
+`worker/video/freeExamples/espresso.html`: a blueprint that traces itself, the
+ground opening into espresso brown, the parts leaving on springs with their
+labels, a dive into the pressure gauge, a whip back with motion blur and an
+impact, and the title revealed as the machine settles aside.
 
 ## A page's own film: its pictures, its colours, a real camera {#page-films}
 

@@ -407,8 +407,14 @@ export default function VideoExportDialog({
   // different numbers to a French reader.
   const [lang] = useLang()
   const [access, setAccess] = useState<VideoAccess | null>(null)
-  /** The composed film, or a free scene (ADR 002 D6) where the account may write one. */
-  const [mode, setMode] = useState<'composed' | 'free'>('composed')
+  /**
+   * The composed film, or a free scene (ADR 002 D6) where the account may write
+   * one. Null until the person picks a tab: the panel then OPENS on the free
+   * scene wherever it is allowed — the user's verdict on the block montage was
+   * "a PowerPoint 2010 presentation", and a directed scene is what a film here
+   * should be by default (2026-12-14). The montage stays one click away.
+   */
+  const [mode, setMode] = useState<'composed' | 'free' | null>(null)
   const [accessFailed, setAccessFailed] = useState(false)
   const [draft, setDraft] = useState<VideoDraft>(emptyDraft)
   const [job, setJob] = useState<VideoJob | null>(null)
@@ -1350,20 +1356,30 @@ export default function VideoExportDialog({
    * model's own page (ADR 002 D6) — so it gets a panel of its own, behind a
    * switch that exists only for an account the server says may use it.
    */
-  const free = access?.freeScene === true && mode === 'free'
+  const free = access?.freeScene === true && (mode ?? 'free') === 'free'
   return (
     <Modal title={t('video.exportTitle')} onClose={onClose} footer={free ? undefined : footer} size="lg">
       {access?.freeScene === true && (
         <div className="mb-4 flex gap-2" role="tablist">
-          <Button role="tab" aria-selected={!free} variant={free ? 'ghost' : 'primary'} size="sm" onClick={() => setMode('composed')}>
-            {t('video.free.tabComposed')}
-          </Button>
           <Button role="tab" aria-selected={free} variant={free ? 'primary' : 'ghost'} size="sm" onClick={() => setMode('free')}>
             {t('video.free.tab')}
           </Button>
+          <Button role="tab" aria-selected={!free} variant={free ? 'ghost' : 'primary'} size="sm" onClick={() => setMode('composed')}>
+            {t('video.free.tabComposed')}
+          </Button>
         </div>
       )}
-      {free ? <FreeScenePanel projectId={projectId} direction={direction} /> : body}
+      {free ? (
+        <FreeScenePanel
+          projectId={projectId}
+          direction={direction}
+          // The pictures already chosen for the montage: a scene may draw up to
+          // six of the page's own, as MOCKY_PICTURES (worker/video/freeScene.js).
+          pictures={draft.imageIds.slice(0, 6).map((id) => ({ id, label: '' }))}
+        />
+      ) : (
+        body
+      )}
     </Modal>
   )
 }

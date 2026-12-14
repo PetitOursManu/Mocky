@@ -106,6 +106,9 @@ export const muse = {
     'muse.motionKindHelp.figure': 'Le chiffre qui porte l’argument, qui arrive plutôt que d’être posé.',
     'muse.motionKind.globe': 'Globe',
     'muse.motionKindHelp.globe': 'Le monde en volume, qui tourne. Demande la 3D, accordée par un administrateur.',
+    'muse.motionKind.exploded': 'Vue éclatée',
+    'muse.motionKindHelp.exploded':
+      'Un objet réel démonté puis remonté : ses pièces numérotées s’écartent chacune dans leur sens. Au défilement, l’objet est entier au début et à la fin.',
     'muse.motionKind.mark': 'Logotype',
     'muse.motionKindHelp.mark': 'Un nom ou une marque qui se compose. Rien d’autre dans le cadre.',
     'muse.motionKind.story': 'Vertical',
@@ -237,6 +240,9 @@ export const muse = {
     'muse.motionKindHelp.figure': 'The number the page is about, arriving rather than sitting there.',
     'muse.motionKind.globe': 'Globe',
     'muse.motionKindHelp.globe': 'The world in volume, turning. Needs 3D, which an administrator grants.',
+    'muse.motionKind.exploded': 'Exploded view',
+    'muse.motionKindHelp.exploded':
+      'A real object taken apart and put back: its numbered parts move away, each along its own way. Scrubbed by the scroll, the object is whole at both ends.',
     'muse.motionKind.mark': 'Logotype',
     'muse.motionKindHelp.mark': 'A name or a mark assembling itself. Nothing else in the frame.',
     'muse.motionKind.story': 'Vertical',

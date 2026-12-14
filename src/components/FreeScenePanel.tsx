@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Banner, Button, Field, Select } from '../ui'
 import { useT } from '../i18n'
 import { awaitVideoJob, type VideoJob } from '../lib/video/client'
-import { composeFreeScene, freePreviewDocument, startFreeRender, FREE_SCENE_RATIOS, FREE_SCENE_SIZES, type FreeScene } from '../lib/video/free'
+import { composeFreeScene, freePreviewDocument, startFreeRender, FREE_SCENE_RATIOS, FREE_SCENE_SIZES, type FreePicture, type FreeScene } from '../lib/video/free'
 
 /**
  * A FREE film scene (ADR 002 D6, invariant L5): a brief, the scene the model
@@ -13,10 +13,13 @@ import { composeFreeScene, freePreviewDocument, startFreeRender, FREE_SCENE_RATI
  * with no same-origin and no network (`freePreviewDocument`), scaled to fit; the
  * film is drawn frame by frame in the worker's own sandbox.
  */
-export default function FreeScenePanel({ projectId, direction }: { projectId?: string; direction?: string }) {
+export default function FreeScenePanel({ projectId, direction, pictures = [] }: { projectId?: string; direction?: string; pictures?: FreePicture[] }) {
   const t = useT()
   const [brief, setBrief] = useState('')
-  const [seconds, setSeconds] = useState(6)
+  // Twelve seconds and not six: a directed film needs room for four to six
+  // shots and a rest at the end (the free scene's prompt asks for both), and six
+  // seconds is one reveal and a title.
+  const [seconds, setSeconds] = useState(12)
   const [ratio, setRatio] = useState<FreeScene['aspectRatio']>('16:9')
   const [scene, setScene] = useState<FreeScene | null>(null)
   const [busy, setBusy] = useState<'compose' | 'render' | null>(null)
@@ -41,7 +44,13 @@ export default function FreeScenePanel({ projectId, direction }: { projectId?: s
     setNotices([])
     setJob(null)
     try {
-      const out = await composeFreeScene(brief.trim(), { direction, durationMs: Math.round(seconds * 1000), aspectRatio: ratio, signal: ac.signal })
+      const out = await composeFreeScene(brief.trim(), {
+        direction,
+        durationMs: Math.round(seconds * 1000),
+        aspectRatio: ratio,
+        pictures: pictures.length ? pictures : undefined,
+        signal: ac.signal,
+      })
       setScene(out.scene)
       setNotices(out.notices)
     } catch (e) {
@@ -74,6 +83,7 @@ export default function FreeScenePanel({ projectId, direction }: { projectId?: s
   return (
     <div className="space-y-4">
       <p className="measure text-body-sm text-ink-muted">{t('video.free.blurb')}</p>
+      {pictures.length > 0 && <p className="text-caption text-ink-faint">{t('video.free.pictures', { n: pictures.length })}</p>}
       <Field label={t('video.free.brief')}>
         {(p) => (
           <textarea

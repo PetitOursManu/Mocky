@@ -214,6 +214,15 @@ export const BLOCK_LIMITS = {
   highlightMark: 40,
   typewriter: 120,
   handwriting: 40,
+  isoSolidsMin: 12,
+  isoSolids: 120,
+  isoDetails: 4,
+  isoVia: 6,
+  key: 24,
+  isoParts: 6,
+  isoPartId: 16,
+  isoPartLabel: 28,
+  isoGrid: 200,
   listItem: 60,
   listItems: 6,
   counterTo: 1000000,
@@ -479,6 +488,16 @@ export const BLOCK_FAMILIES = {
    * nothing about that failure is visible — the feature simply works.
    */
   field: ['particleField', 'waveMesh', 'depthGrid'],
+  /**
+   * Mocky's own DRAWINGS, brought into a film. The page kits draw them for a
+   * screen (`<IsoFigure>`, the technical figure, first); here the same
+   * vocabulary is drawn by the worker, so a page and its film say the same
+   * object in the same words. A family of its own because what a model looks
+   * for here is "show the thing itself", which neither DATA nor the set pieces
+   * answer — and because the next derived drawings (a neighbourhood plan, a
+   * pop-up card) belong beside it.
+   */
+  drawing: ['isoFigure'],
 } as const
 
 /** Every block kind, flattened. The discriminator of the layer union. */
@@ -491,6 +510,7 @@ export const BLOCK_KINDS = [
   ...BLOCK_FAMILIES.misc,
   ...BLOCK_FAMILIES.setPiece,
   ...BLOCK_FAMILIES.field,
+  ...BLOCK_FAMILIES.drawing,
 ] as const
 
 /**
@@ -533,6 +553,41 @@ export const HANDWRITING_HANDS = ['parisienne', 'caveat', 'italianno', 'ems-allu
  * 0.9 s/s and 0.6 MB. One of those fits and the other does not.
  */
 export const SOLIDS = ['cube', 'prism', 'sphere', 'torus'] as const
+
+/**
+ * The vocabulary of an `isoFigure`: the page's technical figure (lib/figures.ts,
+ * `<IsoFigure>`) cut down to what a film can carry without a hand on it.
+ *
+ * Three solids and not four: a page's `rod` bends through a list of points,
+ * and a list of coordinates inside a list of solids is the one shape the
+ * catalogue's walker would print as noise. No slope, no detail on a face:
+ * those are read at reading distance, and a film is seen for four seconds.
+ *
+ * A solid's numbers ARE coordinates, and that is the exception this file
+ * otherwise refuses — in the OBJECT's grid, never the frame's. The layout
+ * still decides where the drawing goes and how large; the numbers only say
+ * that the lid sits on the box. Same argument `figureSection` makes to a page.
+ */
+export const ISO_SOLID_KINDS = ['box', 'cyl', 'ball', 'rod'] as const
+/** What a box's top may slope towards, the faces a visitor sees, and what may be drawn on one — the page's own lists. */
+export const ISO_SLOPES = ['+x', '-x', '+y', '-y'] as const
+export const ISO_FACES = ['top', 'left', 'right'] as const
+export const ISO_DETAILS = ['panel', 'grille', 'dots', 'slot', 'screws'] as const
+export const ISO_TONES = ['body', 'light', 'dark', 'accent'] as const
+export const ISO_AXES = ['z', 'x', 'y'] as const
+/** Which way a named part leaves the object when the view explodes: an axis and a sense. */
+export const ISO_AWAY = ['+z', '-z', '+x', '-x', '+y', '-y'] as const
+/**
+ * What the drawing looks like, and so WHERE it belongs — the point the user
+ * made when this arrived: a style renders well at one size and badly at the
+ * other. `plate` is a numbered technical plate, a subject that wants the frame;
+ * `mark` is the object alone, a small thing beside words or in a corner. The
+ * card says so, and the block degrades rather than lying: a plate given a box
+ * too small for its numbers draws them not at all.
+ */
+export const ISO_LOOKS = ['plate', 'mark'] as const
+/** How it moves across its scene: parts fly apart, come together, or both and back. */
+export const ISO_MOTIONS = ['explode', 'assemble', 'breathe', 'open', 'closed'] as const
 
 /** How a `solidScene` turns. A named move, never an axis and never an angle. */
 export const SPINS = ['tumble', 'turn', 'rock'] as const
@@ -1038,6 +1093,14 @@ const placement = {
   // `arrival: "rise"` into every document parsed from now on, and a film saved
   // yesterday would hash differently from the same film saved today.
   arrival: z.enum(ARRIVALS).optional(),
+  /**
+   * The same thing in the next scene. Two consecutive scenes whose blocks share
+   * a `key` show ONE element that travels — the machine full-frame in one scene
+   * and on the side in the next slides and shrinks there, instead of fading out
+   * and back in. Absent, like `enter`, so a film saved before it hashes as it did.
+   * See `carryRect` in the worker's composition.
+   */
+  key: line(BLOCK_LIMITS.key).optional(),
 }
 
 /** A block, as `z.object` shorthand: its own fields, plus the two everything has. */
@@ -1614,6 +1677,65 @@ export const GRID_TRAVELS = ['toward', 'away', 'sway'] as const
  * tunnel the schema allows; what it really spends is bitrate, and the far end is
  * fogged into the ground for that reason.
  */
+const IsoPointSchema = z
+  .object({
+    x: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    y: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    z: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+  })
+  .strict()
+
+const IsoDetailSchema = z
+  .object({
+    face: z.enum(ISO_FACES),
+    kind: z.enum(ISO_DETAILS),
+    rect: z.array(bounded(0, 100)).min(4).max(4).optional(),
+    n: bounded(1, 12).optional(),
+    m: bounded(1, 12).optional(),
+    accent: z.boolean().default(false),
+  })
+  .strict()
+
+const IsoSolidSchema = z
+  .object({
+    k: z.enum(ISO_SOLID_KINDS),
+    x: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    y: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    z: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    w: bounded(1, BLOCK_LIMITS.isoGrid),
+    d: bounded(1, BLOCK_LIMITS.isoGrid).default(1),
+    h: bounded(1, BLOCK_LIMITS.isoGrid).default(1),
+    cap: bounded(0, BLOCK_LIMITS.isoGrid).optional(),
+    axis: z.enum(ISO_AXES).default('z'),
+    tone: z.enum(ISO_TONES).default('body'),
+    part: line(BLOCK_LIMITS.isoPartId).optional(),
+    slope: z.object({ to: z.enum(ISO_SLOPES), drop: bounded(1, BLOCK_LIMITS.isoGrid) }).strict().optional(),
+    details: z.array(IsoDetailSchema).max(BLOCK_LIMITS.isoDetails).optional(),
+    to: IsoPointSchema.optional(),
+    via: z.array(IsoPointSchema).max(BLOCK_LIMITS.isoVia).optional(),
+  })
+  .strict()
+
+const IsoPartSchema = z
+  .object({
+    id: line(BLOCK_LIMITS.isoPartId),
+    label: line(BLOCK_LIMITS.isoPartLabel),
+    away: z.enum(ISO_AWAY).default('+z'),
+  })
+  .strict()
+
+/**
+ * A real object in isometric relief whose named parts come apart and back —
+ * the page's technical figure as a film. See `ISO_LOOKS` for the size question.
+ */
+export const IsoFigureBlockSchema = block('isoFigure', {
+  solids: z.array(IsoSolidSchema).min(BLOCK_LIMITS.isoSolidsMin).max(BLOCK_LIMITS.isoSolids),
+  parts: z.array(IsoPartSchema).max(BLOCK_LIMITS.isoParts).default([]),
+  look: z.enum(ISO_LOOKS).default('plate'),
+  motion: z.enum(ISO_MOTIONS).default('explode'),
+  size: z.enum(['small', 'medium', 'large']).default('large'),
+})
+
 export const DepthGridBlockSchema = block('depthGrid', {
   lines: bounded(BLOCK_LIMITS.gridLinesMin, BLOCK_LIMITS.gridLines).default(10),
   form: z.enum(GRID_FORMS).default('tunnel'),
@@ -1668,6 +1790,7 @@ export const BlockSchema = z.discriminatedUnion('kind', [
   ParticleFieldBlockSchema,
   WaveMeshBlockSchema,
   DepthGridBlockSchema,
+  IsoFigureBlockSchema,
 ])
 
 // ── The ground ───────────────────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 ---
 description: Demandez la figure technique d’un objet réel : il est dessiné en relief isométrique, fait de petits volumes, dans les tons de la page, avec ses pièces nommées et une commande qui fait bouger celle dont on parle.
 badge: Nouveau
-source_hash: a2ba04899f3f
+source_hash: a852ae7132b6
 ---
 
 # Figures techniques
@@ -117,6 +117,21 @@ affiche, un rapport — et dans une capture ou un export, elle est dessinée au
 repos : pas de commande, pas de consigne, le relevé à sa valeur de repos, et la
 légende numérotée, qui est alors toute l’explication. Le
 [contrôle avant export](documents.md) le dit avant que le fichier ne le montre.
+
+## Dans un film
+
+Le même dessin existe en film Motion Ultra : une **vue éclatée**, dont les pièces
+numérotées s’écartent chacune dans leur sens puis reviennent. Choisissez **Vue
+éclatée** dans le panneau Motion Ultra, ou demandez « une vue éclatée du moulin »
+dans la consigne d’un film. Deux styles, qui ne vont pas au même endroit : une
+**planche** (`plate`, numéros et légende) veut tout le cadre, un **pictogramme**
+(`mark`, l’objet seul) se pose à côté d’un titre ou dans un coin — le modèle le
+sait avant de placer le dessin. Le film dessine tout le vocabulaire de la page
+et y ajoute sa propre finition — ombres, parois dégradées, reflets, vis sur les
+plaques nues — et, avec une `key`, la même machine peut remplir le cadre pendant
+qu’elle se démonte, puis s’écarter pour laisser la place au texte. Joué sous une page et parcouru au défilement,
+`breathe` montre l’objet entier aux deux bouts. Comment il est construit :
+[Export vidéo](video-export.md), « Un objet réel, démonté ».
 
 ## Limites
 

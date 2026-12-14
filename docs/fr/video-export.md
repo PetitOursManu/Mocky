@@ -1,5 +1,5 @@
 ---
-source_hash: 5ef0b60f61c7
+source_hash: 7030501e0ef6
 ---
 
 # Motion Ultra — films
@@ -193,6 +193,7 @@ décrire son propre rendu.
 | Divers | `separator`, `progressBar` |
 | Pièces d’apparat | `codeBlock`, `solidScene`, `extrudedType` |
 | Champs en volume | `particleField`, `waveMesh`, `depthGrid` |
+| Dessins | `isoFigure` — la figure technique des pages, éclatée |
 | Fonds | `solid`, `gradient`, `hairlines`, `gridPulse`, `particles`, `image` |
 
 **Les cinq restent, entiers et rendables.** Les brouillons enregistrés et le
@@ -930,6 +931,100 @@ C’est une ligne au rôle d’un titre (`display`, `nowrap`), tenue dans sa bo�
 les proportions de l’encre elle-même, parce qu’une écriture manuscrite court plus
 large que le texte estimé par l’échelle. Quarante caractères : l’écriture à la
 main se lit lentement, et s’écrit plus lentement encore.
+
+#### Un objet réel, démonté
+
+`isoFigure` est le premier des **dessins** de Mocky à entrer dans un film : la
+figure technique des pages (`<IsoFigure>`, [Figures techniques](figures.md))
+dessinée par le worker, ses pièces nommées s’écartant puis revenant — une vue
+éclatée. Le document nomme des solides dans le vocabulaire même de la page —
+`box` (avec une `slope` facultative et jusqu’à quatre `details` sur une face :
+panneau, grille, points, fente, vis), `cyl` (`w` son diamètre, `cap` le diamètre
+du haut pour une tasse ou un cône), `ball`, `rod` (de `x y z` par `via` jusqu’à
+`to`) — à des positions en unités entières dans la grille de l’OBJET (±200, pour
+qu’une petite pièce ait encore des nombres entiers), avec un `tone` et une
+`part` facultative ; et jusqu’à six `parts`, chacune avec un libellé et le sens
+dans lequel elle part (`+z` vers le haut, `+x` en bas à droite, `+y` en bas à
+gauche, un moins pour l’autre sens). Ces nombres sont des coordonnées, et la
+seule exception à « aucune coordonnée » : ils disent que le couvercle repose sur
+la boîte, jamais où le dessin se place dans le cadre.
+
+**La géométrie est celle de la page, recopiée et tenue.** L’image du worker ne
+contient que `worker/video/`, donc `blocks/iso.js` recopie la projection, l’ordre
+du peintre (un tri topologique, pas un tri par profondeur), l’ajustement et les
+formes des quatre solides avec leurs pentes et leurs détails de face, et
+`iso.test.js` évalue le `FigureSource` de la page et pose aux deux les mêmes
+questions — sur la machine espresso du kit des pages (`blocks/isoFixtures.js`),
+qui les emploie tous. La première version laissait de côté la tige, la pente et
+les détails ; rendue, c’était un tas de boîtes grises, et le mot de
+l’utilisateur a été « moche ».
+
+**La finition est celle de Mocky, quel que soit le modèle qui a écrit les
+solides.** Sur le dessin recopié, `isoFrame` pose une ombre sous l’objet, une
+ombre de contact là où un solide repose sur un autre (qui s’estompe quand il se
+soulève), un dégradé le long de chaque paroi, un reflet sur les arêtes avant de
+chaque dessus, un éclat sur un cylindre debout, un filet et des vis sur une
+grande face nue, un bord sur un grand couvercle, et, dans une vue éclatée, le
+trajet en pointillés de chaque pièce. Tout sort d’`isoTones`, si bien que ce que
+`FIELD_PAINTS` affirme du bloc (`type`) reste vrai. Un modèle qui a écrit douze
+boîtes nues obtient malgré tout un dessin qui a l’air fait ; un modèle qui a
+écrit quatre-vingts solides détaillés reçoit la même finition par-dessus.
+
+**Le mouvement.** Les pièces qui partent dans le même sens sont rangées, la plus
+extérieure allant le plus loin ; un solide sans pièce est le corps et ne bouge
+pas. `explode`, `assemble`, `breathe` (entier aux deux bouts, pour une boucle ou
+un défilement), et `open` / `closed`, qui restent immobiles — ce que veut une
+figure portée dans la scène suivante (ci-dessous). La vue est ajustée UNE fois
+sur l’objet assemblé et entièrement éclaté : le dessin ne change jamais
+d’échelle pendant qu’il s’ouvre.
+
+**Le style décide de la place, et le modèle le sait.** Une `plate` est une
+planche technique numérotée — les numéros à côté de l’objet, chacun relié à sa
+pièce par un filet depuis le côté où elle se trouve, et une légende — et elle
+veut le cadre, ancrée au centre. Un `mark` est l’objet seul, petit, à côté d’un
+titre ou dans un coin. Le `fixed` de `BLOCK_APPETITE` peut se lire sur le bloc
+(`blockShape`) : un mark pèse ce que pèse un pictogramme. Le dessin remplit
+toujours son carré, et les numéros et la légende se posent AUTOUR, si bien
+qu’une figure portée d’une planche à un mark ne saute pas.
+
+La règle dépasse ce bloc. **Chaque fiche du prompt de composition finit par
+`place it`** : là où ce bloc rend bien — sur tout le cadre, dans une grande case,
+à côté d’un titre, dans un coin — parce qu’un style lisible à une taille
+s’effondre à une autre.
+
+Le panneau Motion Ultra le propose comme un type à part entière, **Vue éclatée**
+(`exploded` dans `server/video/kinds.js`), et un `showcase` peut s’en servir en
+mark à côté du nom d’un produit.
+
+#### Un bloc qui voyage : `key`
+
+Une scène composée était une grille immobile, si bien que le mieux qu’un modèle
+pouvait écrire était la mise en page que tout générateur écrit — le texte d’un
+côté, l’image de l’autre, scène après scène (« fainéant », dans le mot de
+l’utilisateur). Chaque bloc prend désormais un quatrième champ commun, `key`. Un
+bloc du même type portant la même clé dans la scène SUIVANTE est un seul élément
+qui voyage (`carriedLayers` dans `composition.js`) : il part exactement de
+l’endroit et de la taille où la scène précédente l’a dessiné (`drawnRect`, au
+bout de la dérive de cette scène), glisse et change d’échelle jusqu’à sa nouvelle
+case en `carryFramesFor` images (une part de la scène, de 0,6 s à 1,4 s), et les
+autres blocs l’attendent (`CARRY_LEAD`) et arrivent dans la place qu’il libère.
+
+Il est dessiné dans sa NOUVELLE case et ramené par une transformation, donc mis
+en page une seule fois. Quand les deux mises en page n’ont pas les mêmes
+proportions — un titre qui ne passe plus à la ligne au même endroit, un
+graphique dans une colonne plus étroite — une seule échelle ne peut pas porter
+l’une sur l’autre, et l’ancienne mise en page s’en va sur le même trajet pendant
+que la nouvelle arrive (`ghostTransform`, `carryFade`) : ce qu’un logiciel de
+présentation appelle un « Magic Move ». À proportions égales, la nouvelle copie
+est entière dès la première image et l’ancienne ne fait que retirer ce qui
+diffère, comme les numéros d’une planche.
+
+Le prompt l’enseigne comme une **mise en scène**, avec quatre schémas nommés
+(révéler puis s’écarter, reculer pour le titre, la signature qui reste, le titre
+qui devient un en-tête) et une règle : un film qui a un sujet le met en scène au
+moins une fois, et n’est jamais fait que de scènes côte à côte. Entre deux scènes
+qui portent un élément sur le même fond, `transitionOut: "none"` fait disparaître
+la coupe.
 
 #### Une zone, et un rang
 
@@ -2768,10 +2863,15 @@ L’utilisateur a choisi de rouvrir les films au code propre du modèle (ADR 002
 :::
 
 Pour tout compte qui peut exporter des films (depuis 2026-11-29 ; avant,
-seulement la liste [Libre](libre.md)), le panneau a un second onglet, **Scène
-libre** : le modèle écrit UNE scène sous la forme d’une petite page HTML avec sa
-propre `render(t)`, elle est prévisualisée en direct dans une frame en bac à
-sable, et le worker la filme image par image.
+seulement la liste [Libre](libre.md)), le panneau S’OUVRE sur **Film créatif**
+— la scène libre — et le montage par blocs devient son second onglet,
+**Montage par blocs** (depuis le 2026-12-14 : le verdict de l’utilisateur sur
+le montage était « une présentation PowerPoint 2010 », et une scène réalisée est
+ce qu’un film doit être ici par défaut). Le modèle écrit UNE scène sous la forme
+d’une petite page HTML avec sa propre `render(t)`, elle est prévisualisée en
+direct dans une frame en bac à sable, et le worker la filme image par image.
+Elle dure douze secondes sauf avis contraire, de quoi tenir quatre à six plans,
+et les images déjà choisies dans le montage lui sont proposées.
 
 Les deux films qu’une page fait d’elle-même passent aussi par une scène libre,
 mais ce n’est pas le modèle qui les écrit : voir [Le film d’une page](#page-films).
@@ -2808,6 +2908,47 @@ mais ce n’est pas le modèle qui les écrit : voir [Le film d’une page](#pag
   dans un vrai navigateur, une scène qui essaie toutes les sorties face à un
   serveur témoin ; le témoin n’entend rien. `worker/video/freeScene.render.test.js`
   fait de même à travers le vrai producteur, là où il est installé.
+
+
+### Le kit, et la réalisation {#free-kit}
+
+Les premiers films faits avec Mocky — composés comme libres — ressemblaient,
+dans les mots de l'utilisateur, à « une présentation PowerPoint 2010 » : un
+modèle qui écrit un canvas à partir de rien s'épuise sur la plomberie (courbes,
+projection, mise en page du texte) et n'a plus rien pour l'idée, et il n'avait
+aucun des dessins de Mocky, si bien que la machine de la page devenait trois
+rectangles gris dans le film.
+
+Chaque scène libre trouve donc **`window.Mocky`** chargé avant son propre code —
+le kit, `worker/video/freeKit.js`, un simple script que le worker place dans le
+document isolé de la scène et que l'aperçu du navigateur importe comme texte
+(`src/lib/video/free.ts`, `?raw`), si bien que les deux dessinent la même chose :
+
+| | |
+|---|---|
+| `Mocky.ease`, `Mocky.spring` | Des courbes qui accélèrent, dépassent et se posent — jamais linéaires |
+| `Mocky.seg`, `Mocky.stagger` | La part d'une fenêtre de temps ; la même, par élément d'une cascade |
+| `Mocky.noise` | Un bruit lisse et déterministe, pour la dérive et la caméra à l'épaule |
+| `Mocky.camera` | Une caméra 2D qui regarde un point du monde : panoramique, zoom, roulis, secousse |
+| `Mocky.iso.figure` | La [figure technique](figures.md) de Mocky, dans le vocabulaire des films, en traits qui **se dessinent** (`draw`), deviennent matière (`fill`) et se démontent pièce par pièce (`spread`, un nombre ou une fonction par pièce) ; `point()` pointe une caméra ou une étiquette vers une pièce |
+| `Mocky.text.reveal` | Des mots qui montent d'un masque, mot par mot ou lettre par lettre |
+| `Mocky.fx` | Vignettage, grain, un balayage de lumière sur le sujet, flou de mouvement |
+
+Tout y est fonction pure — ni horloge, ni hasard — et sa figure est tenue à
+celle des blocs de film (`tests/free-kit.test.js` : mêmes boîtes, même ordre et
+même éclaté sur la machine espresso).
+
+Le prompt (`freeSceneSystem`) enseigne ensuite la **réalisation** : penser en
+quatre à six plans avec une caméra qui bouge ; transformer plutôt que faire
+apparaître (un dessin au trait qui devient matière, un fond qui s'ouvre depuis
+un point, un détail qui devient un cadran plein écran) ; un moment fort,
+préparé puis frappé ; des tempos contrastés ; l'échelle comme ressort
+dramatique ; une typographie chorégraphiée ; et la liste de ce qui fait
+« diaporama », à ne jamais écrire. L'exemple travaillé est
+`worker/video/freeExamples/espresso.html` : un plan qui se trace, le fond qui
+s'ouvre en brun espresso, les pièces qui partent sur des ressorts avec leurs
+étiquettes, une plongée dans le manomètre, un retour en coup de fouet avec flou
+de mouvement et un impact, et le titre révélé pendant que la machine se range.
 
 ## Le film d’une page : ses images, ses couleurs, une vraie caméra {#page-films}
 
