@@ -28,6 +28,15 @@ position), puis une cible rognée à 24 px (`overflow: hidden`) — et le jambag
 
 Pas vu dans l'application elle-même, seulement au banc.
 
+**14/12/2026 — et le premier essai réel l'a montré.** « Choisir », un dessin
+choisi, « Générer » : la fenêtre se rouvrait. La génération (`generate`) est une
+fonction mémorisée dont la liste de dépendances est tenue à la main, sans règle
+de lint ; `preDrawing` n'y était pas, donc sans frappe entre-temps la fonction
+restait celle d'avant le choix. `diagramsOn` y manquait depuis toujours, caché
+par le fait que taper la demande refait la fonction à chaque touche. Les deux y
+sont, et `tests/composer-run-deps.test.js` lit le fichier pour le vérifier. Le
+banc ne pouvait pas le voir : il monte la case seule, sans le composeur.
+
 ## 13/12/2026 — le choix du dessin, pour tous les écrans
 
 Après le correctif A5, l'essai de l'utilisateur a rendu un schéma de Mocky.

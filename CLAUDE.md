@@ -1328,7 +1328,12 @@ sure of the type, where a yes opens the window on its question
 (`autoWantsDrawing`). **"Choisir"** on the option opens the same window NOW:
 the pick waits in `preDrawing` and the run takes it without asking again, as
 long as `pickFits` — a drawing chosen for a web page is not carried onto a
-flyer. Its button is `OptionActionPill` (ComposerOptions.tsx), and three things
+flyer. The run (`generate`) is a `useCallback` with a hand-kept dependency list
+and no lint rule behind it: `preDrawing` was missing from it, so "Choisir" then
+"Générer" with no word typed in between asked a second time — and `diagramsOn`
+had been missing all along, hidden because typing re-makes the function. A
+state the run reads goes in that list; `tests/composer-run-deps.test.js` reads
+the file for it. Its button is `OptionActionPill` (ComposerOptions.tsx), and three things
 about it were only found by MEASURING it in a browser
 (`scripts/kit-lab/options.html`): it is a SIBLING of the switch's button, never
 inside it; the caller gives it ONE position (`relative` in a row, `absolute` in
