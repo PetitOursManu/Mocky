@@ -14,17 +14,22 @@ import { useT } from '../i18n'
  * `force`), and says so when the browser refused — the only moment anyone is
  * listening for a failure of this feature.
  */
-export default function ChimeSetting() {
+/** `headless`: under a heading that already names it (SettingsPanel). */
+export default function ChimeSetting({ headless = false }: { headless?: boolean } = {}) {
   const t = useT()
   const [on, setOn] = useState(() => loadChimeEnabled())
   const [unavailable, setUnavailable] = useState(false)
 
   return (
     <section>
-      <div className="section-head">
-        <span className="kicker">{t('chime.heading')}</span>
-      </div>
-      <div className="flex flex-wrap items-start gap-3 rounded-lg border border-line-soft bg-ink/5 p-3">
+      {!headless && (
+        <div className="section-head">
+          <span className="kicker">{t('chime.heading')}</span>
+        </div>
+      )}
+      <div
+        className={`flex flex-wrap items-start gap-3 ${headless ? 'rounded-xl border border-line bg-raised px-4 py-3' : 'rounded-lg border border-line-soft bg-ink/5 p-3'}`}
+      >
         <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
           <input
             type="checkbox"

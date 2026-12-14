@@ -77,7 +77,7 @@ The masthead is the same on every screen:
 - 61.3,49.1 **Home**: Your projects, their folders, and `New project`.
 - 66.5,49.1 **DESIGN.md**: The design system every generation starts from, as Markdown you can edit or load.
 - 72,49.1 **Media**: Every generated or uploaded picture, clip and film.
-- 77.3,49.1 **Settings**: Your model provider, key and model, your account, and the end-of-generation chime.
+- 77.3,49.1 **Settings**: Your model, brands, account and connected apps, then what applies to this browser only (language, end-of-generation chime).
 - 82.5,49.1 **Admin**: The instance dashboard. Shown to administrators only.
 - 87.2,49.1 **Docs**: This documentation, in a new tab.
 - 91.2,49.1 **Theme**: Papier or Encre. The icon shows where you are going, not where you are.
@@ -188,8 +188,8 @@ wins over the browser mode.
 
 ### Mode A — per browser (default)
 
-Go to **Settings**, choose a provider, paste your API key, pick a model and press
-**Test connection**. The list is grouped — the model makers (OpenAI, Anthropic,
+Go to **Settings** → **Text model**, open **Provider connection**, choose a provider,
+paste your API key, pick a model and press **Test connection**. The list is grouped — the model makers (OpenAI, Anthropic,
 Google Gemini, Mistral, DeepSeek, xAI, Moonshot), the hosts that serve open models
 (Ollama Cloud, OpenRouter, Groq, Together, Fireworks, Cerebras, Hugging Face), and
 `Compatible OpenAI` for anything else — and each one fills in its own base URL and
@@ -216,7 +216,7 @@ endpoint spoke. It does now (the `x-provider-kind` header), and
 `Key` authentication cannot ride the Bearer header a browser sends. The two lists
 are held equal by `tests/text-providers-mirror.test.js`.
 
-Lower on the same page, `Notification` decides whether Mocky tells you when a
+Under **This browser**, `Notification` decides whether Mocky tells you when a
 generation finishes while you are in another tab:
 
 :::hotspots src=assets/ui/chime.webp alt="Settings → Notification: the end-of-generation chime"

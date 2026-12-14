@@ -78,7 +78,8 @@ function InstallSteps({ url }: { url: string }) {
   )
 }
 
-export default function AssistantConnections() {
+/** `headless`: under a heading that already names it (SettingsPanel). */
+export default function AssistantConnections({ headless = false }: { headless?: boolean } = {}) {
   const t = useT()
   const [view, setView] = useState<AccountMcpView | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -120,9 +121,11 @@ export default function AssistantConnections() {
 
   return (
     <section>
-      <div className="section-head">
-        <span className="kicker">{t('mcp.account.title')}</span>
-      </div>
+      {!headless && (
+        <div className="section-head">
+          <span className="kicker">{t('mcp.account.title')}</span>
+        </div>
+      )}
       <p className="measure mb-3 text-body text-ink-muted">{t('mcp.account.blurb')}</p>
       {error && <p className="mb-2 text-body-sm text-danger">{error}</p>}
       {view && !view.active && <p className="text-body-sm text-ink-muted">{t('mcp.account.notActive')}</p>}

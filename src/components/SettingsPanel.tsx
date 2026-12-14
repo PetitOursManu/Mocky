@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import AssistantConnections from './AssistantConnections'
 import {
   PROVIDERS,
@@ -19,6 +19,9 @@ import type { TextModelChoice } from '../lib/textModels'
 import KosmyBoardLink from './KosmyBoardLink'
 import SprixyLink from './SprixyLink'
 import CreditsSection from './CreditsSection'
+import ExportApps from './ExportApps'
+import { SettingCard, SettingGroup, SettingSwitch, type SettingStatus } from './admin/parts'
+import type { IconName } from '../ui'
 
 type TestState =
   | { status: 'idle' }
@@ -26,6 +29,48 @@ type TestState =
   | { status: 'done'; result: TestResult }
 
 type ModelsState = 'idle' | 'loading' | 'loaded' | 'error'
+
+type SettingsSectionId = 'model' | 'brand' | 'account' | 'apps' | 'assistants' | 'browser' | 'credits'
+type SettingsGroupId = 'account' | 'browser'
+
+/**
+ * The menu, as Admin's sections.ts draws its own: one subject per section, and
+ * the groups answer the question people kept asking of this page — is this
+ * kept on my ACCOUNT (every browser sees it) or only in THIS browser? The text
+ * model sits in the first group although its personal key stays local (F4):
+ * the choice between the instance's model and one's own key is on the account,
+ * and the card for the key says where the key is.
+ */
+const SETTINGS_GROUPS: Array<{ id: SettingsGroupId | null; sections: Array<{ id: SettingsSectionId; icon: IconName }> }> = [
+  {
+    id: 'account',
+    sections: [
+      { id: 'model', icon: 'wand' },
+      { id: 'brand', icon: 'star' },
+      { id: 'account', icon: 'user' },
+      { id: 'apps', icon: 'plug' },
+      { id: 'assistants', icon: 'link' },
+    ],
+  },
+  { id: 'browser', sections: [{ id: 'browser', icon: 'settings' }] },
+  { id: null, sections: [{ id: 'credits', icon: 'list' }] },
+]
+
+/** What a signed-out page cannot show: each of these reads or writes the account. */
+const ACCOUNT_ONLY = new Set<SettingsSectionId>(['brand', 'apps', 'assistants'])
+
+/** Remembered per browser, like Admin's. */
+const SETTINGS_SECTION_KEY = 'mocky.settings.section'
+
+function loadSettingsSection(): SettingsSectionId {
+  try {
+    const v = localStorage.getItem(SETTINGS_SECTION_KEY)
+    if (SETTINGS_GROUPS.some((g) => g.sections.some((s) => s.id === v))) return v as SettingsSectionId
+  } catch {
+    /* private mode */
+  }
+  return 'model'
+}
 
 /** Must match MIN_NEW_PASSWORD in server/index.js — the server is the authority. */
 const MIN_PASSWORD = 8
@@ -40,6 +85,20 @@ export default function SettingsPanel() {
   const [models, setModels] = useState<string[]>([])
   const [modelsState, setModelsState] = useState<ModelsState>('idle')
   const [modelsError, setModelsError] = useState<string | null>(null)
+  const [section, setSection] = useState<SettingsSectionId>(loadSettingsSection)
+  /** The phone's dropdown of sections. */
+  const [navOpen, setNavOpen] = useState(false)
+  useEffect(() => {
+    if (!navOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setNavOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navOpen])
+  const rootRef = useRef<HTMLDivElement>(null)
+  /** How many export applications the account has; null until ExportApps has asked. */
+  const [appsCount, setAppsCount] = useState<number | null>(null)
+  /** Whether this instance offers a Kosmy Board link: an empty card otherwise. */
+  const [kosmyEnabled, setKosmyEnabled] = useState(false)
   const settingsRef = useRef(settings)
   settingsRef.current = settings
   // Who is signed in — the password form needs an account, and a forced change
@@ -48,7 +107,11 @@ export default function SettingsPanel() {
   useEffect(() => {
     api
       .me()
-      .then(setAccount)
+      .then((u) => {
+        setAccount(u)
+        // An administrator asked for a new password: that is the page to open on.
+        if (u?.mustChangePassword) setSection('account')
+      })
       .catch(() => setAccount(null))
   }, [])
   // The free plan, as this account sees it: which model answers, and how much
@@ -86,6 +149,7 @@ export default function SettingsPanel() {
       .config()
       .then((c) => {
         const tp = c.textProvider
+        setKosmyEnabled(Boolean(c.kosmyBoard?.enabled))
         setManaged(
           tp?.configured
             ? { model: tp.model, provider: tp.provider, inspirationModel: tp.inspirationModel ?? null }
@@ -193,376 +257,563 @@ export default function SettingsPanel() {
 
   const modelOptions = Array.from(new Set([settings.model, ...models].filter(Boolean)))
 
-  return (
-    // `px-3` below sm, inside `.page`'s 12px gutter there: 24 + 24 left 277px
-    // of a 375px phone for the forms, and every row read as squeezed.
-    <div className="rounded-2xl border border-line bg-surface px-3 py-4 sm:px-6 sm:py-6">
-      <header className="rule-double pb-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-          <div>
-            <span className="kicker">{t('settings.title')}</span>
-            <h2 className="mt-1 text-h2 text-ink">{t('settings.heading')}</h2>
-          </div>
-          <span
-            className={`flex items-center gap-1.5 text-body-sm text-ok transition-opacity ${savedFlash ? 'opacity-100' : 'opacity-0'}`}
-          >
-            <Icon name="check" size={16} />
-            {t('settings.saved')}
-          </span>
-        </div>
-      </header>
+  const signedIn = account !== null
+  const visible = SETTINGS_GROUPS.map((g) => ({
+    ...g,
+    sections: g.sections.filter((s) => signedIn || !ACCOUNT_ONLY.has(s.id)),
+  })).filter((g) => g.sections.length > 0)
+  const all = visible.flatMap((g) => g.sections)
+  const current = all.find((s) => s.id === section) ?? all[0]
 
-      {account?.mustChangePassword && (
-        <Banner tone="warn" title={t('settings.pwChangeRequested')} className="mt-4">
-          {t('settings.pwChangeRequestedHelp')}
-        </Banner>
+  function pick(id: SettingsSectionId) {
+    setSection(id)
+    setNavOpen(false)
+    try {
+      localStorage.setItem(SETTINGS_SECTION_KEY, id)
+    } catch {
+      /* a convenience only */
+    }
+    // Opened from low on a long section: start the next one at its top.
+    if (rootRef.current && rootRef.current.getBoundingClientRect().top < 0) rootRef.current.scrollIntoView({ block: 'start' })
+  }
+
+  const providerStatus: SettingStatus = settings.model.trim()
+    ? { tone: settings.apiKey.trim() || !activeProvider.keyUrl ? 'ok' : 'warn', text: `${settings.model} · ${activeProvider.label}` }
+    : { tone: 'warn', text: t('settings.card.noModel') }
+
+  const navRows = visible.map((g) => (
+    <li key={g.id ?? 'end'} className="pb-1.5">
+      {g.id && (
+        <span id={`settings-group-${g.id}`} className="kicker block px-5 pb-1 pt-2.5">
+          {t(`settings.group.${g.id}`)}
+        </span>
       )}
-
-      {plan && (
-        <Banner tone="info" title={t('plan.cardTitle')} className="mt-4">
-          <span className="block">{t('plan.cardBody')}</span>
-          <span className="mt-1 block">
-            {plan.model ? t('plan.model', { model: plan.model }) : source?.own ? t('plan.ownChosen') : t('plan.ownKey')}
-            {plan.model && (
-              <>
-                {' '}
-                {plan.dailyLimit
-                  ? t('plan.usage', { used: plan.used, limit: plan.dailyLimit })
-                  : t('plan.unlimited')}
-              </>
-            )}
-          </span>
-          <span className="mt-1 block text-ink-faint">
-            {account?.role === 'admin' ? t('plan.testBadgeTitle') : t('plan.askAdmin')}
-          </span>
-        </Banner>
-      )}
-
-      {(source || choices.list.length > 0) && (
-        <section className="mt-6">
-          <div className="section-head">
-            <span className="kicker">{t('settings.textSource')}</span>
-          </div>
-          <div role="radiogroup" aria-label={t('settings.textSource')} className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {source && (
-              <SourceChoice
-                checked={!source.own && !choices.picked}
-                disabled={sourceBusy}
-                onChoose={() => (choices.list.length ? chooseModel(null) : chooseSource(false))}
-                title={t('settings.textSourceInstance')}
-                detail={`${source.instance.model} · ${source.instance.provider}`}
-              />
-            )}
-            {choices.list.map((c) => (
-              <SourceChoice
-                key={c.id}
-                checked={choices.picked === c.id}
-                disabled={sourceBusy}
-                onChoose={() => chooseModel(c.id)}
-                title={c.label}
-                detail={`${c.model} · ${c.provider}`}
-              />
-            ))}
-            {source && (
-              <SourceChoice
-                checked={source.own}
-                disabled={sourceBusy || (!source.allowed && !source.own)}
-                onChoose={() => chooseSource(true)}
-                title={t('settings.textSourceOwn')}
-                detail={source.allowed ? t('settings.textSourceOwnDetail') : t('settings.textSourceOwnClosed')}
-              />
-            )}
-            {/* The instance has no model of its own: the way back from a picked
-                one is the form below, with the person's own key. */}
-            {!source && (
-              <SourceChoice
-                checked={!choices.picked}
-                disabled={sourceBusy}
-                onChoose={() => chooseModel(null)}
-                title={t('settings.textSourceOwn')}
-                detail={t('settings.textSourceOwnDetail')}
-              />
-            )}
-          </div>
-          {source?.own && (
-            <p className="measure mt-3 flex items-start gap-2 text-body-sm text-ink-muted">
-              <Icon name="key" size={16} />
-              <span>{t('settings.textSourceOwnNote')}</span>
-            </p>
-          )}
-          {sourceError && <p className="mt-2 text-body-sm text-danger">{sourceError}</p>}
-        </section>
-      )}
-
-      {/* `grid-cols-1`, and on all three grids of this page, is the fix for the
-          page being 621px wide on a 375px phone. A grid with no template below
-          lg has one IMPLICIT column, sized `auto` — and an auto track is never
-          narrower than the widest min-content in it. One section with an
-          unbreakable line (the Claude Code command under "Assistants
-          connectés", 550px of `whitespace-nowrap`) widened the column, and
-          every section in the column — "Ma marque" first — was laid out at
-          572px and cut by the screen's edge. `grid-cols-1` is
-          `minmax(0, 1fr)`: the column is the card's width whatever is in it,
-          so the next long line scrolls inside its own box instead. */}
-      <div className="mt-6 grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-2">
-        {/* An admin can set one model for the whole instance. When they have,
-            this page has nothing to ask for — it only says who is in charge. */}
-        {managed ? (
-          <section>
-            <div className="section-head">
-              <span className="kicker">{t('settings.instanceModel')}</span>
-            </div>
-            <h3 className="text-h3 text-accent-ink">{managed.model || '—'}</h3>
-            {managed.provider && <p className="kicker mt-1.5">{managed.provider}</p>}
-            <p className="measure mt-3 text-body text-ink-muted">{t('settings.managedBlurb')}</p>
-            {managed.inspirationModel && (
-              <p className="mt-4 flex items-start gap-2 border-t border-line-soft pt-3 text-body-sm text-ink-muted">
-                <Icon name="muse" size={16} />
-                <span>
-                  {t('settings.museDossierWith')}{' '}
-                  <strong className="font-medium text-ink">{managed.inspirationModel}</strong>.
-                </span>
-              </p>
-            )}
-          </section>
-        ) : (
-          <section>
-            <div className="section-head">
-              <span className="kicker">{t('settings.providerConnection')}</span>
-            </div>
-            <div className="space-y-4">
-              <Field label={t('settings.provider')}>
-                {(p) => (
-                  <Select
-                    {...p}
-                    value={settings.provider}
-                    onChange={(e) => {
-                      const chosen =
-                        PROVIDERS.find((x) => x.id === e.currentTarget.value) ?? PROVIDERS[0]
-                      // The model travels with the provider. Now that the list
-                      // spans several vendors, keeping the old id would leave
-                      // an Ollama name like `gpt-oss:120b` pointed at OpenAI —
-                      // a 400 with no obvious cause. An id the user typed
-                      // themselves for THIS provider is left alone.
-                      setSettings((s) => ({
-                        ...s,
-                        provider: chosen.id,
-                        baseUrl: chosen.defaultBaseUrl,
-                        model: chosen.defaultModel,
-                        // Keys are per-vendor; carrying one across is never right.
-                        apiKey: '',
-                      }))
-                      setTest({ status: 'idle' })
-                    }}
-                  >
-                    {groupProviders(PROVIDERS).map((block) => (
-                      <optgroup key={block.group} label={t(providerGroupKey(block.group))}>
-                        {block.items.map((provider) => (
-                          <option key={provider.id} value={provider.id}>
-                            {provider.label}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-
-              <Field
-                label={t('settings.baseUrl')}
-                hint={t('settings.baseUrlHint', { url: activeProvider.defaultBaseUrl })}
-              >
-                {(p) => (
-                  <Input
-                    {...p}
-                    type="text"
-                    spellCheck={false}
-                    value={settings.baseUrl}
-                    placeholder={activeProvider.defaultBaseUrl}
-                    onChange={(e) => update('baseUrl', e.currentTarget.value)}
-                  />
-                )}
-              </Field>
-
-              <Field
-                label={t('settings.apiKey')}
-                hint={
-                  activeProvider.keyUrl ? (
-                    <>
-                      {t('settings.apiKeyHint')} {t('settings.apiKeyWhere')}{' '}
-                      <a
-                        href={activeProvider.keyUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="break-all text-accent-ink underline underline-offset-2 hover:opacity-80"
-                      >
-                        {activeProvider.keyUrl.replace(/^https:\/\//, '')}
-                      </a>
-                    </>
-                  ) : (
-                    t('settings.apiKeyHint')
-                  )
+      <ul aria-labelledby={g.id ? `settings-group-${g.id}` : undefined}>
+        {g.sections.map((s) => {
+          const active = s.id === current.id
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => pick(s.id)}
+                className={
+                  'tap-target mx-2 flex w-[calc(100%-1rem)] items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-1.5 text-left text-body-sm transition ' +
+                  (active ? 'bg-selected font-medium text-on-selected' : 'text-ink-muted hover:bg-ink/5 hover:text-ink')
                 }
               >
-                {(p) => (
-                  <div className="flex gap-2">
-                    <Input
-                      {...p}
-                      className="min-w-0 flex-1"
-                      type={showKey ? 'text' : 'password'}
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={settings.apiKey}
-                      placeholder="ollama-…"
-                      onChange={(e) => update('apiKey', e.currentTarget.value)}
-                    />
-                    <Button variant="quiet" className="shrink-0" onClick={() => setShowKey((v) => !v)}>
-                      {showKey ? t('settings.hide') : t('settings.show')}
-                    </Button>
-                  </div>
+                <Icon name={s.icon} size={17} className="shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{t(`settings.nav.${s.id}`)}</span>
+                {s.id === 'account' && account?.mustChangePassword && (
+                  <span className="rounded-full bg-warn/15 px-1.5 font-mono text-caption text-warn">!</span>
                 )}
-              </Field>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </li>
+  ))
 
-              <Field
-                label={t('settings.model')}
-                hint={t('settings.modelHint', { model: activeProvider.defaultModel })}
-              >
-                {(p) => (
-                  <div className="space-y-2">
-                    <div className="flex gap-2">
-                      {/* `min-w-0`: a select is as wide as its longest option,
-                          and a model id like `accounts/fireworks/models/…` is
-                          longer than a phone — as a flex item it refused to
-                          shrink below it. */}
-                      <Select
-                        {...p}
-                        className="min-w-0 flex-1"
-                        value={modelOptions.includes(settings.model) ? settings.model : ''}
-                        onChange={(e) => update('model', e.currentTarget.value)}
-                      >
-                        <option value="" disabled>
-                          {modelsState === 'loading'
-                            ? t('settings.modelsLoading')
-                            : models.length
-                              ? t('settings.modelsChoose')
-                              : t('settings.modelsNone')}
-                        </option>
-                        {modelOptions.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </Select>
-                      <IconButton
-                        label={t('settings.modelsReload')}
-                        onClick={loadModels}
-                        disabled={modelsState === 'loading'}
-                      >
-                        <Icon name="refresh" size={16} />
-                      </IconButton>
-                    </div>
+  const body = (() => {
+    switch (current.id) {
+      case 'model':
+        return (
+          <>
+            <Head
+              id="model"
+              blurb={t('settings.blurb.model')}
+              actions={
+                <span
+                  className={`flex items-center gap-1.5 text-body-sm text-ok transition-opacity ${savedFlash ? 'opacity-100' : 'opacity-0'}`}
+                >
+                  <Icon name="check" size={16} />
+                  {t('settings.saved')}
+                </span>
+              }
+            />
+            {plan && (
+              <Banner tone="info" title={t('plan.cardTitle')} className="mb-6">
+                <span className="block">{t('plan.cardBody')}</span>
+                <span className="mt-1 block">
+                  {plan.model ? t('plan.model', { model: plan.model }) : source?.own ? t('plan.ownChosen') : t('plan.ownKey')}
+                  {plan.model && (
+                    <>
+                      {' '}
+                      {plan.dailyLimit ? t('plan.usage', { used: plan.used, limit: plan.dailyLimit }) : t('plan.unlimited')}
+                    </>
+                  )}
+                </span>
+                <span className="mt-1 block text-ink-faint">
+                  {account?.role === 'admin' ? t('plan.testBadgeTitle') : t('plan.askAdmin')}
+                </span>
+              </Banner>
+            )}
 
-                    {modelsState === 'error' && (
-                      <span className="block text-body-sm text-danger">{modelsError}</span>
-                    )}
-                    {modelsState === 'loaded' && (
-                      <span className="block text-body-sm text-ink-muted">
-                        <span className="font-mono text-accent-ink">{models.length}</span>{' '}
-                        {t(models.length === 1 ? 'settings.modelsCount_one' : 'settings.modelsCount_other')}
+            {(source || choices.list.length > 0) && (
+              <SettingGroup title={t('settings.textSource')}>
+                <div role="radiogroup" aria-label={t('settings.textSource')} className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                  {source && (
+                    <SourceChoice
+                      checked={!source.own && !choices.picked}
+                      disabled={sourceBusy}
+                      onChoose={() => (choices.list.length ? chooseModel(null) : chooseSource(false))}
+                      title={t('settings.textSourceInstance')}
+                      detail={`${source.instance.model} · ${source.instance.provider}`}
+                    />
+                  )}
+                  {choices.list.map((c) => (
+                    <SourceChoice
+                      key={c.id}
+                      checked={choices.picked === c.id}
+                      disabled={sourceBusy}
+                      onChoose={() => chooseModel(c.id)}
+                      title={c.label}
+                      detail={`${c.model} · ${c.provider}`}
+                    />
+                  ))}
+                  {source && (
+                    <SourceChoice
+                      checked={source.own}
+                      disabled={sourceBusy || (!source.allowed && !source.own)}
+                      onChoose={() => chooseSource(true)}
+                      title={t('settings.textSourceOwn')}
+                      detail={source.allowed ? t('settings.textSourceOwnDetail') : t('settings.textSourceOwnClosed')}
+                    />
+                  )}
+                  {/* The instance has no model of its own: the way back from a picked
+                      one is the form below, with the person's own key. */}
+                  {!source && (
+                    <SourceChoice
+                      checked={!choices.picked}
+                      disabled={sourceBusy}
+                      onChoose={() => chooseModel(null)}
+                      title={t('settings.textSourceOwn')}
+                      detail={t('settings.textSourceOwnDetail')}
+                    />
+                  )}
+                </div>
+                {source?.own && (
+                  <p className="measure mt-1 flex items-start gap-2 text-body-sm text-ink-muted">
+                    <Icon name="key" size={16} className="mt-0.5 shrink-0" />
+                    <span>{t('settings.textSourceOwnNote')}</span>
+                  </p>
+                )}
+                {sourceError && <p className="text-body-sm text-danger">{sourceError}</p>}
+              </SettingGroup>
+            )}
+
+            <SettingGroup title={t('settings.group.engine')}>
+              {/* An admin can set one model for the whole instance. When they have,
+                  there is nothing to ask for — only who is in charge. */}
+              {managed ? (
+                <div className="rounded-xl border border-line bg-raised px-4 py-3">
+                  <span className="block text-body font-medium text-ink">{t('settings.instanceModel')}</span>
+                  <span className="mt-0.5 block text-body text-accent-ink">
+                    {managed.model || '—'}
+                    {managed.provider && <span className="text-ink-muted"> · {managed.provider}</span>}
+                  </span>
+                  <p className="measure mt-2 text-body-sm text-ink-muted">{t('settings.managedBlurb')}</p>
+                  {managed.inspirationModel && (
+                    <p className="mt-3 flex items-start gap-2 border-t border-line-soft pt-3 text-body-sm text-ink-muted">
+                      <Icon name="muse" size={16} className="mt-0.5 shrink-0" />
+                      <span>
+                        {t('settings.museDossierWith')}{' '}
+                        <strong className="font-medium text-ink">{managed.inspirationModel}</strong>.
                       </span>
-                    )}
-
-                    <Input
-                      type="text"
-                      spellCheck={false}
-                      value={settings.model}
-                      placeholder={t('settings.modelCustomPlaceholder', {
-                        model: activeProvider.defaultModel,
-                      })}
-                      onChange={(e) => update('model', e.currentTarget.value)}
-                      aria-label={t('settings.modelCustom')}
-                    />
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <SettingCard
+                  title={t('settings.providerConnection')}
+                  summary={t('settings.card.providerSummary')}
+                  status={providerStatus}
+                  open={!settings.apiKey.trim() && Boolean(activeProvider.keyUrl)}
+                >
+                  <ProviderForm
+                    settings={settings}
+                    setSettings={setSettings}
+                    update={update}
+                    activeProvider={activeProvider}
+                    showKey={showKey}
+                    setShowKey={setShowKey}
+                    models={models}
+                    modelsState={modelsState}
+                    modelsError={modelsError}
+                    modelOptions={modelOptions}
+                    loadModels={loadModels}
+                    resetTest={() => setTest({ status: 'idle' })}
+                  />
+                  <div className="mt-5 border-t border-line-soft pt-4">
+                    <Button variant="primary" onClick={onTest} disabled={test.status === 'testing'}>
+                      {test.status === 'testing' ? t('settings.testing') : t('settings.test')}
+                    </Button>
+                    {test.status === 'done' && <TestBanner result={test.result} onPick={(m) => update('model', m)} />}
                   </div>
-                )}
-              </Field>
-
-              <ReasoningSelect value={readReasoning(settings.reasoning)} onChange={(l) => update('reasoning', l)} />
-            </div>
-          </section>
-        )}
-
-        <section className="space-y-8">
-          {/* The planner applies whichever provider is in use — the user's own
-              or the instance's. */}
-          <div>
-            <div className="section-head">
-              <span className="kicker">{t('settings.generation')}</span>
-            </div>
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line-soft bg-ink/5 p-3">
-              <input
-                type="checkbox"
-                className="mt-0.5 h-4 w-4 accent-accent"
+                </SettingCard>
+              )}
+              {/* The planner applies whichever provider is in use — the person's own
+                  or the instance's. */}
+              <SettingSwitch
+                title={t('settings.usePlanner')}
+                summary={t('settings.usePlannerHelp')}
                 checked={settings.usePlanner}
-                onChange={(e) => update('usePlanner', e.target.checked)}
+                onChange={(v) => update('usePlanner', v)}
               />
-              <span>
-                <span className="block text-body font-medium text-ink">
-                  {t('settings.usePlanner')}
+            </SettingGroup>
+            <p className="measure mt-6 text-caption text-ink-faint">{t('settings.footerNote')}</p>
+          </>
+        )
+      case 'brand':
+        return (
+          <>
+            <Head id="brand" blurb={t('settings.blurb.brand')} />
+            <BrandSection headless />
+          </>
+        )
+      case 'account':
+        return (
+          <>
+            <Head id="account" blurb={t('settings.blurb.account')} />
+            {account?.mustChangePassword && (
+              <Banner tone="warn" title={t('settings.pwChangeRequested')} className="mb-6">
+                {t('settings.pwChangeRequestedHelp')}
+              </Banner>
+            )}
+            <SettingGroup>
+              {account && (
+                <SettingCard
+                  title={t('account.picture')}
+                  summary={t('account.pictureHint')}
+                  status={account.avatar ? { tone: 'ok', text: t('settings.card.pictureSet') } : { tone: 'off', text: t('settings.card.pictureNone') }}
+                >
+                  <AvatarSection account={account} onChanged={setAccount} />
+                </SettingCard>
+              )}
+              <SettingCard
+                title={t('account.password')}
+                summary={account ? t('settings.passwordChangeSignsOut') : undefined}
+                status={account ? { tone: account.mustChangePassword ? 'warn' : 'ok', text: account.username } : null}
+                open={!account || account.mustChangePassword}
+              >
+                <PasswordSection account={account} onChanged={setAccount} />
+              </SettingCard>
+              {account && (kosmyEnabled || account.kosmyBoard) && (
+                <SettingCard
+                  title={t('auth.kosmy.sectionTitle')}
+                  summary={t('settings.card.kosmySummary')}
+                  status={account.kosmyBoard ? { tone: 'ok', text: t('settings.card.linked') } : { tone: 'off', text: t('settings.card.notLinked') }}
+                >
+                  <KosmyBoardLink account={account} onChanged={setAccount} headless />
+                </SettingCard>
+              )}
+            </SettingGroup>
+          </>
+        )
+      case 'apps':
+        return (
+          <>
+            <Head id="apps" blurb={t('settings.blurb.apps')} />
+            <SettingGroup>
+              <SettingCard
+                title={t('settings.apps.exports')}
+                summary={t('settings.apps.exportsSummary')}
+                status={
+                  appsCount === null
+                    ? null
+                    : appsCount
+                      ? { tone: 'ok', text: t(appsCount === 1 ? 'settings.apps.count_one' : 'settings.apps.count_other', { n: appsCount }) }
+                      : { tone: 'off', text: t('settings.apps.countNone') }
+                }
+                open
+              >
+                <ExportApps onCount={setAppsCount} />
+              </SettingCard>
+              <SettingCard title={t('sprixy.title')} summary={t('settings.card.sprixySummary')}>
+                <SprixyLink headless />
+              </SettingCard>
+            </SettingGroup>
+          </>
+        )
+      case 'assistants':
+        return (
+          <>
+            <Head id="assistants" />
+            <AssistantConnections headless />
+          </>
+        )
+      case 'browser':
+        return (
+          <>
+            <Head id="browser" blurb={t('settings.blurb.browser')} />
+            <SettingGroup>
+              <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-raised px-4 py-3">
+                <span className="min-w-0 flex-1 basis-64">
+                  <span className="block text-body font-medium text-ink">{t('lang.label')}</span>
+                  <span className="block text-body-sm text-ink-muted">{t('settings.langHelp')}</span>
                 </span>
-                <span className="measure mt-0.5 block text-body-sm text-ink-muted">
-                  {t('settings.usePlannerHelp')}
-                </span>
-              </span>
-            </label>
-          </div>
-
-          {!managed && (
-            <div>
-              <div className="section-head">
-                <span className="kicker">{t('settings.test')}</span>
+                <Segmented
+                  label={t('lang.label')}
+                  value={lang}
+                  onChange={(v) => {
+                    // Segmented turns a mode off when its active item is clicked; a
+                    // language cannot be "off", so ignore that case.
+                    if (v) setLang(v)
+                  }}
+                  options={LANGS.map((l) => ({ value: l.id, label: l.label }))}
+                />
               </div>
-              <Button variant="primary" onClick={onTest} disabled={test.status === 'testing'}>
-                {test.status === 'testing' ? t('settings.testing') : t('settings.test')}
-              </Button>
-              {test.status === 'done' && <TestBanner result={test.result} onPick={(m) => update('model', m)} />}
-            </div>
-          )}
-        </section>
-      </div>
+              <ChimeSetting headless />
+            </SettingGroup>
+          </>
+        )
+      case 'credits':
+        return (
+          <>
+            <Head id="credits" />
+            <CreditsSection headless />
+          </>
+        )
+    }
+  })()
 
-      <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 border-t border-line pt-8 lg:grid-cols-2">
-        {account && <BrandSection />}
-        <AvatarSection account={account} onChanged={setAccount} />
-        <PasswordSection account={account} onChanged={setAccount} />
-        <KosmyBoardLink account={account} onChanged={setAccount} />
-        {account && <AssistantConnections />}
-        {account && <SprixyLink />}
-
-        <section>
-          <div className="section-head">
-            <span className="kicker">{t('lang.label')}</span>
+  return (
+    // The Admin page's frame (AdminDashboard.tsx): a menu on the left, one
+    // subject on the right. It replaced a single scroll of three grids — the
+    // model, the brands, the account, five connections and the credits, in
+    // that order — where the one thing a person came for was always below the
+    // four they did not.
+    <div ref={rootRef} className="rounded-2xl border border-line bg-surface md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:overflow-clip">
+      <nav
+        aria-label={t('settings.nav.label')}
+        className="sticky top-0 z-10 rounded-t-2xl border-b border-line bg-surface md:static md:rounded-none md:border-b-0 md:border-r md:bg-transparent"
+      >
+        {/* Below md, the same dropdown as Admin's: one control that says which
+            section is open and unfolds the rows of the column. */}
+        <div className="relative md:hidden">
+          <div className="px-3 py-2">
+            <button
+              type="button"
+              aria-expanded={navOpen}
+              aria-haspopup="true"
+              aria-label={t('settings.nav.label')}
+              onClick={() => setNavOpen((v) => !v)}
+              className="tap-target flex w-full min-w-0 items-center gap-2.5 rounded-lg border border-line bg-raised px-3 py-2 text-left text-body-sm text-ink transition hover:border-ink/25"
+            >
+              <Icon name={current.icon} size={18} className="shrink-0 text-accent-ink" />
+              <span className="min-w-0 flex-1 truncate font-medium">{t(`settings.nav.${current.id}`)}</span>
+              <Icon name="chevronDown" size={16} className={`shrink-0 text-ink-faint transition-transform ${navOpen ? 'rotate-180' : ''}`} />
+            </button>
           </div>
-          <p className="measure mb-3 text-body text-ink-muted">{t('settings.langHelp')}</p>
-          <Segmented
-            label={t('lang.label')}
-            value={lang}
-            onChange={(v) => {
-              // Segmented turns a mode off when its active item is clicked; a
-              // language cannot be "off", so ignore that case.
-              if (v) setLang(v)
-            }}
-            options={LANGS.map((l) => ({ value: l.id, label: l.label }))}
-          />
-        </section>
+          {navOpen && (
+            <>
+              <div className="fixed inset-0 z-10" aria-hidden onClick={() => setNavOpen(false)} />
+              <ul className="absolute inset-x-0 top-full z-20 max-h-[70dvh] overflow-y-auto border-b border-line bg-surface py-2 shadow-2xl">
+                {navRows}
+              </ul>
+            </>
+          )}
+        </div>
+        <div className="hidden md:sticky md:top-0 md:flex md:max-h-dvh md:flex-col">
+          <header className="px-5 pb-3 pt-5">
+            <h2 className="truncate text-h4 text-ink">{t('settings.title')}</h2>
+            {account && <p className="mt-0.5 truncate text-caption text-ink-muted">{account.username}</p>}
+          </header>
+          <ul className="min-h-0 flex-1 overflow-y-auto border-t border-line-soft py-2">{navRows}</ul>
+        </div>
+      </nav>
 
-        <ChimeSetting />
+      <div className="min-w-0 px-3 py-5 sm:px-8 sm:py-7">{body}</div>
+    </div>
+  )
+}
+
+/** The heading every section opens with, as Admin's SectionHead draws it. */
+function Head({ id, blurb, actions }: { id: SettingsSectionId; blurb?: ReactNode; actions?: ReactNode }) {
+  const t = useT()
+  const group = SETTINGS_GROUPS.find((g) => g.sections.some((s) => s.id === id))?.id
+  return (
+    <header className="mb-6 flex flex-wrap items-end gap-x-4 gap-y-3">
+      <div className="min-w-0 flex-1 basis-72">
+        {group && <span className="kicker">{t(`settings.group.${group}`)}</span>}
+        <h2 className="mt-1 text-h2 text-ink">{t(`settings.nav.${id}`)}</h2>
+        {blurb && <p className="measure mt-1.5 text-body text-ink-muted">{blurb}</p>}
       </div>
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
+    </header>
+  )
+}
 
-      <CreditsSection />
+/** The person's own provider, address, key and model. */
+function ProviderForm({
+  settings,
+  setSettings,
+  update,
+  activeProvider,
+  showKey,
+  setShowKey,
+  models,
+  modelsState,
+  modelsError,
+  modelOptions,
+  loadModels,
+  resetTest,
+}: {
+  settings: Settings
+  setSettings: React.Dispatch<React.SetStateAction<Settings>>
+  update: <K extends keyof Settings>(key: K, value: Settings[K]) => void
+  activeProvider: (typeof PROVIDERS)[number]
+  showKey: boolean
+  setShowKey: React.Dispatch<React.SetStateAction<boolean>>
+  models: string[]
+  modelsState: ModelsState
+  modelsError: string | null
+  modelOptions: string[]
+  loadModels: () => void
+  resetTest: () => void
+}) {
+  const t = useT()
+  return (
+    <div className="space-y-4">
+      <Field label={t('settings.provider')}>
+        {(p) => (
+          <Select
+            {...p}
+            value={settings.provider}
+            onChange={(e) => {
+              const chosen = PROVIDERS.find((x) => x.id === e.currentTarget.value) ?? PROVIDERS[0]
+              // The model travels with the provider. Now that the list spans
+              // several vendors, keeping the old id would leave an Ollama name
+              // like `gpt-oss:120b` pointed at OpenAI — a 400 with no obvious
+              // cause. Keys are per-vendor; carrying one across is never right.
+              setSettings((s) => ({
+                ...s,
+                provider: chosen.id,
+                baseUrl: chosen.defaultBaseUrl,
+                model: chosen.defaultModel,
+                apiKey: '',
+              }))
+              resetTest()
+            }}
+          >
+            {groupProviders(PROVIDERS).map((block) => (
+              <optgroup key={block.group} label={t(providerGroupKey(block.group))}>
+                {block.items.map((provider) => (
+                  <option key={provider.id} value={provider.id}>
+                    {provider.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </Select>
+        )}
+      </Field>
 
-      <p className="mt-8 border-t border-line-soft pt-3 text-body-sm text-ink-muted">
-        {t('settings.footerNote')}
-      </p>
+      <Field label={t('settings.baseUrl')} hint={t('settings.baseUrlHint', { url: activeProvider.defaultBaseUrl })}>
+        {(p) => (
+          <Input
+            {...p}
+            type="text"
+            spellCheck={false}
+            value={settings.baseUrl}
+            placeholder={activeProvider.defaultBaseUrl}
+            onChange={(e) => update('baseUrl', e.currentTarget.value)}
+          />
+        )}
+      </Field>
+
+      <Field
+        label={t('settings.apiKey')}
+        hint={
+          activeProvider.keyUrl ? (
+            <>
+              {t('settings.apiKeyHint')} {t('settings.apiKeyWhere')}{' '}
+              <a
+                href={activeProvider.keyUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="break-all text-accent-ink underline underline-offset-2 hover:opacity-80"
+              >
+                {activeProvider.keyUrl.replace(/^https:\/\//, '')}
+              </a>
+            </>
+          ) : (
+            t('settings.apiKeyHint')
+          )
+        }
+      >
+        {(p) => (
+          <div className="flex gap-2">
+            <Input
+              {...p}
+              className="min-w-0 flex-1"
+              type={showKey ? 'text' : 'password'}
+              autoComplete="off"
+              spellCheck={false}
+              value={settings.apiKey}
+              placeholder="ollama-…"
+              onChange={(e) => update('apiKey', e.currentTarget.value)}
+            />
+            <Button variant="quiet" className="shrink-0" onClick={() => setShowKey((v) => !v)}>
+              {showKey ? t('settings.hide') : t('settings.show')}
+            </Button>
+          </div>
+        )}
+      </Field>
+
+      <Field label={t('settings.model')} hint={t('settings.modelHint', { model: activeProvider.defaultModel })}>
+        {(p) => (
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              {/* `min-w-0`: a select is as wide as its longest option, and a
+                  model id like `accounts/fireworks/models/…` is longer than a
+                  phone — as a flex item it refused to shrink below it. */}
+              <Select
+                {...p}
+                className="min-w-0 flex-1"
+                value={modelOptions.includes(settings.model) ? settings.model : ''}
+                onChange={(e) => update('model', e.currentTarget.value)}
+              >
+                <option value="" disabled>
+                  {modelsState === 'loading'
+                    ? t('settings.modelsLoading')
+                    : models.length
+                      ? t('settings.modelsChoose')
+                      : t('settings.modelsNone')}
+                </option>
+                {modelOptions.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </Select>
+              <IconButton label={t('settings.modelsReload')} onClick={loadModels} disabled={modelsState === 'loading'}>
+                <Icon name="refresh" size={16} />
+              </IconButton>
+            </div>
+
+            {modelsState === 'error' && <span className="block text-body-sm text-danger">{modelsError}</span>}
+            {modelsState === 'loaded' && (
+              <span className="block text-body-sm text-ink-muted">
+                <span className="font-mono text-accent-ink">{models.length}</span>{' '}
+                {t(models.length === 1 ? 'settings.modelsCount_one' : 'settings.modelsCount_other')}
+              </span>
+            )}
+
+            <Input
+              type="text"
+              spellCheck={false}
+              value={settings.model}
+              placeholder={t('settings.modelCustomPlaceholder', { model: activeProvider.defaultModel })}
+              onChange={(e) => update('model', e.currentTarget.value)}
+              aria-label={t('settings.modelCustom')}
+            />
+          </div>
+        )}
+      </Field>
+
+      <ReasoningSelect value={readReasoning(settings.reasoning)} onChange={(l) => update('reasoning', l)} />
     </div>
   )
 }
@@ -591,9 +842,6 @@ function PasswordSection({
   if (!account) {
     return (
       <section>
-        <div className="section-head">
-          <span className="kicker">{t('account.password')}</span>
-        </div>
         <p className="measure text-body text-ink-muted">
           {t('settings.signInToChangePassword')}
         </p>
@@ -627,13 +875,8 @@ function PasswordSection({
 
   return (
     <section>
-      <div className="section-head">
-        <span className="kicker">{t('account.password')}</span>
-      </div>
       <p className="measure mb-4 text-body text-ink-muted">
-        {t('settings.accountIs')}{' '}
-        <strong className="font-medium text-ink">{account.username}</strong>.{' '}
-        {t('settings.passwordChangeSignsOut')}
+        {t('settings.accountIs')} <strong className="font-medium text-ink">{account.username}</strong>.
       </p>
 
       <form onSubmit={submit} className="space-y-4">
@@ -771,10 +1014,7 @@ function AvatarSection({
   }
 
   return (
-    <section className="mb-10">
-      <div className="section-head">
-        <span className="kicker">{t('account.picture')}</span>
-      </div>
+    <section>
 
       {error && (
         <div className="mb-3">
@@ -818,7 +1058,6 @@ function AvatarSection({
               </Button>
             )}
           </div>
-          <p className="measure mt-1.5 text-caption text-ink-faint">{t('account.pictureHint')}</p>
         </div>
       </div>
 

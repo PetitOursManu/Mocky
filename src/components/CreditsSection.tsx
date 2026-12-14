@@ -10,16 +10,19 @@ import { useLang, useT, type TranslationKey } from '../i18n'
  * On Settings rather than behind an "About" route, because Settings is the one
  * page every account can open, and a list nobody can reach thanks nobody.
  */
-export default function CreditsSection() {
+/** `headless`: under a heading that already names it (SettingsPanel). */
+export default function CreditsSection({ headless = false }: { headless?: boolean } = {}) {
   const t = useT()
   const [lang] = useLang()
   return (
-    <section className="mt-8 border-t border-line pt-8" aria-labelledby="credits-title">
-      <div className="section-head">
-        <span id="credits-title" className="kicker">
-          {t('credits.title')}
-        </span>
-      </div>
+    <section className={headless ? '' : 'mt-8 border-t border-line pt-8'} aria-labelledby={headless ? undefined : 'credits-title'}>
+      {!headless && (
+        <div className="section-head">
+          <span id="credits-title" className="kicker">
+            {t('credits.title')}
+          </span>
+        </div>
+      )}
       <p className="measure mb-4 text-body text-ink-muted">
         {t('credits.intro')}{' '}
         <a
