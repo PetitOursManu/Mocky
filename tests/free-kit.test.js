@@ -35,6 +35,20 @@ describe('the kit is in every free scene', () => {
     expect(doc.indexOf('win.Mocky = M')).toBeLessThan(doc.indexOf(scene.html))
   })
 
+  /**
+   * The app's image excludes `worker/` (Remotion stays out of it), and the
+   * preview imports the kit from there: the first push of this kit failed the
+   * Docker build on exactly that import. One file is let back in, by name.
+   */
+  it('reaches the app’s Docker build, alone of the worker’s files', () => {
+    const lines = fs.readFileSync(new URL('../.dockerignore', import.meta.url), 'utf8').split(/\r?\n/).map((l) => l.trim())
+    const worker = lines.indexOf('worker')
+    const kit = lines.indexOf('!worker/video/freeKit.js')
+    expect(worker).toBeGreaterThanOrEqual(0)
+    expect(kit).toBeGreaterThan(worker)
+    expect(lines.filter((l) => l.startsWith('!worker'))).toEqual(['!worker/video/freeKit.js'])
+  })
+
   it('can be inlined into a srcdoc: no backtick, no closing script tag', () => {
     expect(SOURCE).not.toContain('`')
     expect(SOURCE.toLowerCase()).not.toContain('</script')
