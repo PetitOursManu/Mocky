@@ -1,6 +1,11 @@
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig } from './clock.js'
 import {
   backgroundKind,
+  carriedLayers,
+  carryFade,
+  carryTransform,
+  ghostTransform,
+  COMPOSED_BLOCK_DRIFT,
   composedLayout,
   composedPalette,
   entranceStyle,
@@ -243,7 +248,7 @@ const Ground = ({ kind, background, palette, motion, imageSrc }) => {
   return <AbsoluteFill style={{ backgroundImage: hairlineTexture(layer.color, layer.alpha) }} />
 }
 
-const ComposedScene = ({ entry, theme, palette, imageSrc, world }) => {
+const ComposedScene = ({ entry, theme, palette, imageSrc, world, carry }) => {
   const frame = useCurrentFrame()
   const { width, height } = useVideoConfig()
   const { scene } = entry
@@ -254,7 +259,10 @@ const ComposedScene = ({ entry, theme, palette, imageSrc, world }) => {
   // guessed by it. A ground's second layer is dropped when it is what made a line
   // illegible, and that is a legibility answer: it needs the theme, which the
   // motion has never been given. See `groundPainted`.
-  const motion = sceneMotion('composed', entry, frame, { ground: groundPainted(palette) })
+  // The blocks carried in from the last scene (`carriedLayers`): they do not
+  // arrive, they travel, and the rest of the scene waits for them.
+  const carried = carry && carry.size ? new Set(carry.keys()) : null
+  const motion = sceneMotion('composed', entry, frame, { ground: groundPainted(palette), carried })
   // Where every block goes, worked out where a test can reach it. This file
   // paints the boxes it is handed and decides none of them.
   const layout = composedLayout(scene, width, height)
@@ -277,8 +285,62 @@ const ComposedScene = ({ entry, theme, palette, imageSrc, world }) => {
   // A fraction of the short edge on the way out of `composition.js`, pixels here:
   // the movement is arithmetic and the size of the frame is layout.
   const drift = motion.drift * base
+  // Where the last scene's stack had drifted to on its final frame: a carried
+  // block starts THERE, so the cut between the two copies is invisible.
+  const leftDrift = -0.5 * COMPOSED_BLOCK_DRIFT * base
 
-  const draw = (layer, index, box, unit, align) => {
+  /** The carried block's wrapper style: drawn in its new box, moved back to where it was, and released. */
+  const journey = (index, box) => {
+    const leg = carry?.get(index)
+    if (!leg) return null
+    const t = motion.carry ?? 1
+    const move = carryTransform(leg.from, leg.to, t)
+    const settle = (1 - t) * (leftDrift - drift)
+    return {
+      transformOrigin: `${move.origin.x - box.left}px ${move.origin.y - box.top}px`,
+      transform: `translate(${move.x}px, ${move.y + settle}px) scale(${move.scale})`,
+      opacity: carryFade(motion.carryTime ?? 1, leg.reshaped).fresh,
+      zIndex: 1,
+    }
+  }
+
+  /** The leaving copies, each in the box the last scene gave it, on the same journey. */
+  // A function, called from the JSX below: `draw` is declared after it.
+  const ghosts = () => carry && carry.size
+    ? [...carry.entries()].map(([index, leg]) => {
+        const t = motion.carry ?? 1
+        const fade = carryFade(motion.carryTime ?? 1, leg.reshaped).ghost
+        if (fade <= 0) return null
+        const { block, box, unit, align } = leg.was
+        const move = ghostTransform(leg.from, leg.to, t)
+        const settle = (1 - t) * (leftDrift - drift)
+        return (
+          <div
+            key={`ghost-${index}`}
+            style={{
+              position: 'absolute',
+              left: box.left,
+              top: box.top,
+              width: box.width,
+              height: box.height,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: align,
+              minWidth: 0,
+              transformOrigin: `${move.origin.x - box.left}px ${move.origin.y - box.top}px`,
+              transform: `translate(${move.x}px, ${move.y + settle}px) scale(${move.scale})`,
+              opacity: fade,
+              zIndex: 2,
+            }}
+          >
+            {draw(block, `ghost-${index}`, box, unit, align, { progress: 1, life: 1 })}
+          </div>
+        )
+      })
+    : null
+
+  const draw = (layer, index, box, unit, align, at = null) => {
     const Block = blockComponent(layer.kind)
     // Null only if the registry and the schema disagree, which `blocks.test.js`
     // is what prevents. A gap in a frame beats a render that dies half a minute
@@ -300,10 +362,11 @@ const ComposedScene = ({ entry, theme, palette, imageSrc, world }) => {
         // steps of one scale rather than two fractions of a frame.
         unit={unit}
         base={base}
-        progress={motion.layers[index] ?? 1}
+        progress={at ? at.progress : (motion.layers[index] ?? 1)}
         // The scene's own clock, for the blocks that run continuously rather
-        // than arriving once: an equalizer, a carousel, the hand of a clock.
-        life={progressOf(frame, entry.durationInFrames)}
+        // than arriving once: an equalizer, a carousel, the hand of a clock. A
+        // leaving copy is held at the end of ITS scene: that is where it was.
+        life={at ? at.life : progressOf(frame, entry.durationInFrames)}
         images={imageSrc}
         // The same pictures as GL textures. Only the blocks of the picture-stage
         // family read it, exactly as only the three media blocks read `images`.
@@ -536,7 +599,7 @@ const ComposedScene = ({ entry, theme, palette, imageSrc, world }) => {
                    * measurement was made on. The block's own rise is taken out for
                    * these (`riseShare`), or a fade would still read as a climb.
                    */
-                  ...arrivalStyle(block.arrival, motion.layers[index] ?? 1, zone.anchor, base),
+                  ...(journey(index, box) ?? arrivalStyle(block.arrival, motion.layers[index] ?? 1, zone.anchor, base)),
                 }}
               >
                 {draw(block, index, box, unit, zone.align)}
@@ -544,6 +607,7 @@ const ComposedScene = ({ entry, theme, palette, imageSrc, world }) => {
             ))}
           </div>
         ))}
+        {ghosts()}
       </AbsoluteFill>
     </AbsoluteFill>
   )
@@ -585,6 +649,17 @@ function progressOf(frame, durationInFrames) {
  */
 export const ComposedSceneVideo = ({ timeline, imageSrc }) => {
   const plan = planTimeline(timeline)
+  const { width, height } = useVideoConfig()
+  /*
+   * What each scene carries in from the one before it — once per FILM, for the
+   * reason the world is: the plan is rebuilt on every frame and is equal every
+   * time, and each answer is two layouts.
+   */
+  const carries = useMemo(
+    () => plan.scenes.map((entry, i) => (i === 0 ? null : carriedLayers(plan.scenes[i - 1].scene, entry.scene, width, height))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [timeline, width, height],
+  )
 
   /*
    * The world's layout, once per FILM and only for a film that has a world.
@@ -644,6 +719,7 @@ export const ComposedSceneVideo = ({ timeline, imageSrc }) => {
             palette={palettes[paletteKey(entry.scene)]}
             imageSrc={imageSrc}
             world={world}
+            carry={carries[index]}
           />
         </Sequence>
       ))}

@@ -19,9 +19,12 @@ import { useT } from '../i18n'
 export default function KosmyBoardLink({
   account,
   onChanged,
+  headless = false,
 }: {
   account: AuthUser | null
   onChanged: (u: AuthUser) => void
+  /** Inside a card that already names it (SettingsPanel). */
+  headless?: boolean
 }) {
   const t = useT()
   const [enabled, setEnabled] = useState(false)
@@ -80,9 +83,11 @@ export default function KosmyBoardLink({
 
   return (
     <section>
-      <div className="section-head">
-        <span className="kicker">{t('auth.kosmy.sectionTitle')}</span>
-      </div>
+      {!headless && (
+        <div className="section-head">
+          <span className="kicker">{t('auth.kosmy.sectionTitle')}</span>
+        </div>
+      )}
 
       {notice?.kind === 'linked' && account.kosmyBoard && (
         <Banner tone="ok" className="mb-4">

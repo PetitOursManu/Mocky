@@ -10,6 +10,13 @@
  * which is the one that has to be exact.
  */
 import { VideoExportError, type VideoJob } from './client'
+/*
+ * The kit a free scene finds in `window.Mocky` — the worker's own file, as
+ * text, so the preview draws exactly what the film will (worker/video/freeKit.js
+ * says what is in it and why). Imported, never copied: a second copy is the one
+ * that drifts.
+ */
+import FREE_KIT_SOURCE from '../../../worker/video/freeKit.js?raw'
 
 export interface FreeScene {
   kind: 'free-scene'
@@ -86,6 +93,7 @@ export function freePreviewDocument(scene: Pick<FreeScene, 'html' | 'durationMs'
 <style>html,body{margin:0;padding:0;width:${w}px;height:${h}px;overflow:hidden;background:#000}</style>
 </head><body>
 <script>window.MOCKY_PICTURES=[];</script>
+<script>${FREE_KIT_SOURCE}</script>
 ${scene.html}
 <script>(function(){var start=performance.now();function frame(now){var t=((now-start)%${loop})/1000;try{if(typeof window.render==='function')window.render(t)}catch(e){}requestAnimationFrame(frame)}requestAnimationFrame(frame)})()</script>
 </body></html>`

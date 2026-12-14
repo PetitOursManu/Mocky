@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: 6963bbdd3cdc
+source_hash: e1b7b8738db2
 ---
 
 # L’interface
@@ -53,7 +53,7 @@ projet : ce n’est que navigation, thème et compte.
 | | `Accueil` | La liste des projets. | libre |
 | | `DESIGN.md` | L’éditeur pleine page de la direction artistique. | libre |
 | | `Média` | La bibliothèque d’images en page plutôt qu’en modale. | libre |
-| | `Réglages` | Fournisseur, clé, modèle — et `Notification` : `Son de fin de génération`, un carillon bref quand une génération se termine alors que Mocky n’est pas l’onglet affiché (plus grave si elle a échoué), avec ✓ ou ⚠ dans le titre de l’onglet jusqu’à votre retour. Retenu par ce navigateur. | libre |
+| | `Réglages` | Un menu à gauche, comme celui de l’Admin. **Sur votre compte** (retrouvé dans chaque navigateur) : `Modèle de texte` (la connexion au fournisseur, dont seule la clé reste dans ce navigateur), `Mes marques`, `Mon compte`, `Applications connectées` (Calendy, les dossiers WebDAV et les webhooks qui reçoivent un export, Sprixy) et `Assistants connectés`. **Dans ce navigateur** : `Ce navigateur` — la langue et `Son de fin de génération`, un carillon bref quand une génération se termine alors que Mocky n’est pas l’onglet affiché (plus grave si elle a échoué), avec ✓ ou ⚠ dans le titre de l’onglet jusqu’à votre retour. | libre |
 | | `Admin` | Rendu seulement si votre compte est administrateur — et la route revérifie, si bien qu’une URL tapée à la main tombe sur `Réservé aux administrateurs.` et non sur le panneau. | libre |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg> | `Docs` | La seule entrée qui soit un vrai lien : elle ouvre `https://mocky-docs.emanuelvigreux.fr` dans un nouvel onglet. La petite flèche est là pour le dire. | libre |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg> | Thème | `Passer au thème Papier` / `Passer au thème Encre`. **L’icône est la destination, pas l’état courant** : un soleil veut dire « aller vers le clair », et il s’affiche pendant que vous êtes dans le thème sombre. | libre |

@@ -16,6 +16,12 @@ backups
 # — the one thing that is supposed to stay out of it, since keeping Remotion
 # away from anyone who has not opted in is the whole point of the separation.
 worker
+# …except ONE file, and it is not Remotion: the free-scene kit, a plain browser
+# script the worker puts in every free scene and the browser's preview imports
+# as text (`src/lib/video/free.ts`, `?raw`) so both draw the same thing. Without
+# it the app's build cannot resolve that import. It imports nothing and nothing
+# of the worker comes with it.
+!worker/video/freeKit.js
 docker-compose.override.yml
 .claude
 *.md

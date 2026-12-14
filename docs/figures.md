@@ -112,6 +112,21 @@ A technical figure is at home **in print and on the web**
 readout at its resting value, and the numbered legend, which is then the whole
 explanation. The [pre-export check](documents.md) says so before the file does.
 
+## In a film
+
+The same drawing exists as a Motion Ultra film: an **exploded view**, whose
+numbered parts come apart along their own way and back. Choose **Exploded view**
+in the Motion Ultra panel, or ask for "an exploded view of the grinder" in a
+film's brief. Two looks, and they do not belong in the same place: a **plate**
+(numbers and legend) wants the whole frame, a **mark** (the object alone) sits
+beside a title or in a corner — the model is told so before it places the
+drawing. The film draws the page's whole vocabulary and adds a finish of its
+own — shadows, shaded walls, catch-lights, screws on bare plates — and with a
+`key` the same machine can fill the frame while it comes apart, then step aside
+for the words. Played under a page and scrubbed by the scroll, `breathe` shows the
+object whole at both ends. How it is built: [Video export](video-export.md),
+"A real object, taken apart".
+
 ## Limits
 
 - The model does not see what it draws. An object may come out with a part too

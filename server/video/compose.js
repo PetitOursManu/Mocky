@@ -88,6 +88,7 @@ import {
   BackgroundSchema,
   ComposedSceneSchema,
   BLOCK_FAMILIES,
+  BLOCK_LIMITS,
   BLOCK_KINDS,
   BACKGROUND_KINDS,
   COMPOSED_TRANSITIONS,
@@ -826,7 +827,10 @@ function describeField(name, schema) {
       break
   }
   const stated = hasDefault && defaultValue !== undefined && defaultValue !== null
-  const suffix = optional ? ' ?' : stated ? ` = ${defaultValue}` : ''
+  // An empty list as the default is "leave it out when there is none" — the
+  // `isoFigure`'s parts — and `= ` followed by nothing told a model nothing.
+  const none = stated && Array.isArray(defaultValue) && defaultValue.length === 0
+  const suffix = optional || none ? ' ?' : stated ? ` = ${defaultValue}` : ''
   return {
     bare: spec,
     spec: `${spec}${suffix}`,
@@ -841,7 +845,7 @@ function describeField(name, schema) {
 }
 
 /** The fields every block carries. Printed once, above the catalogue, never on a card. */
-const SHARED_FIELDS = ['kind', 'anchor', 'enter', 'arrival']
+const SHARED_FIELDS = ['kind', 'anchor', 'enter', 'arrival', 'key']
 
 /**
  * One block or ground, as the model reads it — and as the decoder is asked for it.
@@ -983,186 +987,230 @@ const BLOCK_NOTES = {
     full: 'And particles: a swarm of dots gathers into the words, which then stand as plain type, and scatters again as the scene ends — for an opening title or a finale, once in a film.',
     right: 'the scene has one statement to make and the eye should land on it first.',
     wrong: 'as a paragraph of explanation, or twice in one scene: a second statement is a second scene.',
+    where: 'in a cell of its own, at the centre or on one side facing a picture; alone in a scene it takes the frame, which is right for a statement and wrong for a caption.',
   },
   kicker: {
     what: 'a surtitle of two or three words, above whatever it belongs to.',
     right: 'a heading needs a category, a section name or a date sitting over it.',
     wrong: 'as a sentence. A kicker that wraps onto a second line is a heading that lost its nerve.',
+    where: 'in the same zone as what it labels, written just before it. Never alone, never "full".',
   },
   quote: {
     what: 'somebody\'s words, set large, with an optional attribution under them.',
     right: 'the film carries a sentence a person said — a testimonial, a review, a line from the brief.',
     wrong: 'around your own copy: quotation marks are a claim about where the words came from.',
+    where: 'at the centre, alone or on a quiet ground. It wants the frame far more than a corner.',
   },
   textHighlight: {
     what: 'one line with a single run of it marked.',
     right: 'one word in the sentence is the point and the frame should say which.',
     wrong: 'marking half the line. Everything marked is nothing marked, and a mark that does not occur in the text is simply not drawn.',
+    where: 'in a cell beside or under a heading. Too slight to carry a scene on its own.',
   },
   funTitle: {
     what: 'a title that plays with its own letters — an arc, a bounce, a stretch, one word swapped into the accent, or a shadowed stack.',
     right: 'the film wants some warmth and the title can carry it: an opening card, a name, a punchline.',
     wrong: 'on a sentence that has to be READ. The treatment is the point, and a line bent into an arc is a line somebody spends a moment decoding.',
+    where: 'at the centre of an opening or a closing scene. In a corner it is a joke nobody gets.',
   },
   handwriting: {
     what: 'a few words written by hand, stroke by stroke in the order a pen takes, in one of five hands — parisienne, caveat, italianno, ems-allure, hershey-script.',
     right: 'a signature, a name, a thank-you, one warm word: something a person would write rather than type or print.',
     wrong: 'on a sentence. Handwriting is read slowly and written slower still, so a line longer than a few words is a scene spent watching a pen.',
+    where: 'under or beside a heading, or alone at the centre for a sign-off. Never in a crowded stack.',
   },
   typewriter: {
     what: 'a line typed out character by character, with an optional caret.',
     right: 'the film is about writing: a prompt, a search, a command, anything a person types.',
     wrong: 'on a headline. A title typed out is a title the viewer waits for.',
+    where: 'at the centre or in the top half: the line needs room to grow while it is typed.',
   },
   animatedList: {
     what: 'items arriving one after another, numbered, ruled or dotted.',
     right: 'the scene has several things of equal rank: steps, features, a summary.',
     wrong: 'with sentences in it. A list is read as a shape before it is read as words.',
+    where: 'on one side of the frame, facing a picture or a figure on the other. Given the whole frame it is a slide.',
   },
   counter: {
     what: 'a number counting up to itself, with an optional prefix, suffix and label.',
     right: 'there is one figure worth the whole scene: a total, a share, a price.',
     wrong: 'on a figure nobody gave you. A counter reads as a fact, and inventing one puts a claim in somebody\'s film.',
+    where: 'at the centre, large, alone or with a kicker over it. A counter in a corner reads as a page number.',
   },
   logoType: {
     what: 'a wordmark drawn in type, with an optional mark beside it.',
     right: 'the film opens or closes on the name of whoever it belongs to.',
     wrong: 'as a heading. It is a name, it is set tight, and a sentence in it looks like a mistake.',
+    where: 'at the centre of an opening or a closing card, or small in a bottom corner as a signature.',
   },
   button: {
     what: 'a call to action drawn as a button, pressed once during the scene.',
     right: 'the film ends on something to do: subscribe, try it, book a demo.',
     wrong: 'in the middle of a film, or twice in one frame. Two calls to action are none.',
+    where: 'under the heading it belongs to, in the same zone, or at the bottom centre. Never alone at the top.',
   },
   form: {
     what: 'a small form: an optional title, a few fields, an optional submit label.',
     right: 'what is being shown has fields in it — a sign-up, a checkout, a search.',
     wrong: 'with a field per idea. Fill in the boxes the story needs and stop.',
+    where: 'on one side of the frame, facing a heading on the other. It needs a cell, never a corner.',
   },
   notification: {
     what: 'a notification card: a title, an optional line, and a shape beside it.',
     right: 'something HAPPENED — a message arrived, a payment cleared, a build passed.',
     wrong: 'used to say something the film could simply state. A notice is an event, not a sentence in a box.',
+    where: 'in a top corner, where a real notification appears, over whatever else the scene shows. Never at the centre.',
   },
   lowerThird: {
     what: 'the broadcast name plate: a title, an optional role, a rule running out from one edge.',
     right: 'someone or something needs naming while the rest of the frame carries on.',
     wrong: 'holding the film\'s own headline. A lower third is a label, never the statement.',
+    where: 'bottom left or bottom right, over a picture or a figure. Never at the centre or the top.',
   },
   barChart: {
     what: 'bars drawn from the values you state, with optional labels under them.',
     right: 'a handful of quantities are being compared and the shape of the comparison is the point.',
     wrong: 'on numbers nobody gave you. Percentages invented to fill a frame are a claim in somebody\'s film.',
+    where: 'in a large cell beside a heading, or "full" with one line of type on it. In a corner its bars are stripes.',
   },
   lineChart: {
     what: 'a line through the values you state, with an optional area under it.',
     right: 'something changes over time: growth, a trend, a before and an after.',
     wrong: 'with two values, which is a line with nothing to say.',
+    where: 'in a large cell beside a heading, or "full" with one line of type on it. In a corner it is a squiggle.',
   },
   equalizer: {
     what: 'bars rising and falling on a fixed curve.',
     right: 'a rhythm is wanted — music, a podcast, a voice — as a MOTIF.',
     wrong: 'presented as a reading of a sound. This feature has no audio and nothing is being listened to; the bars are a pattern and they are drawn whatever is or is not playing.',
+    where: '"full", or in the bottom band under a title. Small in a corner it reads as an icon.',
   },
   soundWave: {
     what: 'a waveform running across the frame.',
     right: 'the equalizer is the right idea and a calmer one is wanted: it is the quieter of the two and it sits well under other blocks.',
     wrong: 'described as a recording, for the reason above: there is nothing to record.',
+    where: 'in a band across the middle or the bottom under type, or "full" as a quiet ground.',
   },
   map: {
     what: 'a world drawn as a field of dots, with markers and optional connections.',
     right: 'the film says WHERE: a launch in several countries, a network, a delivery.',
     wrong: 'when a particular place matters. The markers are placed by the composition and the region only frames it, so this is geography as a motif.',
+    where: '"full" with one line of type on it, or in a large cell beside a heading. In a corner it is a smudge of dots.',
   },
   globe: {
     what: 'the world as a shell of dots, turning, with places lighting up on it and arcs running between them.',
     right: 'the film is about REACH — where something is, where it goes, how far it travels — and a flat map would be a diagram of it.',
     wrong: 'when a particular place matters, for the map\'s reason: the markers are placed by the composition and the region only says which face turns towards the viewer. It is also drawn by a renderer, so one per film, and it wants a line of type over it rather than a stack.',
+    where: 'at the centre or on one side, large, with a line of type beside or over it. A small globe is a renderer spent on a dot.',
   },
   solidChart: {
     what: 'the same bars, with volume: lit columns standing on a plate, drawn straight-on so the heights stay comparable.',
     right: 'a comparison is the whole scene and should look built rather than plotted — an opening figure, a result, a headline number broken into parts.',
     wrong: 'on numbers nobody gave you, exactly as the flat chart. And it is not the quiet one: it is drawn by a renderer, it fills its scene, and a film that wants a figure beside other blocks wants barChart.',
+    where: '"full", or in a large cell alone with a heading. Never in a crowded stack.',
   },
   imageFrame: {
     what: 'one selected picture, bled, inset or on a card, with a slow move and an optional caption.',
     right: 'a picture is the subject of the scene.',
     wrong: 'over a ground that is already a photograph: two pictures fighting for one eye.',
+    where: 'on one side of the frame facing words, or "full" as the scene. A picture in a corner is a thumbnail.',
   },
   gallery: {
     what: 'several selected pictures at once, as a grid, a row or a stack.',
     right: 'the pictures are a SET and their number is part of what is being said.',
     wrong: 'as a way of using the pictures up. A gallery of six when two of them matter is six thumbnails.',
+    where: '"full" or in a large cell. A gallery in a corner is a smudge of thumbnails.',
   },
   carousel: {
     what: 'selected pictures sliding steadily past, left or right.',
     right: 'the pictures are a run with no single hero: a shelf, a feed, a range.',
     wrong: 'when the viewer needs to look at one thing. Nothing in it stays still long enough to be read.',
+    where: 'in a band across the middle or the bottom, the whole width: it needs a long run to slide along.',
   },
   photoStage: {
     what: 'one selected picture standing in real perspective, in a bare panel, on a mounted card or in a screen case, turning slowly. Give it a second picture and it can turn over to show that one on the back.',
     right: 'a picture IS the film for a moment and should read as an object rather than as a rectangle: a product shot, a screen, an opening, a before and an after on the two faces.',
     wrong: 'when the picture is a background for words. Nothing can be written on it — a caption belongs in a zone of its own — and a picture that turns is a picture nobody reads text over. It is drawn by a renderer, so it costs more than any flat block: one in a film, and never over a ground that is already a photograph.',
+    where: 'at the centre or on one side, large, with its words in another zone.',
   },
   photoRing: {
     what: 'several selected pictures standing on a carousel that turns past the camera, the one at the front square to the eye and the others angled away.',
     right: 'the pictures are a RANGE with no single hero and the film should say so in one shot: a shelf, a collection, a set of screens.',
     wrong: 'when one of the pictures matters more than the rest — the ring gives them all the same moment — or when the viewer has to read what is on them, since only the front one is ever square. Like the stage it is drawn by a renderer and costs accordingly.',
+    where: 'at the centre, large and alone, with a line of type above or below it.',
   },
   animatedIcon: {
     what: 'a small pictogram that moves — a heart that fills, a bell that rings, a spinner, an arrow pointing down the page — drawn in the accent colour, with a short label under it if you give one.',
     right: 'a scene wants one gesture read at a glance, beside a title or alone: a like, a notification, a download, a way onward. It is the lightest way to add movement without adding words.',
     wrong: 'as a row of features — three icons with three labels is a slide listing what the page already lists — or as a logo: none of them is anybody\'s brand.',
+    where: 'beside or over a heading, or small in a corner as a gesture. Never "full".',
   },
   clock: {
     what: 'a clock face, analogue or digital, at the time the document states.',
     right: 'time is the subject: an opening hour, a deadline, a duration.',
     wrong: 'expecting the real time. It shows what you write and nothing else, and with no time written the hands simply sweep.',
+    where: 'in a cell beside a heading, or at the centre when time is the subject.',
   },
   dateStamp: {
     what: 'a date, written the way you write it.',
     right: 'the film is anchored to a day: a launch, an event, a version.',
     wrong: 'on a date the brief did not give you. Today\'s date is not something this film knows.',
+    where: 'in a corner or just above a heading. Never alone at the centre.',
   },
   separator: {
     what: 'a rule, a double rule, or a row of dots.',
     right: 'two blocks share a zone and need telling apart, or a card wants closing.',
     wrong: 'between every pair of blocks. The layout already spaces them; a separator is punctuation, not scaffolding.',
+    where: 'between two blocks in the same zone. On its own it is a line across an empty frame.',
   },
   progressBar: {
     what: 'a bar filling to the value you state, with an optional label.',
     right: 'something really is a proportion: a step in a sequence, a capacity, a score.',
     wrong: 'as decoration under a headline. A bar that measures nothing invites the viewer to read a number that is not there.',
+    where: 'in the bottom band or under the heading it measures, across the width. Never in a corner.',
   },
   codeBlock: {
     what: 'code on a panel, arriving line by line or typed, with an optional file name on the tab.',
     right: 'the film is about software and the code IS the subject: a call, a config, a command.',
     wrong: 'as decoration behind a title. Every line will be read, so a line that says nothing is a line somebody read for nothing. Say what each line is — the plain body, the one that matters, or the aside — because nothing here guesses a language.',
+    where: 'on one side of the frame facing a heading, or at the centre. It needs a large cell to stay readable.',
   },
   solidScene: {
     what: 'a lit solid, turning in real perspective.',
     right: 'the film needs an object rather than a picture: an opening, an abstract subject, a product that has no photograph.',
     wrong: 'twice in one film, or crowded into a stack. It draws inside the space its anchor gives it, so a busy cell does not make it costly — it makes it small, and a lit solid the size of a caption is a whole renderer drawing a thumbnail. It is at its best alone on the frame with one line of type.',
+    where: 'alone at the centre or on one side, large, with one line of type in another zone.',
   },
   extrudedType: {
     what: 'a short line of type with real thickness, standing in the scene and turning in it while its letters arrive out of the depth behind it.',
     right: 'one line is the whole scene and should feel like an object: an opening title, a name, a word the film is about.',
     wrong: 'on anything that has to be READ as a sentence, and never twice in a film. It cannot wrap, so a long line is set small and its thickness disappears with it — the shorter the line, the more there is of the effect somebody paid a renderer for.',
+    where: 'at the centre, alone, across the width. In a cell it shrinks to nothing.',
   },
   particleField: {
     what: 'a field of dust hanging in real space, drifting, with the near motes drawn larger than the far ones.',
     right: 'the scene wants depth behind it rather than a picture: an opening, a quiet passage, a title that should not sit on flat paper.',
     wrong: 'as the subject of a scene. Nothing in it can be read or counted, so a frame that holds only this is a frame with nothing in it — put a line of type on it. Denser is not better either: the count is what a viewer reads as texture, and past a certain point it is a haze.',
+    where: '"full", always, with type on it.',
   },
   waveMesh: {
     what: 'a lit surface swelling across the frame, seen face on or raked away from the eye.',
     right: 'the scene wants a ground with weight to it — an opening, a closing, a statement that should feel like it is standing on something.',
     wrong: 'under a chart, a form or a listing. It is the most expensive block in the catalogue and it is a moving lit surface, so fine lines and small type laid over it are read against something that will not hold still.',
+    where: '"full", with a line or two of type on it.',
   },
   depthGrid: {
     what: 'rules running away from the eye — a floor under the scene, or the same floor mirrored above it as a tunnel.',
     right: 'the subject is technical or spatial and the frame should have a direction: a product that is software, a journey, a system.',
     wrong: 'in a film that already uses the grid ground. Two grids is one grid drawn twice, and the flat one costs nothing while this one costs a renderer.',
+    where: '"full", with a title on it.',
+  },
+  isoFigure: {
+    what: 'a real object drawn in isometric relief — a machine, a device, a product — built from boxes, cylinders and balls, whose named parts come apart along their own way and back, so the viewer sees how the thing is put together. Two looks: plate, a numbered technical plate with its legend; mark, the object alone.',
+    right: 'the film explains how a physical thing is made or works: what is inside a product, the parts of a machine, an exploded view of a device the brief names.',
+    wrong: 'as an abstract shape or a logo — six boxes are a pictogram, not an object — or on an object the brief does not name. Build the real thing: the big masses at their true proportions first, then the small parts that make it THAT object, and give part only to the pieces that should come apart; the body names no part and stays put.',
+    how: 'x runs to the lower right, y to the lower left, z up, in whole units. Choose one small real length for a unit — half a centimetre, a centimetre — so the small parts get whole numbers too, and keep it for the whole object. A box stands at its corner x y z and spans w d h; it may slope its top (slope) and carry up to four details on a face — panel, grille, dots, slot, screws — placed by a rect in percent of that face. A cylinder stands on the centre of its base: w its diameter, cap the diameter of its top for a cup or a cone, h its height, axis the way it lies. A ball is centred at x y z, w its diameter. A rod runs from x y z through via to "to", w its thickness: a cable, a handle, a wand. Every solid rests on what carries it — its z is exactly the top of the solid under it. Build the real object: first its three or four big masses at their true proportions, then what makes it THAT object — feet, rails and their stops, brackets, collars where a shaft enters, hinges, knobs and dials, buttons, cables and where they plug in, screws on every plate, a grille where it breathes. At least thirty solids, most of them small. Mocky adds the shading, the shadows and the highlights itself; what it cannot add is a part you did not build. List each moving piece in parts with a short label and the way it leaves — "+z" up, "+x" to the lower right, "+y" to the lower left, a minus the other way. Tone: body for the casing, dark for what is recessed, light for metal, accent for the one thing the film is about.',
+    where: 'according to its look — the one block where the look decides the place. A plate wants the frame: anchor it at the centre, alone or under a kicker in a top corner — never "full", which turns it into a ground and dims it under whatever stands on it. Its numbers and its legend need the room, and given too little it quietly drops them. A mark wants to be small: a corner, or one side beside a heading that carries the scene. Large in the middle, a mark is a plate that forgot its numbers. With a key it is the best subject this catalogue has to STAGE: a plate coming apart alone at the centre, then the same key as a mark on one side — motion open to stay apart, assemble to close on the way, closed to hold — while the words arrive.',
   },
 }
 
@@ -1294,9 +1342,22 @@ const FAMILY_TITLES = {
    * for the rest of the film, which is the opposite of what they are for.
    */
   field: 'FIELDS — a space rather than a thing in one. Anchor it full, put type on it, and never two in one scene',
+  // Mocky's own drawings, brought into a film: the same object a page can carry.
+  drawing: 'DRAWINGS — an object Mocky draws from the parts you name; read where each one belongs before you anchor it',
 }
 
 /** One card: three sentences of prose, then the shape, with every bound read off the schema. */
+/**
+ * One card: what it is, when to take it, how it fails, WHERE it renders best,
+ * then the shape, with every bound read off the schema.
+ *
+ * The fourth sentence is the user's, from the day Mocky's drawings came into
+ * films: a style renders well at one size and badly at another, so the model
+ * must know before it picks an anchor — a numbered plate in a corner is
+ * illegible, a pictogram set across the frame is empty. The anchor paragraph
+ * says how anchors size a block; this says which size each block is good at.
+ * `how`, for the one block whose fields are a small grammar of their own.
+ */
 function blockCard(kind, full = false) {
   const note = BLOCK_NOTES[kind] ?? {}
   const what = full && note.full ? `${note.what} ${note.full}` : note.what
@@ -1304,6 +1365,8 @@ function blockCard(kind, full = false) {
     `- ${kind}: ${what ?? '(no note)'}`,
     `    take it when ${note.right ?? '(no note)'}`,
     `    it goes wrong ${note.wrong ?? '(no note)'}`,
+    `    place it ${note.where ?? '(no note)'}`,
+    ...(note.how ? [`    how: ${note.how}`] : []),
     `    ${signature(optionOf(kind, full), kind).line}`,
   ].join('\n')
 }
@@ -1482,7 +1545,7 @@ function buildComposedSystem(
     '  = x          what the film gets if you leave the key out; leave it out when x is what you want',
     '  ?            leave the key out when there is none',
     '',
-    'EVERY BLOCK ALSO TAKES THESE THREE. They are not repeated on the cards.',
+    'EVERY BLOCK ALSO TAKES THESE FOUR. They are not repeated on the cards.',
     `- "anchor": ${ANCHORS.join('|')} = ${scene.anchorDefault}.`,
     '  A ZONE, never a coordinate. Two blocks anchored to the same zone STACK there, in the order you',
     '  wrote them — that is how a kicker sits over a heading, and it costs one repeated word.',
@@ -1491,6 +1554,10 @@ function buildComposedSystem(
     '  of that cell its own kind is worth. So the same block in two places is two different things, and',
     '  the anchor is the only thing you write that says which — a chart in a cell is a figure beside',
     '  your words, and the same chart in "full" is the surface your words stand on.',
+    '  So every card below ends with PLACE IT: where that block renders well. Some are at their best',
+    '  across the frame and fall apart small, others are made to sit in a corner and look empty when',
+    '  blown up. Read it before you choose an anchor, and when a card says the look decides, choose both',
+    '  together.',
     '  "full" is the whole safe frame and is painted UNDER the nine cells. Give it to a map, a wave, a',
     '  gallery, a chart — something the rest of the scene sits ON — and not to type, which in "full" is',
     '  a headline set as large as the frame with the other blocks on top of it. A field carrying a stack',
@@ -1518,6 +1585,35 @@ function buildComposedSystem(
     '    pop    springs in with a small overshoot — lively, and only for a playful brief',
     '  Two arrivals across a whole film read as a manner; a different one on every block reads as a',
     '  demonstration. Give the block that matters most its own, and let the others share one.',
+    /*
+     * The fourth, and the one that turns a deck of grids into a film: an
+     * element that TRAVELS from one scene into the next (`carriedLayers` in the
+     * worker). The user's complaint that brought it: "un simple texte à gauche
+     * avec l'animation à droite c'est fainéant" — and it was the best this
+     * catalogue could write, because every scene was a fresh layout.
+     */
+    `- "key": ≤${BLOCK_LIMITS.key} ? — a name of your choosing for the element, such as "machine" or "title".`,
+    '  Give the SAME key to a block of the same kind in the NEXT scene and it is one element that travels:',
+    '  it starts exactly where and as large as the last scene left it, then glides and scales into its new',
+    '  zone, and the other blocks of that scene arrive in the room it leaves. No key, no journey — every',
+    '  scene is then a new slide. Between two scenes that carry something over the same ground, write',
+    '  transitionOut "none": the cut disappears and only the travel is seen.',
+    '',
+    'STAGING — what separates a film from a deck of slides',
+    '  Words on one side and a picture on the other, scene after scene, is the layout every generator',
+    '  writes. Do not make a whole film of it. STAGE the subject instead: give it a key and move it.',
+    '  Stagings that work, each two or three scenes long:',
+    '  - Reveal, then step aside. The subject alone at the centre, taking the frame while it does its',
+    '    thing — a figure coming apart, a chart rising, a picture turning. Next scene: the same key on one',
+    '    side, smaller, and the heading arrives in the space it left.',
+    '  - Stand back for the title. The subject alone at the centre. Next scene: the same key still at the',
+    '    centre but smaller, and a heading settles above it at the top centre.',
+    '  - The signature that stays. The subject large at the centre for the opening, then the same key small',
+    '    in a corner while the next scenes speak, so the viewer never loses sight of what the film is about.',
+    '  - The title that becomes a header. A heading alone at the centre, then the same key at the top left',
+    '    as the scene that follows fills in below it.',
+    '  A film that has a subject stages it at least once. Never the same staging twice in a row, and never',
+    '  a film that is only side-by-side scenes.',
     '',
     `EVERY SCENE MAY ALSO TAKE "tone": ${SCENE_TONES.join('|')} — leave it out for direction.`,
     '  The scene\'s colouring, dealt from the project\'s OWN colours: direction is the project as declared;',

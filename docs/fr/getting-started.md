@@ -1,6 +1,6 @@
 ---
 description: Installer Mocky, créer le premier compte, et brancher un modèle de texte.
-source_hash: 74bd0eb1db7e
+source_hash: db21c1222731
 ---
 
 # Démarrage
@@ -78,7 +78,7 @@ Le bandeau est le même sur tous les écrans :
 - 60.5,49.1 **Accueil**: Vos projets, leurs dossiers, et `Nouveau projet`.
 - 66.5,49.1 **DESIGN.md**: Le système de design dont part chaque génération, en Markdown que vous pouvez modifier ou charger.
 - 72,49.1 **Média**: Toutes les images, clips et films générés ou importés.
-- 77.3,49.1 **Réglages**: Votre fournisseur de modèle, votre clé et votre modèle, votre compte, et le carillon de fin de génération.
+- 77.3,49.1 **Réglages**: Votre modèle, vos marques, votre compte et vos applications connectées, puis ce qui ne vaut que pour ce navigateur (langue, carillon de fin de génération).
 - 82.5,49.1 **Admin**: Le tableau de bord de l’instance. Visible des seuls administrateurs.
 - 87.2,49.1 **Docs**: Cette documentation, dans un nouvel onglet.
 - 91.2,49.1 **Thème**: Papier ou Encre. L’icône montre où vous allez, pas où vous êtes.
@@ -195,8 +195,9 @@ mode navigateur.
 
 ### Mode A — par navigateur (le défaut)
 
-Allez dans **Réglages**, choisissez un fournisseur, collez votre clé d'API,
-choisissez un modèle et cliquez sur **Tester la connexion**. La liste est groupée
+Allez dans **Réglages** → **Modèle de texte**, ouvrez **Connexion au fournisseur**,
+choisissez un fournisseur, collez votre clé d'API, choisissez un modèle et cliquez
+sur **Tester la connexion**. La liste est groupée
 — les éditeurs de modèles (OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek,
 xAI, Moonshot), les hébergeurs de modèles ouverts (Ollama Cloud, OpenRouter, Groq,
 Together, Fireworks, Cerebras, Hugging Face), et `Compatible OpenAI` pour tout le
@@ -225,7 +226,7 @@ liste que l'écran Admin, moins fal, dont l'authentification `Key` ne peut pas
 passer par l'en-tête Bearer qu'envoie un navigateur. Les deux listes sont tenues
 égales par `tests/text-providers-mirror.test.js`.
 
-Plus bas sur la même page, `Notification` décide si Mocky vous prévient quand une
+Sous **Ce navigateur**, `Notification` décide si Mocky vous prévient quand une
 génération se termine pendant que vous êtes dans un autre onglet :
 
 :::hotspots src=../assets/ui/fr/chime.webp alt="Réglages → Notification : le carillon de fin de génération"

@@ -34,7 +34,8 @@ const empty = (id: string): BrandIdentity => ({ id, name: '', colors: {}, fonts:
  * does not serve, and a brand typeface that silently falls back is worse than
  * none.
  */
-export default function BrandSection() {
+/** `headless`: under a heading that already names it (SettingsPanel). */
+export default function BrandSection({ headless = false }: { headless?: boolean } = {}) {
   const t = useT()
   const fileRef = useRef<HTMLInputElement>(null)
   const [brands, setBrands] = useState<BrandIdentity[]>(() => loadBrands())
@@ -115,9 +116,11 @@ export default function BrandSection() {
 
   return (
     <section className="lg:col-span-2">
-      <div className="section-head">
-        <span className="kicker">{t('brand.title')}</span>
-      </div>
+      {!headless && (
+        <div className="section-head">
+          <span className="kicker">{t('brand.title')}</span>
+        </div>
+      )}
       <p className="measure mb-4 text-body text-ink-muted">{t('brand.intro')}</p>
 
       {/* One tab per brand, then "New brand". */}

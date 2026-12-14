@@ -15,6 +15,8 @@ const product = (over = {}) => ({ imageId: ID_A, durationMs: 4000, headline: 'Sh
 /** One composed scene, and one block on it. Both at their own floors. */
 const block = (over = {}) => ({ kind: 'heading', text: 'Ship it', ...over })
 const composed = (over = {}) => ({ durationMs: 3000, layers: [block()], ...over })
+/** Twelve plain solids: the floor an exploded figure is held to. */
+const twelve = (extra = {}) => Array.from({ length: 12 }, (_, i) => ({ k: 'box', x: i, y: 0, z: 0, w: 1, ...extra }))
 
 /**
  * Every document below is run through BOTH schemas and the answers compared.
@@ -213,6 +215,69 @@ const CORPUS = [
   ['a scene coloured by a name that is not a tone', { template: 'composed', scenes: [composed({ tone: 'dark' })] }],
   ['a scene that names a hex instead of a tone', { template: 'composed', scenes: [composed({ tone: '#000000' })] }],
   ['a heading of whitespace', { template: 'composed', scenes: [composed({ layers: [block({ text: '  ' })] })] }],
+  // An isoFigure: the one block whose fields are a list of OBJECTS with
+  // coordinates in the object's own grid, and whose `parts` default to none.
+  [
+    'an exploded figure',
+    {
+      template: 'composed',
+      scenes: [
+        composed({
+          layers: [
+            {
+              kind: 'isoFigure',
+              anchor: 'full',
+              solids: [
+                { k: 'box', x: -6, y: -6, z: 0, w: 12, d: 12, h: 2 },
+                { k: 'box', x: -5, y: -5, z: 2, w: 10, d: 10, h: 10, tone: 'body' },
+                { k: 'cyl', x: 0, y: 0, z: 12, w: 8, h: 6, part: 'hopper' },
+                { k: 'cyl', x: 0, y: 0, z: 18, w: 9, h: 1, tone: 'accent', part: 'lid' },
+                { k: 'ball', x: 0, y: 0, z: 20, w: 2, part: 'lid' },
+                { k: 'cyl', x: 5, y: 0, z: 8, w: 2, h: 4, axis: 'x', part: 'crank' },
+                { k: 'box', x: -6, y: 6, z: 2, w: 12, d: 2, h: 4, slope: { to: '+y', drop: 2 }, details: [{ face: 'left', kind: 'grille', n: 3 }, { face: 'top', kind: 'screws', rect: [5, 5, 95, 95] }] },
+                { k: 'rod', x: 6, y: 0, z: 10, via: [{ x: 8, y: 2, z: 8 }], to: { x: 8, y: 4, z: 2 }, w: 1 },
+                { k: 'cyl', x: 0, y: 8, z: 2, w: 3, cap: 4, h: 4, tone: 'light' },
+                { k: 'box', x: -2, y: -2, z: 12, w: 4, d: 4, h: 1, tone: 'dark' },
+                { k: 'ball', x: 4, y: 4, z: 1, w: 2 },
+                { k: 'cyl', x: -4, y: -4, z: -1, w: 2, h: 1, tone: 'dark' },
+              ],
+              key: 'grinder',
+              parts: [{ id: 'lid', label: 'Couvercle' }, { id: 'hopper', label: 'Trémie', away: '+z' }, { id: 'crank', label: 'Manivelle', away: '+x' }],
+            },
+          ],
+        }),
+      ],
+    },
+  ],
+  [
+    'an exploded figure with no parts and a mark look',
+    {
+      template: 'composed',
+      scenes: [composed({ layers: [{ kind: 'isoFigure', look: 'mark', size: 'small', anchor: 'bottom-right', key: 'machine', solids: twelve() }] })],
+    },
+  ],
+  [
+    'an exploded figure whose solid names a colour',
+    {
+      template: 'composed',
+      scenes: [composed({ layers: [{ kind: 'isoFigure', solids: twelve({ color: '#ff0000' }) }] })],
+    },
+  ],
+  [
+    'an exploded figure with too few solids and a solid past the grid',
+    {
+      template: 'composed',
+      scenes: [composed({ layers: [{ kind: 'isoFigure', solids: [{ k: 'box', x: 90, y: 0, z: 0, w: 1 }] }] })],
+    },
+  ],
+  [
+    'an exploded figure with a part leaving a way that is not an axis',
+    {
+      template: 'composed',
+      scenes: [composed({ layers: [{ kind: 'isoFigure', solids: twelve({ part: 'a' }), parts: [{ id: 'a', label: 'A', away: 'up' }] }] })],
+    },
+  ],
+
   ['a heading past its cap', { template: 'composed', scenes: [composed({ layers: [block({ text: 'x'.repeat(71) })] })] }],
   [
     'a gallery of one picture',

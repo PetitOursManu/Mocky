@@ -275,7 +275,7 @@ describe('proposeTimeline — the catalogue of blocks', () => {
   it('states no bound in the prose itself', () => {
     const lines = catalogue(system)
       .split('\n')
-      .filter((line) => /^(- \w+: |    take it when |    it goes wrong )/.test(line))
+      .filter((line) => /^(- \w+: |    take it when |    it goes wrong |    place it |    how: )/.test(line))
     expect(lines.length).toBeGreaterThan(BLOCK_KINDS.length)
     for (const line of lines) expect(line, line).not.toMatch(/\d/)
   })

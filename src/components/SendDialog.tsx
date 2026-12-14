@@ -281,8 +281,11 @@ export default function SendDialog({
   )
 }
 
-/** Connect one application. Three kinds, and one line each on where to find what is asked. */
-function ConnectForm({
+/**
+ * Connect one application. Three kinds, and one line each on where to find what is asked.
+ * Exported for Settings → Connected apps (ExportApps.tsx), which connects the same three.
+ */
+export function ConnectForm({
   calendy,
   onAdded,
   onCalendy,

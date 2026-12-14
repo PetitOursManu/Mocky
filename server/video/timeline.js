@@ -69,6 +69,15 @@ export const BLOCK_LIMITS = {
   highlightMark: 40,
   typewriter: 120,
   handwriting: 40,
+  isoSolidsMin: 12,
+  isoSolids: 120,
+  isoDetails: 4,
+  isoVia: 6,
+  key: 24,
+  isoParts: 6,
+  isoPartId: 16,
+  isoPartLabel: 28,
+  isoGrid: 200,
   listItem: 60,
   listItems: 6,
   counterTo: 1000000,
@@ -213,6 +222,8 @@ export const BLOCK_FAMILIES = {
   setPiece: ['codeBlock', 'solidScene', 'extrudedType'],
   /** The three that are a SPACE rather than a thing standing in one. See timeline.ts. */
   field: ['particleField', 'waveMesh', 'depthGrid'],
+  // Mocky's own drawings, brought into a film. See timeline.ts.
+  drawing: ['isoFigure'],
 }
 
 /** Every block kind, flattened. The discriminator of the layer union. */
@@ -225,6 +236,7 @@ export const BLOCK_KINDS = [
   ...BLOCK_FAMILIES.misc,
   ...BLOCK_FAMILIES.setPiece,
   ...BLOCK_FAMILIES.field,
+  ...BLOCK_FAMILIES.drawing,
 ]
 
 /** How a `funTitle` treats its line. Five looks; Skia was measured and refused. See timeline.ts. */
@@ -235,6 +247,19 @@ export const HANDWRITING_HANDS = ['parisienne', 'caveat', 'italianno', 'ems-allu
 
 /** What a `solidScene` draws. Four solids, and no wireframe: it was measured. See timeline.ts. */
 export const SOLIDS = ['cube', 'prism', 'sphere', 'torus']
+
+/** The vocabulary of an `isoFigure` — the page's technical figure, cut down for a film. See timeline.ts. */
+export const ISO_SOLID_KINDS = ['box', 'cyl', 'ball', 'rod']
+/** What a box's top may slope towards, the faces a visitor sees, and what may be drawn on one — the page's own lists. */
+export const ISO_SLOPES = ['+x', '-x', '+y', '-y']
+export const ISO_FACES = ['top', 'left', 'right']
+export const ISO_DETAILS = ['panel', 'grille', 'dots', 'slot', 'screws']
+export const ISO_TONES = ['body', 'light', 'dark', 'accent']
+export const ISO_AXES = ['z', 'x', 'y']
+export const ISO_AWAY = ['+z', '-z', '+x', '-x', '+y', '-y']
+/** `plate` wants the frame, `mark` a corner: the size question, see timeline.ts. */
+export const ISO_LOOKS = ['plate', 'mark']
+export const ISO_MOTIONS = ['explode', 'assemble', 'breathe', 'open', 'closed']
 
 /** How a `solidScene` turns. A named move, never an axis and never an angle. */
 export const SPINS = ['tumble', 'turn', 'rock']
@@ -420,6 +445,8 @@ const placement = {
   anchor: z.enum(ANCHORS).default('center'),
   enter: bounded(0, BLOCK_LIMITS.layersPerScene - 1).optional(),
   arrival: z.enum(ARRIVALS).optional(),
+  // The same thing in the next scene: a block that travels. See timeline.ts.
+  key: line(BLOCK_LIMITS.key).optional(),
 }
 
 const block = (kind, shape) => z.object({ kind: z.literal(kind), ...placement, ...shape }).strict()
@@ -681,6 +708,61 @@ export const WaveMeshBlockSchema = block('waveMesh', {
   tilt: z.enum(WAVE_TILTS).default('rake'),
 })
 
+const IsoPointSchema = z
+  .object({
+    x: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    y: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    z: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+  })
+  .strict()
+
+const IsoDetailSchema = z
+  .object({
+    face: z.enum(ISO_FACES),
+    kind: z.enum(ISO_DETAILS),
+    rect: z.array(bounded(0, 100)).min(4).max(4).optional(),
+    n: bounded(1, 12).optional(),
+    m: bounded(1, 12).optional(),
+    accent: z.boolean().default(false),
+  })
+  .strict()
+
+const IsoSolidSchema = z
+  .object({
+    k: z.enum(ISO_SOLID_KINDS),
+    x: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    y: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    z: bounded(-BLOCK_LIMITS.isoGrid, BLOCK_LIMITS.isoGrid),
+    w: bounded(1, BLOCK_LIMITS.isoGrid),
+    d: bounded(1, BLOCK_LIMITS.isoGrid).default(1),
+    h: bounded(1, BLOCK_LIMITS.isoGrid).default(1),
+    cap: bounded(0, BLOCK_LIMITS.isoGrid).optional(),
+    axis: z.enum(ISO_AXES).default('z'),
+    tone: z.enum(ISO_TONES).default('body'),
+    part: line(BLOCK_LIMITS.isoPartId).optional(),
+    slope: z.object({ to: z.enum(ISO_SLOPES), drop: bounded(1, BLOCK_LIMITS.isoGrid) }).strict().optional(),
+    details: z.array(IsoDetailSchema).max(BLOCK_LIMITS.isoDetails).optional(),
+    to: IsoPointSchema.optional(),
+    via: z.array(IsoPointSchema).max(BLOCK_LIMITS.isoVia).optional(),
+  })
+  .strict()
+
+const IsoPartSchema = z
+  .object({
+    id: line(BLOCK_LIMITS.isoPartId),
+    label: line(BLOCK_LIMITS.isoPartLabel),
+    away: z.enum(ISO_AWAY).default('+z'),
+  })
+  .strict()
+
+export const IsoFigureBlockSchema = block('isoFigure', {
+  solids: z.array(IsoSolidSchema).min(BLOCK_LIMITS.isoSolidsMin).max(BLOCK_LIMITS.isoSolids),
+  parts: z.array(IsoPartSchema).max(BLOCK_LIMITS.isoParts).default([]),
+  look: z.enum(ISO_LOOKS).default('plate'),
+  motion: z.enum(ISO_MOTIONS).default('explode'),
+  size: z.enum(['small', 'medium', 'large']).default('large'),
+})
+
 export const DepthGridBlockSchema = block('depthGrid', {
   lines: bounded(BLOCK_LIMITS.gridLinesMin, BLOCK_LIMITS.gridLines).default(10),
   form: z.enum(GRID_FORMS).default('tunnel'),
@@ -725,6 +807,7 @@ export const BlockSchema = z.discriminatedUnion('kind', [
   ParticleFieldBlockSchema,
   WaveMeshBlockSchema,
   DepthGridBlockSchema,
+  IsoFigureBlockSchema,
 ])
 
 const bg = (kind, shape) => z.object({ kind: z.literal(kind), ...shape }).strict()

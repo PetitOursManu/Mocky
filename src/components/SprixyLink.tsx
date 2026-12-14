@@ -11,7 +11,8 @@ import { connectSprixy, disconnectSprixy, getSprixyCatalog, getSprixyLink, type 
  * apps"), so this panel shows those projects rather than asking again here.
  * The token is typed once and never comes back (server/sprixy.js).
  */
-export default function SprixyLink() {
+/** `headless`: inside a card that already names it (SettingsPanel). */
+export default function SprixyLink({ headless = false }: { headless?: boolean } = {}) {
   const t = useT()
   const [link, setLink] = useState<Link | null>(null)
   const [projects, setProjects] = useState<SprixyProject[] | null>(null)
@@ -79,9 +80,11 @@ export default function SprixyLink() {
 
   return (
     <section>
-      <div className="section-head">
-        <span className="kicker">{t('sprixy.title')}</span>
-      </div>
+      {!headless && (
+        <div className="section-head">
+          <span className="kicker">{t('sprixy.title')}</span>
+        </div>
+      )}
       <p className="measure mb-4 text-body text-ink-muted">{t('sprixy.blurb')}</p>
       {error && (
         <Banner tone="danger" className="mb-4">

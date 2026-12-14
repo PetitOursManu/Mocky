@@ -79,6 +79,8 @@ const block = (over = {}) => ({ kind: 'heading', text: 'Ship it', ...over })
 const composed = (over = {}) => ({ durationMs: 3000, layers: [block()], ...over })
 const film = (over = {}) => ({ template: 'composed', scenes: [composed(over)] })
 
+import { ESPRESSO } from './remotion/blocks/isoFixtures.js'
+
 const refusal = (input) => {
   const result = validateRenderRequest(input)
   expect(result.ok, `expected a refusal, got ${JSON.stringify(result).slice(0, 200)}`).toBe(false)
@@ -556,6 +558,31 @@ describe('extensionFor', () => {
     expect(extensionFor('IMAGE/PNG ')).toBe('.png')
     expect(extensionFor('text/html')).toBeNull()
     expect(extensionFor(undefined)).toBeNull()
+  })
+})
+
+describe('an exploded figure', () => {
+  // The worked espresso machine: every kind of solid, a slope, a tapered cup,
+  // face details, a rod with a bend — and a key, to travel into a next scene.
+  const FIGURE = { ...ESPRESSO, key: 'machine' }
+
+  /** The second list of objects in the catalogue: read with the SAME defaults Mocky's schema fills. */
+  it('reads it exactly as Mocky parses it, defaults included', () => {
+    const doc = film({ layers: [{ ...FIGURE, anchor: 'full' }] })
+    const result = validateRenderRequest({ timeline: doc, images: [] })
+    expect(result.ok, result.message).toBe(true)
+    const theirs = mocky.VideoTimelineSchema.parse(doc).scenes[0].layers[0]
+    expect(result.timeline.scenes[0].layers[0]).toEqual(theirs)
+  })
+
+  it('refuses a solid that brings its own colour, by name', () => {
+    const doc = film({ layers: [{ ...FIGURE, solids: FIGURE.solids.map((s) => ({ ...s, color: '#ff0000' })) }] })
+    expect(refusal({ timeline: doc, images: [] })).toMatch(/color/)
+  })
+
+  it('refuses a part leaving by a way that is not an axis', () => {
+    const doc = film({ layers: [{ ...FIGURE, parts: [{ id: 'lid', label: 'Couvercle', away: 'up' }] }] })
+    expect(refusal({ timeline: doc, images: [] })).toMatch(/away/)
   })
 })
 

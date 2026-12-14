@@ -61,8 +61,9 @@ told to render in a loop so that a scene picks up again when it is restored.
 Since 2026-11-29 free scenes are no longer Libre's: every account with film
 export has them (see [Video export](video-export.md#free-scenes)).
 
-With film export too, the Motion Ultra panel has a **Free scene** tab: the
-model writes one scene of a film itself — canvas, SVG, animated CSS — you see
+With film export too, the Motion Ultra panel opens on its **Creative film** tab:
+the model directs one scene of a film itself — canvas, SVG, animated CSS, and
+Mocky's own drawings through its kit — you see
 it play in a sandboxed preview, and the render worker films it frame by frame
 in a sandbox with no network. Two to twenty seconds, one scene; details in
 [Video export](video-export.md#free-scenes).

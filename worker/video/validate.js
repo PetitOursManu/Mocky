@@ -67,6 +67,15 @@ export const BLOCK_LIMITS = {
   highlightMark: 40,
   typewriter: 120,
   handwriting: 40,
+  isoSolidsMin: 12,
+  isoSolids: 120,
+  isoDetails: 4,
+  isoVia: 6,
+  key: 24,
+  isoParts: 6,
+  isoPartId: 16,
+  isoPartLabel: 28,
+  isoGrid: 200,
   listItem: 60,
   listItems: 6,
   counterTo: 1000000,
@@ -245,6 +254,17 @@ export const HANDWRITING_HANDS = ['parisienne', 'caveat', 'italianno', 'ems-allu
 
 /** The four solids a `solidScene` draws. No wireframe: it was measured at 2.7 s of render per second of film. */
 export const SOLIDS = ['cube', 'prism', 'sphere', 'torus']
+
+/** The vocabulary of an `isoFigure` — the page's technical figure, cut down for a film. See the schema. */
+export const ISO_SOLID_KINDS = ['box', 'cyl', 'ball', 'rod']
+export const ISO_SLOPES = ['+x', '-x', '+y', '-y']
+export const ISO_FACES = ['top', 'left', 'right']
+export const ISO_DETAILS = ['panel', 'grille', 'dots', 'slot', 'screws']
+export const ISO_TONES = ['body', 'light', 'dark', 'accent']
+export const ISO_AXES = ['z', 'x', 'y']
+export const ISO_AWAY = ['+z', '-z', '+x', '-x', '+y', '-y']
+export const ISO_LOOKS = ['plate', 'mark']
+export const ISO_MOTIONS = ['explode', 'assemble', 'breathe', 'open', 'closed']
 
 /** How a `solidScene` turns. A named move, never an axis and never an angle. */
 export const SPINS = ['tumble', 'turn', 'rock']
@@ -639,6 +659,106 @@ function readCodeLines(value, where) {
   })
 }
 
+/**
+ * The solids of an `isoFigure`: the second array of objects in the catalogue,
+ * read with its own unknown-key refusal for `readCodeLines`'s reason — a solid
+ * carrying `{ color }` is refused by name, never drawn in a colour it chose.
+ */
+function readIsoPoint(value, where) {
+  object(value, where)
+  onlyKeys(value, ['x', 'y', 'z'], where)
+  const g = BLOCK_LIMITS.isoGrid
+  return { x: readInt(value.x, -g, g, undefined, `${where}.x`), y: readInt(value.y, -g, g, undefined, `${where}.y`), z: readInt(value.z, -g, g, undefined, `${where}.z`) }
+}
+
+/** What is drawn on one face of a box. Percent rect, whole numbers: the page's 0–1 rect, in the grammar a film carries. */
+function readIsoDetails(value, where) {
+  if (value === undefined || value === null) return undefined
+  if (!Array.isArray(value) || value.length > BLOCK_LIMITS.isoDetails) refuse(`${where} must be an array of at most ${BLOCK_LIMITS.isoDetails} details.`)
+  return value.map((entry, i) => {
+    const at = `${where}[${i}]`
+    object(entry, at)
+    onlyKeys(entry, ['face', 'kind', 'rect', 'n', 'm', 'accent'], at)
+    const out = {
+      face: enumValue(entry.face, ISO_FACES, undefined, `${at}.face`),
+      kind: enumValue(entry.kind, ISO_DETAILS, undefined, `${at}.kind`),
+    }
+    if (entry.rect !== undefined && entry.rect !== null) {
+      if (!Array.isArray(entry.rect) || entry.rect.length !== 4) refuse(`${at}.rect must be four whole numbers between 0 and 100.`)
+      out.rect = entry.rect.map((v, j) => readInt(v, 0, 100, undefined, `${at}.rect[${j}]`))
+    }
+    if (entry.n !== undefined && entry.n !== null) out.n = readInt(entry.n, 1, 12, undefined, `${at}.n`)
+    if (entry.m !== undefined && entry.m !== null) out.m = readInt(entry.m, 1, 12, undefined, `${at}.m`)
+    out.accent = readBool(entry.accent, false, `${at}.accent`)
+    return out
+  })
+}
+
+/**
+ * The solids of an `isoFigure`: the second array of objects in the catalogue,
+ * read with its own unknown-key refusal for `readCodeLines`'s reason — a solid
+ * carrying `{ color }` is refused by name, never drawn in a colour it chose.
+ */
+function readIsoSolids(value, where) {
+  if (!Array.isArray(value) || value.length < BLOCK_LIMITS.isoSolidsMin || value.length > BLOCK_LIMITS.isoSolids) {
+    refuse(
+      `${where} must be an array of ${BLOCK_LIMITS.isoSolidsMin} to ${BLOCK_LIMITS.isoSolids} solids; ` +
+        `it has ${Array.isArray(value) ? value.length : 'none'}.`,
+    )
+  }
+  const g = BLOCK_LIMITS.isoGrid
+  return value.map((entry, i) => {
+    const at = `${where}[${i}]`
+    object(entry, at)
+    onlyKeys(entry, ['k', 'x', 'y', 'z', 'w', 'd', 'h', 'cap', 'axis', 'tone', 'part', 'slope', 'details', 'to', 'via'], at)
+    const out = {
+      k: enumValue(entry.k, ISO_SOLID_KINDS, undefined, `${at}.k`),
+      x: readInt(entry.x, -g, g, undefined, `${at}.x`),
+      y: readInt(entry.y, -g, g, undefined, `${at}.y`),
+      z: readInt(entry.z, -g, g, undefined, `${at}.z`),
+      w: readInt(entry.w, 1, g, undefined, `${at}.w`),
+      d: readInt(entry.d, 1, g, 1, `${at}.d`),
+      h: readInt(entry.h, 1, g, 1, `${at}.h`),
+    }
+    // Absent when unstated, like `enter`: Mocky's schema leaves these out too.
+    if (entry.cap !== undefined && entry.cap !== null) out.cap = readInt(entry.cap, 0, g, undefined, `${at}.cap`)
+    out.axis = enumValue(entry.axis, ISO_AXES, 'z', `${at}.axis`)
+    out.tone = enumValue(entry.tone, ISO_TONES, 'body', `${at}.tone`)
+    if (entry.part !== undefined && entry.part !== null) out.part = readText(entry.part, BLOCK_LIMITS.isoPartId, `${at}.part`)
+    if (entry.slope !== undefined && entry.slope !== null) {
+      object(entry.slope, `${at}.slope`)
+      onlyKeys(entry.slope, ['to', 'drop'], `${at}.slope`)
+      out.slope = { to: enumValue(entry.slope.to, ISO_SLOPES, undefined, `${at}.slope.to`), drop: readInt(entry.slope.drop, 1, g, undefined, `${at}.slope.drop`) }
+    }
+    const details = readIsoDetails(entry.details, `${at}.details`)
+    if (details) out.details = details
+    if (entry.to !== undefined && entry.to !== null) out.to = readIsoPoint(entry.to, `${at}.to`)
+    if (entry.via !== undefined && entry.via !== null) {
+      if (!Array.isArray(entry.via) || entry.via.length > BLOCK_LIMITS.isoVia) refuse(`${at}.via must be an array of at most ${BLOCK_LIMITS.isoVia} points.`)
+      out.via = entry.via.map((p, j) => readIsoPoint(p, `${at}.via[${j}]`))
+    }
+    return out
+  })
+}
+
+/** The named parts of an `isoFigure`, each with the way it leaves when the view explodes. */
+function readIsoParts(value, where) {
+  if (value === undefined || value === null) return []
+  if (!Array.isArray(value) || value.length > BLOCK_LIMITS.isoParts) {
+    refuse(`${where} must be an array of at most ${BLOCK_LIMITS.isoParts} parts.`)
+  }
+  return value.map((entry, i) => {
+    const at = `${where}[${i}]`
+    object(entry, at)
+    onlyKeys(entry, ['id', 'label', 'away'], at)
+    return {
+      id: readText(entry.id, BLOCK_LIMITS.isoPartId, `${at}.id`),
+      label: readText(entry.label, BLOCK_LIMITS.isoPartLabel, `${at}.label`),
+      away: enumValue(entry.away, ISO_AWAY, '+z', `${at}.away`),
+    }
+  })
+}
+
 /** An array of whole numbers, each a percentage: a chart in a film has no axis to read. */
 function readValues(value, min, max, where) {
   if (!Array.isArray(value) || value.length < min || value.length > max) {
@@ -691,12 +811,14 @@ function readPlacement(value, where) {
   if (value.arrival !== undefined && value.arrival !== null) {
     out.arrival = enumValue(value.arrival, ARRIVALS, undefined, `${where}.arrival`)
   }
+  // Absent when unstated too: a block with no key travels nowhere.
+  if (value.key !== undefined && value.key !== null) out.key = readText(value.key, BLOCK_LIMITS.key, `${where}.key`)
   return out
 }
 
 /** One block reader: its own keys plus the three everything carries. */
 const blockReader = (own, read) => ({
-  keys: ['kind', 'anchor', 'enter', 'arrival', ...own],
+  keys: ['kind', 'anchor', 'enter', 'arrival', 'key', ...own],
   read,
 })
 
@@ -910,6 +1032,13 @@ const BLOCK_READERS = {
     lines: readInt(v.lines, BLOCK_LIMITS.gridLinesMin, BLOCK_LIMITS.gridLines, 10, `${w}.lines`),
     form: enumValue(v.form, GRID_FORMS, 'tunnel', `${w}.form`),
     travel: enumValue(v.travel, GRID_TRAVELS, 'toward', `${w}.travel`),
+  })),
+  isoFigure: blockReader(['solids', 'parts', 'look', 'motion', 'size'], (v, w) => ({
+    solids: readIsoSolids(v.solids, `${w}.solids`),
+    parts: readIsoParts(v.parts, `${w}.parts`),
+    look: enumValue(v.look, ISO_LOOKS, 'plate', `${w}.look`),
+    motion: enumValue(v.motion, ISO_MOTIONS, 'explode', `${w}.motion`),
+    size: enumValue(v.size, ['small', 'medium', 'large'], 'large', `${w}.size`),
   })),
 }
 

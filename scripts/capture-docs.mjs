@@ -491,6 +491,11 @@ async function run(lang) {
     // ---- settings, the chime, the admin ------------------------------------------
     await btn(header, t('nav.settings'), true).click()
     await settle(page, 1500)
+    // Settings is a menu of sections since the Admin-style rework: the
+    // provider form is under "Text model", the chime under "This browser".
+    const settingsNav = page.getByRole('navigation', { name: t('settings.nav.label') })
+    await btn(settingsNav, t('settings.nav.model')).click()
+    await settle(page, 800)
     await shoot(ctx, 'settings', {
       spots: [
         ['Provider', page.getByLabel(t('settings.provider'), { exact: true })],
@@ -500,7 +505,9 @@ async function run(lang) {
         ['Test connection', btn(page, t('settings.test'), true)],
       ],
     })
-    const chime = page.locator('section').filter({ has: page.getByText(t('chime.heading'), { exact: true }) }).last()
+    await btn(settingsNav, t('settings.nav.browser')).click()
+    await settle(page, 800)
+    const chime = page.locator('section').filter({ has: page.getByText(t('chime.toggle'), { exact: true }) }).last()
     await chime.scrollIntoViewIfNeeded()
     await shoot(ctx, 'chime', {
       clip: chime,

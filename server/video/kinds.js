@@ -223,6 +223,10 @@ export const MOTION_KIND_SPECS = {
       'notification',
       'codeBlock',
       'animatedIcon',
+      // A product with no photograph can still be SHOWN: the object itself, as
+      // a mark beside its name. Not in the signature — a showcase still needs a
+      // picture — but offered beside one.
+      'isoFigure',
     ],
     grounds: ['solid', 'gradient', 'hairlines', 'image'],
     // Every one needs a picture, which is the point: a showcase with nothing to
@@ -272,6 +276,29 @@ export const MOTION_KIND_SPECS = {
     scenes: { min: 1, max: 3 },
     sceneMs: { min: 3000, max: 7000 },
     words: 10,
+  },
+
+  /*
+   * The page's technical figure, taken apart. The first of Mocky's drawings to
+   * come into a film (2026-12-14): `isoFigure` is its signature and nearly all
+   * of it — a heading or a kicker for the name of the thing, a list for what the
+   * parts do, and nothing that competes with the object. Grounds that hold
+   * still: an exploded view is read, and a moving ground under fine lines is
+   * noise. Played under a page it is usually scrubbed by the scroll, which is
+   * why `breathe` exists: the object is whole at both ends.
+   */
+  exploded: {
+    what: 'a real object taken apart and put back: its parts, numbered, leaving along their own way.',
+    right: 'the page explains what a product is made of or how a machine works, and a photograph cannot show the inside.',
+    wrong: 'on an object the page does not name, or as decoration. Six boxes floating apart are a pictogram, not a product.',
+    blocks: ['isoFigure', 'heading', 'kicker', 'separator', 'animatedList', 'lowerThird', 'animatedIcon'],
+    grounds: ['solid', 'gradient', 'hairlines', 'gridPulse'],
+    signature: ['isoFigure'],
+    aspectRatio: '16:9',
+    scenes: { min: 1, max: 3 },
+    sceneMs: { min: 3500, max: 8000 },
+    // The name of the thing and the labels of its parts: the labels are the content.
+    words: 24,
   },
 
   mark: {

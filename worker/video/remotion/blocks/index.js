@@ -64,6 +64,7 @@ import { TextHighlight } from './textHighlight.jsx'
 import { Typewriter } from './typewriter.jsx'
 import { Handwriting } from './handwriting.jsx'
 import { WaveMesh } from './waveMesh.jsx'
+import { IsoFigure } from './isoFigure.jsx'
 
 /**
  * Every block kind the schema can name, and the component that draws it.
@@ -121,6 +122,7 @@ export const BLOCKS = {
   particleField: ParticleField,
   waveMesh: WaveMesh,
   depthGrid: DepthGrid,
+  isoFigure: IsoFigure,
 }
 
 /**
