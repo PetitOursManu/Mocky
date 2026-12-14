@@ -14,6 +14,8 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `motion` | des films réalisés, plus des diaporamas — kit des scènes libres, vue éclatée, blocs qui voyagent | `075106a` |
+| `réglages` | un menu comme l'Admin, et les applications connectées au compte | `2596bdf` |
 | `composeur` | « Choisir » sur l'option Schémas — la fenêtre du dessin, ouverte tout de suite | `af3322b` |
 | `visuels` | le choix du dessin — Schémas sur tous les écrans, les dessins travaillés d'abord | `54c0637` |
 | `figures` | figures techniques — un objet réel en relief isométrique, dans les tons de la page | `6d8096f` |
@@ -38,6 +40,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `docker` | le kit des scènes libres entre dans le build de l'app | `c79bbc0` |
 | `composeur` | « Choisir » puis « Générer » ne redemande plus le dessin | `f1374d2` |
 | `créations` | une création n'est jamais un schéma — le schéma interactif d'une page est celui de Mocky | `f883316` |
 | `docs` | capture-docs attend l'ouverture du menu, et s'arrête quand il a fini | `670b5d4` |
