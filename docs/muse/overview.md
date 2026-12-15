@@ -400,6 +400,7 @@ The **Video** row of the Muse panel says where the clip comes from:
 | AI generated | A clip made for this screen by the configured video provider | paid, 30 s to 3 min |
 | Free | A free stock clip (Pexels, Pixabay) or one of yours, chosen in Media | free |
 | Motion | A film of the screen's own pictures, in the screen's own colours: a real camera that crosses them as prints on a table or pictures on a wall, with no words in it (the page's headline sits over it) — [how it is made](../video-export.md#page-films). Rendered by your machine (the Motion Ultra worker) and cut into stills for the scroll | free, 1 to 3 min |
+| Creative film | A film **Muse writes**: once it has read your request and chosen the direction, it writes the scene (the object, four to six shots with a moving camera, one hero moment — and no words: the page's headline goes over it), its length and its format — vertical for a phone page — and a model directs it in code, as in the Motion panel's [Creative film](../video-export.md#free-scenes). Rendered by your machine and cut into stills for the scroll. Offered where the account may have creative films made | free, 2 to 5 min |
 
 In **Auto**, the decision model chooses among None, Free and Motion. A free clip
 is then found by Mocky itself: searched from the hero's words, **looked at** by

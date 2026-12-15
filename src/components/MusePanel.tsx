@@ -44,6 +44,7 @@ export default function MusePanel({
   vision,
   video,
   motion = false,
+  creative = false,
 }: {
   config: MuseConfig
   onChange: (c: MuseConfig) => void
@@ -72,6 +73,8 @@ export default function MusePanel({
   video?: MuseVideoAvailability | null
   /** This instance's Motion worker can make a background film: offer "Motion". */
   motion?: boolean
+  /** This account may have a free scene made (`/api/video/status` freeScene): offer "Creative film". */
+  creative?: boolean
 }) {
   const t = useT()
   const d = result?.dossier
@@ -96,23 +99,31 @@ export default function MusePanel({
     return () => ac.abort()
   }, [video, access.stock])
   const generateReady = Boolean(video?.available)
-  const source: 'off' | 'generate' | 'free' | 'motion' =
-    config.videoPin || picking ? 'free' : config.videoMotion && motion ? 'motion' : config.video && generateReady ? 'generate' : 'off'
+  const source: 'off' | 'generate' | 'free' | 'motion' | 'creative' =
+    config.videoPin || picking
+      ? 'free'
+      : config.videoCreative && creative
+        ? 'creative'
+        : config.videoMotion && motion
+          ? 'motion'
+          : config.video && generateReady
+            ? 'generate'
+            : 'off'
   // "Free" means the stock libraries when this account has them, and the
   // person's own clips either way; named for what it will actually offer.
   const stockReady = access.stock && stockOn
-  const chooseSource = (next: 'off' | 'generate' | 'free' | 'motion') => {
+  const chooseSource = (next: 'off' | 'generate' | 'free' | 'motion' | 'creative') => {
     haptic()
     if (next === 'free') {
       setPicking(true)
       if (!config.videoPin) {
-        onChange({ ...config, video: false, videoMotion: false })
+        onChange({ ...config, video: false, videoMotion: false, videoCreative: false })
         onOpenLibrary('videos')
       }
       return
     }
     setPicking(false)
-    onChange({ ...config, video: next === 'generate', videoMotion: next === 'motion', videoPin: null })
+    onChange({ ...config, video: next === 'generate', videoMotion: next === 'motion', videoCreative: next === 'creative', videoPin: null })
   }
   const sourceOptions = [
     { id: 'off' as const, label: t('muse.videoSourceOff'), hint: undefined, disabled: false },
@@ -139,6 +150,9 @@ export default function MusePanel({
     // Mocky's own film engine, rendered on this instance's worker: offered
     // only where the worker can make a background film.
     ...(motion ? [{ id: 'motion' as const, label: t('muse.videoSourceMotion'), hint: t('muse.videoSourceMotionHint'), disabled: false }] : []),
+    // The creative film: written by Muse, directed in code by a model, rendered
+    // by the same worker — where the account may have free scenes made.
+    ...(creative ? [{ id: 'creative' as const, label: t('muse.videoSourceCreative'), hint: t('muse.videoSourceCreativeHint'), disabled: false }] : []),
   ]
   /** Unticking the last box of a picture takes it out of the run. */
   const setUse = (p: PinnedImage, patch: { insert?: boolean; inspire?: boolean }) => {
@@ -304,6 +318,7 @@ export default function MusePanel({
 
             {source === 'generate' && <p className="mt-1.5 text-caption text-ink-faint">{t('muse.videoCost')}</p>}
             {source === 'motion' && <p className="mt-1.5 text-caption text-ink-faint">{t('muse.videoMotionCost')}</p>}
+            {source === 'creative' && <p className="mt-1.5 text-caption text-ink-faint">{t('muse.videoCreativeCost')}</p>}
 
             {access.generate && !generateReady && source !== 'free' && video.reason !== 'no-access' && (
               <p className="mt-1.5 text-caption text-ink-faint">

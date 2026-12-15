@@ -100,6 +100,7 @@ import { importStock, stockVideoCandidates, videoBase, type PinnedVideo } from '
 import type { MotionKindOffer } from '../video/client'
 import type { FreePicture } from '../video/free'
 import { makePageFilm } from '../video/cinema'
+import { makeCreativeFilm } from '../video/filmBrief'
 import { withAnimations } from '../animations'
 import { readLinkedReferences } from '../linkedImage'
 import { lintSlop } from '../lint'
@@ -646,6 +647,8 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     let museVideo: GeneratedVideo | null = null
     /** Muse's Vidéo · Motion was asked for: the film is made once the page's pictures are. */
     let motionFilm = false
+    /** Muse's Vidéo · Film créatif: Muse writes it, once the page's pictures are made, like Motion's. */
+    let creativeFilm = false
     // A clip pinned before the administrator closed video to this account
     // is not used: the pin lives in the browser, the permission on the
     // server, and the server's answer is the one that holds. Nor on a
@@ -974,6 +977,14 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
             fromCache: true,
             drive: runPin.drive,
           }
+        } else if (museConfig.videoCreative && pipe.scrollVideo && motionAvail?.available && motionAvail.freeScene) {
+          /*
+           * Vidéo · Film créatif: Muse writes the film from the request and the
+           * direction it has just chosen (lib/video/filmBrief.ts). After the
+           * pictures for the reason Motion's is: a film of the page's own
+           * product needs them to exist.
+           */
+          creativeFilm = true
         } else if (museConfig.videoMotion && pipe.scrollVideo && motionAvail?.available) {
           /*
            * Vidéo · Motion: a film of the page's own pictures, so it is made once
@@ -1239,10 +1250,14 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      * The opening film (Muse's Vidéo · Motion): the page's pictures, its colours,
      * a real camera (lib/video/cinema.ts), cut for the scroll like any clip. A
      * failure leaves the hero its picture, and is said — it took minutes.
+     *
+     * Or Vidéo · Film créatif: the same place in the page, but a free scene
+     * Muse WROTE — its brief, its length, its format — from the request and the
+     * direction it chose, and a model directed (lib/video/filmBrief.ts).
      */
-    if (motionFilm && museRan && pipe.scrollVideo) {
+    if ((motionFilm || creativeFilm) && museRan && pipe.scrollVideo) {
       hooks.setPhase('muse')
-      hooks.setMuseStage(t('project.museStageMotion'))
+      hooks.setMuseStage(t(creativeFilm ? 'project.museStageCreative' : 'project.museStageMotion'))
       try {
         const slots = museDossier?.imageryPlan || []
         const ofMuse: FreePicture[] =
@@ -1252,16 +1267,35 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
                 id: im.url.split('/').pop() || '',
                 label: slots.find((p) => (p.slot || p.id) === im.slot)?.subject || im.slot,
               }))
-        const film = await makePageFilm('opening', {
-          brief: text,
-          direction: dir.markdown,
-          pictures: [...ofMuse, ...ultraPictures],
-          project: project.id,
-          signal,
-        })
-        museVideo = await filmToScrollSequence(film.hash, project.id, signal)
-        museVideo.opensOn = film.opensOn
-        museVideo.endsOn = film.endsOn
+        if (creativeFilm) {
+          // A phone page is scrolled in portrait: the film is vertical whatever
+          // Muse would have chosen. Elsewhere the format is Muse's.
+          const made = await makeCreativeFilm(
+            settings,
+            {
+              request: text,
+              direction: dir.markdown,
+              place: 'opening',
+              ratioHint: presetId === 'mobile' ? '9:16' : undefined,
+              pictures: [...ofMuse, ...ultraPictures],
+              project: project.id,
+            },
+            signal,
+          )
+          museVideo = await filmToScrollSequence(made.hash, project.id, signal)
+          museVideo.shows = made.brief.brief
+        } else {
+          const film = await makePageFilm('opening', {
+            brief: text,
+            direction: dir.markdown,
+            pictures: [...ofMuse, ...ultraPictures],
+            project: project.id,
+            signal,
+          })
+          museVideo = await filmToScrollSequence(film.hash, project.id, signal)
+          museVideo.opensOn = film.opensOn
+          museVideo.endsOn = film.endsOn
+        }
         // The page is told about the film it has: the preamble was written without it.
         writeMusePreamble()
         extraSystem = systemNow()

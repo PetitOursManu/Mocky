@@ -187,11 +187,11 @@ export function readDecision(raw: unknown): AutoDecision {
  * paid clip, the person) has answered. Never saved: Auto changes nothing the
  * person set in Manual.
  */
-export function museVideoFor<C extends { video: boolean; videoPin: unknown; videoMotion?: boolean; videoFind?: boolean }>(
+export function museVideoFor<C extends { video: boolean; videoPin: unknown; videoMotion?: boolean; videoCreative?: boolean; videoFind?: boolean }>(
   config: C,
   choice: AutoVideo,
 ): C {
-  const clean = { ...config, video: false, videoPin: null, videoMotion: false, videoFind: false }
+  const clean = { ...config, video: false, videoPin: null, videoMotion: false, videoCreative: false, videoFind: false }
   if (choice === 'ai') return { ...clean, video: true }
   if (choice === 'motion') return { ...clean, videoMotion: true }
   if (choice === 'free') return { ...clean, videoFind: true }

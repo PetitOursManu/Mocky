@@ -328,6 +328,16 @@ describe('generateSlotImages guards', () => {
       expect(out).not.toMatch(/PointerSequence/)
     })
 
+    it('a creative film keeps the headline off its subject, and says what it shows', () => {
+      const out = buildMusePreamble('# Dossier', [], 'content', undefined, { ...clip, shows: 'Un moulin en fonte qui se démonte.' })
+      expect(out).toMatch(/no words of its own/)
+      expect(out).toContain('Un moulin en fonte qui se démonte.')
+      expect(out).toContain('flex h-full w-full flex-col justify-end')
+      expect(out).toMatch(/never across the middle of the frame/)
+      expect(out).toMatch(/lightest colour, an accent word included/)
+      expect(buildMusePreamble('# Dossier', [], 'content', undefined, clip)).not.toMatch(/no words of its own/)
+    })
+
     it('steered by the pointer, goes where the request puts it — not forced to the top', () => {
       const out = buildMusePreamble('# Dossier', [], 'content', undefined, { ...clip, drive: 'pointer' })
       expect(out).toMatch(/POINTER SEQUENCE/)

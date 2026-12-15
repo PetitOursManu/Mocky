@@ -54,13 +54,21 @@ describe('Motion Ultra off leaves the generation path unchanged (U1)', () => {
     expect(indexesOf(view, 'makePageFilm(')).toHaveLength(2)
     const [opening] = indexesOf(view, "makePageFilm('opening'")
     const [background] = indexesOf(view, "makePageFilm('background'")
-    expect(view.lastIndexOf('if (motionFilm && museRan && pipe.scrollVideo) {', opening)).toBeGreaterThan(0)
+    expect(view.lastIndexOf('if ((motionFilm || creativeFilm) && museRan && pipe.scrollVideo) {', opening)).toBeGreaterThan(0)
     expect(view.lastIndexOf('if (ultraFilmSection && ultraRecord) {', background)).toBeGreaterThan(0)
     // `motionFilm` is the person's Vidéo · Motion, and nothing else sets it.
     expect(indexesOf(view, 'motionFilm = true')).toHaveLength(1)
     expect(view.lastIndexOf('} else if (museConfig.videoMotion && pipe.scrollVideo', view.indexOf('motionFilm = true'))).toBeGreaterThan(0)
     // The film is made of the page's pictures, so after the stage that makes them.
     expect(opening).toBeGreaterThan(view.indexOf('await generateUltraImages('))
+    // Muse's Vidéo · Film créatif: the same place and the same guard, its own
+    // switch, and nothing else sets it.
+    const creative = indexesOf(view, 'makeCreativeFilm(')
+    expect(creative).toHaveLength(1)
+    expect(view.lastIndexOf('if ((motionFilm || creativeFilm) && museRan && pipe.scrollVideo) {', creative[0])).toBeGreaterThan(0)
+    expect(indexesOf(view, 'creativeFilm = true')).toHaveLength(1)
+    expect(view.lastIndexOf('} else if (museConfig.videoCreative && pipe.scrollVideo', view.indexOf('creativeFilm = true'))).toBeGreaterThan(0)
+    expect(creative[0]).toBeGreaterThan(view.indexOf('await generateUltraImages('))
     // Off, ultraFilmSection stays null and no film is made.
     expect(view).toContain('let ultraFilmSection: string | null = null')
   })

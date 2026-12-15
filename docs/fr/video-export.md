@@ -1,5 +1,5 @@
 ---
-source_hash: 7030501e0ef6
+source_hash: d223664349be
 ---
 
 # Motion Ultra — films
@@ -2872,6 +2872,45 @@ d’une petite page HTML avec sa propre `render(t)`, elle est prévisualisée en
 direct dans une frame en bac à sable, et le worker la filme image par image.
 Elle dure douze secondes sauf avis contraire, de quoi tenir quatre à six plans,
 et les images déjà choisies dans le montage lui sont proposées.
+
+**Muse peut l’écrire, et il va dans l’écran.** Dans un projet, le panneau a
+**Écrire avec Muse** : Muse lit la demande de l’écran choisi et la direction du
+projet, et écrit la scène, sa durée et son format (un appel au modèle, usage
+`film-brief`, `src/lib/video/filmBrief.ts`). Quand aucun modèle de texte ne
+répond, le champ garde la demande de l’écran et le panneau le dit — un texte
+que personne n’a écrit n’est jamais présenté comme celui de Muse. La durée est
+une rangée de pastilles (6 à 20 s), le format une autre, dans le style de
+sélection de l’application.
+
+Le bouton principal est **Ajouter**, et non « Filmer » : il rend la scène, puis
+place le film DANS l’écran choisi, par la même passe de modification qu’un
+changement tapé (`src/lib/video/filmPlacement.ts`, `addFilmToScreen` dans
+ProjectView). Deux façons : **Au défilement** découpe le film en images
+(`/api/videos/from-film`) et en fait l’ouverture de la page, une
+`<ScrollSequence>` avec les mots du visuel principal posés dessus ; **En
+boucle** le joue comme un `<MotionFilm>` là où il sert la page. Dans les deux
+cas, le modèle doit SUPPRIMER ce que le film remplace (l’image du visuel
+principal, une scène 3D, un espace réservé) et garder chaque mot, lien et
+section. Le composant est imposé à la passe (`forceCaps`), puisqu’aucun mot ne
+le sélectionne ; un écran revenu sans le film, ou modifié entre-temps, n’est
+pas écrit, et « Revenir » retire le film. **Filmer seulement** le rend toujours
+pour Média sans toucher à un écran.
+
+Le même film peut être demandé dès le début, avant qu’un écran existe : la
+ligne **Vidéo** de Muse a une source **Film créatif**
+([Muse](muse/overview.md)). Muse l’écrit une fois la direction choisie et les
+images de la page faites, et il devient l’ouverture de la page comme le film
+Motion.
+
+**Un film d’ouverture n’a pas de mots à lui.** La page pose son titre dessus,
+et les enfants d’une séquence sont centrés — en plein sur le sujet du film. Un
+essai rendu a montré les deux : le film écrivait le nom de la marque, et le
+titre de la page tombait dessus. Muse écrit donc une ouverture SANS MOTS, son
+sujet à l’écart du coin bas gauche, et la page y pose les mots du visuel
+principal, dans un bloc pleine taille sur un dégradé doux, chaque mot dans la couleur la
+plus claire de la page — le mot d’accent aussi, qu’un essai avait laissé olive
+sur brun foncé (`filmPlacementInstruction`, et `GeneratedVideo.shows` pour une nouvelle
+page). Un film de section peut encore porter le nom et une ligne courte.
 
 Les deux films qu’une page fait d’elle-même passent aussi par une scène libre,
 mais ce n’est pas le modèle qui les écrit : voir [Le film d’une page](#page-films).

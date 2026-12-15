@@ -2696,6 +2696,43 @@ previewed live in a sandboxed frame, and the worker films it frame by frame. It
 lasts twelve seconds unless the person says otherwise, room for four to six
 shots, and the pictures already chosen in the montage are offered to it.
 
+**Muse can write it, and it goes into the screen.** In a project, the panel
+has **Write with Muse**: Muse reads the selected screen's request and the
+project's direction and writes the scene, its length and its format (one model
+call, purpose `film-brief`, `src/lib/video/filmBrief.ts`). When no text model
+answers, the field keeps the screen's own request and the panel says so — a
+brief nobody wrote is never shown as Muse's. The length is a row of pills (6 to
+20 s), the format another, in the app's own selected style.
+
+The main button is **Add**, not "Film": it renders the scene, then places the
+film IN the chosen screen, by the same edit pass as a typed change
+(`src/lib/video/filmPlacement.ts`, `addFilmToScreen` in ProjectView). Two ways
+in: **On scroll** cuts the film into stills (`/api/videos/from-film`) and makes
+it the page's opening `<ScrollSequence>`, the hero's own words laid over it;
+**Looping** plays it as a `<MotionFilm>` where it serves the page. Either way
+the model is told to DELETE what the film replaces (the hero's picture, a 3D
+scene, a placeholder) and to keep every word, link and section. The component
+is forced into the edit's scope (`forceCaps`), since no word selects it; a
+screen that came back without the film, or that changed meanwhile, is not
+written, and Revert takes the film back out. **Film only** still renders it
+for Media without touching a screen.
+
+The same film can be asked for at the very start, before any screen exists:
+Muse's **Video** row has a **Creative film** source
+([Muse](muse/overview.md)). Muse writes it after it has chosen the direction
+and after the page's pictures are made, and it becomes the opening of the page
+like Motion's own film.
+
+**An opening film has no words of its own.** The page sets its headline over
+it, and a sequence's children are centred — right on the film's subject. A
+rendered test showed both: the film wrote the brand's name, and the page's
+headline came down on it. So Muse writes an opening as WORDLESS, with its
+subject clear of the lower left, and the page lays the hero's words there, in
+one full-size block over a soft gradient, every word in the page's lightest
+colour — the accent word too, which a test left olive on dark brown
+(`filmPlacementInstruction`, and `GeneratedVideo.shows` for a new page). A
+film for a section may still carry the name and one short line.
+
 The two films a page makes by itself also travel as free scenes, but the model
 does not write them: see [A page's own film](#page-films).
 

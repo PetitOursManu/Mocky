@@ -1157,6 +1157,22 @@ Ten things, and the first one is not negotiable.
     créatif") wherever the account may write one; the block montage is the
     second tab.
 
+19. **A creative film is WRITTEN by Muse and ADDED to a screen** (2026-12-14).
+    `lib/video/filmBrief.ts`: one call (purpose `film-brief`) writes the brief,
+    the length and the format from the request and the direction — "Écrire
+    avec Muse" in the panel, and Muse's Vidéo · **Film créatif** for a new
+    screen (`videoCreative`, made after the pictures like Motion's opening). A
+    failed call is the request itself and is SAID (`fromMuse: false`). The
+    panel's button is **Ajouter**: render, then `addFilmToScreen` runs
+    `editScreen` with `filmPlacementInstruction` and `forceCaps` (the film's
+    component is never selected by words). The sequence's overlay takes no
+    clicks, so the hero's buttons go AFTER it — a weak model put them inside
+    and put the film above the nav until the instruction said both. An OPENING is
+    wordless and its words go on the film's lower left in one full-size block
+    (`GeneratedVideo.shows` for a new page): a sequence centres its children,
+    and a rendered test had the page's headline on the film's subject AND the
+    film's own title under it.
+
 ## 3D in a generated page
 
 `<Scene3D preset="…">` is the only 3D a model may write, the same way
