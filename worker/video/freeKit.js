@@ -19,7 +19,9 @@
  *   Mocky.seg       the share of a time window, for choreography
  *   Mocky.stagger   the same window, offset per item
  *   Mocky.noise     smooth deterministic noise, for drift and handheld shake
- *   Mocky.camera    a 2D camera: pan, zoom, roll and shake about a point
+ *   Mocky.camera    a 2D camera: pan, zoom, roll and shake about a point,
+ *                   that keeps a subject in the frame ('keep')
+ *   Mocky.shot      the camera that frames a rect: the whole object, one part
  *   Mocky.iso       the page's technical figure, as lines that can DRAW
  *                   themselves and parts that come apart
  *   Mocky.text      words revealed through a mask, letter or word at a time
@@ -100,6 +102,19 @@
    * 'zoom' and 'roll' (radians), centred in a w × h frame, plus a 'shake' in
    * pixels driven by noise at time t. Draw the world in its own pixels after it;
    * ctx.setTransform(1,0,0,1,0,0) to draw the overlay (titles) flat again.
+   *
+   * 'keep' is a rect { x0, y0, x1, y1 } in world pixels (fig.box gives one), or
+   * a list of them: the camera SLIDES — it never zooms — so that rect stays in
+   * the frame, 'margin' pixels in from its edges, whenever it fits at that
+   * zoom. Why: a model aims at fig.point, which is a part's TOP, and every
+   * push-in of the café film (2026-12-15) sank the grinder and cut its base off
+   * at the bottom of the frame while the upper half stayed empty. When the rect
+   * is larger than the frame along an axis, that crop is the close-up, a
+   * decision, and the rule turns over: the FRAME stays inside the rect, so a
+   * close shot shows matter edge to edge rather than the object's end and the
+   * void beyond it. The two rules meet at the size where the rect just fits, so
+   * a push-in crossing it slides on without a jump.
+   * Returns the camera it set ({ x, y, zoom, roll }), for overlays that follow.
    */
   M.camera = function (ctx, w, h, cam) {
     var c = cam || {}
@@ -111,11 +126,60 @@
       sx = M.noise((c.t || 0) * 18, 1) * c.shake
       sy = M.noise((c.t || 0) * 18, 2) * c.shake
     }
-    var cos = Math.cos(r) * z
-    var sin = Math.sin(r) * z
     var x = c.x === undefined ? w / 2 : c.x
     var y = c.y === undefined ? h / 2 : c.y
+    var keep = rectOf(c.keep)
+    if (keep && z > 0) {
+      var m = (c.margin === undefined ? Math.min(w, h) * 0.05 : c.margin) + Math.abs(c.shake || 0)
+      var ac = Math.abs(Math.cos(r))
+      var as = Math.abs(Math.sin(r))
+      // The upright window a rolled frame still covers entirely, in world pixels.
+      x = keepAxis(x, keep.x0, keep.x1, (w / 2 * ac - h / 2 * as - m) / z)
+      y = keepAxis(y, keep.y0, keep.y1, (h / 2 * ac - w / 2 * as - m) / z)
+    }
+    var cos = Math.cos(r) * z
+    var sin = Math.sin(r) * z
     ctx.setTransform(cos, sin, -sin, cos, w / 2 + sx - (cos * x - sin * y), h / 2 + sy - (sin * x + cos * y))
+    return { x: x, y: y, zoom: z, roll: r }
+  }
+  /* Where the aim may be along one axis so [a, b] stays inside the half-window
+     around it — or, when [a, b] is the larger, so the window stays inside it. */
+  function keepAxis(v, a, b, half) {
+    if (!(half > 0) || !(b >= a)) return v
+    var p = b - half
+    var q = a + half
+    return clamp(v, Math.min(p, q), Math.max(p, q))
+  }
+  /* One rect out of a rect or a list of them; null for anything else. */
+  function rectOf(v) {
+    if (!v) return null
+    var list = Array.isArray(v) ? v : [v]
+    var u = null
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i]
+      if (!b || !isFinite(b.x0) || !isFinite(b.x1) || !isFinite(b.y0) || !isFinite(b.y1)) continue
+      if (!u) u = { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 }
+      else { u.x0 = Math.min(u.x0, b.x0); u.y0 = Math.min(u.y0, b.y0); u.x1 = Math.max(u.x1, b.x1); u.y1 = Math.max(u.y1, b.y1) }
+    }
+    return u
+  }
+
+  /**
+   * The camera that FRAMES a rect: { x, y, zoom } with the rect filling 'fill'
+   * (default 0.8) of the frame along its tighter side, its middle at 'place'
+   * ([0.5, 0.5] = the frame's middle; [0.62, 0.5] leaves the left for words).
+   * For "the whole object" (fig.box(null, …)) and "one part fills the frame"
+   * (fig.box(part, …)) without guessing a zoom: a guessed zoom is how an object
+   * ends up adrift in an empty frame, or cut.
+   */
+  M.shot = function (rect, w, h, opts) {
+    var o = opts || {}
+    var k = rectOf(rect)
+    if (!k) return { x: w / 2, y: h / 2, zoom: 1 }
+    var fill = o.fill === undefined ? 0.8 : clamp(Number(o.fill) || 0.8, 0.05, 20)
+    var z = fill * Math.min(w / Math.max(1, k.x1 - k.x0), h / Math.max(1, k.y1 - k.y0))
+    var pl = o.place || [0.5, 0.5]
+    return { x: (k.x0 + k.x1) / 2 - (pl[0] - 0.5) * w / z, y: (k.y0 + k.y1) / 2 - (pl[1] - 0.5) * h / z, zoom: z }
   }
 
   // ── colour ──────────────────────────────────────────────────────────────
@@ -425,8 +489,13 @@
    *     guides: true    dashed paths of the travelling parts
    *     sweep: 0…1      a band of light crossing the object, and only it
    *   fig.point(part, opts)  the screen point of a part's top centre (or the
-   *                          whole figure's when part is null), for a camera to
-   *                          aim at or a label to point to
+   *                          whole figure's when part is null), for a label to
+   *                          point to. A camera aimed at it puts the part's TOP
+   *                          in the middle of the frame and sinks the rest
+   *   fig.box(part, opts)    the screen rect { x0, y0, x1, y1 } the part (or the
+   *                          whole figure, its floor shadow included) covers at
+   *                          that spread: what Mocky.shot frames and what
+   *                          Mocky.camera's 'keep' holds in the frame
    *   fig.parts             the parts as given
    */
   function figure(spec) {
@@ -476,6 +545,28 @@
         if (!list.length) list = rest
         var u = union(list)
         return fr.P((u.x0 + u.x1) / 2, (u.y0 + u.y1) / 2, u.z1)
+      },
+      box: function (part, opts) {
+        var fr = frame(opts), sp = spreader(opts && opts.spread), P = fr.P
+        var pts = []
+        solids.forEach(function (s) {
+          if (part && s.part !== part) return
+          var b = bounds(s, offsetOf(s, sp))
+          pts.push(P(b.x0, b.y1, b.z0), P(b.x1, b.y0, b.z0), P(b.x0, b.y0, b.z1), P(b.x1, b.y1, b.z0))
+        })
+        if (!pts.length) return null
+        if (!part) {
+          // The floor shadow is part of the drawing: its far corner is what a
+          // tight frame cuts first. Same quad as draw() paints.
+          var feet = union(rest.filter(function (b) { return b.z0 <= whole.z0 + 0.01 })), m = Math.max(whole.x1 - whole.x0, whole.y1 - whole.y0) * 0.06
+          pts.push(P(feet.x0 - m * 0.2, feet.y1 + m * 0.6, whole.z0), P(feet.x1 + m * 1.6, feet.y1 + m * 0.6, whole.z0), P(feet.x1 + m * 1.6, feet.y0 - m * 1.2, whole.z0))
+        }
+        var r = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }
+        pts.forEach(function (p) { r.x0 = Math.min(r.x0, p[0]); r.x1 = Math.max(r.x1, p[0]); r.y0 = Math.min(r.y0, p[1]); r.y1 = Math.max(r.y1, p[1]) })
+        // The outline round the outside: an edge is at most 1.6 px wide.
+        var pad = 2
+        r.x0 -= pad; r.y0 -= pad; r.x1 += pad; r.y1 += pad
+        return r
       },
       draw: function (ctx, opts) {
         var o = opts || {}

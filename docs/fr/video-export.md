@@ -1,5 +1,5 @@
 ---
-source_hash: d223664349be
+source_hash: 48db22ac9095
 ---
 
 # Motion Ultra — films
@@ -2968,8 +2968,9 @@ document isolé de la scène et que l'aperçu du navigateur importe comme texte
 | `Mocky.ease`, `Mocky.spring` | Des courbes qui accélèrent, dépassent et se posent — jamais linéaires |
 | `Mocky.seg`, `Mocky.stagger` | La part d'une fenêtre de temps ; la même, par élément d'une cascade |
 | `Mocky.noise` | Un bruit lisse et déterministe, pour la dérive et la caméra à l'épaule |
-| `Mocky.camera` | Une caméra 2D qui regarde un point du monde : panoramique, zoom, roulis, secousse |
-| `Mocky.iso.figure` | La [figure technique](figures.md) de Mocky, dans le vocabulaire des films, en traits qui **se dessinent** (`draw`), deviennent matière (`fill`) et se démontent pièce par pièce (`spread`, un nombre ou une fonction par pièce) ; `point()` pointe une caméra ou une étiquette vers une pièce |
+| `Mocky.camera` | Une caméra 2D qui regarde un point du monde : panoramique, zoom, roulis, secousse — et `keep`, qui la fait glisser pour qu'un rectangle reste dans l'image |
+| `Mocky.shot` | La caméra qui cadre un rectangle : l'objet entier, ou une pièce qui remplit l'image, son milieu là où on le demande |
+| `Mocky.iso.figure` | La [figure technique](figures.md) de Mocky, dans le vocabulaire des films, en traits qui **se dessinent** (`draw`), deviennent matière (`fill`) et se démontent pièce par pièce (`spread`, un nombre ou une fonction par pièce) ; `box()` est le rectangle que couvre une pièce (ou la figure entière, ombre comprise), `point()` le haut d'une pièce, pour une étiquette |
 | `Mocky.text.reveal` | Des mots qui montent d'un masque, mot par mot ou lettre par lettre |
 | `Mocky.fx` | Vignettage, grain, un balayage de lumière sur le sujet, flou de mouvement |
 
@@ -2988,6 +2989,19 @@ dramatique ; une typographie chorégraphiée ; et la liste de ce qui fait
 s'ouvre en brun espresso, les pièces qui partent sur des ressorts avec leurs
 étiquettes, une plongée dans le manomètre, un retour en coup de fouet avec flou
 de mouvement et un impact, et le titre révélé pendant que la machine se range.
+
+**Un plan montre l'objet entier ou un gros plan, jamais un objet coupé par
+accident.** Le premier film du café visait chaque avancée de caméra sur
+`fig.point`, qui est le HAUT d'une pièce : le moulin descendait, sa base sortait
+par le bas de l'image et la moitié haute restait vide. La caméra prend donc
+`keep`, un rectangle donné par `fig.box`, et glisse — elle ne zoome jamais —
+pour que ce rectangle reste dans l'image chaque fois qu'il y tient à ce zoom ;
+quand il est plus grand que l'image (le gros plan, une décision), c'est l'image
+qui reste dessus, si bien qu'un plan serré montre de la matière d'un bord à
+l'autre. Les deux règles se rejoignent à la taille où le rectangle tient tout
+juste, donc une avancée franchit cette taille sans saut. `Mocky.shot` cadre un
+rectangle sans zoom deviné, et le prompt dit de cadrer avec lui et `keep`, et
+que `fig.point` sert aux étiquettes.
 
 ## Le film d’une page : ses images, ses couleurs, une vraie caméra {#page-films}
 
