@@ -2786,8 +2786,9 @@ document by the worker and imported as text by the browser's preview
 | `Mocky.ease`, `Mocky.spring` | Curves that accelerate, overshoot and settle — never linear |
 | `Mocky.seg`, `Mocky.stagger` | The share of a time window; the same, per item of a cascade |
 | `Mocky.noise` | Smooth deterministic noise, for drift and hand-held motion |
-| `Mocky.camera` | A 2D camera looking at a world point: pan, zoom, roll, shake |
-| `Mocky.iso.figure` | Mocky's [technical figure](figures.md), in the film vocabulary, as lines that **draw themselves** (`draw`), turn into matter (`fill`) and come apart part by part (`spread`, a number or a function per part); `point()` aims a camera or a label at a part |
+| `Mocky.camera` | A 2D camera looking at a world point: pan, zoom, roll, shake — and `keep`, which slides it so a rect stays in the frame |
+| `Mocky.shot` | The camera that frames a rect: the whole object, or one part filling the frame, its middle where asked |
+| `Mocky.iso.figure` | Mocky's [technical figure](figures.md), in the film vocabulary, as lines that **draw themselves** (`draw`), turn into matter (`fill`) and come apart part by part (`spread`, a number or a function per part); `box()` is the rect a part (or the whole figure, its shadow included) covers, `point()` a part's top, for a label |
 | `Mocky.text.reveal` | Words rising out of a mask, word by word or letter by letter |
 | `Mocky.fx` | Vignette, grain, a light sweep across the subject, motion blur |
 
@@ -2805,6 +2806,17 @@ slideshow, never to be written. The worked example is
 ground opening into espresso brown, the parts leaving on springs with their
 labels, a dive into the pressure gauge, a whip back with motion blur and an
 impact, and the title revealed as the machine settles aside.
+
+**A shot is the whole object or a close-up, never an object cut by accident.**
+The first café film aimed every push-in at `fig.point`, which is a part's TOP:
+the grinder sank, its base left the bottom of the frame, and the upper half
+stayed empty. So the camera takes `keep`, a rect from `fig.box`, and slides —
+it never zooms — so that rect stays in the frame whenever it fits at that zoom;
+when the rect is larger than the frame (the close-up, a decision), the frame
+stays on it instead, so a close shot shows matter edge to edge. The two rules
+meet where the rect just fits, so a push-in crosses that size without a jump.
+`Mocky.shot` frames a rect without a guessed zoom, and the prompt says to frame
+with it and `keep`, and that `fig.point` is for labels.
 
 ## A page's own film: its pictures, its colours, a real camera {#page-films}
 

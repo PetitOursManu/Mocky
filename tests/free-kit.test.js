@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import * as worker from '../worker/video/freeScene.js'
 import { freePreviewDocument } from '../src/lib/video/free.ts'
+import { freeSceneSystem } from '../server/video/free.js'
 import { isoBounds, isoExplosion, isoOrder, isoSolids } from '../worker/video/remotion/blocks/iso.js'
 import { ESPRESSO } from '../worker/video/remotion/blocks/isoFixtures.js'
 
@@ -59,11 +60,23 @@ describe('what it offers', () => {
   const M = load()
 
   it('has the curves, the camera, the figure, the words and the effects the prompt names', () => {
-    for (const name of ['seg', 'stagger', 'spring', 'noise', 'camera', 'mix', 'clamp']) expect(typeof M[name], name).toBe('function')
+    for (const name of ['seg', 'stagger', 'spring', 'noise', 'camera', 'shot', 'mix', 'clamp']) expect(typeof M[name], name).toBe('function')
     for (const name of ['outExpo', 'inOutExpo', 'outCubic', 'inOutCubic', 'outBack', 'outElastic', 'inOutSine', 'inExpo']) expect(typeof M.ease[name], name).toBe('function')
     expect(typeof M.iso.figure).toBe('function')
     expect(typeof M.text.reveal).toBe('function')
     for (const name of ['vignette', 'grain', 'sweep', 'blur']) expect(typeof M.fx[name], name).toBe('function')
+  })
+
+  it('has every Mocky.… and fig.… the prompt teaches', () => {
+    const prompt = freeSceneSystem('16:9', 12000, 0)
+    const named = new Set(prompt.match(/Mocky(\.[a-zA-Z]+)+(?=\()/g))
+    expect(named.size).toBeGreaterThan(8)
+    for (const path of named) {
+      const v = path.split('.').slice(1).reduce((o, k) => (o == null ? o : o[k]), M)
+      expect(typeof v, path).toBe('function')
+    }
+    const fig = M.iso.figure(ESPRESSO)
+    for (const name of new Set([...prompt.matchAll(/fig\.([a-zA-Z]+)\(/g)].map((m) => m[1]))) expect(typeof fig[name], 'fig.' + name).toBe('function')
   })
 
   it('lands its curves where they say: 0 at the start, 1 at the end', () => {
@@ -110,6 +123,86 @@ describe('the figure is Mocky’s own', () => {
     const shut = fig.point('lever', { at: [960, 540], size: 900, spread: 0 })
     const open = fig.point('lever', { at: [960, 540], size: 900, spread: 1 })
     expect(open[1]).toBeLessThan(shut[1]) // the lever leaves upwards
+  })
+})
+
+/**
+ * The café film (2026-12-15): every push-in aimed at fig.point — a part's TOP —
+ * so the grinder sank and its base left the frame while the upper half stayed
+ * empty. fig.box, Mocky.shot and the camera's 'keep' are the answer; these
+ * tests hold what they promise, through the transform the camera really sets.
+ */
+describe('a camera that keeps its subject', () => {
+  const M = load()
+  const W = 1920
+  const H = 1080
+  const AT = [960, 560]
+  const SIZE = 860
+  const fig = M.iso.figure(ESPRESSO)
+  const aim = (cam) => {
+    let m = null
+    const ctx = { setTransform: (a, b, c, d, e, f) => { m = [a, b, c, d, e, f] } }
+    const used = M.camera(ctx, W, H, cam)
+    return { used, at: (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]] }
+  }
+
+  it('knows the rect each part covers, and the whole figure covers them all', () => {
+    const whole = fig.box(null, { at: AT, size: SIZE, spread: 0 })
+    for (const p of ESPRESSO.parts) {
+      const r = fig.box(p.id, { at: AT, size: SIZE, spread: 0 })
+      expect(r.x0).toBeGreaterThanOrEqual(whole.x0)
+      expect(r.y0).toBeGreaterThanOrEqual(whole.y0)
+      expect(r.x1).toBeLessThanOrEqual(whole.x1)
+      expect(r.y1).toBeLessThanOrEqual(whole.y1)
+    }
+    // fig.point, the TOP of a part, is at the top of that part's rect.
+    const lever = fig.box('lever', { at: AT, size: SIZE, spread: 0 })
+    const top = fig.point('lever', { at: AT, size: SIZE, spread: 0 })
+    expect(top[1]).toBeLessThan((lever.y0 + lever.y1) / 2)
+    expect(fig.box('nothing-of-that-name', { at: AT, size: SIZE })).toBe(null)
+  })
+
+  it('slides so the whole object stays in the frame, when it fits at that zoom', () => {
+    const box = fig.box(null, { at: AT, size: SIZE, spread: 0 })
+    const top = fig.point('lever', { at: AT, size: SIZE, spread: 0 })
+    const zoom = 0.9 * H / (box.y1 - box.y0) // it fits, barely
+    const free = aim({ x: top[0], y: top[1], zoom })
+    expect(free.at(box.x1, box.y1)[1]).toBeGreaterThan(H) // aimed at a top: the base is cut
+    const kept = aim({ x: top[0], y: top[1], zoom, keep: box, margin: 20 })
+    for (const [x, y] of [[box.x0, box.y0], [box.x1, box.y1]]) {
+      const [sx, sy] = kept.at(x, y)
+      expect(sx).toBeGreaterThanOrEqual(20 - 1e-6)
+      expect(sx).toBeLessThanOrEqual(W - 20 + 1e-6)
+      expect(sy).toBeGreaterThanOrEqual(20 - 1e-6)
+      expect(sy).toBeLessThanOrEqual(H - 20 + 1e-6)
+    }
+    expect(kept.used.zoom).toBe(zoom) // it slides; it never zooms
+  })
+
+  it('keeps the frame ON the object in a close-up, and crosses between the two without a jump', () => {
+    const box = fig.box(null, { at: AT, size: SIZE, spread: 0 })
+    const top = fig.point('lever', { at: AT, size: SIZE, spread: 0 })
+    const close = aim({ x: top[0], y: top[1] - 400, zoom: 4, keep: box, margin: 0 })
+    expect(close.at(0, box.y0)[1]).toBeLessThanOrEqual(1e-6) // no void above the object
+    let last = null
+    for (let z = 0.6; z <= 4; z += 0.01) {
+      const y = aim({ x: top[0], y: top[1], zoom: z, keep: box }).used.y
+      if (last !== null) expect(Math.abs(y - last)).toBeLessThan(8)
+      last = y
+    }
+  })
+
+  it('frames a rect: filled to the share asked, its middle where asked', () => {
+    const part = fig.box('filter', { at: AT, size: SIZE, spread: 0 })
+    const s = M.shot(part, W, H, { fill: 0.9 })
+    const v = aim(s)
+    const [x0, y0] = v.at(part.x0, part.y0)
+    const [x1, y1] = v.at(part.x1, part.y1)
+    expect(Math.max((x1 - x0) / W, (y1 - y0) / H)).toBeCloseTo(0.9, 6)
+    expect((x0 + x1) / 2).toBeCloseTo(W / 2, 6)
+    const aside = aim(M.shot(part, W, H, { place: [0.62, 0.5] }))
+    expect((aside.at(part.x0, 0)[0] + aside.at(part.x1, 0)[0]) / 2).toBeCloseTo(W * 0.62, 6)
+    expect(M.shot(null, W, H)).toEqual({ x: W / 2, y: H / 2, zoom: 1 })
   })
 })
 

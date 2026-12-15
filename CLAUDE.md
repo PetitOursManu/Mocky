@@ -1153,7 +1153,10 @@ Ten things, and the first one is not negotiable.
     camera, transformations, one hero moment, contrasting tempos) because the
     user's verdict on every film before it was "PowerPoint 2010". The worked
     example is `worker/video/freeExamples/espresso.html`; a change to the kit is
-    LOOKED at by rendering it. The Motion panel OPENS on this free scene ("Film
+    LOOKED at by rendering it. A shot is framed with `fig.box`, `Mocky.shot`
+    and the camera's `keep`, never by aiming at `fig.point` — a part's TOP: a
+    café film aimed there sank the grinder and cut its base off on every
+    push-in. The Motion panel OPENS on this free scene ("Film
     créatif") wherever the account may write one; the block montage is the
     second tab.
 
