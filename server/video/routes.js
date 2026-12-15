@@ -921,6 +921,8 @@ export function createVideoRouter({
       aspectRatio: req.body?.aspectRatio,
       outputFormat: req.body?.outputFormat,
       pictures: req.body?.pictures,
+      // A film scrubbed at the top of a page: its first frame is the hero (free.js).
+      opening: req.body?.opening === true,
       signal: abort.signal,
     })
     res.json({ scene: out.scene, notices: out.notice ? [out.notice] : [] })

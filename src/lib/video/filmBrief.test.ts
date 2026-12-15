@@ -49,4 +49,10 @@ describe('fallbackBrief — what a failed call degrades to', () => {
     expect(fallbackBrief({ ...input, place: 'section' }).brief).not.toMatch(/No words/)
     expect(fallbackBrief({ ...input, place: 'section' }).brief).toMatch(/then its name/)
   })
+
+  it('opens an opening on a full picture: its first frame is the hero before anyone scrolls', () => {
+    // Two real pages: the films opened on an empty ground and read as no film at all.
+    expect(fallbackBrief({ ...input, place: 'opening' }).brief).toMatch(/opens on a full, finished picture/)
+    expect(fallbackBrief({ ...input, place: 'section' }).brief).not.toMatch(/opens on a full/)
+  })
 })

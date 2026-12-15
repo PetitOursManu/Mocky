@@ -1174,7 +1174,10 @@ Ten things, and the first one is not negotiable.
     wordless and its words go on the film's lower left in one full-size block
     (`GeneratedVideo.shows` for a new page): a sequence centres its children,
     and a rendered test had the page's headline on the film's subject AND the
-    film's own title under it.
+    film's own title under it. And an opening OPENS FULL (`opening` on
+    `/api/video/free/compose`, and `filmBrief.ts`'s rule): a sequence shows its
+    first frame until the scroll, and two films that opened on an empty ground
+    read to their author as pages with no film at all.
 
 ## 3D in a generated page
 

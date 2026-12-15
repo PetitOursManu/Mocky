@@ -1,5 +1,5 @@
 ---
-source_hash: 48db22ac9095
+source_hash: 588c346b782d
 ---
 
 # Motion Ultra — films
@@ -2911,6 +2911,17 @@ principal, dans un bloc pleine taille sur un dégradé doux, chaque mot dans la 
 plus claire de la page — le mot d’accent aussi, qu’un essai avait laissé olive
 sur brun foncé (`filmPlacementInstruction`, et `GeneratedVideo.shows` pour une nouvelle
 page). Un film de section peut encore porter le nom et une ligne courte.
+
+**Un film d’ouverture commence PLEIN.** Une séquence montre sa première image
+tant que le visiteur n’a pas fait défiler : cette image est le visuel principal
+de la page. Deux films créatifs faits pour de vraies pages s’ouvraient sur un
+fond vide où des traits allaient se dessiner : les films étaient dans les
+pages, et la personne qui les avait demandés a lu les deux comme n’en ayant
+aucun. La première image d’une ouverture est donc une image pleine et finie —
+le sujet entier, en matière et en couleur — et le film se transforme À PARTIR
+d’elle. Le brief de Muse le dit, et le modèle qui écrit la scène le lit dans ses
+propres règles (`opening` sur `POST /api/video/free/compose`, envoyé pour le
+Film créatif de Muse et pour un film que le panneau ajoute en séquence).
 
 Les deux films qu’une page fait d’elle-même passent aussi par une scène libre,
 mais ce n’est pas le modèle qui les écrit : voir [Le film d’une page](#page-films).

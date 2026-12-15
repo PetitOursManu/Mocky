@@ -2733,6 +2733,16 @@ colour — the accent word too, which a test left olive on dark brown
 (`filmPlacementInstruction`, and `GeneratedVideo.shows` for a new page). A
 film for a section may still carry the name and one short line.
 
+**An opening film opens FULL.** A scroll sequence shows its first frame until
+the visitor scrolls, so that frame is the page's hero. Two creative films made
+for real pages opened on an empty ground where lines were about to draw
+themselves: the films were in the pages, and the person who asked for them
+read both as having none. So an opening's first frame is a full, finished
+picture — the subject whole, in matter and colour — and the film transforms
+FROM it. Muse's brief says so, and the model that writes the scene is told so
+in its own rules (`opening` on `POST /api/video/free/compose`, sent for Muse's
+Creative film and for a film the panel adds as a scroll sequence).
+
 The two films a page makes by itself also travel as free scenes, but the model
 does not write them: see [A page's own film](#page-films).
 
