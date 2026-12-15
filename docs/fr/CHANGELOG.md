@@ -41,6 +41,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `motion` | un film d'ouverture commence sur une image pleine | `dd1b9e9` |
 | `motion` | un film créatif ne coupe plus l'objet par accident | `40ef5d8` |
 | `docker` | le kit des scènes libres entre dans le build de l'app | `c79bbc0` |
 | `composeur` | « Choisir » puis « Générer » ne redemande plus le dessin | `f1374d2` |
