@@ -37,6 +37,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `motion` | un film créatif ne coupe plus l'objet par accident | `40ef5d8` |
 | `docker` | le kit des scènes libres entre dans le build de l'app | `c79bbc0` |
 | `composeur` | « Choisir » puis « Générer » ne redemande plus le dessin | `f1374d2` |
 | `créations` | une création n'est jamais un schéma — le schéma interactif d'une page est celui de Mocky | `f883316` |
