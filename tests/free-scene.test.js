@@ -96,6 +96,22 @@ describe('composeFreeScene', () => {
     expect(req.user).not.toContain('refused')
   })
 
+  it('tells the model an OPENING is seen at its first frame, and only when it is one', async () => {
+    // Two creative films made for real pages opened on an empty ground: the
+    // films were there, and both pages read as having none.
+    const html = '<script>window.render = function (t) {}</script>'
+    await server.composeFreeScene(llm({ html }), { brief: 'Ouverture', opening: true })
+    const open = asked.at(-1).system
+    expect(open).toContain('THIS FILM OPENS A PAGE')
+    expect(open).toMatch(/render\(0\) is already a FULL, FINISHED picture/)
+    await server.composeFreeScene(llm({ html }), { brief: 'Ouverture' })
+    expect(asked.at(-1).system).not.toContain('OPENS A PAGE')
+    // Only a real true opens it: the route passes the body's value through.
+    await server.composeFreeScene(llm({ html }), { brief: 'Ouverture', opening: 'yes' })
+    expect(asked.at(-1).system).not.toContain('OPENS A PAGE')
+    expect(server.freeSceneSystem('16:9', 8000, 0)).toBe(server.freeSceneSystem('16:9', 8000, 0, { opening: false }))
+  })
+
   it('degrades to a notice, never a throw', async () => {
     expect((await server.composeFreeScene(null, { brief: 'x' })).scene).toBeNull()
     expect((await server.composeFreeScene(llm(new Error('503')), { brief: 'x' })).notice).toContain('503')

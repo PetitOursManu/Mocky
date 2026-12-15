@@ -125,6 +125,8 @@ export default function FreeScenePanel({
         durationMs: Math.round(seconds * 1000),
         aspectRatio: ratio,
         pictures: pictures.length ? pictures : undefined,
+        // Added as a scroll sequence, it is the page's opening: seen at its first frame.
+        opening: mode === 'scroll',
         signal: ac.signal,
       })
       setScene(out.scene)

@@ -58,11 +58,26 @@ const said = (data: any, fallback: string) => (typeof data?.error === 'string' &
 /** One scene written by the model, or null with the reason. */
 export async function composeFreeScene(
   brief: string,
-  opts: { direction?: string; durationMs: number; aspectRatio: FreeScene['aspectRatio']; pictures?: FreePicture[]; signal?: AbortSignal },
+  opts: {
+    direction?: string
+    durationMs: number
+    aspectRatio: FreeScene['aspectRatio']
+    pictures?: FreePicture[]
+    /** Scrubbed at the top of a page: its first frame is the hero, so it opens full. */
+    opening?: boolean
+    signal?: AbortSignal
+  },
 ): Promise<{ scene: FreeScene | null; notices: string[] }> {
   const { res, data } = await post(
     '/api/video/free/compose',
-    { brief, direction: opts.direction, durationMs: opts.durationMs, aspectRatio: opts.aspectRatio, pictures: opts.pictures },
+    {
+      brief,
+      direction: opts.direction,
+      durationMs: opts.durationMs,
+      aspectRatio: opts.aspectRatio,
+      pictures: opts.pictures,
+      ...(opts.opening ? { opening: true } : {}),
+    },
     opts.signal,
   )
   if (!res.ok) throw new VideoExportError('http', said(data, `HTTP ${res.status}`), { status: res.status })
