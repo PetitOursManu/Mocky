@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import FreeScenePanel from './FreeScenePanel'
+import type { FilmPlacement } from '../lib/video/filmPlacement'
 import { confirmImage, generateImage, imageUrl } from '../lib/imageLibrary'
 import {
   IMAGE_CAP,
@@ -331,13 +332,17 @@ export interface AttachTarget {
   code: string
   /** The film already on that screen, if any — so the grid can say "this one". */
   attachedHash?: string
+  /** What the screen was asked for — what Muse writes a creative film from. */
+  prompt?: string
 }
 
 export default function VideoExportDialog({
   projectId,
   direction,
   screens,
+  defaultScreenId,
   onAttachFilm,
+  onAddFilm,
   onRenderActivity,
   jobId,
   onJobId,
@@ -372,6 +377,10 @@ export default function VideoExportDialog({
   screens?: AttachTarget[]
   /** Hangs the finished film on a screen. The caller owns the write-back. */
   onAttachFilm?: (screenId: string, hash: string) => void
+  /** The screen the creative film is added to first: the one selected on the canvas. */
+  defaultScreenId?: string
+  /** Places a rendered creative film IN a screen (lib/video/filmPlacement.ts). The caller runs the edit. */
+  onAddFilm?: (screenId: string, placement: FilmPlacement) => void
   /**
    * Whether this panel is doing work the user is waiting on — composing, or a
    * render queued or running — and how it ended. Told on every change and
@@ -1376,6 +1385,9 @@ export default function VideoExportDialog({
           // The pictures already chosen for the montage: a scene may draw up to
           // six of the page's own, as MOCKY_PICTURES (worker/video/freeScene.js).
           pictures={draft.imageIds.slice(0, 6).map((id) => ({ id, label: '' }))}
+          screens={screens?.map((s) => ({ id: s.id, name: s.name, prompt: s.prompt }))}
+          defaultScreenId={defaultScreenId}
+          onAdd={onAddFilm}
         />
       ) : (
         body

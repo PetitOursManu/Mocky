@@ -53,6 +53,8 @@ export const PURPOSES = new Set([
   'visual-ideas',
   // Polish looking at the screen as it renders (src/lib/visualCheck.ts).
   'visual-check',
+  // Muse writing a creative film's brief, length and format (src/lib/video/filmBrief.ts).
+  'film-brief',
 ])
 
 /** POST routes that are work, mapped to what they are. Everything else is not tracked. */

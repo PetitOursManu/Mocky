@@ -228,6 +228,14 @@ export interface MuseConfig {
    */
   videoMotion?: boolean
   /**
+   * The hero's sequence is a CREATIVE film (a free scene, ADR 002 D6): Muse
+   * writes its brief, its length and its format from the request and the
+   * direction it chose (lib/video/filmBrief.ts), a model directs it in code,
+   * the local worker renders it, and it is cut for the scroll like any clip.
+   * Excludes `video`, `videoPin` and `videoMotion`.
+   */
+  videoCreative?: boolean
+  /**
    * For ONE run, set by Auto only and never saved: Mocky finds a free stock
    * clip itself — searched from the hero's words, chosen by a vision model
    * among the thumbnails, or refused — instead of opening Media.
@@ -341,6 +349,12 @@ export interface GeneratedVideo {
   /** A film of the page's own pictures (lib/video/cinema.ts): what its first and last frames show. */
   opensOn?: string | null
   endsOn?: string | null
+  /**
+   * A creative film Muse wrote for this page (lib/video/filmBrief.ts): what it
+   * shows, in Muse's words. Such a film has no words of its own and its subject
+   * is in its middle, which is exactly where a sequence's children are centred.
+   */
+  shows?: string | null
 }
 
 /**
@@ -936,6 +950,14 @@ export function buildMusePreamble(
     if (video.opensOn) {
       lines.push(
         `It is filmed from this page's own photographs: the first frame is "${video.opensOn}" filling the screen${video.endsOn ? `, the last is "${video.endsOn}"` : ''}. Set the headline for a photograph — one side or the bottom, over a soft gradient of the page's darkest colour — and do NOT show "${video.opensOn}" again right below it.`,
+      )
+    } else if (video.shows) {
+      // A rendered test put the page's headline, centred by the component, right
+      // across the film's subject: the film was directed with its object in the
+      // middle and its lower left kept calm for exactly this headline.
+      lines.push(
+        `It is a film directed for this page, with no words of its own. What it shows (data): ${video.shows.replace(/\s+/g, ' ').slice(0, 500)}`,
+        "Set the headline for a film: wrap the children in one full-size block (className=\"flex h-full w-full flex-col justify-end\") and lay them on its lower left, over a soft gradient of the page's darkest colour — never across the middle of the frame, where the film's subject is — every word of them in the page's lightest colour, an accent word included.",
       )
     }
   }

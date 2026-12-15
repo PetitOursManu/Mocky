@@ -188,7 +188,7 @@ export function stripDataUrl(dataUrl: string): string {
  * polishing a screen" rather than "Alice called the model"; nothing else changes
  * with it, and the header is never forwarded to the provider.
  */
-export type ChatPurpose = 'generate' | 'read-site' | 'edit' | 'brief-fix' | 'fix' | 'polish' | 'audit-fix' | 'fit' | 'design-system' | 'enhance' | 'campaign-facts' | 'publication-plan' | 'creation-propose' | 'creation-review' | 'translate' | 'responsive' | 'publication-pack' | 'visual-ideas' | 'visual-check'
+export type ChatPurpose = 'generate' | 'read-site' | 'edit' | 'brief-fix' | 'fix' | 'polish' | 'audit-fix' | 'fit' | 'design-system' | 'enhance' | 'campaign-facts' | 'publication-plan' | 'creation-propose' | 'creation-review' | 'translate' | 'responsive' | 'publication-pack' | 'visual-ideas' | 'visual-check' | 'film-brief'
 
 export async function chat(
   s: Settings,

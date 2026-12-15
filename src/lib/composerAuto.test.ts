@@ -79,6 +79,8 @@ describe('the hero video Auto chose', () => {
     expect(museVideoFor(config, 'free')).toMatchObject({ video: false, videoPin: null, videoMotion: false, videoFind: true })
     expect(museVideoFor(config, 'ai')).toMatchObject({ video: true, videoPin: null, videoMotion: false, videoFind: false })
     expect(museVideoFor(config, 'none')).toMatchObject({ video: false, videoPin: null, videoMotion: false, videoFind: false })
+    // A creative film chosen in Manual is Manual's: Auto's answer replaces it like the others.
+    expect(museVideoFor({ ...config, videoCreative: true }, 'motion')).toMatchObject({ videoCreative: false, videoMotion: true })
     // The person's own settings are not touched: a copy is returned.
     expect(config.video).toBe(true)
   })

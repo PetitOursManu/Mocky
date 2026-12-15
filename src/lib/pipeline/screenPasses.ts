@@ -42,7 +42,7 @@ import { restyleIntent } from '../redirection'
  * for a screen saved before they were recorded — a fresh selection from `text`.
  * A document is offered only what can live on paper.
  */
-export function screenCapabilities(screen: Pick<Screen, 'caps' | 'page'>, text: string, designMd: string | undefined) {
+export function screenCapabilities(screen: Pick<Screen, 'caps' | 'page'>, text: string, designMd: string | undefined, forced: string[] = []) {
   const pipe = documentPipeline(screen.page)
   let capIds = pipe.caps(
     screen.caps && screen.caps.length > 0 ? screen.caps : selectCapabilities(text, designMd),
@@ -56,6 +56,10 @@ export function screenCapabilities(screen: Pick<Screen, 'caps' | 'page'>, text: 
   // "Add a technical figure of the pump": the kit, on a web page or a document
   // alike — a figure is at home on both (lib/figures.ts).
   if (requestAsksForFigure(text) && !capIds.includes(FIGURE_CAP)) capIds = [...capIds, FIGURE_CAP]
+  // A component the edit is handed values for (a rendered film's
+  // `<ScrollSequence>` or `<MotionFilm>`, lib/video/filmPlacement.ts): those
+  // capabilities are never inferred from words, so the caller names them.
+  for (const id of forced) if (!capIds.includes(id)) capIds = [...capIds, id]
   return { capIds, caps: resolveCapabilities(capIds) }
 }
 
@@ -106,9 +110,11 @@ export async function editScreen(req: {
    * direction to restyle the screen UNDER, and the edit runs RESTYLE_RULES.
    */
   restyle?: boolean
+  /** Capabilities the instruction hands values for and words cannot select. */
+  forceCaps?: string[]
 }): Promise<EditedScreen> {
   const { screen, designMd } = req
-  const { capIds, caps } = screenCapabilities(screen, req.instruction, designMd)
+  const { capIds, caps } = screenCapabilities(screen, req.instruction, designMd, req.forceCaps)
   // The kit AND the tag: `Visual` is a name a model gives its own components,
   // and the kit's declaration would collide with that one.
   const hasVisuals = capIds.includes(VISUALS_CAP) && /<Visual[\s/>]/.test(screen.code)

@@ -1,5 +1,5 @@
 ---
-source_hash: 70ec4e2374b2
+source_hash: 4378968cde5b
 ---
 
 # Vue d'ensemble de Muse
@@ -434,6 +434,7 @@ La ligne **Vidéo** du panneau Muse dit d'où vient le clip :
 | Générée par IA | Un clip fait pour cet écran par le fournisseur vidéo configuré | payant, 30 s à 3 min |
 | Gratuite | Un clip libre de droits (Pexels, Pixabay) ou l'un des vôtres, choisi dans Média | gratuit |
 | Motion | Un film fait des images de l'écran, aux couleurs de l'écran : une vraie caméra qui les traverse comme des tirages sur une table ou des cadres sur un mur, sans aucun mot (le titre de la page passe par-dessus) — [comment il est fait](../video-export.md#page-films). Rendu par votre machine (le module Motion Ultra) et découpé en images pour le défilement | gratuit, 1 à 3 min |
+| Film créatif | Un film **écrit par Muse** : une fois votre demande lue et la direction choisie, il écrit la scène (l'objet, quatre à six plans avec une caméra qui bouge, un moment fort — et aucun mot : le titre de la page se pose dessus), sa durée et son format — vertical pour une page mobile — et un modèle la réalise en code, comme le [Film créatif](../video-export.md#free-scenes) du panneau Motion. Rendu par votre machine et découpé en images pour le défilement. Proposé là où le compte peut faire faire des films créatifs | gratuit, 2 à 5 min |
 
 En **Auto**, le modèle de décision choisit entre Aucune, Gratuite et Motion. Un
 clip gratuit est alors trouvé par Mocky lui-même : cherché d'après les mots du

@@ -222,6 +222,7 @@ import { holdNavigation, navigationHold, releaseNavigation } from '../lib/naviga
 import { pageScenesIn } from '../lib/video/pageScenes'
 import { themeFromBrief } from '../lib/video/briefTheme'
 import { directionBriefFrom } from '../lib/video/directionBrief'
+import { filmPlacementInstruction, placementCapability, type FilmPlacement } from '../lib/video/filmPlacement'
 import { matchImagesToScreens } from '../lib/imageBackfill'
 import {
   identityOrLayoutReference as referenceFor,
@@ -1131,6 +1132,8 @@ export default function ProjectView({
   const [motionAvail, setMotionAvail] = useState<{ available: boolean; kinds: MotionKindOffer[]; threeD?: boolean; freeScene?: boolean } | null>(null)
   /** Motion Ultra's video background can be offered: a `background` film is renderable. */
   const ultraVideoAvailable = !!motionAvail?.available && motionAvail.kinds.some((k) => k.id === 'background')
+  /** Muse may offer a CREATIVE opening film: a worker, and this account may have free scenes made. */
+  const creativeFilmAvailable = !!motionAvail?.available && motionAvail.freeScene === true
   /**
    * The hero-video sources Auto may choose between, for this account: a free
    * clip where the free libraries are allowed and ffmpeg can cut one, Motion
@@ -1813,7 +1816,7 @@ export default function ProjectView({
                 ? null
                 : effectiveImageSource,
           pinned: pinnedImages.filter(pinInserts).length,
-          heroVideo: video ? video !== 'none' : !!(museConfig.video || museConfig.videoPin || museConfig.videoMotion || museConfig.videoFind),
+          heroVideo: video ? video !== 'none' : !!(museConfig.video || museConfig.videoPin || museConfig.videoMotion || museConfig.videoCreative || museConfig.videoFind),
           fold: composerFold ? getFold(composerFold).name : undefined,
           publication: !!page && themePublication(type),
           brandName: projectBrand()?.name || (projectBrand() ? project.name : undefined),
@@ -3830,6 +3833,80 @@ export default function ProjectView({
   }
 
   /**
+   * "Ajouter" in the Motion panel's creative film: the rendered film goes INTO
+   * the screen, and a model decides where and what it replaces
+   * (lib/video/filmPlacement.ts) — the person's words were "le LLM s'en charge
+   * en remplaçant ce qui doit être remplacé ou supprimé par cette vidéo".
+   *
+   * The same edit pass as a typed change (`editScreen`), with the film's
+   * component forced in scope since no word selects it, the code-at-start
+   * check and `previousCode`, so Revert takes the film back out. The panel
+   * closes first: what the person waits on now is the screen, not the dialog.
+   * A scroll sequence is also recorded on the screen as its hero's sequence
+   * (`videoHash`/`videoFrames`), the pair Muse's own opening film writes.
+   */
+  async function addFilmToScreen(screenId: string, placement: FilmPlacement) {
+    if (busy) return
+    const screen = screensRef.current.find((s) => s.id === screenId)
+    if (!screen || !screen.code.trim()) return
+    const settings = loadSettings()
+    if (!settings.model.trim()) {
+      setError(t('project.noModel'))
+      return
+    }
+    setShowVideoExport(false)
+    const ac = new AbortController()
+    abortRef.current = ac
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    setRegenLabel(t('video.free.placing'))
+    setRegeneratingIds(new Set([screenId]))
+    try {
+      const res = await editScreen({
+        settings,
+        instruction: filmPlacementInstruction(placement),
+        screen,
+        designMd: activeDirection(),
+        forceCaps: [placementCapability(placement)],
+        signal: ac.signal,
+      })
+      const now = screensRef.current.find((s) => s.id === screenId)
+      if (!now || now.code !== screen.code) {
+        setNotice(t('video.free.placeChanged'))
+        return
+      }
+      // The film is in the code, or the pass failed at its one job: a page that
+      // came back without it is not written over the one that was there.
+      const placed = placement.mode === 'scroll' ? res.code.includes(placement.base) : res.code.includes(placement.src)
+      if (!placed) {
+        setNotice(t('video.free.placeMissed'))
+        return
+      }
+      noteChange(screenId, t('video.free.placedNote'))
+      onUpdateScreen(screenId, {
+        code: res.code,
+        componentName: res.componentName,
+        previousCode: screen.code,
+        caps: res.caps,
+        ...(placement.mode === 'scroll'
+          ? { videoHash: placement.hash, videoFrames: placement.frames }
+          : {}),
+      })
+      if (res.locksRestored?.length) setNotice(t('lock.restored', { names: res.locksRestored.join(', '), name: screen.name }))
+      else setNotice(t('video.free.placed', { name: screen.name }))
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return
+      setError(err instanceof Error ? err.message : String(err))
+      noteWorkFailure()
+    } finally {
+      abortRef.current = null
+      setBusy(false)
+      setRegeneratingIds(new Set())
+    }
+  }
+
+  /**
    * "Générer le parcours…" on a screen that already exists: the pages it leads
    * to, made the way Parcours makes them after a new screen.
    *
@@ -5523,9 +5600,12 @@ export default function ProjectView({
             id: s.id,
             name: s.name,
             code: s.code,
+            prompt: s.prompt,
             attachedHash: s.attachedMedia?.kind === 'film' ? s.attachedMedia.hash : undefined,
           }))}
+          defaultScreenId={selectedIds[0]}
           onAttachFilm={(screenId, hash) => attachScreenMedia(screenId, filmMedia(hash))}
+          onAddFilm={(screenId, placement) => void addFilmToScreen(screenId, placement)}
           onRenderActivity={(state) => {
             setFilmRendering(state === 'active')
             if (state === 'failed') noteWorkFailure()
@@ -5690,6 +5770,7 @@ export default function ProjectView({
         onSetUltra={onSetUltra}
         onToggleUltraPause={() => setUltraPaused((v) => !v)}
         ultraVideoAvailable={ultraVideoAvailable}
+        creativeFilmAvailable={creativeFilmAvailable}
         ultraCounts={ultraCounts}
         imageChoice={imagePick.value}
         imageChoices={imagePick.choices}
@@ -7100,6 +7181,7 @@ export default function ProjectView({
                     vision={museVision}
                     video={videoAvail}
                     motion={!!motionAvail?.available && motionAvail.kinds.some((k) => k.id === 'background')}
+                    creative={creativeFilmAvailable}
                   />
                 </div>
               )}
