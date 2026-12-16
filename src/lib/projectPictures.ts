@@ -45,6 +45,16 @@ export function projectPictures(screens: Array<Pick<Screen, 'ultra' | 'createdAt
   return out.slice(0, REUSE_MAX)
 }
 
+/**
+ * Library hashes of the pictures ONE screen shows, in the order its code names
+ * them — what a Motion film made for that screen is built from (FreeScenePanel).
+ */
+export function screenPictures(code: string | null | undefined): string[] {
+  const out: string[] = []
+  for (const m of (code || '').matchAll(LIBRARY_PICTURE)) if (!out.includes(m[1])) out.push(m[1])
+  return out
+}
+
 /** The generation section listing them, or '' when there are none. */
 export function buildReuseSection(pictures: Array<{ url: string; about: string }>): string {
   if (!pictures.length) return ''

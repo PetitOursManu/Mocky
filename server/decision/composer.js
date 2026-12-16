@@ -131,7 +131,7 @@ export const AUTO_VIDEO_THRESHOLD = 0.5
 const VIDEO_MEANS = {
   none: 'no video: the page is better with still pictures, or the screen is functional',
   free: 'a free stock clip (Pexels, Pixabay) of a real scene, scrubbed by the scroll — for a real place, product or activity a camera could film',
-  motion: 'a generated motion-graphics film (shapes, type-free patterns, light, abstract movement), scrubbed by the scroll — for a brand, a tech product or an atmosphere',
+  motion: "a film made of the page's own photographs, with animation drawn over and between them, scrubbed by the scroll — for a brand, a product or an activity the page shows in pictures",
   ai: 'an AI-generated cinematic clip made for this page (paid, minutes) — when only a bespoke filmed shot would do',
 }
 

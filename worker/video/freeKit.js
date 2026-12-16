@@ -22,6 +22,7 @@
  *   Mocky.camera    a 2D camera: pan, zoom, roll and shake about a point,
  *                   that keeps a subject in the frame ('keep')
  *   Mocky.shot      the camera that frames a rect: the whole object, one part
+ *   Mocky.between   the camera on its way from one shot to the next
  *   Mocky.iso       the page's technical figure, as lines that can DRAW
  *                   themselves and parts that come apart
  *   Mocky.text      words revealed through a mask, letter or word at a time
@@ -178,8 +179,28 @@
     if (!k) return { x: w / 2, y: h / 2, zoom: 1 }
     var fill = o.fill === undefined ? 0.8 : clamp(Number(o.fill) || 0.8, 0.05, 20)
     var z = fill * Math.min(w / Math.max(1, k.x1 - k.x0), h / Math.max(1, k.y1 - k.y0))
-    var pl = o.place || [0.5, 0.5]
+    var pl = pair(o.place) || [0.5, 0.5]
     return { x: (k.x0 + k.x1) / 2 - (pl[0] - 0.5) * w / z, y: (k.y0 + k.y1) / 2 - (pl[1] - 0.5) * h / z, zoom: z }
+  }
+
+  /**
+   * The camera on its way from one shot to another, k from 0 to 1: the aim
+   * moves in a straight line and the zoom by RATIO, so a push from 1 to 8 does
+   * not spend its first half going nowhere. A film's camera(t) is a chain of
+   * these — written by hand in the film this kit learnt it from, and mixed
+   * field by field in every scene a model wrote before it.
+   */
+  M.between = function (a, b, k) {
+    var p = a || {}, q = b || {}
+    var za = p.zoom > 0 ? p.zoom : 1, zb = q.zoom > 0 ? q.zoom : 1
+    var t = clamp(Number(k) || 0, 0, 1)
+    var num = function (v, d) { return isFinite(v) ? Number(v) : d }
+    return {
+      x: mix(num(p.x, 0), num(q.x, num(p.x, 0)), t),
+      y: mix(num(p.y, 0), num(q.y, num(p.y, 0)), t),
+      zoom: za * Math.pow(zb / za, t),
+      roll: mix(num(p.roll, 0), num(q.roll, 0), t),
+    }
   }
 
   // ── colour ──────────────────────────────────────────────────────────────
@@ -202,7 +223,8 @@
   /*
    * The same object a page draws with <IsoFigure> and a composed film with the
    * isoFigure block, in the same words: solids { k: box|cyl|ball|rod, x, y, z,
-   * w, d, h, cap, axis, tone: body|light|dark|accent, part, slope {to, drop},
+   * w, d, h, cap, axis, tone: body|light|dark|accent (or, here only, a hex colour
+   * of its own), part, slope {to, drop},
    * details [{face, kind, rect, n, m, accent}], to {x,y,z}, via [{x,y,z}] } and
    * parts [{ id, label, away: +z|-z|+x|-x|+y|-y }]. x runs to the lower right, y
    * to the lower left, z up. The geometry is 'worker/video/remotion/blocks/iso.js'
@@ -346,7 +368,26 @@
     for (var k in t) pal.tones[k] = { top: cmix(ground, ink, t[k][0]), left: cmix(ground, ink, t[k][1]), right: cmix(ground, ink, t[k][2]), deep: cmix(ground, ink, t[k][3]) }
     pal.tones.accent = { top: cmix(accent, lighter, 0.24), left: accent, right: cmix(accent, darker, 0.2), deep: cmix(accent, darker, 0.42) }
     for (var n in pal.tones) pal.tones[n].glint = cmix(pal.tones[n].top, lighter, 0.55)
+    pal.tints = {}
     return pal
+  }
+  /*
+   * A solid may name its OWN colour — tone: '#c99a5b' — beside the four tones.
+   * The four are mixtures of the ground and the ink, with one accent: right for
+   * a machine, and the reason a desk under a wall of sticky notes came back as
+   * a grey table (2026-12-15) when its film was asked to open 'in matter and
+   * colour'. Shaded like the accent, so a coloured part sits in the same light
+   * as the rest. Anything that is not a hex colour is no tone at all, and the
+   * solid is drawn in 'body'.
+   */
+  function tint(pal, c) {
+    if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(c || ''))) return null
+    var key = String(c).toLowerCase()
+    if (!pal.tints[key]) {
+      var top = cmix(key, pal.lighter, 0.24)
+      pal.tints[key] = { top: top, left: key, right: cmix(key, pal.darker, 0.2), deep: cmix(key, pal.darker, 0.42), glint: cmix(top, pal.lighter, 0.55) }
+    }
+    return pal.tints[key]
   }
 
   function on(q, u, v) {
@@ -381,7 +422,7 @@
    */
   function shapes(s, o, P, k, pal) {
     var ox = o ? o[0] : 0, oy = o ? o[1] : 0, oz = o ? o[2] : 0
-    var tone = pal.tones[s.tone] || pal.tones.body
+    var tone = pal.tones[s.tone] || tint(pal, s.tone) || pal.tones.body
     var lw = clamp(k * 0.045, 0.75, 1.6)
     var out = []
     if (s.k === 'box') {
@@ -513,7 +554,7 @@
       var o = opts || {}
       var size = o.size || 600
       var k = size / Math.max(maxX - minX, maxY - minY)
-      var at = o.at || [size / 2, size / 2]
+      var at = pair(o.at) || [size / 2, size / 2]
       var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2
       var P = function (x, y, z) { return [at[0] + ((x - y) * C - cx) * k, at[1] + ((x + y) * S - (z || 0) - cy) * k] }
       return { k: k, P: P }
@@ -544,7 +585,7 @@
         solids.forEach(function (s) { if (!part || s.part === part) list.push(bounds(s, offsetOf(s, sp))) })
         if (!list.length) list = rest
         var u = union(list)
-        return fr.P((u.x0 + u.x1) / 2, (u.y0 + u.y1) / 2, u.z1)
+        return asPoint(fr.P((u.x0 + u.x1) / 2, (u.y0 + u.y1) / 2, u.z1))
       },
       box: function (part, opts) {
         var fr = frame(opts), sp = spreader(opts && opts.spread), P = fr.P
@@ -606,10 +647,17 @@
         var fill = o.fill === undefined ? 1 : clamp(o.fill, 0, 1)
         var finish = o.finish === undefined ? 1 : clamp(o.finish, 0, 1)
         var pal = tones(o.ground || '#101014', o.ink || '#f2f2f2', o.accent || '#f59e0b')
-        var lineColor = o.line || pal.line
+        /* A line drawing is read by its lines: as the matter drains they go from
+           the quiet edge of a solid to the full ink. Left at the edge's colour, the
+           plan of a film on a night ground was a drawing nobody could see. */
+        var lineColor = o.line || (fill < 1 ? cmix(pal.line, pal.ink, 1 - fill) : pal.line)
         var boxes = solids.map(function (s) { return bounds(s, offsetOf(s, spreadOf)) })
         var ord = order(boxes)
         ctx.save()
+        /* The alpha the caller set is kept and multiplied through: the figure sets
+           its own as it paints, and written over the caller's it made a motion
+           streak (Mocky.fx.blur) five opaque copies, and a cross-fade a cut. */
+        var A = ctx.globalAlpha
         ctx.lineJoin = 'round'
         ctx.lineCap = 'round'
         // The shadow on the floor, under everything.
@@ -617,7 +665,7 @@
           var feet = rest.filter(function (b) { return b.z0 <= whole.z0 + 0.01 }), fu = union(feet)
           var m = Math.max(whole.x1 - whole.x0, whole.y1 - whole.y0) * 0.06
           ctx.save()
-          ctx.globalAlpha = 0.45 * finish * fill
+          ctx.globalAlpha = A * 0.45 * finish * fill
           ctx.filter = 'blur(' + Math.max(2, k * 1.6).toFixed(1) + 'px)'
           ctx.fillStyle = pal.darker
           poly(ctx, [P(fu.x0 - m * 0.2, fu.y1 + m * 0.6, whole.z0), P(fu.x1 + m * 1.6, fu.y1 + m * 0.6, whole.z0), P(fu.x1 + m * 1.6, fu.y0 - m * 1.2, whole.z0), P(fu.x0 - m * 0.2, fu.y0 - m * 1.2, whole.z0)], true)
@@ -630,7 +678,7 @@
           ctx.setLineDash([k * 1.6, k * 1.2])
           ctx.strokeStyle = lineColor
           ctx.lineWidth = Math.max(1, k * 0.05)
-          ctx.globalAlpha = 0.55 * Math.min(1, spread * 3)
+          ctx.globalAlpha = A * 0.55 * Math.min(1, spread * 3)
           var seenP = {}
           solids.forEach(function (s) {
             if (!s.part || !offs[s.part] || seenP[s.part]) return
@@ -652,7 +700,7 @@
           for (var li = 0; li < list.length; li++) {
             var it = list[li]
             if (it.kind === 'face' && fill > 0) {
-              ctx.globalAlpha = fill * (it.alpha === undefined ? 1 : it.alpha)
+              ctx.globalAlpha = A * fill * (it.alpha === undefined ? 1 : it.alpha)
               ctx.fillStyle = it.fill
               if (it.c) { ctx.beginPath(); ctx.arc(it.c[0], it.c[1], it.r, 0, Math.PI * 2); ctx.fill() } else if (it.closed) { poly(ctx, it.pts, true); ctx.fill() } else { ctx.strokeStyle = it.fill; ctx.lineWidth = it.w; poly(ctx, it.pts, false); ctx.stroke() }
               if (it.shade && finish > 0) {
@@ -663,7 +711,7 @@
               }
             } else if (it.kind === 'edge' || (it.kind === 'detail' && it.stroke && !it.fill)) {
               if (share <= 0) continue
-              ctx.globalAlpha = 1
+              ctx.globalAlpha = A
               ctx.strokeStyle = fill >= 1 ? it.stroke : (it.kind === 'edge' ? lineColor : it.stroke)
               ctx.lineWidth = fill >= 1 ? it.w : Math.max(it.w, k * 0.06)
               if (it.c) { ctx.beginPath(); ctx.arc(it.c[0], it.c[1], it.r, 0, Math.PI * 2 * share); ctx.stroke(); continue }
@@ -673,11 +721,11 @@
               ctx.stroke()
               ctx.setLineDash([])
             } else if (it.kind === 'detail' && fill > 0) {
-              ctx.globalAlpha = fill
+              ctx.globalAlpha = A * fill
               ctx.fillStyle = it.fill || 'transparent'
               if (it.c) { ctx.beginPath(); ctx.arc(it.c[0], it.c[1], it.r, 0, Math.PI * 2); ctx.fill(); if (it.stroke) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.w; ctx.stroke() } } else { poly(ctx, it.pts, it.closed); if (it.fill) ctx.fill(); if (it.stroke) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.w; ctx.stroke() } }
             } else if (it.kind === 'finish' && finish > 0 && fill > 0) {
-              ctx.globalAlpha = (it.alpha === undefined ? 1 : it.alpha) * finish * fill
+              ctx.globalAlpha = A * (it.alpha === undefined ? 1 : it.alpha) * finish * fill
               if (it.closed) { ctx.fillStyle = it.fill; poly(ctx, it.pts, true); ctx.fill() } else { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.w; poly(ctx, it.pts, false); ctx.stroke() }
             }
           }
@@ -685,6 +733,19 @@
         ctx.restore()
       },
     }
+  }
+  /*
+   * A point is [x, y] here, and a model reads it as { x, y } half the time. The
+   * first Motion Ultra film a model wrote (2026-12-15) did, on fig.point: every
+   * coordinate after it was NaN, a canvas ignores a NaN in silence, and the
+   * film lost its plan and the names of its parts without one error. So a point
+   * this kit RETURNS answers to both, and one it is GIVEN may be either.
+   */
+  function asPoint(p) { p.x = p[0]; p.y = p[1]; return p }
+  function pair(v) {
+    if (!v) return null
+    var x = Array.isArray(v) ? v[0] : v.x, y = Array.isArray(v) ? v[1] : v.y
+    return isFinite(x) && isFinite(y) ? [Number(x), Number(y)] : null
   }
   function poly(ctx, pts, closed) {
     ctx.beginPath()

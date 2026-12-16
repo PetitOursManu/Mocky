@@ -30,15 +30,15 @@ describe('the film nobody directed', () => {
 
 describe('a director’s answer', () => {
   it('is kept where it names pictures and moves that exist', () => {
-    const film = cleanFilm('opening', {
+    const film = cleanFilm('background', {
       start: 2, place: 'wall', ground: 'neon', mat: 'ink',
       shots: [{ move: 'explode', to: 1 }, { move: 'travel', to: 9 }, { move: 'travel', to: 1 }, { move: 'blinds', to: 1 }, { move: 'aperture', to: 0 }],
       focus: [{ x: 0.2, y: 1.8 }, 'nowhere', [0.4, 0.3]],
     }, 3)
     expect(film).toEqual({
       start: 2, place: 'wall', ground: 'paper', mat: 'ink',
-      // blinds from 1 to 1 is a picture doing nothing.
-      shots: [{ move: 'travel', to: 1 }, { move: 'aperture', to: 0 }],
+      // blinds from 1 to 1 is a picture doing nothing; and a loop goes back where it began.
+      shots: [{ move: 'travel', to: 1 }, { move: 'aperture', to: 0 }, { move: 'focus', to: 2 }],
       focus: [[0.2, 1], null, [0.4, 0.3]],
     })
   })
@@ -46,32 +46,47 @@ describe('a director’s answer', () => {
   it('closes the loop of a background, and is nothing without a shot', () => {
     const shots = [{ move: 'focus', to: 1 }, { move: 'focus', to: 2 }, { move: 'focus', to: 1 }]
     expect(cleanFilm('background', { start: 0, shots }, 3).shots).toEqual([shots[0], shots[1], { move: 'focus', to: 0 }])
-    for (const none of [null, [], {}, { shots: [] }, { shots: [{ move: 'fly', to: 0 }] }]) expect(cleanFilm('opening', none, 3)).toBeNull()
+    for (const none of [null, [], {}, { shots: [] }, { shots: [{ move: 'fly', to: 0 }] }]) expect(cleanFilm('background', none, 3)).toBeNull()
   })
 
   it('is asked once, with the pictures, and replaced when it is no use', async () => {
     const llm = vi.fn(async () => ({ start: 1, shots: [{ move: 'columns', to: 0 }], focus: [] }))
-    const out = await composeCinema(llm, { use: 'opening', brief: 'x', pictures: pics(2), look: () => 'data:image/jpeg;base64,AA' })
+    const out = await composeCinema(llm, { use: 'background', brief: 'x', pictures: pics(2), look: () => 'data:image/jpeg;base64,AA' })
     expect(llm).toHaveBeenCalledTimes(1)
     expect(llm.mock.calls[0][0].images).toHaveLength(2)
-    expect(out).toMatchObject({ directed: true, opensOn: 'label 1', endsOn: 'label 0' })
+    // A loop: it ends on the picture it opened on.
+    expect(out).toMatchObject({ directed: true, opensOn: 'label 1', endsOn: 'label 1' })
 
     const blind = vi.fn(async (req) => { if (req.images) throw new Error('Provider HTTP 400: no vision'); return { start: 0, shots: [{ move: 'focus', to: 1 }], focus: [] } })
-    expect((await composeCinema(blind, { use: 'opening', brief: 'x', pictures: pics(2), look: () => 'data:,' })).directed).toBe(true)
+    expect((await composeCinema(blind, { use: 'background', brief: 'x', pictures: pics(2), look: () => 'data:,' })).directed).toBe(true)
 
     const down = vi.fn(async () => { throw new Error('503') })
-    const alone = await composeCinema(down, { use: 'opening', brief: 'x', pictures: pics(3) })
+    const alone = await composeCinema(down, { use: 'background', brief: 'x', pictures: pics(3) })
     expect(alone.directed).toBe(false)
     expect(alone.scene.pictures).toHaveLength(3)
     // One picture leaves nothing to direct, and no picture still makes a film.
     const quiet = vi.fn()
-    await composeCinema(quiet, { use: 'opening', brief: 'x', pictures: pics(1) })
+    await composeCinema(quiet, { use: 'background', brief: 'x', pictures: pics(1) })
     expect((await composeCinema(quiet, { use: 'background', brief: 'x', pictures: [] })).scene.html).toContain('cinemaKit')
     expect(quiet).not.toHaveBeenCalled()
   })
 
+  /**
+   * The page's opening was this film too, until Vidéo · Motion became a film a
+   * model writes (2026-12-15) and the user asked that the old one not be kept,
+   * not even to fall back on. So it is not a use any more: asked for, it is the
+   * one use there is — never a second film beside the written one.
+   */
+  it('makes a video background and nothing else', async () => {
+    expect(CINEMA_USES).toEqual(['background'])
+    const scene = (await composeCinema(null, { use: 'opening', brief: 'x', pictures: pics(3) })).scene
+    expect(scene.durationMs).toBe(8000)
+    expect(scene.html).toContain('"loop":true')
+    expect(directorSystem('background', 3)).not.toMatch(/opening film/)
+  })
+
   it('is told the moves it may use, and no other', () => {
-    for (const move of CINEMA_MOVES) expect(directorSystem('opening', 3)).toContain(`- ${move}:`)
+    for (const move of CINEMA_MOVES) expect(directorSystem('background', 3)).toContain(`- ${move}:`)
   })
 })
 

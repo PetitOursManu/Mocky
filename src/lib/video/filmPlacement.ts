@@ -19,10 +19,12 @@
  * exist once a film was rendered, and the pass is handed them here.
  */
 
+import { scrollTravelFor } from './filmLength'
+
 export type FilmPlacementMode = 'scroll' | 'loop'
 
 export type FilmPlacement =
-  | { mode: 'scroll'; base: string; frames: number; hash: string; brief: string }
+  | { mode: 'scroll'; base: string; frames: number; hash: string; brief: string; /** The film's length: its scroll travel follows it. */ seconds?: number }
   | { mode: 'loop'; src: string; brief: string }
 
 /** The capability the edit must load for this placement. */
@@ -45,14 +47,14 @@ export function filmPlacementInstruction(p: FilmPlacement): string {
       'ADD THIS FILM TO THE PAGE as its opening: a film cut into frames that the visitor scrolls through.',
       'Use the predefined <ScrollSequence> component EXACTLY like this, IN PLACE OF THE HERO section — after the page\'s header or navigation bar, which stays first and unchanged:',
       '',
-      `<ScrollSequence base="${p.base}" frames={${p.frames}} height={300}>`,
+      `<ScrollSequence base="${p.base}" frames={${p.frames}} height={${scrollTravelFor(p.seconds)}}>`,
       '  <div className="flex h-full w-full flex-col justify-end …">',
       "    {/* the hero's own eyebrow, headline and subheadline, moved here, on the lower left */}",
       '  </div>',
       '</ScrollSequence>',
       "{/* the hero's call-to-action buttons, right here, after the sequence */}",
       '',
-      '`base` and `frames` are exactly these values; changing either breaks the film. The hero becomes this sequence: move its eyebrow, headline and subheadline INSIDE, in that one full-size block, on its lower left over a soft gradient of the page\'s darkest colour — never across the middle of the frame, where the film\'s subject is — every word of them in the page\'s lightest colour, an accent word included, and delete the hero section and its former visual. The children receive NO clicks, so the buttons and links of the hero go in a short block right AFTER the sequence, never inside it. Do not put the sequence in a fixed-height box or in a section that scrolls; do not add an <img> or a <video> for it.',
+      '`base`, `frames` and `height` are exactly these values; changing `base` or `frames` breaks the film, and `height` is how long the visitor scrolls through it. The hero becomes this sequence: move its eyebrow, headline and subheadline INSIDE, in that one full-size block, on its lower left over a soft gradient of the page\'s darkest colour — never across the middle of the frame, where the film\'s subject is — every word of them in the page\'s lightest colour, an accent word included, and delete the hero section and its former visual. The children receive NO clicks, so the buttons and links of the hero go in a short block right AFTER the sequence, never inside it. Do not put the sequence in a fixed-height box or in a section that scrolls; do not add an <img> or a <video> for it.',
       ...common,
     ].join('\n')
   }

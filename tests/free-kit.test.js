@@ -206,7 +206,115 @@ describe('a camera that keeps its subject', () => {
   })
 })
 
-describe('the worked example', () => {
+/**
+ * What the kit gained from the second film made by hand (2026-12-15): the
+ * opening of a page about a project tool, drawn — a desk under a wall of sticky
+ * notes. The first version of it was grey, because the four tones are mixtures
+ * of the ground and the ink; its camera was mixed field by field; and the
+ * figure wrote over the alpha it was given.
+ */
+describe('what a film in colour needs', () => {
+  const M = load()
+  /* A canvas that records what was painted, and with which alpha. */
+  const recorder = () => {
+    const painted = []
+    const ctx = {
+      globalAlpha: 1, fillStyle: '', strokeStyle: '', lineWidth: 1, filter: 'none',
+      save() {}, restore() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, setLineDash() {},
+      createLinearGradient: () => ({ addColorStop() {} }),
+      fill() { painted.push({ fill: this.fillStyle, alpha: this.globalAlpha }) },
+      stroke() { painted.push({ stroke: this.strokeStyle, alpha: this.globalAlpha }) },
+    }
+    return { ctx, painted }
+  }
+  const look = { at: [500, 500], size: 600, ground: '#f6f2ea', ink: '#16140f', accent: '#ff5a3c' }
+
+  it('paints a solid in a colour of its own, shaded like the rest', () => {
+    const fig = M.iso.figure({ solids: [{ k: 'box', x: 0, y: 0, z: 0, w: 10, d: 10, h: 10, tone: '#C99A5B' }] })
+    const { ctx, painted } = recorder()
+    fig.draw(ctx, look)
+    const fills = painted.map((p) => p.fill).filter((f) => typeof f === 'string' && f.startsWith('#'))
+    // The face turned to the viewer is the colour itself; the others are it, lit and shaded.
+    expect(fills).toContain('#c99a5b')
+    expect(new Set(fills).size).toBeGreaterThan(2)
+    for (const f of fills) expect(f).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
+  it('draws anything that is not a colour as the body, never as a broken paint', () => {
+    for (const tone of ['red', 'url(#x)', '#12', 'rgb(1,2,3)', '#ggg']) {
+      const { ctx, painted } = recorder()
+      M.iso.figure({ solids: [{ k: 'box', x: 0, y: 0, z: 0, w: 10, d: 10, h: 10, tone }] }).draw(ctx, look)
+      const body = recorder()
+      M.iso.figure({ solids: [{ k: 'box', x: 0, y: 0, z: 0, w: 10, d: 10, h: 10 }] }).draw(body.ctx, look)
+      // The paints as text: a gradient is a new object on every draw.
+      const said = (list) => list.map((p) => [String(p.fill ?? p.stroke), p.alpha])
+      expect(said(painted), tone).toEqual(said(body.painted))
+    }
+  })
+
+  // Written over, the alpha made a motion streak five opaque copies of the object.
+  it('keeps the alpha it is given, and multiplies its own through it', () => {
+    const fig = M.iso.figure({ solids: [{ k: 'box', x: 0, y: 0, z: 0, w: 10, d: 10, h: 10 }, { k: 'cyl', x: 20, y: 0, z: 0, w: 6, h: 8 }] })
+    const full = recorder()
+    fig.draw(full.ctx, look)
+    const faint = recorder()
+    faint.ctx.globalAlpha = 0.25
+    fig.draw(faint.ctx, look)
+    expect(faint.painted).toHaveLength(full.painted.length)
+    faint.painted.forEach((p, i) => expect(p.alpha).toBeCloseTo(full.painted[i].alpha * 0.25, 10))
+  })
+
+  /**
+   * The first Motion Ultra film a model wrote read fig.point as { x, y }: every
+   * coordinate after it was NaN, a canvas ignores NaN in silence, and the film
+   * lost its plan and the names of its parts with no error anywhere.
+   */
+  it('gives and takes a point either way: [x, y] or { x, y }', () => {
+    const fig = M.iso.figure({ solids: [{ k: 'box', x: 0, y: 0, z: 0, w: 10, d: 10, h: 10, part: 'a' }], parts: [{ id: 'a', away: '+z' }] })
+    const p = fig.point('a', { at: [500, 400], size: 300 })
+    expect([p.x, p.y]).toEqual([p[0], p[1]])
+    expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true)
+    // Still the two numbers it always was, for a caller that spreads or serialises it.
+    expect(JSON.parse(JSON.stringify(p))).toEqual([p[0], p[1]])
+    expect(fig.point('a', { at: { x: 500, y: 400 }, size: 300 })).toEqual(p)
+    expect(fig.box('a', { at: { x: 500, y: 400 }, size: 300 })).toEqual(fig.box('a', { at: [500, 400], size: 300 }))
+    const rect = { x0: 0, y0: 0, x1: 100, y1: 100 }
+    expect(M.shot(rect, 1920, 1080, { place: { x: 0.6, y: 0.5 } })).toEqual(M.shot(rect, 1920, 1080, { place: [0.6, 0.5] }))
+    // Something that is no point at all is the default place, never NaN.
+    expect(M.shot(rect, 1920, 1080, { place: 'left' })).toEqual(M.shot(rect, 1920, 1080))
+  })
+
+  // A plan nobody can see: on a night ground the edges of a drained object were its quiet edge colour.
+  it('draws a line drawing in the full ink, and a solid object in its quiet edges', () => {
+    const fig = M.iso.figure({ solids: [{ k: 'box', x: 0, y: 0, z: 0, w: 10, d: 10, h: 10 }] })
+    const night = { at: [500, 500], size: 600, ground: '#1d2433', ink: '#f6f2ea', accent: '#ffd84a' }
+    const strokes = (fill) => {
+      const { ctx, painted } = recorder()
+      fig.draw(ctx, { ...night, fill, finish: 0 })
+      return painted.map((p) => p.stroke).filter(Boolean)
+    }
+    expect(strokes(0)).toContain('#f6f2ea')
+    expect(strokes(1)).not.toContain('#f6f2ea')
+    // A colour the scene chose for its lines is the scene's.
+    const { ctx, painted } = recorder()
+    fig.draw(ctx, { ...night, fill: 0, finish: 0, line: '#ffd84a' })
+    expect(painted.map((p) => p.stroke).filter(Boolean)).toContain('#ffd84a')
+  })
+
+  it('moves a camera from one shot to the next, the zoom by ratio', () => {
+    const a = { x: 0, y: 100, zoom: 1 }
+    const b = { x: 400, y: 300, zoom: 16 }
+    expect(M.between(a, b, 0)).toMatchObject(a)
+    expect(M.between(a, b, 1)).toMatchObject(b)
+    // Halfway through a push from 1 to 16 the frame is four times closer, not eight and a half.
+    expect(M.between(a, b, 0.5)).toMatchObject({ x: 200, y: 200, zoom: 4 })
+    // Outside the window it holds the ends, and a shot with no zoom is at 1.
+    expect(M.between(a, b, 3)).toMatchObject(b)
+    expect(M.between({ x: 1, y: 2 }, { x: 1, y: 2 }, 0.5)).toMatchObject({ x: 1, y: 2, zoom: 1 })
+  })
+})
+
+describe('the worked examples', () => {
   /** The film that answered "make it creative", kept as the reference a scene is measured against. */
   it('is a scene the worker accepts, and it uses the kit', () => {
     const html = fs.readFileSync(new URL('../worker/video/freeExamples/espresso.html', import.meta.url), 'utf8')
@@ -214,5 +322,21 @@ describe('the worked example', () => {
     expect(v.ok, v.message).toBe(true)
     expect(html).toContain('iso.figure')
     expect(html).toContain('window.render')
+  })
+
+  /**
+   * The Motion Ultra film made by hand before the prompt was written — the
+   * opening of a page, which the espresso film is not: it opens full, carries no
+   * title, and is the list of shots `freeSceneSystem` asks a Motion Ultra film for.
+   */
+  it('has an opening made the Motion Ultra way: drawn, in colour, no photograph', () => {
+    const html = fs.readFileSync(new URL('../worker/video/freeExamples/atelier.html', import.meta.url), 'utf8')
+    const v = worker.validateFreeScene({ scene: { kind: 'free-scene', html, durationMs: 12000, aspectRatio: '16:9' } })
+    expect(v.ok, v.message).toBe(true)
+    expect(html).toContain('iso.figure')
+    expect(html).not.toContain('MOCKY_PICTURES')
+    for (const used of ['K.between', 'K.shot', 'fig.box', 'spread:']) expect(html, used).toContain(used)
+    // Colours of its own, which the four tones cannot give.
+    expect(html).toMatch(/tone: (OAK|YELLOW|CORAL|GREEN)/)
   })
 })

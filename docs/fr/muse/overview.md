@@ -1,5 +1,5 @@
 ---
-source_hash: a966419a0582
+source_hash: 6b4ff93b1c9b
 ---
 
 # Vue d'ensemble de Muse
@@ -433,8 +433,18 @@ La ligne **Vidéo** du panneau Muse dit d'où vient le clip :
 | Aucune | Pas de clip : le visuel principal est une image fixe | — |
 | Générée par IA | Un clip fait pour cet écran par le fournisseur vidéo configuré | payant, 30 s à 3 min |
 | Gratuite | Un clip libre de droits (Pexels, Pixabay) ou l'un des vôtres, choisi dans Média | gratuit |
-| Motion | Un film fait des images de l'écran, aux couleurs de l'écran : une vraie caméra qui les traverse comme des tirages sur une table ou des cadres sur un mur, sans aucun mot (le titre de la page passe par-dessus) — [comment il est fait](../video-export.md#page-films). Rendu par votre machine (le module Motion Ultra) et découpé en images pour le défilement | gratuit, 1 à 3 min |
-| Film créatif | Un film **écrit par Muse** : une fois votre demande lue et la direction choisie, il écrit la scène (l'objet, quatre à six plans avec une caméra qui bouge, un moment fort — et aucun mot : le titre de la page se pose dessus — en commençant sur une image pleine, puisque cette première image est ce que la page montre avant le défilement), sa durée et son format — vertical pour une page mobile — et un modèle la réalise en code, comme le [Film créatif](../video-export.md#free-scenes) du panneau Motion. Rendu par votre machine et découpé en images pour le défilement. Proposé là où le compte peut faire faire des films créatifs | gratuit, 2 à 5 min |
+| Motion | Un film **fait des images de l'écran**, que Muse écrit et qu'un modèle réalise en code : chaque image en plein cadre sous une caméra qui bouge, des dessins qui se posent dessus, une image qui se change en la suivante — et sans mots : le titre de la page se pose dessus. Il commence et finit sur une image pleine, puisque ce sont les images que la page montre au repos — [comment il est fait](../video-export.md#free-scenes). Rendu par votre machine (le worker de Motion Ultra) et découpé en images pour le défilement | gratuit, 2 à 5 min |
+| Motion Ultra | Un film **entièrement dessiné**, sans photo ni personne : Muse choisit l'objet qui tient lieu de la page — le produit lui-même, ou la chose réelle où vit un service — et écrit ses plans : l'objet entier en couleur, sa vue éclatée sur le fond sombre de son plan, chaque pièce nommée, l'objet de nouveau au repos — et, dans un film plus long, une plongée dans une pièce. Un modèle le réalise en code, comme dans l'onglet [Motion Ultra](../video-export.md#free-scenes) du panneau Motion. Sa durée et son format sont ceux de Muse — vertical pour une page mobile. Rendu par votre machine et découpé en images pour le défilement | gratuit, 2 à 5 min |
+
+Les deux sont courts en haut d'une page — cinq à huit secondes, au choix de
+Muse — parce que le visiteur fait défiler tout le film avant d'atteindre la
+page ; le défilement sur lequel il se joue raccourcit avec lui
+([pourquoi](../video-export.md#free-scenes)).
+
+Les deux sont proposés là où le compte peut faire écrire des films par un
+modèle. Jusqu'au 2026-12-15, Motion Ultra s'appelait « Film créatif », et Motion
+était une caméra fixe qui traversait les images de l'écran, qui n'est plus
+faite.
 
 En **Auto**, le modèle de décision choisit entre Aucune, Gratuite et Motion. Un
 clip gratuit est alors trouvé par Mocky lui-même : cherché d'après les mots du

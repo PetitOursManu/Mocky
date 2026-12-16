@@ -1,5 +1,5 @@
 ---
-source_hash: 588c346b782d
+source_hash: 06dea14a994f
 ---
 
 # Motion Ultra — films
@@ -2863,15 +2863,50 @@ L’utilisateur a choisi de rouvrir les films au code propre du modèle (ADR 002
 :::
 
 Pour tout compte qui peut exporter des films (depuis 2026-11-29 ; avant,
-seulement la liste [Libre](libre.md)), le panneau S’OUVRE sur **Film créatif**
-— la scène libre — et le montage par blocs devient son second onglet,
-**Montage par blocs** (depuis le 2026-12-14 : le verdict de l’utilisateur sur
-le montage était « une présentation PowerPoint 2010 », et une scène réalisée est
-ce qu’un film doit être ici par défaut). Le modèle écrit UNE scène sous la forme
-d’une petite page HTML avec sa propre `render(t)`, elle est prévisualisée en
-direct dans une frame en bac à sable, et le worker la filme image par image.
-Elle dure douze secondes sauf avis contraire, de quoi tenir quatre à six plans,
-et les images déjà choisies dans le montage lui sont proposées.
+seulement la liste [Libre](libre.md)), le panneau S’OUVRE sur une scène libre,
+et le montage par blocs est son dernier onglet, **Montage par blocs** (depuis
+le 2026-12-14 : le verdict de l’utilisateur sur le montage était « une
+présentation PowerPoint 2010 », et une scène réalisée est ce qu’un film doit
+être ici par défaut). Le modèle écrit UNE scène sous la forme d’une petite page
+HTML avec sa propre `render(t)`, elle est prévisualisée en direct dans une frame
+en bac à sable, et le worker la filme image par image. Sa durée suit sa place,
+sauf avis contraire : sept secondes pour l’ouverture d’une page, douze pour un
+film qui joue dans une section (« Un film est aussi long que sa place le permet », plus bas).
+
+**Deux films, distingués par ce dont ils sont faits** (depuis le 2026-12-15).
+Jusque-là il n’y en avait qu’un, le « film créatif », et sur une page à photos
+il revenait sans cesse sous la forme de ces photos avec des rectangles posés
+dessus : les images lui étaient proposées et son prompt disait de construire
+avec elles. Le verdict de l’utilisateur : ce film-là est bon — pour Motion — et
+le film créatif doit être autre chose. Les deux premiers onglets du panneau, et
+les deux sources vidéo de Muse, sont donc :
+
+| | Fait de | Ce qu’on voit |
+|---|---|---|
+| **Motion Ultra** | Rien que du dessin. Aucune photo, aucune personne | L’objet de la page en relief et en couleur, puis son plan sur fond sombre, sa vue éclatée dont chaque pièce est nommée, une plongée dans une pièce où ce qu’elle veut dire est dessiné en grand, et l’objet de nouveau au repos |
+| **Motion** | Les images de l’écran | Chaque image en plein cadre sous une caméra qui bouge, des dessins qui se posent dessus, et une image qui se change en la suivante |
+
+La différence est imposée, pas demandée. Une scène Motion Ultra ne se voit
+jamais proposer d’image : `composeFreeScene` écarte celles qu’on lui envoie
+quand `look` vaut `ultra` (`FREE_SCENE_LOOKS` dans `server/video/free.js`), et
+son prompt reçoit la liste de plans ci-dessus à la place des images. Muse écrit
+un brief différent pour chacun (`filmBriefSystem` dans
+`src/lib/video/filmBrief.ts`) : pour Motion Ultra, une demande qui décrit des
+images filmées — « une équipe autour d’un bureau, des mains qui déplacent des
+notes adhésives » — est mise en scène avec des OBJETS, le mur de notes et le
+bureau dessous, parce qu’une main ou un visage dessiné en code se lit comme un
+pictogramme ; pour Motion, Muse reçoit les photos, chacune avec ce qu’elle
+montre, et nomme celles qu’il utilise. Dans le panneau, un film Motion prend
+les images choisies dans le montage par blocs, puis celles que montre l’écran
+visé, six en tout.
+
+Un film Motion Ultra est en couleur : un solide de la figure du kit peut nommer
+une couleur hexadécimale de la direction comme `tone`, à côté des quatre tons
+qui sont des mélanges du fond et de l’encre. Le premier film fait ainsi à la
+main — un bureau sous un mur de notes adhésives,
+`worker/video/freeExamples/atelier.html` — était une table grise tant qu’il ne
+le pouvait pas. C’est de ce film, rendu puis regardé, que vient la liste de
+plans du prompt.
 
 **Muse peut l’écrire, et il va dans l’écran.** Dans un projet, le panneau a
 **Écrire avec Muse** : Muse lit la demande de l’écran choisi et la direction du
@@ -2896,35 +2931,69 @@ le sélectionne ; un écran revenu sans le film, ou modifié entre-temps, n’es
 pas écrit, et « Revenir » retire le film. **Filmer seulement** le rend toujours
 pour Média sans toucher à un écran.
 
-Le même film peut être demandé dès le début, avant qu’un écran existe : la
-ligne **Vidéo** de Muse a une source **Film créatif**
-([Muse](muse/overview.md)). Muse l’écrit une fois la direction choisie et les
-images de la page faites, et il devient l’ouverture de la page comme le film
-Motion.
+L’un ou l’autre film peut être demandé dès le début, avant qu’un écran existe :
+la ligne **Vidéo** de Muse a une source **Motion** et une source **Motion
+Ultra** ([Muse](muse/overview.md)). Muse écrit le film une fois la direction
+choisie et les images de la page faites — Motion en a besoin, Motion Ultra n’en
+reçoit aucune — et il devient l’ouverture de la page (`makeWrittenFilm`).
+Jusqu’au 2026-12-15, Motion était une caméra fixe qui traversait les photos de
+la page ([plus bas](#page-films)) ; l’utilisateur a demandé qu’il ne soit pas
+gardé à côté du film écrit, pas même en secours.
 
-**Un film d’ouverture n’a pas de mots à lui.** La page pose son titre dessus,
+**Un film d’ouverture n’a pas de titre à lui.** La page pose son titre dessus,
 et les enfants d’une séquence sont centrés — en plein sur le sujet du film. Un
 essai rendu a montré les deux : le film écrivait le nom de la marque, et le
-titre de la page tombait dessus. Muse écrit donc une ouverture SANS MOTS, son
+titre de la page tombait dessus. Muse écrit donc une ouverture sans titre ni
+phrase — les noms des pièces éclatées d’un film Motion Ultra sont ses seuls
+mots —, son
 sujet à l’écart du coin bas gauche, et la page y pose les mots du visuel
 principal, dans un bloc pleine taille sur un dégradé doux, chaque mot dans la couleur la
 plus claire de la page — le mot d’accent aussi, qu’un essai avait laissé olive
 sur brun foncé (`filmPlacementInstruction`, et `GeneratedVideo.shows` pour une nouvelle
 page). Un film de section peut encore porter le nom et une ligne courte.
 
-**Un film d’ouverture commence PLEIN.** Une séquence montre sa première image
-tant que le visiteur n’a pas fait défiler : cette image est le visuel principal
-de la page. Deux films créatifs faits pour de vraies pages s’ouvraient sur un
-fond vide où des traits allaient se dessiner : les films étaient dans les
-pages, et la personne qui les avait demandés a lu les deux comme n’en ayant
+**Un film d’ouverture commence PLEIN, et finit plein.** Une séquence montre sa
+première image tant que le visiteur n’a pas fait défiler : cette image est le
+visuel principal de la page. Deux films faits pour de vraies pages s’ouvraient
+sur un fond vide où des traits allaient se dessiner : les films étaient dans
+les pages, et la personne qui les avait demandés a lu les deux comme n’en ayant
 aucun. La première image d’une ouverture est donc une image pleine et finie —
-le sujet entier, en matière et en couleur — et le film se transforme À PARTIR
-d’elle. Le brief de Muse le dit, et le modèle qui écrit la scène le lit dans ses
-propres règles (`opening` sur `POST /api/video/free/compose`, envoyé pour le
-Film créatif de Muse et pour un film que le panneau ajoute en séquence).
+une photo en plein cadre pour Motion, l’objet entier, en matière et en couleur,
+pour Motion Ultra — et le film se transforme À PARTIR d’elle. Le troisième film
+de ce genre finissait sur un fond gris nu, qui est ce qui reste à l’écran quand
+la page continue de défiler : la dernière image est pleine elle aussi. Le brief
+de Muse dit les deux, et le modèle qui écrit la scène les lit dans ses propres
+règles (`opening` sur `POST /api/video/free/compose`, envoyé pour les deux
+films de Muse et pour un film que le panneau ajoute en séquence).
 
-Les deux films qu’une page fait d’elle-même passent aussi par une scène libre,
-mais ce n’est pas le modèle qui les écrit : voir [Le film d’une page](#page-films).
+**Un film est aussi long que sa place le permet.** Jusqu’au 2026-12-16, tout film écrit par un modèle durait une douzaine de secondes, en
+héro ou non : on demandait à Muse « 6 à 20 secondes » sans lui dire où allait le
+film. Or l’ouverture d’une page se tient entre le visiteur et la page — chaque
+seconde est du défilement dépensé avant la première section — et l’utilisateur a
+demandé qu’un film de héro soit plus court. Trois choses en découlent, et aucune
+ne marche sans les autres (`src/lib/video/filmLength.ts`) :
+
+- **Muse choisit la durée selon la place.** Cinq à huit secondes pour une
+  ouverture, huit à quatorze pour un film dans une section, davantage seulement
+  si la demande le veut ; quatre secondes est le plancher, vingt le plafond. Sans
+  réponse, une ouverture dure sept secondes et un film de section douze — la
+  durée par défaut du panneau suit la même règle tant que la personne n’en
+  choisit pas une.
+- **Un film court a moins de plans, ce n’est pas un long joué vite.** Sous neuf
+  secondes (`FREE_SCENE_SHORT_MS`), un film Motion Ultra en a trois — l’objet
+  entier, sa vue éclatée sur le fond sombre de son plan avec les pièces nommées,
+  tout qui se remet en place — et la plongée est laissée aux films plus longs.
+  Un film Motion a deux ou trois photos au lieu de cinq. Le brief et le prompt
+  de la scène le disent tous les deux.
+- **Le défilement raccourcit avec lui.** Un film défilait sur trois écrans
+  quelle que soit sa durée : raccourcir le film seul ne changeait rien de ce que
+  ressent un visiteur. `scrollTravelFor` donne à `<ScrollSequence height>`
+  trente hauteurs d’écran par seconde, entre un écran et demi et trois : 210
+  pour un film de sept secondes. Seulement pour un film écrit par Muse ; un
+  clip de la médiathèque ou d’un fournisseur garde ses trois écrans.
+
+Un film qu’une page fait d’elle-même passe aussi par une scène libre, mais ce
+n’est pas le modèle qui l’écrit : voir [Le fond vidéo d’une page](#page-films).
 
 - **Pas une VideoTimeline.** Une scène libre n’est ni un modèle, ni un bloc, ni
   un champ de l’un d’eux : elle a sa propre requête
@@ -3014,22 +3083,29 @@ juste, donc une avancée franchit cette taille sans saut. `Mocky.shot` cadre un
 rectangle sans zoom deviné, et le prompt dit de cadrer avec lui et `keep`, et
 que `fig.point` sert aux étiquettes.
 
-## Le film d’une page : ses images, ses couleurs, une vraie caméra {#page-films}
+## Le fond vidéo d’une page : ses images, ses couleurs, une vraie caméra {#page-films}
 
 :::why
 Le film d’ouverture d’une page de tarifs crème et vermillon est revenu en courbe, puis en cube violet. Trois défauts à la fois : le film était fait avant que la page ait ses images, donc sans aucune ; le modèle avait quarante secondes pour écrire seize mille tokens de scène, n’y arrivait jamais, et le catalogue de blocs répondait à sa place ; et l’accent de la page s’appelait « Vermillon », qu’aucune règle ne reconnaissait, si bien que le film prenait le violet par défaut.
 :::
 
-Deux films sont faits pour une page plutôt que dans le panneau : son **ouverture**
-(la Vidéo · Motion de Muse, découpée en séquence au scroll) et le **fond vidéo** de
-Motion Ultra. Les deux sont faits des photos de la page par **Cinema**
-(`server/video/cinema.js`, `cinema-kit.js`), une scène WebGL écrite à la main et
-rendue dans le bac à sable des scènes libres. Le catalogue de blocs et les scènes
-écrites par le modèle restent dans le panneau, où une personne voit le film avant.
+Un film est fait pour une page par **Cinema** (`server/video/cinema.js`,
+`cinema-kit.js`), une scène WebGL écrite à la main et rendue dans le bac à sable
+des scènes libres : le **fond vidéo** de Motion Ultra, le fond animé d’une
+section, fait des photos de la page. Il joue sous les mots de quelqu’un, en
+boucle : c’est pourquoi il reste une caméra calme et n’est pas confié à un
+modèle.
+
+Cinema faisait aussi l’**ouverture** de la page (la Vidéo · Motion de Muse)
+jusqu’au 2026-12-15. Ce jour-là Motion est devenu le film qu’un modèle écrit
+avec les photos de la page ([Les scènes libres](#free-scenes)), et
+l’utilisateur a demandé que l’ancien ne soit pas gardé à côté, pas même en
+secours : `opening` n’est plus l’un des `CINEMA_USES`, et
+`POST /api/video/cinema/compose` le refuse.
 
 Chaque plan part d’une image plein cadre et arrive sur une image plein cadre : tout
-mouvement peut en suivre un autre sans coupe, et la première image du film est la
-photo sur laquelle la page s’ouvre :
+mouvement peut en suivre un autre sans coupe, et un fond finit sur l’image par
+laquelle il a commencé :
 
 | Mouvement | Ce qui se passe |
 |---|---|
@@ -3051,12 +3127,11 @@ papier.
   direction contient, et une page sans accent est filmée dans son encre. Chaque
   image est étalonnée vers l’encre et le papier de la page, pour que trois
   photographes aient l’air d’un seul reportage.
-- **Après les images.** `runNewScreen` fait l’ouverture une fois la série de Motion
-  Ultra faite, et la page apprend alors ce que montrent la première et la dernière
-  image du film.
-- **Coût.** Six secondes se rendent en une quarantaine de secondes sur douze cœurs
-  sans carte graphique. La scène est dessinée en 1440 × 810 puis étirée, parce que
-  c’est la taille des images montrées à la page.
+- **Après les images.** `runNewScreen` le fait une fois la série de Motion Ultra
+  faite : avant, il n’y a aucune image à filmer.
+- **Coût.** Huit secondes se rendent en moins d’une minute sur douze cœurs sans
+  carte graphique. La scène est dessinée en 1440 × 810 puis étirée, parce que
+  c’est la taille à laquelle le fond d’une section est montré.
 
 ## Deux moteurs : HyperFrames dessine, Remotion prend le relais {#two-engines}
 

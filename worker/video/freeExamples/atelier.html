@@ -1,0 +1,332 @@
+<style>html,body{margin:0;background:#F6F2EA}canvas{display:block}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/*
+ * SHOTS — the opening of a page, no title, seen at its first frame.
+ *  1  0.0– 2.5  the whole workshop, finished, in colour on paper; a slow push in, a light crosses it
+ *  2  2.5– 4.2  matter drains to a line drawing; night opens from the coral note; a grid, a dimension
+ *  3  4.0– 6.9  exploded view on springs, colour floods back, the parts are named
+ *  4  6.9– 9.3  dive into the coral note until it IS the frame; a tick is drawn on it  ← the hero
+ *  5  9.3–10.5  whip back out; everything slams home, impact, paper opens again
+ *  6 10.5–12.0  the workshop at rest, whole, right of centre; a last light
+ */
+var W = 1920, H = 1080
+var cv = document.getElementById('c'), ctx = cv.getContext('2d')
+var K = window.Mocky, E = K.ease, seg = K.seg, mix = K.mix
+
+var PAPER = '#F6F2EA', INK = '#16140F', YELLOW = '#FFD84A', CORAL = '#FF5A3C', GREEN = '#1F8A5B'
+var NIGHT = '#1D2433', ASH = '#6B675E', OAK = '#C99A5B', LINE = '#DDD6C7'
+var SANS = 'system-ui, "Segoe UI", Inter, Helvetica, Arial, sans-serif'
+var MONO = 'ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace'
+
+// ── the workshop: a wall of notes behind a big desk ─────────────────────────────
+var solids = [
+  // floor and rug
+  { k: 'box', x: -4, y: -4, z: 0, w: 92, d: 70, h: 2, tone: 'light', details: [{ face: 'left', kind: 'grille', n: 1 }] },
+  { k: 'box', x: 4, y: 22, z: 2, w: 72, d: 38, h: 1, tone: NIGHT },
+  // the board: two posts, feet, a panel, its header and the two rules between columns
+  { k: 'box', x: 6, y: 2, z: 2, w: 4, d: 10, h: 2, tone: 'dark' },
+  { k: 'box', x: 70, y: 2, z: 2, w: 4, d: 10, h: 2, tone: 'dark' },
+  { k: 'box', x: 7, y: 4, z: 4, w: 2, d: 2, h: 58, tone: 'dark' },
+  { k: 'box', x: 71, y: 4, z: 4, w: 2, d: 2, h: 58, tone: 'dark' },
+  { k: 'box', x: 5, y: 6, z: 16, w: 70, d: 2, h: 44, tone: 'light', details: [{ face: 'left', kind: 'screws', rect: [2, 3, 98, 97] }] },
+  { k: 'box', x: 5, y: 6, z: 60, w: 70, d: 2, h: 3, tone: 'dark' },
+  { k: 'box', x: 7, y: 8, z: 53, w: 20, d: 1, h: 4, tone: YELLOW, part: 'todo' },
+  { k: 'box', x: 30, y: 8, z: 53, w: 20, d: 1, h: 4, tone: CORAL },
+  { k: 'box', x: 53, y: 8, z: 53, w: 20, d: 1, h: 4, tone: GREEN, part: 'done' },
+  { k: 'box', x: 28, y: 8, z: 18, w: 1, d: 1, h: 34, tone: 'dark' },
+  { k: 'box', x: 51, y: 8, z: 18, w: 1, d: 1, h: 34, tone: 'dark' },
+  // À faire — six notes
+  { k: 'box', x: 8, y: 8, z: 43, w: 8, d: 1, h: 8, tone: YELLOW, part: 'todo', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 18, y: 8, z: 42, w: 8, d: 1, h: 8, tone: YELLOW, part: 'todo', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 8, y: 8, z: 33, w: 8, d: 1, h: 8, tone: 'light', part: 'todo', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 18, y: 8, z: 32, w: 8, d: 1, h: 8, tone: YELLOW, part: 'todo', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 8, y: 8, z: 23, w: 8, d: 1, h: 8, tone: YELLOW, part: 'todo', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 18, y: 8, z: 22, w: 8, d: 1, h: 8, tone: 'light', part: 'todo', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  // En cours — the coral note is the hero, the others wait round it
+  { k: 'box', x: 35, y: 8, z: 36, w: 10, d: 1, h: 10, tone: CORAL, part: 'hero', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 31, y: 8, z: 24, w: 8, d: 1, h: 8, tone: YELLOW, details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 41, y: 8, z: 23, w: 8, d: 1, h: 8, tone: 'light', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  // Fait — four green ones
+  { k: 'box', x: 54, y: 8, z: 43, w: 8, d: 1, h: 8, tone: GREEN, part: 'done', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 64, y: 8, z: 42, w: 8, d: 1, h: 8, tone: GREEN, part: 'done', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 54, y: 8, z: 33, w: 8, d: 1, h: 8, tone: GREEN, part: 'done', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  { k: 'box', x: 64, y: 8, z: 32, w: 8, d: 1, h: 8, tone: 'light', part: 'done', details: [{ face: 'left', kind: 'grille', rect: [18, 30, 82, 74], n: 2 }] },
+  // the desk: an oak top on a dark frame
+  { k: 'box', x: 11, y: 29, z: 3, w: 2, d: 2, h: 22, tone: 'dark' },
+  { k: 'box', x: 67, y: 29, z: 3, w: 2, d: 2, h: 22, tone: 'dark' },
+  { k: 'box', x: 11, y: 51, z: 3, w: 2, d: 2, h: 22, tone: 'dark' },
+  { k: 'box', x: 67, y: 51, z: 3, w: 2, d: 2, h: 22, tone: 'dark' },
+  { k: 'box', x: 13, y: 40, z: 9, w: 54, d: 2, h: 2, tone: 'dark' },
+  { k: 'box', x: 10, y: 28, z: 25, w: 60, d: 26, h: 2, tone: OAK, details: [{ face: 'left', kind: 'slot', rect: [4, 30, 96, 70] }] },
+  // on it: a laptop
+  { k: 'box', x: 32, y: 38, z: 27, w: 18, d: 12, h: 1, tone: 'dark', part: 'laptop', details: [{ face: 'top', kind: 'dots', rect: [8, 10, 92, 62], n: 10, m: 4 }, { face: 'top', kind: 'panel', rect: [36, 70, 64, 94] }] },
+  { k: 'box', x: 32, y: 36, z: 28, w: 18, d: 1, h: 12, tone: 'dark', part: 'laptop', details: [{ face: 'left', kind: 'panel', rect: [6, 8, 94, 92], accent: true }, { face: 'left', kind: 'grille', rect: [14, 22, 62, 78], n: 4 }] },
+  // a lamp, at the far end of the desk
+  { k: 'cyl', x: 63, y: 33, z: 27, w: 7, h: 1, tone: 'dark', part: 'lamp' },
+  { k: 'rod', x: 63, y: 33, z: 28, via: [{ x: 63, y: 33, z: 42 }], to: { x: 56, y: 37, z: 47 }, w: 1, tone: 'dark', part: 'lamp' },
+  { k: 'cyl', x: 56, y: 37, z: 41, w: 10, cap: 4, h: 6, tone: YELLOW, part: 'lamp' },
+  // a mug, a pad of notes, a pot of pens
+  { k: 'cyl', x: 58, y: 47, z: 27, w: 5, h: 5, tone: 'light', part: 'mug' },
+  { k: 'cyl', x: 58, y: 47, z: 32, w: 4, h: 0.4, tone: 'dark', part: 'mug' },
+  { k: 'ball', x: 61.6, y: 47, z: 29.5, w: 2.4, tone: 'light', part: 'mug' },
+  { k: 'box', x: 20, y: 44, z: 27, w: 8, d: 8, h: 1, tone: YELLOW },
+  { k: 'box', x: 21, y: 45, z: 28, w: 8, d: 8, h: 1, tone: CORAL },
+  { k: 'cyl', x: 17, y: 34, z: 27, w: 5, h: 6, tone: 'dark' },
+  { k: 'rod', x: 16, y: 34, z: 33, to: { x: 14, y: 33, z: 40 }, w: 0.8, tone: CORAL },
+  { k: 'rod', x: 17, y: 34, z: 33, to: { x: 18, y: 32, z: 41 }, w: 0.8, tone: YELLOW },
+  { k: 'rod', x: 18, y: 35, z: 33, to: { x: 20, y: 36, z: 39 }, w: 0.8, tone: GREEN },
+  // a plant, a stool
+  { k: 'cyl', x: 80, y: 8, z: 2, w: 9, cap: 11, h: 9, tone: 'light', part: 'plant' },
+  { k: 'ball', x: 80, y: 8, z: 17, w: 12, tone: GREEN, part: 'plant' },
+  { k: 'ball', x: 76, y: 10, z: 14, w: 8, tone: GREEN, part: 'plant' },
+  { k: 'ball', x: 83, y: 6, z: 22, w: 8, tone: GREEN, part: 'plant' },
+  { k: 'cyl', x: 42, y: 60, z: 3, w: 12, h: 1, tone: 'dark', part: 'stool' },
+  { k: 'cyl', x: 42, y: 60, z: 4, w: 2, h: 12, tone: 'dark', part: 'stool' },
+  { k: 'cyl', x: 42, y: 60, z: 16, w: 13, h: 3, tone: CORAL, part: 'stool' }
+]
+var parts = [
+  { id: 'todo', label: 'À faire', away: '-x' },
+  { id: 'hero', label: 'En cours', away: '+y' },
+  { id: 'done', label: 'Fait', away: '+x' },
+  { id: 'lamp', label: 'Lampe', away: '+z' },
+  { id: 'laptop', label: 'Écran', away: '+z' },
+  { id: 'mug', label: 'Café', away: '+x' },
+  { id: 'plant', label: 'Plante', away: '-y' },
+  { id: 'stool', label: 'Tabouret', away: '+y' }
+]
+var fig = K.iso.figure({ solids: solids, parts: parts })
+var AT = [960, 560], SIZE = 1060
+
+// How far each part goes: the figure's own step is for a machine's stacked parts.
+var REACH = { todo: 1.1, hero: 1.5, done: 0.55, lamp: 0.9, laptop: 1.2, mug: 1.0, plant: 1.2, stool: 0.8 }
+function spread(t) {
+  return function (id, i) {
+    var out = (REACH[id] || 0) * K.spring(K.stagger(t, i, 4.0, 0.13, 1.25), 0.34)
+    var back = E.inExpo(seg(t, 9.9 + i * 0.025, 10.32))
+    return out * (1 - back)
+  }
+}
+function opts(t) { return { at: AT, size: SIZE, spread: spread(t) } }
+
+// ── the shots, as rects the camera frames ───────────────────────────────────────
+var CLOSED = fig.box(null, { at: AT, size: SIZE, spread: 0 })
+var OPEN = fig.box(null, opts(6.4))
+var S_WIDE = K.shot(CLOSED, W, H, { fill: 0.8, place: [0.6, 0.5] })
+var S_NEAR = K.shot(CLOSED, W, H, { fill: 0.94, place: [0.6, 0.5] })
+var S_OPEN = K.shot(OPEN, W, H, { fill: 0.76, place: [0.53, 0.56] })
+var S_REST = K.shot(CLOSED, W, H, { fill: 0.84, place: [0.62, 0.5] })
+var between = K.between
+
+function camera(t) {
+  var c = between(S_WIDE, S_NEAR, E.inOutSine(seg(t, 0, 2.7)))
+  c = between(c, S_OPEN, E.inOutCubic(seg(t, 2.6, 4.3)))
+  // A slow push all through the exploded view: nothing here ever holds still.
+  c.zoom *= mix(1, 1.04, E.inOutSine(seg(t, 4.3, 6.9)))
+  // The dive: the coral note until it is larger than the frame.
+  var note = fig.box('hero', opts(t))
+  var S_DIVE = K.shot(note, W, H, { fill: 3.4 })
+  c = between(c, S_DIVE, E.inOutExpo(seg(t, 6.9, 7.95)))
+  // The whip back, a little wide, then the settle.
+  c = between(c, { x: S_REST.x, y: S_REST.y, zoom: S_REST.zoom * 0.93 }, E.inOutExpo(seg(t, 9.3, 9.98)))
+  c = between(c, S_REST, E.outExpo(seg(t, 10.35, 11.6)))
+  var roll = -0.035 * E.inOutSine(seg(t, 2.6, 4.2)) * (1 - E.inOutCubic(seg(t, 6.6, 7.4)))
+  var hit = seg(t, 10.32, 10.9)
+  return {
+    x: c.x + K.noise(t * 0.5, 3) * 4, y: c.y + K.noise(t * 0.5, 4) * 3, zoom: c.zoom, roll: roll,
+    shake: hit > 0 && hit < 1 ? 18 * (1 - hit) * (1 - hit) : 0, t: t
+  }
+}
+
+// Where a world point lands on screen under a camera (no roll worth counting in the labels' window).
+function onScreen(cam, p) { return [W / 2 + (p[0] - cam.x) * cam.zoom, H / 2 + (p[1] - cam.y) * cam.zoom] }
+
+// ── the ground: paper, then night opening from the coral note, then paper again ─
+function night(t) { return E.inOutCubic(seg(t, 2.45, 3.5)) * (1 - E.outExpo(seg(t, 10.3, 11.0))) }
+function ground(t, cam) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H)
+  // The paper has a grain of its own: faint rules, moving a little slower than the world.
+  ctx.save()
+  K.camera(ctx, W, H, { x: mix(960, cam.x, 0.5), y: mix(540, cam.y, 0.5), zoom: 1 + (cam.zoom - 1) * 0.4, roll: cam.roll * 0.5 })
+  ctx.strokeStyle = K.color.alpha(LINE, 0.55); ctx.lineWidth = 1
+  for (var y = -1600; y <= 2800; y += 64) { ctx.beginPath(); ctx.moveTo(-2400, y); ctx.lineTo(4400, y); ctx.stroke() }
+  ctx.restore()
+  var open = E.inOutCubic(seg(t, 2.45, 3.5)), shut = E.outExpo(seg(t, 10.3, 11.0))
+  if (open <= 0 || shut >= 1) return
+  ctx.save(); K.camera(ctx, W, H, cam)
+  var from = fig.point('hero', opts(Math.min(t, 3.5)))
+  ctx.fillStyle = NIGHT
+  ctx.beginPath(); ctx.arc(from[0], from[1], 3200 * open, 0, Math.PI * 2); ctx.fill()
+  // The plan's own paper: a millimetre grid, drawn in the world so the camera moves over it.
+  var g = open * (1 - seg(t, 9.3, 9.8))
+  if (g > 0) {
+    ctx.save(); ctx.clip()
+    ctx.lineWidth = 1
+    for (var gx = -2400; gx <= 4400; gx += 40) { ctx.strokeStyle = K.color.alpha(PAPER, (gx % 200 === 0 ? 0.13 : 0.045) * g); ctx.beginPath(); ctx.moveTo(gx, -2000); ctx.lineTo(gx, 3200); ctx.stroke() }
+    for (var gy = -2000; gy <= 3200; gy += 40) { ctx.strokeStyle = K.color.alpha(PAPER, (gy % 200 === 0 ? 0.13 : 0.045) * g); ctx.beginPath(); ctx.moveTo(-2400, gy); ctx.lineTo(4400, gy); ctx.stroke() }
+    ctx.restore()
+  }
+  // Paper comes back from where everything landed.
+  if (shut > 0) {
+    var base = [(CLOSED.x0 + CLOSED.x1) / 2, CLOSED.y1 - 120]
+    ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(base[0], base[1], 3200 * shut, 0, Math.PI * 2); ctx.fill()
+  }
+  ctx.restore()
+}
+
+// ── the figure: matter, then lines, then matter again ───────────────────────────
+function matter(t) { return 1 - E.inOutCubic(seg(t, 2.5, 3.35)) * (1 - E.inOutCubic(seg(t, 4.7, 5.8))) }
+// Drawn on canvases of its own: day and night are two finished pictures of the
+// same object, and one is laid over the other while the ground turns.
+var dayL = document.createElement('canvas'), nightL = document.createElement('canvas')
+dayL.width = nightL.width = W; dayL.height = nightL.height = H
+var dx = dayL.getContext('2d'), nx = nightL.getContext('2d')
+function figure(t, cam, alpha) {
+  var n = night(t), m = matter(t)
+  var sweep = t < 3 ? E.inOutSine(seg(t, 0.7, 2.2)) : E.inOutSine(seg(t, 10.9, 11.9))
+  var o = opts(t)
+  o.fill = m; o.finish = m; o.accent = CORAL
+  o.line = K.color.mix(INK, YELLOW, E.outCubic(seg(t, 2.5, 3.2)) * (1 - seg(t, 5.0, 5.8)))
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0)
+  if (n < 1) {
+    dx.setTransform(1, 0, 0, 1, 0, 0); dx.clearRect(0, 0, W, H); K.camera(dx, W, H, cam)
+    o.ground = PAPER; o.ink = INK; o.sweep = sweep; fig.draw(dx, o)
+    ctx.globalAlpha = alpha; ctx.drawImage(dayL, 0, 0)
+  }
+  if (n > 0) {
+    // On night the same object is lit the other way round; laid over the day one while the ground turns.
+    var d = {}; for (var k in o) d[k] = o[k]
+    d.ground = NIGHT; d.ink = PAPER; d.sweep = 0
+    nx.setTransform(1, 0, 0, 1, 0, 0); nx.clearRect(0, 0, W, H); K.camera(nx, W, H, cam)
+    fig.draw(nx, d)
+    ctx.globalAlpha = alpha * n; ctx.drawImage(nightL, 0, 0)
+  }
+  ctx.restore()
+}
+
+// A dimension under the object while it is a plan, and the plan's number.
+function plan(t, cam) {
+  var on = E.outCubic(seg(t, 3.0, 3.8)) * (1 - seg(t, 4.3, 4.8))
+  if (on <= 0) return
+  ctx.save(); K.camera(ctx, W, H, cam)
+  var y = CLOSED.y1 + 26, xa = CLOSED.x0 + 60, xb = mix(xa, CLOSED.x1 - 60, E.outCubic(seg(t, 3.0, 3.8)))
+  ctx.strokeStyle = K.color.alpha(YELLOW, 0.9 * on); ctx.lineWidth = 2
+  ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.moveTo(xa, y - 14); ctx.lineTo(xa, y + 14); ctx.moveTo(xb, y - 14); ctx.lineTo(xb, y + 14); ctx.stroke()
+  ctx.fillStyle = K.color.alpha(YELLOW, on); ctx.font = '500 26px ' + MONO; ctx.textAlign = 'center'
+  ctx.fillText('3 600', (xa + xb) / 2, y - 16)
+  ctx.restore()
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.fillStyle = K.color.alpha(PAPER, 0.75 * on); ctx.font = '500 24px ' + MONO; ctx.textAlign = 'right'
+  var label = 'PLAN 01 — ATELIER', nn = Math.floor(label.length * seg(t, 3.0, 3.9))
+  ctx.fillText(label.slice(0, nn), W - 110, 110)
+  ctx.restore()
+}
+
+// ── the exploded view's names: a leader that draws itself, a number, a word ─────
+// Where each name sits from its part, in screen pixels — none in the lower left, which is the page's headline's.
+var CALL = {
+  todo: [-60, -105, 'right'], done: [150, -110, 'left'], hero: [-210, -80, 'right'], lamp: [150, -150, 'left'],
+  laptop: [-150, -235, 'right'], mug: [190, 50, 'left'], plant: [150, -70, 'left'], stool: [170, 90, 'left']
+}
+function callouts(t, cam) {
+  var fade = 1 - seg(t, 6.75, 7.05)
+  if (fade <= 0 || t < 4.6) return
+  var used = K.camera(ctx, W, H, cam)
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0)
+  var sp = opts(t), n = 0
+  parts.forEach(function (p, i) {
+    var k = K.stagger(t, n++, 4.75, 0.14, 0.6)
+    if (k <= 0) return
+    var a = onScreen(used, fig.point(p.id, sp)), c = CALL[p.id]
+    var b = [a[0] + c[0], a[1] + c[1]], d = E.outCubic(k)
+    ctx.globalAlpha = fade
+    ctx.strokeStyle = K.color.alpha(PAPER, 0.6); ctx.lineWidth = 1.5
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(mix(a[0], b[0], d), mix(a[1], b[1], d)); ctx.stroke()
+    ctx.fillStyle = YELLOW; ctx.beginPath(); ctx.arc(a[0], a[1], 5, 0, Math.PI * 2); ctx.fill()
+    var w = seg(t, 5.0 + (n - 1) * 0.14, 5.6 + (n - 1) * 0.14)
+    if (w <= 0) return
+    var left = c[2] === 'left', tx = b[0] + (left ? 14 : -14)
+    ctx.textAlign = left ? 'left' : 'right'
+    ctx.fillStyle = K.color.alpha(YELLOW, Math.min(1, w * 2)); ctx.font = '600 20px ' + MONO
+    ctx.fillText('0' + n, tx, b[1] - 26)
+    ctx.save(); ctx.beginPath(); ctx.rect(left ? tx - 8 : tx - 420, b[1] - 22, 428, 42); ctx.clip()
+    ctx.fillStyle = PAPER; ctx.font = '700 34px ' + SANS
+    ctx.fillText(p.label, tx, b[1] + 10 + (1 - E.outExpo(w)) * 40)
+    ctx.restore()
+  })
+  ctx.restore()
+}
+
+// ── the hero: the note, as large as the frame, and the tick drawn on it ─────────
+function note(t) {
+  var show = E.outCubic(seg(t, 7.7, 8.0)) * (1 - E.inCubic(seg(t, 9.3, 9.5)))
+  if (show <= 0) return
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = show
+  ctx.fillStyle = CORAL; ctx.fillRect(0, 0, W, H)
+  // The gummed strip along the top, and the paper's light falling off to the corner that lifts.
+  var g = ctx.createLinearGradient(0, 0, 0, H)
+  g.addColorStop(0, K.color.alpha(INK, 0.16)); g.addColorStop(0.13, K.color.alpha(INK, 0.03)); g.addColorStop(0.14, K.color.alpha(PAPER, 0.07)); g.addColorStop(1, K.color.alpha(INK, 0.1))
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+  var lift = E.outBack(seg(t, 8.0, 8.9), 1.2), cw = 300 * lift
+  if (cw > 2) {
+    ctx.fillStyle = K.color.alpha(INK, 0.28); ctx.beginPath(); ctx.moveTo(W - cw * 1.25, H); ctx.lineTo(W, H - cw * 1.25); ctx.lineTo(W, H); ctx.fill()
+    ctx.fillStyle = K.color.mix(CORAL, PAPER, 0.42); ctx.beginPath(); ctx.moveTo(W - cw, H); ctx.lineTo(W, H - cw); ctx.lineTo(W - cw * 0.82, H - cw * 0.82); ctx.fill()
+  }
+  // The tick: one stroke, fast down, faster up, with the weight of a marker.
+  var k = seg(t, 8.15, 8.85), a = [640, 560], b = [860, 790], c = [1330, 250]
+  var down = E.outCubic(K.clamp(k / 0.38, 0, 1)), up = E.outExpo(K.clamp((k - 0.38) / 0.62, 0, 1))
+  var pulse = 1 + 0.06 * Math.sin(Math.PI * seg(t, 8.8, 9.15))
+  ctx.translate(960, 540); ctx.scale(pulse, pulse); ctx.translate(-960, -540)
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  for (var pass = 0; pass < 2; pass++) {
+    ctx.strokeStyle = pass ? INK : K.color.alpha(INK, 0.18)
+    ctx.lineWidth = pass ? 74 : 96
+    ctx.beginPath(); ctx.moveTo(a[0], a[1] + (pass ? 0 : 14))
+    if (down > 0) ctx.lineTo(mix(a[0], b[0], down), mix(a[1], b[1], down) + (pass ? 0 : 14))
+    if (up > 0) ctx.lineTo(mix(b[0], c[0], up), mix(b[1], c[1], up) + (pass ? 0 : 14))
+    if (down > 0) ctx.stroke()
+  }
+  // The splash of the stroke's end.
+  var s = seg(t, 8.8, 9.2)
+  if (s > 0 && s < 1) {
+    ctx.strokeStyle = K.color.alpha(PAPER, 0.8 * (1 - s)); ctx.lineWidth = 6 * (1 - s) + 1
+    for (var i = 0; i < 7; i++) {
+      var an = -1.1 + i * 0.32, r0 = 70 + 130 * E.outExpo(s), r1 = r0 + 60 * (1 - s)
+      ctx.beginPath(); ctx.moveTo(c[0] + Math.cos(an) * r0, c[1] + Math.sin(an) * r0); ctx.lineTo(c[0] + Math.cos(an) * r1, c[1] + Math.sin(an) * r1); ctx.stroke()
+    }
+  }
+  ctx.restore()
+}
+
+function impact(t, cam) {
+  var k = seg(t, 10.32, 11.1)
+  if (k <= 0 || k >= 1) return
+  ctx.save(); K.camera(ctx, W, H, cam)
+  var cx = (CLOSED.x0 + CLOSED.x1) / 2, cy = CLOSED.y1 - 150, r = 140 + 1000 * E.outExpo(k)
+  ctx.strokeStyle = K.color.alpha(CORAL, (1 - k) * 0.85); ctx.lineWidth = 7 * (1 - k) + 1
+  ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.5, 0, 0, Math.PI * 2); ctx.stroke()
+  ctx.restore()
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = K.color.alpha('#ffffff', 0.25 * Math.max(0, 1 - k * 5)); ctx.fillRect(0, 0, W, H); ctx.restore()
+}
+
+// The streak of a fast camera: the figure at the last few instants, fainter.
+function streak(t, span, n) {
+  for (var i = n - 1; i >= 0; i--) { var tt = t - span * i / n; figure(tt, camera(tt), i === 0 ? 1 : 0.3 * (1 - i / n)) }
+}
+
+window.render = function (t) {
+  var cam = camera(t)
+  ground(t, cam)
+  var whip = seg(t, 9.3, 9.98), dive = seg(t, 7.2, 7.95)
+  if (whip > 0 && whip < 1) streak(t, 0.07, 5)
+  else if (dive > 0 && dive < 1) streak(t, 0.05, 4)
+  else figure(t, cam, 1)
+  plan(t, cam)
+  callouts(t, cam)
+  note(t)
+  impact(t, cam)
+  K.fx.vignette(ctx, W, H, 0.22 + 0.3 * night(t), INK)
+  K.fx.grain(ctx, W, H, Math.round(t * 30), 0.04)
+}
+</script>

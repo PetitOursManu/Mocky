@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import FreeScenePanel from './FreeScenePanel'
+import { screenPictures } from '../lib/projectPictures'
 import type { FilmPlacement } from '../lib/video/filmPlacement'
 import { confirmImage, generateImage, imageUrl } from '../lib/imageLibrary'
 import {
@@ -422,8 +423,12 @@ export default function VideoExportDialog({
    * scene wherever it is allowed — the user's verdict on the block montage was
    * "a PowerPoint 2010 presentation", and a directed scene is what a film here
    * should be by default (2026-12-14). The montage stays one click away.
+   *
+   * Two of the tabs are films a model writes (2026-12-15): `free` is Motion
+   * Ultra, entirely drawn, and `motion` is Motion, made of the screen's
+   * pictures. The identifiers keep the names they had.
    */
-  const [mode, setMode] = useState<'composed' | 'free' | null>(null)
+  const [mode, setMode] = useState<'composed' | 'free' | 'motion' | null>(null)
   const [accessFailed, setAccessFailed] = useState(false)
   const [draft, setDraft] = useState<VideoDraft>(emptyDraft)
   const [job, setJob] = useState<VideoJob | null>(null)
@@ -1365,27 +1370,39 @@ export default function VideoExportDialog({
    * model's own page (ADR 002 D6) — so it gets a panel of its own, behind a
    * switch that exists only for an account the server says may use it.
    */
-  const free = access?.freeScene === true && (mode ?? 'free') === 'free'
+  const tab = access?.freeScene === true ? (mode ?? 'free') : 'composed'
+  const free = tab !== 'composed'
   return (
     <Modal title={t('video.exportTitle')} onClose={onClose} footer={free ? undefined : footer} size="lg">
       {access?.freeScene === true && (
-        <div className="mb-4 flex gap-2" role="tablist">
-          <Button role="tab" aria-selected={free} variant={free ? 'primary' : 'ghost'} size="sm" onClick={() => setMode('free')}>
-            {t('video.free.tab')}
-          </Button>
-          <Button role="tab" aria-selected={!free} variant={free ? 'ghost' : 'primary'} size="sm" onClick={() => setMode('composed')}>
-            {t('video.free.tabComposed')}
-          </Button>
+        <div className="mb-4 flex flex-wrap gap-2" role="tablist">
+          {(
+            [
+              ['free', 'video.free.tab'],
+              ['motion', 'video.free.tabMotion'],
+              ['composed', 'video.free.tabComposed'],
+            ] as const
+          ).map(([id, label]) => (
+            <Button key={id} role="tab" aria-selected={tab === id} variant={tab === id ? 'primary' : 'ghost'} size="sm" onClick={() => setMode(id)}>
+              {t(label)}
+            </Button>
+          ))}
         </div>
       )}
       {free ? (
         <FreeScenePanel
+          // One panel per film: a brief written for a drawn film is not the
+          // brief of a film of photographs, and must not follow the person
+          // from one tab to the other.
+          key={tab}
+          look={tab === 'motion' ? 'motion' : 'ultra'}
           projectId={projectId}
           direction={direction}
-          // The pictures already chosen for the montage: a scene may draw up to
-          // six of the page's own, as MOCKY_PICTURES (worker/video/freeScene.js).
+          // The pictures already chosen for the montage: a Motion film takes
+          // them first, then the screen's own, six in all — as MOCKY_PICTURES
+          // (worker/video/freeScene.js). A Motion Ultra film takes none.
           pictures={draft.imageIds.slice(0, 6).map((id) => ({ id, label: '' }))}
-          screens={screens?.map((s) => ({ id: s.id, name: s.name, prompt: s.prompt }))}
+          screens={screens?.map((s) => ({ id: s.id, name: s.name, prompt: s.prompt, pictures: screenPictures(s.code) }))}
           defaultScreenId={defaultScreenId}
           onAdd={onAddFilm}
         />

@@ -429,16 +429,34 @@ runtime swallows window messages) and is looked up through capture-phase
 `load` (the runtime replaces the iframe). Do not route it through the
 compositions.
 
-**A PAGE's film is neither** (`server/video/cinema.js`, `cinema-kit.js`,
-`src/lib/video/cinema.ts`): the opening (Vidéo · Motion) and the Ultra video
-background are the page's own pictures in its own colours, drawn by a
-hand-written WebGL scene that travels as a free scene. The model only DIRECTS
-(which picture, which of six moves, where to crop). Three things: the opening is
-made AFTER Motion Ultra's series (before it, there is no picture — that gave a
-pricing page a chart and a violet cube); every shot goes from one picture filling
-the frame to another, so no move needs a cut; and the kit is inlined with
-`.toString()`, so it stays self-contained. A change to it is LOOKED at: render
-it with the worker's engine, the pictures in `MOCKY_PICTURES`.
+**A page's VIDEO BACKGROUND is neither** (`server/video/cinema.js`,
+`cinema-kit.js`, `src/lib/video/cinema.ts`): the Ultra video background is the
+page's own pictures in its own colours, drawn by a hand-written WebGL scene that
+travels as a free scene. The model only DIRECTS (which picture, which of six
+moves, where to crop). Three things: it is made AFTER Motion Ultra's series
+(before it, there is no picture — that gave a pricing page a chart and a violet
+cube); every shot goes from one picture filling the frame to another, so no move
+needs a cut; and the kit is inlined with `.toString()`, so it stays
+self-contained. A change to it is LOOKED at: render it with the worker's engine,
+the pictures in `MOCKY_PICTURES`. It made the page's OPENING too (Vidéo ·
+Motion) until 2026-12-15: the user asked that it not be kept beside the written
+film, not even as a fallback — `opening` is not one of `CINEMA_USES`, do not
+bring it back.
+
+**TWO films are WRITTEN by a model, and they are told apart by what they are
+MADE of** (2026-12-15, `FREE_SCENE_LOOKS`, `look` on `/api/video/free/compose`,
+`filmBriefSystem`, `makeWrittenFilm`). **Motion** (Muse's Vidéo · Motion,
+`videoMotion`) is the page's photographs with animation drawn over and between
+them. **Motion Ultra** (`videoCreative` — "Film créatif" until that day, hence
+every `creative` identifier) is entirely DRAWN: the object in relief and colour,
+its plan, its exploded view with the parts named, a dive into one part. Three
+real pages asked for a creative film and got two photographs with rectangles on
+them, because the pictures were offered and the prompt said to build with them;
+the user kept that film as Motion and wanted the other. So a Motion Ultra scene
+is never offered a picture — dropped on the SERVER (`composeFreeScene`), not
+trusted to the caller — and its brief stages a request for footage ("a team
+round a desk") with OBJECTS: a hand drawn in code is a pictogram. Do not merge
+the two prompts, and do not offer Motion Ultra a picture "as material".
 
 ```
 src/lib/video/timeline.ts   the zod schema (browser): a six-template union, and
@@ -527,7 +545,7 @@ Ten things, and the first one is not negotiable.
    The ONE door the other way is `POST /api/videos/from-film` (Muse's Vidéo ·
    Motion): a film this account rendered, cut into a scroll sequence ON PURPOSE —
    it then has stills, and it stays in its own store besides. Owner only. Muse's
-   hero video has four sources (none, AI, free, Motion); Auto may choose none,
+   hero video has five sources (none, AI, free, Motion, Motion Ultra); Auto may choose none,
    free — Mocky then searches, a vision model picks among the thumbnails
    (`/api/videos/stock/candidates`) or refuses — or Motion, and only SUGGESTS
    AI: the person confirms a paid clip in a dialog (`askAiVideo`).
@@ -1156,28 +1174,47 @@ Ten things, and the first one is not negotiable.
     LOOKED at by rendering it. A shot is framed with `fig.box`, `Mocky.shot`
     and the camera's `keep`, never by aiming at `fig.point` — a part's TOP: a
     café film aimed there sank the grinder and cut its base off on every
-    push-in. The Motion panel OPENS on this free scene ("Film
-    créatif") wherever the account may write one; the block montage is the
-    second tab.
+    push-in. The Motion panel OPENS on this free scene (the **Motion Ultra**
+    tab, then **Motion**) wherever the account may write one; the block montage
+    is the last tab. Four things the second film made by hand taught
+    (`freeExamples/atelier.html`, 2026-12-15, the opening of a page about
+    sticky notes): a solid's `tone` may be a HEX colour, because the four tones
+    are greys of the ground and the ink and the desk came back grey;
+    `Mocky.between` is the camera between two shots, zoom by ratio; `fig.draw`
+    multiplies the alpha it is given instead of writing over it (a streak was
+    five opaque copies); and a point the kit returns reads as `[x, y]` AND
+    `.x`/`.y` — a model read `fig.point` as an object, every coordinate after
+    it was NaN, a canvas ignores NaN in silence, and its film lost its plan and
+    its labels with no error.
 
-19. **A creative film is WRITTEN by Muse and ADDED to a screen** (2026-12-14).
+19. **A written film is WRITTEN by Muse and ADDED to a screen** (2026-12-14).
     `lib/video/filmBrief.ts`: one call (purpose `film-brief`) writes the brief,
     the length and the format from the request and the direction — "Écrire
-    avec Muse" in the panel, and Muse's Vidéo · **Film créatif** for a new
-    screen (`videoCreative`, made after the pictures like Motion's opening). A
+    avec Muse" in the panel, and Muse's Vidéo · **Motion** and **Motion Ultra**
+    for a new screen (`makeWrittenFilm`, made after the pictures: Motion needs
+    them, Motion Ultra gets none). A
     failed call is the request itself and is SAID (`fromMuse: false`). The
     panel's button is **Ajouter**: render, then `addFilmToScreen` runs
     `editScreen` with `filmPlacementInstruction` and `forceCaps` (the film's
     component is never selected by words). The sequence's overlay takes no
     clicks, so the hero's buttons go AFTER it — a weak model put them inside
-    and put the film above the nav until the instruction said both. An OPENING is
-    wordless and its words go on the film's lower left in one full-size block
+    and put the film above the nav until the instruction said both. An OPENING has
+    no title (a Motion Ultra film's part names are its only words) and the
+    page's words go on the film's lower left in one full-size block
     (`GeneratedVideo.shows` for a new page): a sequence centres its children,
     and a rendered test had the page's headline on the film's subject AND the
     film's own title under it. And an opening OPENS FULL (`opening` on
     `/api/video/free/compose`, and `filmBrief.ts`'s rule): a sequence shows its
     first frame until the scroll, and two films that opened on an empty ground
-    read to their author as pages with no film at all.
+    read to their author as pages with no film at all. It ENDS full too: the
+    third ended on a bare grey ground, the still that stays as the page scrolls on.
+    And **the PLACE decides the length** (2026-12-16, `lib/video/filmLength.ts`,
+    the user: "un film en héro doit être plus court"): Muse picks 5–8 s for an
+    opening and 8–14 for a section; under `FREE_SCENE_SHORT_MS` a film has FEWER
+    shots (three for Motion Ultra: whole, exploded on its plan's ground, home —
+    no dive), never the long film played fast; and `scrollTravelFor` shortens
+    `<ScrollSequence height>` with it — at a fixed 300 a shorter film cost the
+    visitor the same three screens. Change one of the three, change the others.
 
 ## 3D in a generated page
 

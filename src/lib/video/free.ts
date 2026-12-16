@@ -55,6 +55,12 @@ async function post(path: string, body: unknown, signal?: AbortSignal): Promise<
 
 const said = (data: any, fallback: string) => (typeof data?.error === 'string' && data.error ? data.error : fallback)
 
+/**
+ * The two films a model writes (server/video/free.js, `FREE_SCENE_LOOKS`):
+ * `motion` is made of the page's photographs, `ultra` — Motion Ultra — is drawn.
+ */
+export type FilmLook = 'motion' | 'ultra'
+
 /** One scene written by the model, or null with the reason. */
 export async function composeFreeScene(
   brief: string,
@@ -65,6 +71,8 @@ export async function composeFreeScene(
     pictures?: FreePicture[]
     /** Scrubbed at the top of a page: its first frame is the hero, so it opens full. */
     opening?: boolean
+    /** Motion (the page's photographs, animated) or Motion Ultra (entirely drawn, never a photograph). */
+    look?: FilmLook
     signal?: AbortSignal
   },
 ): Promise<{ scene: FreeScene | null; notices: string[] }> {
@@ -77,6 +85,7 @@ export async function composeFreeScene(
       aspectRatio: opts.aspectRatio,
       pictures: opts.pictures,
       ...(opts.opening ? { opening: true } : {}),
+      ...(opts.look ? { look: opts.look } : {}),
     },
     opts.signal,
   )

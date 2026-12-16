@@ -1130,19 +1130,22 @@ export default function ProjectView({
    * outcome of not knowing.
    */
   const [motionAvail, setMotionAvail] = useState<{ available: boolean; kinds: MotionKindOffer[]; threeD?: boolean; freeScene?: boolean } | null>(null)
-  /** Motion Ultra's video background can be offered: a `background` film is renderable. */
-  const ultraVideoAvailable = !!motionAvail?.available && motionAvail.kinds.some((k) => k.id === 'background')
-  /** Muse may offer a CREATIVE opening film: a worker, and this account may have free scenes made. */
+  /**
+   * Muse may offer an opening film a model WRITES — Motion (the page's
+   * pictures, animated) and Motion Ultra (entirely drawn) alike: a worker, and
+   * this account may have free scenes made. The name is from when only the
+   * second existed, as "the creative film".
+   */
   const creativeFilmAvailable = !!motionAvail?.available && motionAvail.freeScene === true
   /**
    * The hero-video sources Auto may choose between, for this account: a free
    * clip where the free libraries are allowed and ffmpeg can cut one, Motion
-   * where the worker makes a background film, a paid clip where generating is
-   * on — that last one only ever SUGGESTED (askAiVideo).
+   * where a model may write a film and the worker render it, a paid clip where
+   * generating is on — that last one only ever SUGGESTED (askAiVideo).
    */
   const autoVideoChoices: Exclude<AutoVideo, 'none'>[] = [
     ...(videoAvail?.access?.stock && videoAvail.ffmpeg?.available ? (['free'] as const) : []),
-    ...(ultraVideoAvailable && videoAvail?.ffmpeg?.available ? (['motion'] as const) : []),
+    ...(creativeFilmAvailable && videoAvail?.ffmpeg?.available ? (['motion'] as const) : []),
     ...(videoAvail?.available ? (['ai'] as const) : []),
   ]
   useEffect(() => {
@@ -5769,7 +5772,6 @@ export default function ProjectView({
         ultraPaused={ultraPaused}
         onSetUltra={onSetUltra}
         onToggleUltraPause={() => setUltraPaused((v) => !v)}
-        ultraVideoAvailable={ultraVideoAvailable}
         creativeFilmAvailable={creativeFilmAvailable}
         ultraCounts={ultraCounts}
         imageChoice={imagePick.value}
@@ -7180,7 +7182,7 @@ export default function ProjectView({
                     imageErrorKind={museImageKind}
                     vision={museVision}
                     video={videoAvail}
-                    motion={!!motionAvail?.available && motionAvail.kinds.some((k) => k.id === 'background')}
+                    motion={creativeFilmAvailable}
                     creative={creativeFilmAvailable}
                   />
                 </div>
