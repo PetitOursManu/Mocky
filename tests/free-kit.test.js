@@ -314,6 +314,318 @@ describe('what a film in colour needs', () => {
   })
 })
 
+/**
+ * A place as a model on its block (2026-12-16). A Motion Ultra film had one
+ * thing to draw — an object — and the user asked for the towns and the
+ * landscapes. The first answer was a town on a grid and a landscape of ridges
+ * one behind another, and it was refused the same day: what they meant was the
+ * miniature of a place, a block of land a camera turns round. So the model
+ * names a PLACE and directs a view; every house, tree and wave is drawn here,
+ * and its detail does not depend on who wrote the scene.
+ */
+describe('a town or a landscape is a model on its block', () => {
+  const M = load()
+  const W = 1920, H = 1080
+  /* A canvas that accepts anything and remembers what was painted and written. */
+  const canvas = () => {
+    const log = { fills: [], strokes: [], texts: [], calls: [] }
+    const state = { globalAlpha: 1, fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', filter: 'none' }
+    const gradient = () => ({ addColorStop() {} })
+    const ctx = new Proxy(state, {
+      get(target, key) {
+        if (key in target) return target[key]
+        if (key === 'createLinearGradient' || key === 'createRadialGradient') return gradient
+        if (key === 'measureText') return (text) => ({ width: String(text).length * 10 })
+        return (...args) => {
+          log.calls.push(key)
+          if (key === 'fill' || key === 'fillRect') log.fills.push(String(target.fillStyle))
+          if (key === 'stroke') log.strokes.push(String(target.strokeStyle))
+          if (key === 'fillText') log.texts.push(String(args[0]))
+        }
+      },
+      set(target, key, value) { target[key] = value; return true },
+    })
+    return { ctx, log }
+  }
+  const painted = (dio, view) => { const c = canvas(); dio.draw(c.ctx, W, H, view); return c.log }
+  const PAPER = 'rgb(243,238,228)', LIT = 'rgba(255,214,130'
+
+  it('builds each of its places from one word, the same on every frame', () => {
+    expect(M.diorama.places).toEqual(['falls', 'bay', 'mountain', 'island', 'city', 'canyon'])
+    for (const place of M.diorama.places) {
+      const one = M.diorama({ place, seed: 4 }), two = M.diorama({ place, seed: 4 })
+      expect(one.place, place).toBe(place)
+      expect(one.places, place).toEqual(two.places)
+      const a = painted(one, { yaw: 30, t: 1.2 }), b = painted(two, { yaw: 30, t: 1.2 })
+      expect(a.calls.length, place).toBeGreaterThan(8000)
+      expect(a.fills, place).toEqual(b.fills)
+    }
+    // A place nobody drew is the first one, never an empty block.
+    expect(M.diorama({ place: 'moon' }).place).toBe('falls')
+    expect(M.diorama().places.length).toBeGreaterThan(2)
+  })
+
+  it('is alive: the same view a second later is another picture', () => {
+    const dio = M.diorama({ place: 'falls' })
+    expect(painted(dio, { yaw: 30, t: 0 }).fills).not.toEqual(painted(dio, { yaw: 30, t: 1 }).fills)
+  })
+
+  it('turns: a place on the left is on the right from the other side', () => {
+    const dio = M.diorama({ place: 'bay' })
+    const left = dio.point(W, H, { yaw: 0, pitch: 90, rise: 0 }, [0.2, 0.5]), right = dio.point(W, H, { yaw: 180, pitch: 90, rise: 0 }, [0.2, 0.5])
+    expect(left.x).toBeLessThan(W / 2)
+    expect(right.x).toBeGreaterThan(W / 2)
+    expect(left.x + right.x).toBeCloseTo(W, 3)
+    // A point reads both ways, like every point of the kit.
+    expect(left[0]).toBe(left.x)
+    expect(left[1]).toBe(left.y)
+  })
+
+  it('lies down into its map: seen from above with no relief, a place is where the plan puts it', () => {
+    const dio = M.diorama({ place: 'mountain' })
+    const map = { yaw: 0, pitch: 90, rise: 0 }
+    const a = dio.point(W, H, map, [0.25, 0.5]), b = dio.point(W, H, map, [0.75, 0.5]), c = dio.point(W, H, map, [0.5, 0.25])
+    expect(a.y).toBeCloseTo(b.y, 3)
+    expect(b.x - a.x).toBeCloseTo(2 * (dio.point(W, H, map, [0.5, 0.5]).y - c.y), 3)
+    // Standing up, the summit goes up the frame and the plan does not.
+    const flat = dio.point(W, H, { yaw: 30, pitch: 40, rise: 0 }, 'peak'), tall = dio.point(W, H, { yaw: 30, pitch: 40, rise: 1 }, 'peak')
+    expect(tall.y).toBeLessThan(flat.y - 20)
+  })
+
+  it('drains to paper and comes back: fill 0 is the plan, drawn in lines', () => {
+    const dio = M.diorama({ place: 'falls' })
+    const plan = painted(dio, { yaw: 0, pitch: 90, rise: 0, fill: 0, grow: 0 }), full = painted(dio, { yaw: 0, pitch: 90 })
+    expect(plan.fills.filter((f) => f === PAPER).length).toBeGreaterThan(5000)
+    expect(full.fills.filter((f) => f === PAPER).length).toBe(0)
+    // The contour lines are the plan's, and they trace themselves.
+    const lines = (view) => painted(dio, view).calls.filter((c) => c === 'lineTo').length
+    expect(lines({ pitch: 90, rise: 0, fill: 0, grow: 0, draw: 1 })).toBeGreaterThan(lines({ pitch: 90, rise: 0, fill: 0, grow: 0, draw: 0.2 }))
+  })
+
+  it('grows its woods and its houses: nothing stands at 0, everything at 1', () => {
+    const dio = M.diorama({ place: 'bay' })
+    const arcs = (view) => painted(dio, view).calls.filter((c) => c === 'arc' || c === 'ellipse').length
+    expect(arcs({ grow: 0 })).toBeLessThan(arcs({ grow: 1 }) / 4)
+    expect(arcs({ grow: 0.5 })).toBeGreaterThan(arcs({ grow: 0 }))
+    expect(arcs({ grow: 0.5 })).toBeLessThan(arcs({ grow: 1 }))
+  })
+
+  it('lights its windows when the evening comes, and only then', () => {
+    const dio = M.diorama({ place: 'city' })
+    const lit = (view) => painted(dio, view).fills.filter((f) => f.startsWith(LIT)).length
+    // From close enough for a window to be worth drawing.
+    expect(lit({ zoom: 2, night: 0 })).toBe(0)
+    expect(lit({ zoom: 2, night: 1 })).toBeGreaterThan(100)
+  })
+
+  it('comes apart in layers, each higher than the one under it', () => {
+    const dio = M.diorama({ place: 'bay' })
+    expect(dio.lifts).toHaveLength(4)
+    for (let n = 1; n < 4; n++) expect(dio.lifts[n]).toBeGreaterThan(dio.lifts[n - 1])
+    const view = { yaw: 30, lift: 1 }
+    const ground = dio.point(W, H, view, [0.5, 0.5]), trees = dio.point(W, H, view, [0.5, 0.5], dio.lifts[3])
+    expect(trees.y).toBeLessThan(ground.y - 100)
+    // Apart, it is painted layer by layer — the trees last, over everything: the order changes, and nothing is added.
+    const apart = painted(dio, view).fills, whole = painted(dio, { yaw: 30 }).fills
+    expect(apart).toHaveLength(whole.length)
+    expect(apart).not.toEqual(whole)
+  })
+
+  it('traces a way across it, stop after stop, with something riding it', () => {
+    const dio = M.diorama({ place: 'bay' })
+    // A colour nothing else on the block has, so what is counted is the way.
+    const way = dio.route([[0.68, 0.76], [0.6, 0.62], 'piazza', 'church'], { color: '#12AB34' })
+    expect(way.stops[0]).toBe(0)
+    expect(way.stops[3]).toBe(1)
+    for (let i = 1; i < way.stops.length; i++) expect(way.stops[i]).toBeGreaterThan(way.stops[i - 1])
+    const start = way.at(0), end = way.at(1)
+    expect([start.u, start.v].map((n) => +n.toFixed(2))).toEqual([0.68, 0.76])
+    // A stop that is a building is reached at its door, not inside its walls.
+    expect(Math.hypot(end.u - dio.places.find((p) => p.id === 'church').u, end.v - dio.places.find((p) => p.id === 'church').v)).toBeLessThan(0.1)
+    const accent = (view) => { const l = painted(dio, view); return l.fills.filter((f) => f === 'rgb(18,171,52)').length + l.strokes.filter((f) => f === 'rgb(18,171,52)').length }
+    // It is drawn only when the view lists it, and as far as it has got.
+    expect(accent({ yaw: 40 })).toBe(0)
+    expect(accent({ yaw: 40, routes: [{ route: way, progress: 0.4 }] })).toBeGreaterThan(5)
+    expect(accent({ yaw: 40, routes: [{ route: way, progress: 1 }] })).toBeGreaterThan(accent({ yaw: 40, routes: [{ route: way, progress: 0.4 }] }))
+    // With no places, the place's own way — one that winds — and n stops spread along it.
+    for (const place of M.diorama.places) {
+      const own = M.diorama({ place }).route(null)
+      expect(own.length, place).toBeGreaterThan(30)
+      expect(own.even(4)).toEqual([0, 1 / 3, 2 / 3, 1])
+      const from = own.at(0), to = own.at(1)
+      // Never one straight bar from end to end — a harbour's crossing is the straightest of the six.
+      expect(Math.hypot(from.x - to.x, from.y - to.y), place).toBeLessThan(own.length * 0.99)
+    }
+    // A way is a street whatever width it is asked for, and a colour that is not one is the accent.
+    expect(dio.route(null, { width: 40 }).rb.width).toBeLessThanOrEqual(3.4)
+    expect(dio.route(null, { width: 0.01 }).rb.width).toBeGreaterThanOrEqual(1.6)
+    expect(dio.route(null, { color: 'red' }).rb.color).toBeNull()
+    // A rider is one more thing painted, wherever the way has got to.
+    const calls = (routes) => painted(dio, { yaw: 40, routes }).calls.length
+    expect(calls([{ route: way, progress: 0.9, rider: true }])).toBeGreaterThan(calls([{ route: way, progress: 0.9 }]))
+    expect(calls([{ route: way, progress: 0.1, rider: true }])).toBeGreaterThan(calls([{ route: way, progress: 0.1 }]))
+  })
+
+  it('leads a way by the streets and the paths, through no building', () => {
+    // The verdict on the first ways (2026-12-16): straight from stop to stop, and every house on them made room — a band razed through the town.
+    const inside = (b, x, y) => { const cr = Math.cos(b.rot), sr = Math.sin(b.rot), lx = (x - b.x) * cr + (y - b.y) * sr, ly = -(x - b.x) * sr + (y - b.y) * cr; return Math.abs(lx) < b.w / 2 && Math.abs(ly) < b.d / 2 }
+    const along = (way, each) => { for (let k = 0; k <= 400; k++) each(way.at(k / 400), k) }
+    for (const [place, stops] of [['city', ['works', 'tower', 'hall', 'market', 'park', 'towers']], ['bay', ['piazza', 'church', 'hill', 'fort', 'light']], ['island', ['port', 'beach', 'mill', 'hill', 'light']]]) {
+      const dio = M.diorama({ place }), houses = dio._objs.filter((o) => o.t === 'b' && !o.on)
+      for (const way of [dio.route(stops), dio.route(null)]) along(way, (p, k) => { for (const b of houses) expect(inside(b, p.x, p.y), place + ' at ' + k).toBe(false) })
+      // No house made room for either: a way along a street took the houses of both its sides.
+      expect(houses.filter((b) => b.off), place).toHaveLength(0)
+    }
+    // To the other bank it takes a bridge, rides its deck, and something riding it stays a bus.
+    const city = M.diorama({ place: 'city' }), over = city.route(['tower', 'hall'])
+    let wet = 0
+    along(over, (p) => { if (city._wet(p.x, p.y)) { wet++; expect(p.deck).toBe(true); expect(p.z).toBeGreaterThan(city._height(p.x, p.y) + 1) } })
+    expect(wet).toBeGreaterThan(3)
+    // A way by the streets is longer than the line between its ends.
+    const from = over.at(0), to = over.at(1)
+    expect(over.length).toBeGreaterThan(Math.hypot(from.x - to.x, from.y - to.y) * 1.15)
+    // The street it runs on is painted cell by cell, some of it after the way: it paints the way back, inside its own outline.
+    expect(painted(city, { yaw: 40, routes: [{ route: over, progress: 1 }] }).calls).toContain('clip')
+    expect(painted(city, { yaw: 40 }).calls).not.toContain('clip')
+    // Asked for twice it is the same way, a place nobody built is no stop, and with no stop left it is the place's own.
+    expect(city.route(['tower', 'hall'])).toBe(over)
+    expect(city.route(['tower', 'nulle-part', 'hall'])).toBe(over)
+    expect(city.route(['nulle-part'])).toBe(city.route(null))
+    // A point given in the middle of a block of houses is reached at the street beside it.
+    const yard = city._objs.find((o) => o.t === 'b' && o.as === 'block'), court = city.route(['hall', [yard.x / 100, yard.y / 100]])
+    expect(inside(yard, court.at(1).x, court.at(1).y)).toBe(false)
+    expect(city._objs.filter((o) => o.t === 'b' && o.off)).toHaveLength(0)
+    // Off the roads a slope costs, on land and on water alike: no way up a mountain by its torrent, or up a gorge by its falls.
+    const mountain = M.diorama({ place: 'mountain' })
+    along(mountain.route(['woods', 'peak']), (p, k) => expect(mountain._wet(p.x, p.y), 'mountain at ' + k).toBe(false))
+    // Two places are a way now, and never one straight bar.
+    const two = M.diorama({ place: 'falls' }).route(['village', 'lake'])
+    expect(two.length).toBeGreaterThan(Math.hypot(two.at(0).x - two.at(1).x, two.at(0).y - two.at(1).y) * 1.05)
+  })
+
+  it('names a place with a flat label, and writes nothing before its time', () => {
+    const dio = M.diorama({ place: 'falls' })
+    const view = { yaw: 40, zoom: 2, at: 'pool' }
+    const said = canvas()
+    dio.label(said.ctx, W, H, view, 'falls', 'Cascade', { number: 1, progress: 1 })
+    expect(said.log.texts).toEqual(['1', 'Cascade'])
+    const silent = canvas()
+    dio.label(silent.ctx, W, H, view, 'falls', 'Cascade', { progress: 0 })
+    expect(silent.log.calls).toHaveLength(0)
+    // Words stay flat whatever the camera does: the label resets the transform before it writes.
+    expect(said.log.calls.indexOf('setTransform')).toBeLessThan(said.log.calls.indexOf('fillText'))
+  })
+
+  it('takes the places a page names, and keeps them on the block', () => {
+    const dio = M.diorama({ place: 'city', landmarks: [
+      { id: 'atelier', kind: 'hall', at: [0.7, 0.75] },
+      { id: 'depot', kind: 'warehouse', at: [0.3, 0.2] },
+      { id: 'loin', kind: 'tower', at: [4, -2] },
+      { kind: 'cabin', at: [0.2, 0.8] },
+      { id: 'rien' },
+    ] })
+    const ids = dio.places.map((p) => p.id)
+    for (const id of ['atelier', 'depot', 'loin', 'place4']) expect(ids, id).toContain(id)
+    expect(ids).not.toContain('rien')
+    const far = dio.places.find((p) => p.id === 'loin')
+    for (const n of [far.u, far.v]) { expect(n).toBeGreaterThan(0); expect(n).toBeLessThan(1) }
+    // Eight at most, whatever a model lists.
+    const many = M.diorama({ place: 'bay', landmarks: Array.from({ length: 20 }, (_, i) => ({ id: 'p' + i, kind: 'spot', at: [0.1 + i * 0.03, 0.2] })) })
+    expect(many.places.filter((p) => /^p\d+$/.test(p.id))).toHaveLength(8)
+    expect(M.diorama.landmarks).toEqual(['church', 'hall', 'tower', 'lighthouse', 'mill', 'fort', 'market', 'cabin', 'spot'])
+    // A mill is a round tower with sails, a fort has battlements, a market its stalls: each kind is its own building.
+    const kinds = M.diorama({ place: 'falls', landmarks: [{ id: 'm', kind: 'mill', at: [0.3, 0.3] }, { id: 'f', kind: 'fort', at: [0.72, 0.78] }, { id: 'k', kind: 'market', at: [0.7, 0.3] }] })
+    expect(kinds._objs.some((o) => o.t === 'c' && o.sails !== undefined)).toBe(true)
+    expect(kinds._objs.some((o) => o.t === 'b' && o.crenel)).toBe(true)
+    expect(kinds._objs.filter((o) => o.t === 'p' && o.k === 'stall').length).toBeGreaterThan(2)
+    // What made room for a landmark took what stood on it along: no storey is left in the air.
+    for (const o of dio._objs.concat(kinds._objs)) if (o.on) expect(dio._objs.includes(o.on) || kinds._objs.includes(o.on)).toBe(true)
+  })
+
+  it('builds a town in quarters, no two houses alike', () => {
+    // The verdict on the first towns (2026-12-16): one house and one list of beiges, three hundred times.
+    for (const [place, colours, cuts] of [['bay', 10, 3], ['city', 14, 5], ['island', 6, 2]]) {
+      const dio = M.diorama({ place }), houses = dio._objs.filter((o) => o.t === 'b')
+      expect(new Set(houses.map((b) => b.wall.join())).size, place + ' walls').toBeGreaterThanOrEqual(colours)
+      expect(new Set(houses.map((b) => b.roofc.join())).size, place + ' roofs').toBeGreaterThanOrEqual(4)
+      expect(new Set(houses.map((b) => b.roof)).size, place + ' roof shapes').toBeGreaterThanOrEqual(4)
+      expect(new Set(houses.map((b) => b.as).filter(Boolean)).size, place + ' cuts').toBeGreaterThanOrEqual(cuts)
+      // Heights too: a street of one height is a wall.
+      const hs = houses.map((b) => b.h)
+      expect(Math.max(...hs) / Math.min(...hs), place + ' heights').toBeGreaterThan(2)
+      // A house is never painted as the one built just before it.
+      const row = houses.filter((b) => b.as && !b.on)
+      const same = row.filter((b, i) => i && b.wall === row[i - 1].wall).length
+      expect(same / row.length, place + ' neighbours').toBeLessThan(0.03)
+      // Round things and small things: a lighthouse or a mill, parasols on dry ground.
+      expect(dio._objs.some((o) => o.t === 'c'), place + ' round').toBe(true)
+      const props = dio._objs.filter((o) => o.t === 'p')
+      expect(props.length, place + ' props').toBeGreaterThan(6)
+      for (const p of props) expect(dio._wet(p.x, p.y), place).toBe(false)
+    }
+    // A storey set back on another stands on its walls, and is drawn with it.
+    const city = M.diorama({ place: 'city' }), upper = city._objs.filter((o) => o.on)
+    expect(upper.length).toBeGreaterThan(0)
+    for (const u of upper) { expect(u.z1).toBeCloseTo(u.on.z1 + u.on.h + (u.up || 0), 6); expect([u.x0, u.x1, u.y0, u.y1]).toEqual([u.on.x0, u.on.x1, u.on.y0, u.on.y1]) }
+    // The lighthouse is round, and its lamp turns at night.
+    const bay = M.diorama({ place: 'bay' })
+    expect(bay._objs.some((o) => o.t === 'c' && o.lantern)).toBe(true)
+    expect(painted(bay, { yaw: 30, night: 1, t: 0 }).fills).not.toEqual(painted(bay, { yaw: 30, night: 1, t: 1.5 }).fills)
+  })
+
+  it('keeps a wall in the light from every side: the left of the frame is its sun', () => {
+    // Lit by a sun fixed over the land, both walls a camera could see were in shade for half of the turn, and a town was brown from there.
+    const dio = M.diorama({ place: 'canyon', landmarks: [{ id: 'c', kind: 'cabin', at: [0.86, 0.5] }] })
+    const wall = dio._objs.find((o) => o.as === 'cabin' && o.keep).wall
+    // How strongly a fill paints that wall's colour, when it is that colour at all: read off the green, checked on the two others.
+    const strength = (fill) => {
+      const m = /^rgb\((\d+),(\d+),(\d+)\)$/.exec(fill)
+      if (!m) return 0
+      const k = +m[2] / wall[1]
+      return [1, 3].every((i) => Math.abs(+m[i] - Math.min(255, wall[i - 1] * k)) < 3) ? k : 0
+    }
+    for (const yaw of [30, 120, 210, 300]) expect(Math.max(...painted(dio, { yaw, zoom: 2.4, at: 'c' }).fills.map(strength)), 'yaw ' + yaw).toBeGreaterThan(0.95)
+  })
+
+  it('goes from one view to the next the short way round', () => {
+    const dio = M.diorama({ place: 'bay' })
+    const mid = dio.between({ yaw: 350, zoom: 1, at: 'church' }, { yaw: 10, zoom: 2, at: [0.5, 0.5] }, 0.5)
+    expect(((mid.yaw % 360) + 360) % 360).toBeCloseTo(0, 5)
+    expect(mid.zoom).toBeCloseTo(1.5, 5)
+    const church = dio.places.find((p) => p.id === 'church')
+    expect(mid.at[0]).toBeCloseTo((church.u + 0.5) / 2, 5)
+    expect(dio.between({ yaw: 0 }, { yaw: 90 }, 0)).toMatchObject({ yaw: 0 })
+    expect(dio.between({ yaw: 0 }, { yaw: 90 }, 1)).toMatchObject({ yaw: 90 })
+  })
+
+  it('is taught by the prompt under the names it really has', () => {
+    const prompt = freeSceneSystem('16:9', 12000, 0, { look: 'ultra' })
+    const dio = M.diorama({ place: 'bay' }), way = dio.route(['harbour', 'church'])
+    for (const name of new Set([...prompt.matchAll(/\b(?:dio|town)\.([a-zA-Z]+)\(/g)].map((m) => m[1]))) expect(typeof dio[name], 'dio.' + name).toBe('function')
+    for (const name of new Set([...prompt.matchAll(/\b(?:route|way)\.([a-zA-Z]+)\(/g)].map((m) => m[1]))) expect(typeof way[name], 'route.' + name).toBe('function')
+    expect(prompt).toContain('dio.lifts')
+    expect(prompt).toContain('route.stops')
+    // A way is named stops and a road found between them — said as a rule, and in the manual of the call; and followed from high in a town, where the houses hide a street.
+    expect(prompt).toContain('A way goes BY THE STREETS AND THE PATHS, never through the buildings')
+    expect(prompt).toContain('it FINDS ITS ROAD')
+    expect(prompt).toContain('pitch 58 to 70')
+    expect(prompt).not.toContain('five or more, never two')
+    // Every place the prompt offers is one the kit builds, with the places it is said to have — both ways.
+    for (const place of M.diorama.places) {
+      const said = prompt.match(new RegExp('"' + place + '" \\(([^)]*)\\)'))
+      expect(said, place).not.toBeNull()
+      const listed = said[1].split(/are |: /).pop().split(', ')
+      expect(listed.sort(), place).toEqual(M.diorama({ place }).places.map((p) => p.id).sort())
+    }
+    const offered = (re) => prompt.match(re)[1].split('|').map((k) => k.replace(/"/g, ''))
+    expect(offered(/kind: ("church"[^,}]*)/)).toEqual(M.diorama.landmarks)
+    // The old town and the old landscape are gone from the lesson as from the kit.
+    expect(prompt).not.toMatch(/iso\.town|Mocky\.land|Mocky\.marker|Mocky\.traveller/)
+    expect(M.iso.town).toBeUndefined()
+    expect(M.land).toBeUndefined()
+  })
+})
+
 describe('the worked examples', () => {
   /** The film that answered "make it creative", kept as the reference a scene is measured against. */
   it('is a scene the worker accepts, and it uses the kit', () => {
@@ -338,5 +650,26 @@ describe('the worked examples', () => {
     for (const used of ['K.between', 'K.shot', 'fig.box', 'spread:']) expect(html, used).toContain(used)
     // Colours of its own, which the four tones cannot give.
     expect(html).toMatch(/tone: (OAK|YELLOW|CORAL|GREEN)/)
+  })
+
+  /**
+   * The films made by hand before a diorama was taught to anybody — a
+   * landscape that lies down into its map and stands up again, a town that
+   * comes apart, is crossed by a way and sees the evening fall — and the one
+   * made when a way learnt to go by the streets: named stops, followed from
+   * high. Each is the list of shots `freeSceneSystem` asks for, and all were
+   * rendered by the worker's own engine and looked at.
+   */
+  it.each([
+    ['cascade.html', ['K.diorama', "place: 'falls'", 'dio.draw', 'dio.label', 'rise:', 'fill:', 'grow:', 'draw:']],
+    ['port.html', ['K.diorama', "place: 'bay'", 'dio.route', 'dio.label', 'lift:', 'night:', 'routes:']],
+    ['tournee.html', ['K.diorama', "place: 'city'", 'dio.route(STOPS.map', 'way.stops[i]', 'dio.label', 'pitch: 64', 'v.routes = ']],
+  ])('has %s: a model on its block, directed, with not one house drawn by the scene', (file, used) => {
+    const html = fs.readFileSync(new URL('../worker/video/freeExamples/' + file, import.meta.url), 'utf8')
+    const v = worker.validateFreeScene({ scene: { kind: 'free-scene', html, durationMs: 12000, aspectRatio: '16:9' } })
+    expect(v.ok, v.message).toBe(true)
+    expect(html).toContain('window.render')
+    expect(html).not.toContain('MOCKY_PICTURES')
+    for (const name of used) expect(html, name).toContain(name)
   })
 })

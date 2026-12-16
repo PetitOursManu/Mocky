@@ -1,0 +1,59 @@
+<style>html,body{margin:0;background:#F3EEE4}canvas{display:block}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/*
+ * SHOTS — a TOWN the Motion Ultra way: a block of land with its harbour, drawn, that turns. A section's film, no title.
+ *  1  0.0– 1.8  the harbour town whole, by day: boats cross the bay, the camera turns round the block
+ *  2  1.8– 4.7  it comes APART in layers — relief, water, buildings, trees — each named, then settles   ← the hero
+ *  3  4.7– 9.2  the diagram: a way is traced from the jetty, across the bay by boat, up the quay to the
+ *               square and the church; its four stops are named as it reaches them; the camera follows
+ *  4  9.2–12.0  evening falls: windows and lamps light up, the camera draws back, the town at rest
+ */
+var W = 1920, H = 1080
+var cv = document.getElementById('c'), ctx = cv.getContext('2d')
+var K = window.Mocky, E = K.ease, seg = K.seg, mix = K.mix
+var PAPER = '#F3EEE4', INK = '#1B1A17', CORAL = '#F0603A', NIGHT = '#141A2C'
+var dio = K.diorama({ place: 'bay', seed: 4, colors: { ground: PAPER, ink: INK, accent: CORAL } })
+var way = dio.route([[0.681, 0.762], [0.6, 0.62], [0.47, 0.545], [0.4, 0.512], [0.339, 0.465], [0.268, 0.412]], { width: 2.3, color: CORAL })
+var STOPS = [[0, 'Jetée', 'right'], [3, 'Quai', 'left'], [4, 'Place', 'right'], [5, 'Église', 'left']]
+var LAYERS = [['Relief', [0.9, 0.86], 0], ['Eau', [0.66, 0.74], 1], ['Bâti', [0.78, 0.4], 2], ['Arbres', [0.16, 0.7], 3]]
+
+function travel(t) { return E.inOutSine(seg(t, 5.0, 8.9)) }
+function view(t) {
+  var lift = E.outBack(seg(t, 1.9, 2.9), 1.1) * (1 - E.inOutCubic(seg(t, 3.9, 4.7)))
+  var close = E.inOutCubic(seg(t, 4.6, 5.6)) * (1 - E.inOutCubic(seg(t, 9.0, 10.4)))
+  var r = way.at(travel(t))
+  return {
+    yaw: 18 + t * 4.6,
+    pitch: mix(mix(44, 31, Math.min(1, lift)), 38, close),
+    zoom: mix(mix(1.36, 0.86, Math.min(1, lift)), 2.15, close),
+    dy: 70 * Math.min(1, lift),
+    at: [mix(0.5, mix(0.5, r.u, 0.75), close), mix(0.5, mix(0.56, r.v, 0.75), close)],
+    lift: Math.max(0, lift),
+    night: E.inOutSine(seg(t, 9.2, 10.9)),
+    routes: [{ route: way, progress: seg(t, 4.9, 5.0) > 0 ? travel(t) : -1, rider: 'bus', riderColor: '#FFD257' }],
+    t: t
+  }
+}
+function tint(a, b, k) { return K.color.mix(a, b, k) }
+
+window.render = function (t) {
+  var o = view(t)
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = tint(PAPER, NIGHT, o.night); ctx.fillRect(0, 0, W, H)
+  o.paper = tint(PAPER, NIGHT, o.night)
+  dio.draw(ctx, W, H, o)
+  var i
+  for (i = 0; i < LAYERS.length; i++) {
+    var lk = E.outCubic(seg(t, 2.5 + i * 0.16, 3.0 + i * 0.16)) * (1 - seg(t, 3.75, 4.0))
+    dio.label(ctx, W, H, o, LAYERS[i][1], LAYERS[i][0], { up: dio.lifts[LAYERS[i][2]] * o.lift, progress: lk, side: i % 2 ? 'left' : 'right', size: 34, rise: 1.4 })
+  }
+  var k = travel(t)
+  for (i = 0; i < STOPS.length; i++) {
+    var sk = way.stops[STOPS[i][0]]
+    var pk = (t > 4.95 ? E.outCubic(seg(k, sk - 0.02, sk + 0.07)) : 0) * (1 - seg(t, 9.2, 9.6))
+    dio.label(ctx, W, H, o, way.at(sk), STOPS[i][1], { number: i + 1, progress: pk, side: STOPS[i][2], size: 36 })
+  }
+  K.fx.vignette(ctx, W, H, 0.16 + 0.2 * o.night, '#000000')
+  K.fx.grain(ctx, W, H, Math.round(t * 30), 0.03)
+}
+</script>

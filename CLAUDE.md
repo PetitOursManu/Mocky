@@ -1216,6 +1216,60 @@ Ten things, and the first one is not negotiable.
     `<ScrollSequence height>` with it — at a fixed 300 a shorter film cost the
     visitor the same three screens. Change one of the three, change the others.
 
+20. **A Motion Ultra film draws ONE of three things, and a town or a landscape
+    is a MODEL ON ITS BLOCK** (2026-12-16, `Mocky.diorama` in the kit). The
+    user asked for the city views, the landscapes and the diagrams; a town on a
+    grid (`Mocky.iso.town`) and a landscape of ridges (`Mocky.land`) were
+    written, rendered, and refused the same day — "ce n'est pas à ça que je
+    pensais": they meant the miniature of a place that the skills they had
+    installed make, a block of land a camera turns round. Both are gone; do
+    not bring them back. Six places (`bay`, `city`, `island`, `falls`,
+    `mountain`, `canyon`), Muse picks one from the page (`filmBriefSystem`),
+    the model NAMES it and DIRECTS a view (`yaw`, `rise`, `fill`, `grow`,
+    `lift`, `night`) and draws none of it. The steps a page tells are the
+    STOPS of a way across the place (`dio.route`, `dio.label`) — boxes
+    joined by arrows left the catalogue on 2026-12-13 and do not come back
+    through a film. Four things. Those skills are under NON-COMMERCIAL
+    licences: they were looked at as pictures, none of their files was read
+    for this, and nothing of them may be copied in. It is canvas 2D and
+    orthographic ON PURPOSE: with the camera's ground direction
+    (sin yaw, cos yaw) a cell is only ever hidden by a cell further along both
+    axes, so walking the grid in that order is an exact painter's order with
+    no sort — a perspective camera breaks it. A thing standing on several
+    cells is drawn with the LAST of them (its far corner in that order), and a
+    row's houses are placed without checking each other (`'row'`), or half of
+    them are refused. And a way that is not listed in the view's `routes`
+    leaves nothing on the ground, not even its first step. And a TOWN IS
+    QUARTERS (same day, the user's verdict on the first ones: "les bâtiments et
+    les couleurs surtout manquent de diversité"): a paint table per town
+    (`TOWN`), named cuts of houses (`CUT`), and what makes a quarter set down
+    once — a market, a works, towers, a fort, mills. A wall is lit by the
+    FRAME (its left is the light), never by the block's sun: both walls a
+    camera could see were in shade for half of the turn, and the towns were
+    brown. A round thing is a `c`, a small one a `p`, a storey set back is a
+    house `on` another, drawn right after it. Look at a town from four sides
+    before keeping a change to it. And a WAY IS ROUTED (same day,
+    "les trajets doivent se faire via les routes et les chemins… plutôt que
+    de traverser les bâtiments"): `dio.route` walks a cost grid between its
+    stops (`wayGrid`, `walk`, `STEP`: street 1, open ground 3.4, water 13, a
+    wall 42) and a house goes only when no road leads round it. Never put the
+    straight line back, and never trust the model to place stops on streets.
+    Three things hang off it: a street under a way paints the way back inside
+    its own outline (`sg.ways` in `drawRibbon`) — bucketed later instead, the
+    band paints over the houses in front of it; slope counts on WATER too, or
+    the way up a mountain is its torrent; and in a town the camera follows a
+    way from pitch 58 or more, said in the prompt, because at 40 the houses
+    hide the street. A place with no street has only houses to cross: the
+    island's port got its lanes for that. A new place is a
+    recipe in `PLACES` (a height function, its water, its houses) that is
+    LOOKED at before it is offered — and written in the prompt's sentence
+    with its place ids, which `tests/free-kit.test.js` holds to the kit both
+    ways. Worked examples, rendered by the worker's engine:
+    `freeExamples/cascade.html`, `port.html`, `tournee.html` (a way by the
+    streets). Not done: a REAL neighbourhood
+    (`<PlaceScene>`'s map) in a film, the page catalogue's diagram families,
+    a camera that goes down into the streets.
+
 ## 3D in a generated page
 
 `<Scene3D preset="…">` is the only 3D a model may write, the same way

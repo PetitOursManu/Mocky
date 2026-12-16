@@ -1,5 +1,5 @@
 ---
-source_hash: 06dea14a994f
+source_hash: e70bc650a21c
 ---
 
 # Motion Ultra — films
@@ -2883,7 +2883,7 @@ les deux sources vidéo de Muse, sont donc :
 
 | | Fait de | Ce qu’on voit |
 |---|---|---|
-| **Motion Ultra** | Rien que du dessin. Aucune photo, aucune personne | L’objet de la page en relief et en couleur, puis son plan sur fond sombre, sa vue éclatée dont chaque pièce est nommée, une plongée dans une pièce où ce qu’elle veut dire est dessiné en grand, et l’objet de nouveau au repos |
+| **Motion Ultra** | Rien que du dessin. Aucune photo, aucune personne | L’un de trois dessins, selon le sujet de la page : son **objet** en relief et en couleur, puis son plan sur fond sombre, sa vue éclatée dont chaque pièce est nommée, une plongée dans une pièce ; ou la maquette d’une **ville** ou d’un **paysage** sur son bloc de terrain, autour de laquelle la caméra tourne — une ville portuaire, une ville sur son fleuve, une île ; une cascade dans sa gorge, une montagne, un canyon — qui se couche en plan, se relève, s’ouvre en couches et se laisse traverser par un trajet aux arrêts nommés |
 | **Motion** | Les images de l’écran | Chaque image en plein cadre sous une caméra qui bouge, des dessins qui se posent dessus, et une image qui se change en la suivante |
 
 La différence est imposée, pas demandée. Une scène Motion Ultra ne se voit
@@ -3051,6 +3051,8 @@ document isolé de la scène et que l'aperçu du navigateur importe comme texte
 | `Mocky.camera` | Une caméra 2D qui regarde un point du monde : panoramique, zoom, roulis, secousse — et `keep`, qui la fait glisser pour qu'un rectangle reste dans l'image |
 | `Mocky.shot` | La caméra qui cadre un rectangle : l'objet entier, ou une pièce qui remplit l'image, son milieu là où on le demande |
 | `Mocky.iso.figure` | La [figure technique](figures.md) de Mocky, dans le vocabulaire des films, en traits qui **se dessinent** (`draw`), deviennent matière (`fill`) et se démontent pièce par pièce (`spread`, un nombre ou une fonction par pièce) ; `box()` est le rectangle que couvre une pièce (ou la figure entière, ombre comprise), `point()` le haut d'une pièce, pour une étiquette |
+| `Mocky.between` | La caméra en route d'un plan au suivant, le zoom par rapport |
+| `Mocky.diorama` | Un **lieu en maquette sur son bloc de terrain**, autour duquel la caméra tourne : relief, eau qui court et qui tombe, bois, une ville bâtie par quartiers, rues, bateaux. Six lieux — `bay` (une ville portuaire), `city` (une ville sur son fleuve), `island`, `falls` (une cascade dans une gorge boisée), `mountain`, `canyon` — en quatre saisons, plus les repères propres à la page. La vue tient en quelques nombres : `yaw` fait tourner la caméra, `rise` couche le relief, `fill` vide la couleur jusqu'au plan de géomètre et ses courbes de niveau, `grow` fait pousser les bois et les maisons en vague, `lift` ouvre le lieu en couches, `night` allume les fenêtres. `dio.route` trace un trajet à travers lui — par ses rues, ses chemins et ses ponts, entre les arrêts qu'on lui donne — et `dio.label` nomme un lieu |
 | `Mocky.text.reveal` | Des mots qui montent d'un masque, mot par mot ou lettre par lettre |
 | `Mocky.fx` | Vignettage, grain, un balayage de lumière sur le sujet, flou de mouvement |
 
@@ -3069,6 +3071,102 @@ dramatique ; une typographie chorégraphiée ; et la liste de ce qui fait
 s'ouvre en brun espresso, les pièces qui partent sur des ressorts avec leurs
 étiquettes, une plongée dans le manomètre, un retour en coup de fouet avec flou
 de mouvement et un impact, et le titre révélé pendant que la machine se range.
+
+**Une ville ou un paysage est une maquette sur son bloc** (depuis le
+2026-12-16). Un film Motion Ultra n'avait qu'une chose à dessiner, un objet, et
+l'utilisateur a demandé le reste : les vues de ville, les paysages et les
+schémas. La première réponse — une ville sur une grille de pâtés de maisons, un
+paysage de crêtes l'une derrière l'autre — a été refusée le jour même : ce qu'il
+avait en tête était la MINIATURE d'un lieu, un bloc de terrain autour duquel une
+caméra tourne, comme en font les skills qu'il venait d'installer. Ces skills
+sont sous licence non commerciale : aucun de leurs fichiers n'a été lu et rien
+d'eux n'est ici ; un bloc en maquette est l'idée de tout le monde, et ce
+dessin-ci est celui de Mocky (`Mocky.diorama`, canvas 2D, sans WebGL).
+
+Le modèle NOMME un lieu parmi six et DIRIGE une vue ; il n'en dessine rien, pour
+la raison qui a fait la figure : décrite maison par maison, une ville est trois
+cents boîtes que personne n'écrit, et des montagnes dessinées à la main sont des
+vagues bleues sur une diapositive (un petit modèle a dessiné exactement cela, au
+premier essai de la version d'avant). Muse choisit ce qui convient à la page
+(`filmBriefSystem`) : un objet pour un produit, une ville pour un lieu, un
+service dans sa ville ou un réseau, un paysage pour un parcours, une méthode ou
+une ambiance — et laquelle des trois villes ou lequel des trois paysages.
+
+Les mouvements d'un film sont les nombres de la vue, et chacun est une
+transformation plutôt qu'une apparition : le bloc se couche en PLAN et se
+relève, le relief d'abord, puis la couleur, puis les bois et les maisons en
+vague ; il s'OUVRE en quatre couches, chacune nommée ; le soir tombe et ses
+fenêtres s'allument. Le schéma est le point à comprendre. Mocky ne propose plus
+de cases reliées par des flèches depuis le 2026-12-13 : les étapes que raconte
+une page — un processus, un programme, une feuille de route — sont donc les
+ARRÊTS d'un trajet tracé À TRAVERS le lieu : une ligne de bac sur la baie là où
+il passe l'eau, une rue jusqu'à la place, un bateau ou un petit bus à sa tête,
+chaque arrêt nommé quand il est atteint. Deux films faits à la main, rendus par
+le moteur du worker et regardés avant que rien n'en soit enseigné, sont gardés
+à côté des deux premiers : `freeExamples/cascade.html` et
+`freeExamples/port.html` ; un troisième, `freeExamples/tournee.html`, est un
+trajet à travers la ville sur son fleuve, par ses rues et son pont.
+
+**Une ville, ce sont des quartiers, et aucune maison n'est sa voisine.** Les
+premières villes étaient une seule maison — une boîte sous un pignon — répétée
+trois cents fois et peinte dans une seule liste de beiges chauds, et le verdict
+a été que les bâtiments, et surtout les couleurs, manquaient de diversité. Trois
+choses ont changé. Chaque ville a sa propre table de peinture : un port en
+jaunes, roses et rouges sous l'ardoise, avec des volets verts ; une ville du
+nord en brique, moutarde, bleu canard et prune, avec des encadrements blancs ;
+une île à la chaux et au bois bleu — et une maison n'est jamais peinte comme
+celle qu'on vient de bâtir. Un lieu borde ses rues de maisons d'une coupe
+nommée — maison de rangée peinte, palais, villa, maison de marchand au pignon
+sur rue, immeuble sous sa mansarde, tour de verre, entrepôt, cube blanchi —,
+chacune avec son toit (deux pans, quatre pans, mansarde, terrasse derrière son
+acrotère, appentis, sheds), ses fenêtres et ses volets, et à son pied une
+boutique sous son store, une arcade ou une porte. Et ce qui fait un quartier est
+posé une fois : un marché sous un toit de cuivre avec ses étals, une usine avec
+sa cheminée et ses silos, des tours près du parc, un fort sur la pointe, des
+moulins sur la crête, une chapelle sous un dôme bleu, des fontaines, des
+piscines, des parasols sur les places et les plages. Un film peut poser trois
+sortes de repères de plus : un moulin, un fort, un marché.
+
+Un mur est éclairé par le CADRE, pas par le terrain : la face tournée vers la
+gauche de l'image est la claire, de tous les côtés. Sous un soleil fixé
+au-dessus du bloc, les deux murs qu'une caméra pouvait voir étaient à l'ombre
+pendant la moitié du tour — c'est cela, autant que la palette, qui rendait les
+premières villes brunes.
+
+**Un trajet passe par les rues et les chemins, jamais à travers les
+bâtiments.** Un trajet filait tout droit d'arrêt en arrêt, et ce qui se
+trouvait dessus lui faisait place : à travers une ville, c'était une bande
+rasée dans les îlots, et le verdict (2026-12-16) a été qu'un trajet doit suivre
+les routes et les chemins autant que possible. Dire à un modèle de poser ses
+arrêts sur les rues ne garantirait rien — il ne les voit pas — donc le trajet
+est CALCULÉ dans le kit. Chaque étape est la marche la moins chère sur une
+grille fine du bloc, où une rue, un chemin, un pont ou une place coûte un, le
+terrain nu trois fois plus, une pente davantage encore (sur terre comme sur
+l'eau : sans pente sur l'eau, le chemin le moins cher pour monter une montagne
+remontait son torrent), l'eau libre le prix d'un bac, et un mur quarante fois
+une rue — pris seulement quand rien d'autre n'y mène. Un arrêt nommé par son
+bâtiment est atteint à sa porte, un point donné dans une cour à la rue d'à
+côté, un point dans une rivière sur le pont qui la franchit. Sur un pont, le
+trajet roule sur le tablier et ce qui le parcourt reste un bus. Une maison ne
+s'efface que si le trajet n'avait aucune route pour la contourner, un repère
+jamais ; le long d'une rue, seuls un arbre ou un parasol font place. Et une rue
+qui porte un trajet le repeint par-dessus elle-même, dans son propre contour :
+une rue se peint case par case, et le tronçon de la case suivante coupait la
+bande qu'il portait.
+
+Deux conséquences pour un film. Ses arrêts sont NOMMÉS — les identifiants du
+lieu, les repères du film — et deux suffisent, là où cinq étaient demandés pour
+que le trajet ne soit pas une barre droite. Et dans une ville le trajet passe
+entre les maisons, donc la caméra le suit de HAUT (pitch 58 à 70) : à 40, les
+maisons cachent la rue où il se trouve. Le port de l'île a reçu une ruelle qui
+monte de sa jetée et deux le long de ses rangées pour la même raison — sans
+rue à lui, un trajet n'avait que les maisons à traverser.
+
+Pas fait, et dit : un lieu est l'un de six, construit par Mocky — le
+[plan de quartier](places.md) d'une adresse réelle n'est pas encore dessiné dans
+un film —, les familles de schémas du catalogue des pages ne sont pas
+disponibles dans un film, et la caméra tourne autour du bloc sans jamais
+descendre dans ses rues.
 
 **Un plan montre l'objet entier ou un gros plan, jamais un objet coupé par
 accident.** Le premier film du café visait chaque avancée de caméra sur

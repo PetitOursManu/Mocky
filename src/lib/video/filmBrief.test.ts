@@ -80,6 +80,30 @@ describe('two films, told apart by what they are made of', () => {
     expect(system).not.toMatch(/PHOTOGRAPHS/)
   })
 
+  /**
+   * An object, a town or a landscape (2026-12-16): the film kit learnt to draw
+   * the last two — as a model on its block of land, six places in all — and
+   * Muse is the one who knows which the page is about. And the steps a page
+   * tells are the stops of a way across that place: boxes joined by arrows left
+   * Mocky's catalogue on 2026-12-13 and must not come back through a film.
+   */
+  it('lets Muse choose what a Motion Ultra film draws: an object, a town or a landscape', () => {
+    const system = filmBriefSystem('ultra')
+    expect(system).toMatch(/ONE of three drawings, chosen by what the page is about, and NAMED in the brief/)
+    for (const drawing of ['an OBJECT', 'a TOWN, as a MODEL on its block of land', 'a LANDSCAPE, as a MODEL on its block of land']) expect(system).toContain(drawing)
+    // The six places Muse may choose are the six the kit builds.
+    for (const place of ['a HARBOUR TOWN', 'a TOWN ON ITS RIVER', 'an ISLAND', 'a WATERFALL', 'a MOUNTAIN', 'a CANYON']) expect(system, place).toContain(place)
+    for (const season of ['summer', 'autumn', 'winter', 'spring']) expect(system, season).toContain(season)
+    expect(system).toMatch(/they are the STOPS of a WAY traced across the town or the landscape/)
+    // …and a way goes by the streets: a brief that called it a line got one, through the houses.
+    expect(system).toMatch(/BY THE STREETS AND THE PATHS and over the bridges, never across the houses/)
+    expect(system).toMatch(/Never boxes joined by arrows, never a chart of rectangles/)
+    // A town and a landscape open and end whole too.
+    expect(system).toMatch(/OPENS on the object, the town or the landscape whole/)
+    // None of it is Motion's: that film is made of photographs.
+    expect(filmBriefSystem('motion')).not.toMatch(/MODEL on its block of land/)
+  })
+
   it('Motion is made of the page’s photographs, named by number', () => {
     const system = filmBriefSystem('motion')
     expect(system).toMatch(/MOTION film: it is made of THE PAGE'S OWN PHOTOGRAPHS/)
