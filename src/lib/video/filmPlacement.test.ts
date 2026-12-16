@@ -8,6 +8,12 @@ describe('filmPlacementInstruction', () => {
   it('quotes the scroll sequence’s exact values and names its component', () => {
     const text = filmPlacementInstruction(scroll)
     expect(text).toContain('<ScrollSequence base="https://mocky.test/api/videos/abc123" frames={96}')
+    // A film whose length nobody gave is scrolled through over the three screens it always was;
+    // a short one over less — a hero's film that still cost three screens was not short.
+    expect(text).toContain('frames={96} height={300}>')
+    expect(filmPlacementInstruction({ ...scroll, seconds: 7 })).toContain('frames={96} height={210}>')
+    expect(filmPlacementInstruction({ ...scroll, seconds: 5 })).toContain('frames={96} height={150}>')
+    expect(text).toMatch(/`height` is how long the visitor scrolls through it/)
     // In the hero's place, the header kept first; the buttons after it, since the overlay takes no clicks.
     expect(text).toMatch(/IN PLACE OF THE HERO/)
     expect(text).toMatch(/header or navigation bar, which stays first/)

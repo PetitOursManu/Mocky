@@ -104,9 +104,7 @@ type Props = {
   ultraPaused: boolean
   onSetUltra: (ultra: ProjectUltra | null) => void
   onToggleUltraPause: () => void
-  /** Whether a Motion Ultra video background can be rendered right now. */
-  ultraVideoAvailable?: boolean
-  /** Muse may offer a creative opening film (a free scene the worker renders). */
+  /** Muse may offer an opening film a model writes — Motion and Motion Ultra (a free scene the worker renders). */
   creativeFilmAvailable?: boolean
   /** The Motion Ultra series sizes this account may use. */
   ultraCounts?: readonly number[]
@@ -201,7 +199,6 @@ export default function Welcome({
   museImageKind,
   museVision,
   museVideo,
-  ultraVideoAvailable = false,
   creativeFilmAvailable = false,
   imageChoice,
   imageChoices,
@@ -571,7 +568,7 @@ export default function Welcome({
               imageErrorKind={museImageKind}
               vision={museVision}
               video={museVideo}
-              motion={ultraVideoAvailable}
+              motion={creativeFilmAvailable}
               creative={creativeFilmAvailable}
             />
           </div>

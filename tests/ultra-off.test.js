@@ -48,27 +48,33 @@ describe('Motion Ultra off leaves the generation path unchanged (U1)', () => {
     const plugs = indexesOf(view, 'plugFilmIntoSlot(')
     expect(plugs.length).toBeGreaterThan(0)
     for (const at of plugs) expect(view.lastIndexOf('if (ultraFilmSection && ultraRecord) {', at)).toBeGreaterThan(0)
-    // A film is composed in two places only: Motion Ultra's planned slot (a
-    // background), and Muse's hero sequence when the person chose Vidéo ·
-    // Motion — never on a run that asked for neither.
-    expect(indexesOf(view, 'makePageFilm(')).toHaveLength(2)
-    const [opening] = indexesOf(view, "makePageFilm('opening'")
+    // The camera film (cinema) is composed in ONE place: Motion Ultra's
+    // planned slot, a background. It made Muse's opening too until 2026-12-15;
+    // the user asked that it not be kept beside the written film, so nothing
+    // here may ask it for an opening again.
+    const cinema = indexesOf(view, 'makePageFilm(')
+    expect(cinema).toHaveLength(1)
+    expect(indexesOf(view, "makePageFilm('opening'")).toEqual([])
     const [background] = indexesOf(view, "makePageFilm('background'")
-    expect(view.lastIndexOf('if ((motionFilm || creativeFilm) && museRan && pipe.scrollVideo) {', opening)).toBeGreaterThan(0)
     expect(view.lastIndexOf('if (ultraFilmSection && ultraRecord) {', background)).toBeGreaterThan(0)
+    // Muse's two opening films are WRITTEN by a model, in one place, behind one
+    // guard: Vidéo · Motion (the page's pictures) and Vidéo · Motion Ultra
+    // (drawn) — never on a run that asked for neither.
+    const written = indexesOf(view, 'makeWrittenFilm(')
+    expect(written).toHaveLength(1)
+    expect(view.lastIndexOf('if ((motionFilm || creativeFilm) && museRan && pipe.scrollVideo) {', written[0])).toBeGreaterThan(0)
     // `motionFilm` is the person's Vidéo · Motion, and nothing else sets it.
     expect(indexesOf(view, 'motionFilm = true')).toHaveLength(1)
     expect(view.lastIndexOf('} else if (museConfig.videoMotion && pipe.scrollVideo', view.indexOf('motionFilm = true'))).toBeGreaterThan(0)
-    // The film is made of the page's pictures, so after the stage that makes them.
-    expect(opening).toBeGreaterThan(view.indexOf('await generateUltraImages('))
-    // Muse's Vidéo · Film créatif: the same place and the same guard, its own
-    // switch, and nothing else sets it.
-    const creative = indexesOf(view, 'makeCreativeFilm(')
-    expect(creative).toHaveLength(1)
-    expect(view.lastIndexOf('if ((motionFilm || creativeFilm) && museRan && pipe.scrollVideo) {', creative[0])).toBeGreaterThan(0)
+    // `creativeFilm` is the person's Vidéo · Motion Ultra, and nothing else sets it.
     expect(indexesOf(view, 'creativeFilm = true')).toHaveLength(1)
     expect(view.lastIndexOf('} else if (museConfig.videoCreative && pipe.scrollVideo', view.indexOf('creativeFilm = true'))).toBeGreaterThan(0)
-    expect(creative[0]).toBeGreaterThan(view.indexOf('await generateUltraImages('))
+    // Motion is made of the page's pictures, so after the stage that makes them.
+    expect(written[0]).toBeGreaterThan(view.indexOf('await generateUltraImages('))
+    // And Motion Ultra is given none of them: the look decides, in the one call.
+    const call = view.slice(written[0], view.indexOf('museVideo = await filmToScrollSequence(made.hash', written[0]))
+    expect(call).toContain("look: creativeFilm ? 'ultra' : 'motion'")
+    expect(call).toContain('pictures: creativeFilm ? [] : [...ofMuse, ...ultraPictures]')
     // Off, ultraFilmSection stays null and no film is made.
     expect(view).toContain('let ultraFilmSection: string | null = null')
   })

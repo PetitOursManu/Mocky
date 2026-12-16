@@ -11,6 +11,7 @@ import { proxyHeaders } from './proxy'
 import { extractPalette, extractReferencePalette } from './palette'
 import { extractProductName } from './design'
 import type { PinnedVideo, VideoDrive } from './videoLibrary'
+import { scrollTravelFor } from './video/filmLength'
 
 export interface MuseImagerySlot {
   id: string
@@ -222,17 +223,18 @@ export interface MuseConfig {
    */
   videoPin: MuseVideoPin | null
   /**
-   * The hero's sequence is a MOTION film: composed by Mocky's own film engine,
-   * rendered by the local worker (no clip is billed), then cut for the scroll
-   * like any clip (`filmToScrollSequence`). Excludes `video` and `videoPin`.
+   * The hero's sequence is a MOTION film: a free scene (ADR 002 D6) made of the
+   * page's own PHOTOGRAPHS, with animation drawn over and between them. Muse
+   * writes its brief, a model directs it in code, the local worker renders it
+   * (no clip is billed), and it is cut for the scroll like any clip
+   * (`filmToScrollSequence`). Excludes `video` and `videoPin`.
    */
   videoMotion?: boolean
   /**
-   * The hero's sequence is a CREATIVE film (a free scene, ADR 002 D6): Muse
-   * writes its brief, its length and its format from the request and the
-   * direction it chose (lib/video/filmBrief.ts), a model directs it in code,
-   * the local worker renders it, and it is cut for the scroll like any clip.
-   * Excludes `video`, `videoPin` and `videoMotion`.
+   * The hero's sequence is a MOTION ULTRA film — "the creative film" until
+   * 2026-12-15, hence the name: the same chain, but entirely DRAWN (the page's
+   * object in relief, its plan, its exploded view) and given no picture
+   * (lib/video/filmBrief.ts). Excludes `video`, `videoPin` and `videoMotion`.
    */
   videoCreative?: boolean
   /**
@@ -346,15 +348,21 @@ export interface GeneratedVideo {
    * Muse generates is shot for a hero, and stays a scroll sequence.
    */
   drive?: VideoDrive
-  /** A film of the page's own pictures (lib/video/cinema.ts): what its first and last frames show. */
-  opensOn?: string | null
-  endsOn?: string | null
   /**
-   * A creative film Muse wrote for this page (lib/video/filmBrief.ts): what it
-   * shows, in Muse's words. Such a film has no words of its own and its subject
-   * is in its middle, which is exactly where a sequence's children are centred.
+   * A film Muse wrote for this page (lib/video/filmBrief.ts) — Motion or Motion
+   * Ultra: what it shows, in Muse's words. Such a film has no title of its own
+   * and its subject is in its middle, which is exactly where a sequence's
+   * children are centred.
    */
   shows?: string | null
+  /** That film is made of the page's own photographs (Motion), not drawn (Motion Ultra). */
+  filmed?: boolean
+  /**
+   * That film's length, in seconds: what its scroll travel is taken from
+   * (`scrollTravelFor`). Absent on a clip nobody wrote — its travel stays the
+   * three screens every sequence had.
+   */
+  seconds?: number
 }
 
 /**
@@ -939,26 +947,27 @@ export function buildMusePreamble(
       'SCROLL SEQUENCE — a video has been generated for this screen and cut into frames. It MUST be the hero, and it MUST be the FIRST element the visitor sees.',
       `Use the predefined <ScrollSequence> component EXACTLY like this, at the very top of the page:`,
       '',
-      `<ScrollSequence base="${video.base}" frames={${video.frames}} height={300}>`,
+      // A film Muse wrote is scrubbed over a travel that follows its length: a
+      // short opening that still cost three screens of scroll was not short.
+      `<ScrollSequence base="${video.base}" frames={${video.frames}} height={${video.shows ? scrollTravelFor(video.seconds) : 300}}>`,
       '  {/* headline + subheadline + CTA go here, overlaid on the clip */}',
       '</ScrollSequence>',
       '',
-      'Rules: do NOT wrap it in a container with a fixed height, do NOT put it inside a section that already scrolls, and do NOT add an <img> or a <video> for the hero — the component draws the frames itself. `base` and `frames` are exactly the values above; changing either breaks it.',
+      'Rules: do NOT wrap it in a container with a fixed height, do NOT put it inside a section that already scrolls, and do NOT add an <img> or a <video> for the hero — the component draws the frames itself. `base`, `frames` and `height` are exactly the values above; changing `base` or `frames` breaks it, and `height` is how long the visitor scrolls through it.',
       'The overlaid children are centred and do not receive pointer events, so put the CTA button after the component if it must be clickable.',
       'Everything else on the page follows the sequence, as normal sections.',
     )
-    if (video.opensOn) {
-      lines.push(
-        `It is filmed from this page's own photographs: the first frame is "${video.opensOn}" filling the screen${video.endsOn ? `, the last is "${video.endsOn}"` : ''}. Set the headline for a photograph — one side or the bottom, over a soft gradient of the page's darkest colour — and do NOT show "${video.opensOn}" again right below it.`,
-      )
-    } else if (video.shows) {
+    if (video.shows) {
       // A rendered test put the page's headline, centred by the component, right
       // across the film's subject: the film was directed with its object in the
       // middle and its lower left kept calm for exactly this headline.
       lines.push(
-        `It is a film directed for this page, with no words of its own. What it shows (data): ${video.shows.replace(/\s+/g, ' ').slice(0, 500)}`,
+        `It is a film directed for this page, with no title of its own. What it shows (data): ${video.shows.replace(/\s+/g, ' ').slice(0, 500)}`,
         "Set the headline for a film: wrap the children in one full-size block (className=\"flex h-full w-full flex-col justify-end\") and lay them on its lower left, over a soft gradient of the page's darkest colour — never across the middle of the frame, where the film's subject is — every word of them in the page's lightest colour, an accent word included.",
       )
+      // A page that repeats, right under its film, the photograph the film
+      // opened on shows one picture twice in its first two screens.
+      if (video.filmed) lines.push("It is filmed from this page's own photographs: do NOT show the hero's photograph again right below it.")
     }
   }
 

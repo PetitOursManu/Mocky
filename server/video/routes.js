@@ -9,7 +9,7 @@
 import fs from 'node:fs'
 import express from 'express'
 import { cleanFreeScene, composeFreeScene } from './free.js'
-import { composeCinema } from './cinema.js'
+import { CINEMA_USES, composeCinema } from './cinema.js'
 import {
   VideoTimelineSchema,
   attachTheme,
@@ -923,20 +923,28 @@ export function createVideoRouter({
       pictures: req.body?.pictures,
       // A film scrubbed at the top of a page: its first frame is the hero (free.js).
       opening: req.body?.opening === true,
+      // Motion (the page's photographs) or Motion Ultra (drawn): the prompt's.
+      look: typeof req.body?.look === 'string' ? req.body.look : null,
       signal: abort.signal,
     })
     res.json({ scene: out.scene, notices: out.notice ? [out.notice] : [] })
   })
 
   /*
-   * A page's own film (`cinema.js`): Mocky's scene, the model's direction. The
-   * answer is a scene like `/free/compose`'s, queued by the same `/free/render`.
+   * A page's video background (`cinema.js`): Mocky's scene, the model's
+   * direction. It no longer makes a page's opening (2026-12-15): Muse's Vidéo ·
+   * Motion is a scene a model writes, `/free/compose` — and a client still
+   * asking this route for one is told so, never handed a looping background.
+   * The answer is a scene like `/free/compose`'s, queued by the same `/free/render`.
    * The pictures are shown to the model at their real size, so only those small
    * enough to be worth it are: the server cannot shrink one.
    */
   router.post('/cinema/compose', async (req, res) => {
     if (!mayFree(req.user)) return res.status(403).json({ error: 'Films are not enabled for this account.' })
     const body = req.body || {}
+    if (body.use !== undefined && !CINEMA_USES.includes(body.use)) {
+      return res.status(400).json({ error: 'This film is a section\'s video background only; the opening of a page is written by a model (/api/video/free/compose).' })
+    }
     let admin = null
     try {
       admin = resolveTarget ? resolveTarget('inspiration', req) : null

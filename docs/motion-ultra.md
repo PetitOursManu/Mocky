@@ -8,6 +8,11 @@ The films carry the same name, on purpose: until 2026-09 they were called
 features. The page is what this document describes; the film is made in the Motion Ultra panel
 ([Motion Ultra — films](video-export.md)); both can live on one screen.
 
+Since 2026-12-15 that panel, and Muse's Video row, make two films a model
+writes: **Motion Ultra**, entirely drawn — the page's object in relief, its
+plan, its exploded view — and **Motion**, made of the screen's own pictures
+([the two films](video-export.md#free-scenes)).
+
 ---
 
 ## When it runs

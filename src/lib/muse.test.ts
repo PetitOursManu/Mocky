@@ -328,14 +328,29 @@ describe('generateSlotImages guards', () => {
       expect(out).not.toMatch(/PointerSequence/)
     })
 
-    it('a creative film keeps the headline off its subject, and says what it shows', () => {
+    it('a film Muse wrote keeps the headline off its subject, and says what it shows', () => {
       const out = buildMusePreamble('# Dossier', [], 'content', undefined, { ...clip, shows: 'Un moulin en fonte qui se démonte.' })
-      expect(out).toMatch(/no words of its own/)
+      expect(out).toMatch(/no title of its own/)
       expect(out).toContain('Un moulin en fonte qui se démonte.')
       expect(out).toContain('flex h-full w-full flex-col justify-end')
       expect(out).toMatch(/never across the middle of the frame/)
       expect(out).toMatch(/lightest colour, an accent word included/)
-      expect(buildMusePreamble('# Dossier', [], 'content', undefined, clip)).not.toMatch(/no words of its own/)
+      expect(buildMusePreamble('# Dossier', [], 'content', undefined, clip)).not.toMatch(/no title of its own/)
+      // A drawn film (Motion Ultra) repeats no photograph; one made of the page's own (Motion) could.
+      expect(out).not.toMatch(/photograph again/)
+      const filmed = buildMusePreamble('# Dossier', [], 'content', undefined, { ...clip, shows: 'La photo de l’atelier, puis celle du comptoir.', filmed: true })
+      expect(filmed).toMatch(/do NOT show the hero's photograph again right below it/)
+    })
+
+    // A hero's film is short, and the scroll through it is short with it: left
+    // at three screens, a seven-second film cost the visitor what twelve did.
+    it('scrubs a film Muse wrote over a scroll its length is worth', () => {
+      const film = { ...clip, shows: 'Un moulin en fonte qui se démonte.' }
+      expect(buildMusePreamble('# Dossier', [], 'content', undefined, { ...film, seconds: 7 })).toContain('frames={48} height={210}>')
+      expect(buildMusePreamble('# Dossier', [], 'content', undefined, { ...film, seconds: 12 })).toContain('frames={48} height={300}>')
+      // A film whose length nobody recorded, and a clip nobody wrote, keep the three screens.
+      expect(buildMusePreamble('# Dossier', [], 'content', undefined, film)).toContain('frames={48} height={300}>')
+      expect(buildMusePreamble('# Dossier', [], 'content', undefined, { ...clip, seconds: 5 })).toContain('frames={48} height={300}>')
     })
 
     it('steered by the pointer, goes where the request puts it — not forced to the top', () => {

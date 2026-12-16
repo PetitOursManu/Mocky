@@ -110,6 +110,75 @@ describe('composeFreeScene', () => {
     await server.composeFreeScene(llm({ html }), { brief: 'Ouverture', opening: 'yes' })
     expect(asked.at(-1).system).not.toContain('OPENS A PAGE')
     expect(server.freeSceneSystem('16:9', 8000, 0)).toBe(server.freeSceneSystem('16:9', 8000, 0, { opening: false }))
+    // The third such film ended on a bare grey ground: the last still stays as the page scrolls on.
+    expect(open).toMatch(/Its LAST frame is seen too/)
+  })
+
+  /**
+   * Motion and Motion Ultra (2026-12-15). Asked for "creative films", three
+   * real pages got two photographs with rectangles laid over them: the pictures
+   * were offered and the prompt said to build with them. The user kept that
+   * film under the name Motion and asked that Motion Ultra be DRAWN — so a
+   * Motion Ultra film is never offered a picture, whatever the caller sends.
+   */
+  it('gives a Motion Ultra film no picture, on the server, whatever it was sent', async () => {
+    const html = '<script>window.render = function (t) {}</script>'
+    const pictures = [{ id: 'hero1234', label: 'A team at a desk' }]
+    // Twelve seconds: the length the five shots were written for (a short film has three, below).
+    const out = await server.composeFreeScene(llm({ html }), { brief: 'Ouverture', pictures, look: 'ultra', opening: true, durationMs: 12000 })
+    const req = asked.at(-1)
+    expect(out.scene.pictures).toBeUndefined()
+    expect(req.system).not.toContain('MOCKY_PICTURES')
+    expect(req.user).not.toContain('A team at a desk')
+    expect(req.system).toContain('THIS IS A MOTION ULTRA FILM: entirely DRAWN')
+    expect(req.system).toMatch(/People are never drawn/)
+    for (const shot of ['WHOLE', 'PLAN', 'EXPLODED VIEW', 'DIVE', 'WHIP']) expect(req.system).toContain(shot)
+    // It opens on the drawn object — there is no photograph to open on.
+    expect(req.system).toMatch(/render\(0\) is already a FULL, FINISHED picture[^\n]*the object drawn whole with fill: 1, in its colours/)
+    expect(req.system).not.toMatch(/one of the page's pictures filling the frame/)
+    // Untitled, but an exploded view may name its parts.
+    expect(req.system).toMatch(/The names of an exploded view's parts are the only words/)
+    // The same call from the function itself, with a picture count somebody passed.
+    expect(server.freeSceneSystem('16:9', 12000, 4, { look: 'ultra' })).not.toContain('MOCKY_PICTURES')
+  })
+
+  /**
+   * A short film is not a long one played fast (2026-12-16). The opening of a
+   * page is short on purpose, and Motion Ultra's five shots were written for
+   * twelve seconds: under nine, the plan and the exploded view are one shot and
+   * the dive is left out.
+   */
+  it('asks a short film for fewer shots, and a Motion Ultra one for three', () => {
+    const short = server.freeSceneSystem('16:9', 7000, 0, { opening: true, look: 'ultra' })
+    const long = server.freeSceneSystem('16:9', 12000, 0, { opening: true, look: 'ultra' })
+    expect(short).toMatch(/At this length the film has THREE shots/)
+    expect(short).toMatch(/No dive and no separate plan/)
+    expect(short).not.toMatch(/a DIVE into one part until it is larger than the frame/)
+    expect(short).toMatch(/Think in SHOTS, two or three of them at this length/)
+    expect(long).toMatch(/a DIVE into one part until it is larger than the frame/)
+    expect(long).toMatch(/Think in SHOTS, four to six of them/)
+    expect(long).not.toMatch(/THREE shots/)
+    // Both still open on the whole object, name the parts and end at rest.
+    for (const system of [short, long]) for (const kept of ['WHOLE', 'EXPLODED VIEW', 'NAMED', 'at rest']) expect(system).toContain(kept)
+    // The bound is one number, on both sides of it.
+    expect(server.freeSceneSystem('16:9', server.FREE_SCENE_SHORT_MS, 0)).toMatch(/four to six of them/)
+    expect(server.freeSceneSystem('16:9', server.FREE_SCENE_SHORT_MS - 1, 0)).toMatch(/two or three of them/)
+  })
+
+  it('gives a Motion film the page’s photographs, and none of Motion Ultra’s rules', async () => {
+    const html = '<script>window.render = function (t) {}</script>'
+    const pictures = [{ id: 'hero1234', label: 'A team at a desk' }]
+    const out = await server.composeFreeScene(llm({ html }), { brief: 'Ouverture', pictures, look: 'motion', opening: true })
+    const req = asked.at(-1)
+    expect(out.scene.pictures).toEqual(['hero1234'])
+    expect(req.system).toContain('MOCKY_PICTURES')
+    expect(req.user).toContain('0 — A team at a desk')
+    expect(req.system).not.toContain('MOTION ULTRA FILM')
+    expect(req.system).toMatch(/one of the page's pictures filling the frame/)
+    // A look nobody defined is no look: the scene is what it was before the two had names.
+    await server.composeFreeScene(llm({ html }), { brief: 'Ouverture', pictures, look: 'cinema' })
+    expect(asked.at(-1).system).toBe(server.freeSceneSystem('16:9', 6000, 1))
+    expect(server.FREE_SCENE_LOOKS).toEqual(['motion', 'ultra'])
   })
 
   it('degrades to a notice, never a throw', async () => {

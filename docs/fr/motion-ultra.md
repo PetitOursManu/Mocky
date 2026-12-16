@@ -1,5 +1,5 @@
 ---
-source_hash: 93b61b0f8165
+source_hash: 9d2396a50f2a
 ---
 
 # Motion Ultra — pages
@@ -13,6 +13,11 @@ Les films portent le même nom, exprès : jusqu'en 2026-09 ils s'appelaient
 deux fonctionnalités. La page, c'est ce que ce document décrit ; le film se fabrique dans le
 panneau Motion Ultra ([Motion Ultra — films](video-export.md)) ; les deux peuvent
 vivre sur le même écran.
+
+Depuis le 2026-12-15, ce panneau et la ligne Vidéo de Muse font deux films
+qu'un modèle écrit : **Motion Ultra**, entièrement dessiné — l'objet de la page
+en relief, son plan, sa vue éclatée — et **Motion**, fait des images de l'écran
+([les deux films](video-export.md#free-scenes)).
 
 ---
 

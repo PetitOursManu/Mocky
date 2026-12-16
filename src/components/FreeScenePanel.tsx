@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Banner, Button, Field, Icon, Segmented, Select } from '../ui'
 import { useT } from '../i18n'
 import { awaitVideoJob, type VideoJob } from '../lib/video/client'
-import { composeFreeScene, freePreviewDocument, startFreeRender, FREE_SCENE_RATIOS, FREE_SCENE_SIZES, type FreePicture, type FreeScene } from '../lib/video/free'
-import { writeFilmBrief } from '../lib/video/filmBrief'
+import { composeFreeScene, freePreviewDocument, startFreeRender, FREE_SCENE_RATIOS, FREE_SCENE_SIZES, type FilmLook, type FreePicture, type FreeScene } from '../lib/video/free'
+import { defaultFilmSeconds, writeFilmBrief } from '../lib/video/filmBrief'
+import { listLibrary } from '../lib/imageLibrary'
 import { type FilmPlacement, type FilmPlacementMode } from '../lib/video/filmPlacement'
 import { absoluteUrl, filmToScrollSequence } from '../lib/muse'
 import { loadSettings } from '../lib/settings'
@@ -22,19 +23,27 @@ import { loadSettings } from '../lib/settings'
  * screen, replacing what it replaces (lib/video/filmPlacement.ts). Muse can
  * write the brief, the length and the format from the screen's own request and
  * the project's direction (lib/video/filmBrief.ts) — the person need not.
+ *
+ * It is drawn twice, once per film a model writes (`look`, the user's decision,
+ * 2026-12-15): Motion Ultra is entirely drawn and is offered no picture; Motion
+ * is made of the pictures the target screen shows, plus any chosen in the block
+ * montage. Nothing else differs — which is why this is one component.
  */
 
 /** The lengths offered, as pills: a range input drew as two grey bars in the app's theme. */
-const SECONDS = [6, 8, 10, 12, 15, 20] as const
+const SECONDS = [4, 6, 7, 8, 10, 12, 15, 20] as const
 
 export interface FreeSceneScreen {
   id: string
   name: string
   /** What the screen was asked for: the request Muse writes the film from. */
   prompt?: string
+  /** Library hashes of the pictures the screen shows: what a Motion film is made of. */
+  pictures?: string[]
 }
 
 export default function FreeScenePanel({
+  look,
   projectId,
   direction,
   pictures = [],
@@ -42,8 +51,11 @@ export default function FreeScenePanel({
   defaultScreenId,
   onAdd,
 }: {
+  /** Motion Ultra (drawn) or Motion (the screen's pictures, animated). */
+  look: FilmLook
   projectId?: string
   direction?: string
+  /** Pictures the person chose themselves (the block montage's): they come first in a Motion film. */
   pictures?: FreePicture[]
   /** The project's screens, when the film can be ADDED to one. */
   screens?: FreeSceneScreen[]
@@ -53,9 +65,13 @@ export default function FreeScenePanel({
 }) {
   const t = useT()
   const [brief, setBrief] = useState('')
-  // Twelve seconds and not six: a directed film needs room for four to six
-  // shots and a rest at the end (the free scene's prompt asks for both).
-  const [seconds, setSeconds] = useState<number>(12)
+  // The length follows the PLACE until the person (or Muse) says otherwise: an
+  // opening is short — the visitor scrolls through all of it before the page —
+  // and a film that plays in a section has the twelve seconds a directed film
+  // of five shots needs (lib/video/filmLength.ts).
+  const [seconds, setSeconds] = useState<number>(() => defaultFilmSeconds('opening'))
+  /** The person or Muse chose a length: it no longer follows the place. */
+  const [lengthChosen, setLengthChosen] = useState(false)
   const [ratio, setRatio] = useState<FreeScene['aspectRatio']>('16:9')
   const [scene, setScene] = useState<FreeScene | null>(null)
   const [busy, setBusy] = useState<'muse' | 'compose' | 'render' | 'add' | null>(null)
@@ -68,6 +84,30 @@ export default function FreeScenePanel({
   const [mode, setMode] = useState<FilmPlacementMode>('scroll')
   const abortRef = useRef<AbortController | null>(null)
   useEffect(() => () => abortRef.current?.abort(), [])
+
+  /*
+   * What a Motion film is made of: the pictures chosen by hand, then the ones
+   * the target screen shows, six at most — the scene's own limit. Each travels
+   * with what the library knows it shows, because neither Muse nor the model
+   * that writes the scene sees a picture: an unlabelled one is used blind.
+   * A library that does not answer leaves them unlabelled, which is what they
+   * all were before this (Q1).
+   */
+  const [about, setAbout] = useState<Record<string, string>>({})
+  useEffect(() => {
+    if (look !== 'motion') return
+    const ac = new AbortController()
+    listLibrary({}, ac.signal)
+      .then((list) => setAbout(Object.fromEntries(list.map((im) => [im.hash, im.prompt || '']))))
+      .catch(() => {})
+    return () => ac.abort()
+  }, [look])
+  const offered = useMemo<FreePicture[]>(() => {
+    if (look !== 'motion') return []
+    const ids: string[] = []
+    for (const id of [...pictures.map((p) => p.id), ...(screens.find((s) => s.id === target)?.pictures ?? [])]) if (!ids.includes(id)) ids.push(id)
+    return ids.slice(0, 6).map((id) => ({ id, label: pictures.find((p) => p.id === id)?.label || (about[id] ?? '').replace(/\s+/g, ' ').trim().slice(0, 160) }))
+  }, [look, pictures, screens, target, about])
 
   const preview = useMemo(() => (scene ? freePreviewDocument(scene) : null), [scene])
   const [w, h] = FREE_SCENE_SIZES[scene?.aspectRatio ?? ratio]
@@ -92,7 +132,11 @@ export default function FreeScenePanel({
     try {
       const screen = screens.find((s) => s.id === target)
       const request = [screen?.prompt, screen?.name, brief].map((s) => (s ?? '').trim()).find(Boolean) ?? ''
-      const out = await writeFilmBrief(loadSettings(), { request: request || t('video.free.museNoRequest'), direction, place: mode === 'scroll' ? 'opening' : 'section' }, ac.signal)
+      const out = await writeFilmBrief(
+        loadSettings(),
+        { request: request || t('video.free.museNoRequest'), direction, place: mode === 'scroll' ? 'opening' : 'section', look, pictures: offered },
+        ac.signal,
+      )
       setScene(null)
       if (!out.fromMuse) {
         // Muse did not answer: the person keeps their own words (or the
@@ -105,6 +149,7 @@ export default function FreeScenePanel({
       setNotices([])
       setBrief(out.brief)
       setSeconds(out.seconds)
+      setLengthChosen(true)
       setRatio(out.ratio)
     } catch (e) {
       failed(e)
@@ -124,9 +169,10 @@ export default function FreeScenePanel({
         direction,
         durationMs: Math.round(seconds * 1000),
         aspectRatio: ratio,
-        pictures: pictures.length ? pictures : undefined,
+        pictures: offered.length ? offered : undefined,
         // Added as a scroll sequence, it is the page's opening: seen at its first frame.
         opening: mode === 'scroll',
+        look,
         signal: ac.signal,
       })
       setScene(out.scene)
@@ -177,7 +223,7 @@ export default function FreeScenePanel({
       if (mode === 'scroll') {
         setStage(t('video.free.addCutting'))
         const seq = await filmToScrollSequence(done.videoHash, projectId, ac.signal)
-        onAdd(target, { mode: 'scroll', base: seq.base, frames: seq.frames, hash: seq.hash, brief: about })
+        onAdd(target, { mode: 'scroll', base: seq.base, frames: seq.frames, hash: seq.hash, brief: about, seconds: (scene?.durationMs ?? seconds * 1000) / 1000 })
       } else {
         onAdd(target, { mode: 'loop', src: absoluteUrl(`/api/video/${done.videoHash}`), brief: about })
       }
@@ -191,8 +237,10 @@ export default function FreeScenePanel({
 
   return (
     <div className="space-y-4">
-      <p className="measure text-body-sm text-ink-muted">{t('video.free.blurb')}</p>
-      {pictures.length > 0 && <p className="text-caption text-ink-faint">{t('video.free.pictures', { n: pictures.length })}</p>}
+      <p className="measure text-body-sm text-ink-muted">{t(look === 'motion' ? 'video.free.blurbMotion' : 'video.free.blurb')}</p>
+      {look === 'motion' && (
+        <p className="text-caption text-ink-faint">{offered.length > 0 ? t('video.free.pictures', { n: offered.length }) : t('video.free.noPictures')}</p>
+      )}
 
       {canAdd && (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -212,7 +260,11 @@ export default function FreeScenePanel({
             <Segmented
               label={t('video.free.place')}
               value={mode}
-              onChange={(v) => v && setMode(v)}
+              onChange={(v) => {
+                if (!v) return
+                setMode(v)
+                if (!lengthChosen) setSeconds(defaultFilmSeconds(v === 'scroll' ? 'opening' : 'section'))
+              }}
               options={[
                 { value: 'scroll', label: t('video.free.placeScroll'), title: t('video.free.placeScrollHint') },
                 { value: 'loop', label: t('video.free.placeLoop'), title: t('video.free.placeLoopHint') },
@@ -228,7 +280,7 @@ export default function FreeScenePanel({
             {...p}
             className="input min-h-[96px] w-full"
             value={brief}
-            placeholder={t('video.free.briefPlaceholder')}
+            placeholder={t(look === 'motion' ? 'video.free.briefPlaceholderMotion' : 'video.free.briefPlaceholder')}
             onChange={(e) => setBrief(e.currentTarget.value)}
           />
         )}
@@ -247,7 +299,11 @@ export default function FreeScenePanel({
           <Segmented
             label={t('video.free.durationLabel')}
             value={String(seconds)}
-            onChange={(v) => v && setSeconds(Number(v))}
+            onChange={(v) => {
+              if (!v) return
+              setSeconds(Number(v))
+              setLengthChosen(true)
+            }}
             options={[...new Set([...SECONDS, seconds])].sort((a, b) => a - b).map((s) => ({ value: String(s), label: t('video.free.seconds', { s }) }))}
           />
         </div>

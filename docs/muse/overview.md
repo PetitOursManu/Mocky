@@ -399,8 +399,17 @@ The **Video** row of the Muse panel says where the clip comes from:
 | None | No clip: the hero is a still picture | — |
 | AI generated | A clip made for this screen by the configured video provider | paid, 30 s to 3 min |
 | Free | A free stock clip (Pexels, Pixabay) or one of yours, chosen in Media | free |
-| Motion | A film of the screen's own pictures, in the screen's own colours: a real camera that crosses them as prints on a table or pictures on a wall, with no words in it (the page's headline sits over it) — [how it is made](../video-export.md#page-films). Rendered by your machine (the Motion Ultra worker) and cut into stills for the scroll | free, 1 to 3 min |
-| Creative film | A film **Muse writes**: once it has read your request and chosen the direction, it writes the scene (the object, four to six shots with a moving camera, one hero moment — and no words: the page's headline goes over it — opening on a full picture, since that first frame is what the page shows before you scroll), its length and its format — vertical for a phone page — and a model directs it in code, as in the Motion panel's [Creative film](../video-export.md#free-scenes). Rendered by your machine and cut into stills for the scroll. Offered where the account may have creative films made | free, 2 to 5 min |
+| Motion | A film **made of the screen's own pictures**, which Muse writes and a model directs in code: each picture filling the frame under a moving camera, drawings that land on it, one picture turning into the next — and no words: the page's headline goes over it. It opens and ends on a full picture, since those are the frames the page shows at rest — [how it is made](../video-export.md#free-scenes). Rendered by your machine (the Motion Ultra worker) and cut into stills for the scroll | free, 2 to 5 min |
+| Motion Ultra | An **entirely drawn** film, with no photograph and no person: Muse picks the object that stands for the page — the product itself, or the real thing a service lives in — and writes its shots: the object whole in colour, its exploded view on the dark ground of its plan with every part named, the object at rest again — and, in a longer film, a dive into one part. A model directs it in code, as in the Motion panel's [Motion Ultra](../video-export.md#free-scenes) tab. Its length and its format are Muse's — vertical for a phone page. Rendered by your machine and cut into stills for the scroll | free, 2 to 5 min |
+
+Both are short at the top of a page — five to eight seconds, Muse's choice —
+because the visitor scrolls through the whole film before reaching the page; the
+scroll it is scrubbed over is shortened with it
+([why](../video-export.md#free-scenes)).
+
+Both are offered where the account may have films written by a model. Until
+2026-12-15 Motion Ultra was called "Creative film", and Motion was a fixed
+camera crossing the screen's pictures, which is no longer made.
 
 In **Auto**, the decision model chooses among None, Free and Motion. A free clip
 is then found by Mocky itself: searched from the hero's words, **looked at** by

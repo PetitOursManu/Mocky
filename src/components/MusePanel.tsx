@@ -147,11 +147,12 @@ export default function MusePanel({
       hint: t(stockReady ? 'muse.videoSourceFreeHint' : 'muse.videoSourceMineHint'),
       disabled: false,
     },
-    // Mocky's own film engine, rendered on this instance's worker: offered
-    // only where the worker can make a background film.
+    // The two films a model writes, rendered on this instance's worker — where
+    // the account may have free scenes made. Motion: the screen's pictures,
+    // animated.
     ...(motion ? [{ id: 'motion' as const, label: t('muse.videoSourceMotion'), hint: t('muse.videoSourceMotionHint'), disabled: false }] : []),
-    // The creative film: written by Muse, directed in code by a model, rendered
-    // by the same worker — where the account may have free scenes made.
+    // Motion Ultra, "the creative film" until 2026-12-15, which is where the
+    // identifier comes from: entirely drawn, never a photograph.
     ...(creative ? [{ id: 'creative' as const, label: t('muse.videoSourceCreative'), hint: t('muse.videoSourceCreativeHint'), disabled: false }] : []),
   ]
   /** Unticking the last box of a picture takes it out of the run. */

@@ -1,7 +1,8 @@
 /**
- * A page's own film (server/video/cinema.js): its pictures, in its colours, shot
- * by a real camera — the opening the visitor scrubs through, or the moving ground
- * of one section.
+ * A page's video background (server/video/cinema.js): its pictures, in its
+ * colours, shot by a real camera — the moving ground of one section. The
+ * page's OPENING was made here too until 2026-12-15; it is a film a model
+ * writes now (lib/video/filmBrief.ts), and this one is not kept beside it.
  *
  * The browser's part is to say what the page is made of: which pictures of the
  * library it shows, and the colours its direction STATES. The scene, its
@@ -12,7 +13,7 @@ import { awaitVideoJob, VideoExportError } from './client'
 import { startFreeRender, type FreePicture, type FreeScene } from './free'
 import { themeFromDesign } from './theme'
 
-export type CinemaUse = 'opening' | 'background'
+export type CinemaUse = 'background'
 
 export interface CinemaPalette {
   paper?: string
