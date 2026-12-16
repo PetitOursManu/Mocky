@@ -10,6 +10,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `motion` | Motion anime les photos, Motion Ultra est entièrement dessiné | `3af3783` |
 | `motion` | le film créatif écrit par Muse et ajouté à l'écran | `7aa5fda` |
 | `motion` | des films réalisés, plus des diaporamas — kit des scènes libres, vue éclatée, blocs qui voyagent | `075106a` |
 | `réglages` | un menu comme l'Admin, et les applications connectées au compte | `2596bdf` |
