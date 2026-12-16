@@ -1,5 +1,5 @@
 ---
-source_hash: 6b4ff93b1c9b
+source_hash: 305fed975777
 ---
 
 # Vue d'ensemble de Muse
@@ -434,7 +434,7 @@ La ligne **Vidéo** du panneau Muse dit d'où vient le clip :
 | Générée par IA | Un clip fait pour cet écran par le fournisseur vidéo configuré | payant, 30 s à 3 min |
 | Gratuite | Un clip libre de droits (Pexels, Pixabay) ou l'un des vôtres, choisi dans Média | gratuit |
 | Motion | Un film **fait des images de l'écran**, que Muse écrit et qu'un modèle réalise en code : chaque image en plein cadre sous une caméra qui bouge, des dessins qui se posent dessus, une image qui se change en la suivante — et sans mots : le titre de la page se pose dessus. Il commence et finit sur une image pleine, puisque ce sont les images que la page montre au repos — [comment il est fait](../video-export.md#free-scenes). Rendu par votre machine (le worker de Motion Ultra) et découpé en images pour le défilement | gratuit, 2 à 5 min |
-| Motion Ultra | Un film **entièrement dessiné**, sans photo ni personne : Muse choisit l'objet qui tient lieu de la page — le produit lui-même, ou la chose réelle où vit un service — et écrit ses plans : l'objet entier en couleur, sa vue éclatée sur le fond sombre de son plan, chaque pièce nommée, l'objet de nouveau au repos — et, dans un film plus long, une plongée dans une pièce. Un modèle le réalise en code, comme dans l'onglet [Motion Ultra](../video-export.md#free-scenes) du panneau Motion. Sa durée et son format sont ceux de Muse — vertical pour une page mobile. Rendu par votre machine et découpé en images pour le défilement | gratuit, 2 à 5 min |
+| Motion Ultra | Un film **entièrement dessiné**, sans photo ni personne : Muse choisit ce qu'il dessine selon la page — un **objet** (le produit lui-même, ou la chose réelle où vit un service) montré entier, puis en vue éclatée aux pièces nommées ; ou la maquette d'une **ville** ou d'un **paysage** sur son bloc de terrain, autour de laquelle la caméra tourne — elle se couche en plan, se relève, s'ouvre en couches — et les étapes que raconte une page deviennent les arrêts d'un trajet qui s'y trace. Un modèle le réalise en code, comme dans l'onglet [Motion Ultra](../video-export.md#free-scenes) du panneau Motion. Sa durée et son format sont ceux de Muse — vertical pour une page mobile. Rendu par votre machine et découpé en images pour le défilement | gratuit, 2 à 5 min |
 
 Les deux sont courts en haut d'une page — cinq à huit secondes, au choix de
 Muse — parce que le visiteur fait défiler tout le film avant d'atteindre la

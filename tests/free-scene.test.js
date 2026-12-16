@@ -165,6 +165,37 @@ describe('composeFreeScene', () => {
     expect(server.freeSceneSystem('16:9', server.FREE_SCENE_SHORT_MS - 1, 0)).toMatch(/two or three of them/)
   })
 
+  /**
+   * Three things a Motion Ultra film may draw (2026-12-16): an object, a town or
+   * a landscape — the last two as a MODEL on its block of land, which the model
+   * directs and never draws — and a diagram that is a way across that place,
+   * the only kind Mocky still offers.
+   */
+  it('offers a Motion Ultra film an object, a town or a landscape, and a diagram that is drawn', () => {
+    const long = server.freeSceneSystem('16:9', 12000, 0, { opening: true, look: 'ultra' })
+    const short = server.freeSceneSystem('16:9', 7000, 0, { opening: true, look: 'ultra' })
+    for (const system of [long, short]) {
+      expect(system).toMatch(/Its subject is ONE of three, as the brief says — and when the brief names none, an object/)
+      for (const drawn of ['Mocky.iso.figure', 'Mocky.diorama', 'dio.draw', 'dio.route', 'dio.label']) expect(system, drawn).toContain(drawn)
+      for (const place of ['"bay"', '"city"', '"island"', '"falls"', '"mountain"', '"canyon"']) expect(system, place).toContain(place)
+      expect(system).toMatch(/A DIAGRAM here is a WAY across the place/)
+      expect(system).toMatch(/Never boxes joined by arrows/)
+      // A place is built by the kit and directed by the model, which draws none of it.
+      expect(system).toMatch(/A town or a landscape is NEVER drawn by you: no house, tree, hill, sky or wave of your own/)
+      // Its camera turns, or the block is a still picture of a model.
+      expect(system).toMatch(/its camera TURNS round it through the whole film/)
+    }
+    expect(long).toMatch(/A TOWN or a LANDSCAPE shows, each as a shot of its own: the block WHOLE and alive/)
+    for (const move of ['its MAP', 'STANDING UP', 'APART in layers', 'the DIAGRAM', 'evening falling']) expect(long, move).toContain(move)
+    // Short, each has its three shots in the one line, and the long lists are left out.
+    expect(short).toMatch(/A TOWN or a LANDSCAPE: the block WHOLE and alive, the camera already turning round it; then ONE transformation/)
+    expect(short).not.toMatch(/A TOWN or a LANDSCAPE shows/)
+    // The kit is described to every scene; the list of shots only to a Motion Ultra one.
+    const plain = server.freeSceneSystem('16:9', 12000, 0)
+    expect(plain).toContain('Mocky.diorama')
+    expect(plain).not.toMatch(/Its subject is ONE of three/)
+  })
+
   it('gives a Motion film the page’s photographs, and none of Motion Ultra’s rules', async () => {
     const html = '<script>window.render = function (t) {}</script>'
     const pictures = [{ id: 'hero1234', label: 'A team at a desk' }]

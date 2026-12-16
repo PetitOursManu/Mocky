@@ -2706,7 +2706,7 @@ sources, are:
 
 | | Made of | What is seen |
 |---|---|---|
-| **Motion Ultra** | Nothing but drawing. No photograph, no person | The page's object in relief and in colour, then its plan on a dark ground, its exploded view with every part named, a dive into one part where what it means is drawn large, and the object at rest again |
+| **Motion Ultra** | Nothing but drawing. No photograph, no person | One of three drawings, by what the page is about: its **object** in relief and in colour, then its plan on a dark ground, its exploded view with every part named, a dive into one part; or a **town** or a **landscape** as a model on its block of land that the camera turns round — a harbour town, a town on its river, an island; a waterfall in its gorge, a mountain, a canyon — which lies down into its map, stands up again, comes apart in layers and is crossed by a way with its stops named |
 | **Motion** | The screen's own pictures | Each picture filling the frame under a moving camera, drawings that land on it, and one picture turning into the next |
 
 The difference is enforced, not asked. A Motion Ultra scene is never offered a
@@ -2863,6 +2863,8 @@ document by the worker and imported as text by the browser's preview
 | `Mocky.camera` | A 2D camera looking at a world point: pan, zoom, roll, shake — and `keep`, which slides it so a rect stays in the frame |
 | `Mocky.shot` | The camera that frames a rect: the whole object, or one part filling the frame, its middle where asked |
 | `Mocky.iso.figure` | Mocky's [technical figure](figures.md), in the film vocabulary, as lines that **draw themselves** (`draw`), turn into matter (`fill`) and come apart part by part (`spread`, a number or a function per part); `box()` is the rect a part (or the whole figure, its shadow included) covers, `point()` a part's top, for a label |
+| `Mocky.between` | The camera on its way from one shot to the next, the zoom by ratio |
+| `Mocky.diorama` | A **place as a model on its block of land**, that the camera turns round: relief, water that runs and falls, woods, a town built in quarters, streets, boats. Six places — `bay` (a harbour town), `city` (a town on its river), `island`, `falls` (a waterfall in a wooded gorge), `mountain`, `canyon` — in four seasons, plus the page's own landmarks. The view is a handful of numbers: `yaw` turns the camera, `rise` lays the relief flat, `fill` drains the colour down to a surveyor's plan with its contour lines, `grow` brings up the woods and the houses in a wave, `lift` takes the place apart in layers, `night` lights the windows. `dio.route` traces a way across it — by its streets, its paths and its bridges, between the stops it is given — and `dio.label` names a place |
 | `Mocky.text.reveal` | Words rising out of a mask, word by word or letter by letter |
 | `Mocky.fx` | Vignette, grain, a light sweep across the subject, motion blur |
 
@@ -2880,6 +2882,93 @@ slideshow, never to be written. The worked example is
 ground opening into espresso brown, the parts leaving on springs with their
 labels, a dive into the pressure gauge, a whip back with motion blur and an
 impact, and the title revealed as the machine settles aside.
+
+**A town or a landscape is a model on its block** (since 2026-12-16). A Motion
+Ultra film had one thing to draw, an object, and the user asked for the rest:
+the city views, the landscapes and the diagrams. The first answer — a town on a
+grid of blocks, a landscape of ridges one behind another — was refused the same
+day: what they had in mind was the MINIATURE of a place, a block of terrain a
+camera turns round, as the skills they had just installed make. Those skills are
+under non-commercial licences, so none of their files was read and nothing of
+them is here; a block diorama is everybody's idea, and this drawing is Mocky's
+own (`Mocky.diorama`, canvas 2D, no WebGL).
+
+The model NAMES a place out of six and DIRECTS a view; it draws none of it, for
+the reason the figure exists: described house by house a town is three hundred
+boxes nobody writes, and mountains drawn by hand are blue waves on a slide (a
+small model drew exactly that, on the first test of the earlier version). Muse
+picks what a page is about (`filmBriefSystem`): an object for a product, a
+town for a place, a service in its city or a network, a landscape for a journey,
+a method or an atmosphere — and which of the three towns or the three
+landscapes.
+
+A film's moves are the view's numbers, and each is a transformation rather than
+an appearance: the block lies down into its MAP and stands up again, relief
+first, then colour, then the woods and the houses in a wave; it comes APART in
+four layers, each named; the evening falls and its windows light. The diagram is
+the part to understand. Mocky stopped offering boxes joined by arrows on
+2026-12-13, so the steps a page tells — a process, a programme, a roadmap — are
+the STOPS of a way traced ACROSS the place: a ferry line over the bay where it
+crosses water, a road up to the square, a boat or a small bus at its head, each
+stop named as it is reached. Two films made by hand, rendered by the worker's
+own engine and looked at before any of it was taught, are kept beside the first
+two: `freeExamples/cascade.html` and `freeExamples/port.html`; a third,
+`freeExamples/tournee.html`, is a way through the town on its river, by its
+streets and its bridge.
+
+**A town is quarters, and no house is its neighbour.** The first towns were one
+house — a box under a gable — repeated three hundred times and painted from one
+list of warm beiges, and the verdict on them was that the buildings, and above
+all the colours, lacked variety. Three things changed. Each town has a paint
+table of its own: a harbour in yellows, pinks and reds under slate, with green
+shutters; a northern town in brick, mustard, teal and plum, with white trim; an
+island in whitewash and blue wood — and a house is never painted like the one
+built just before it. A place lines its streets with houses of a named cut — a
+painted row house, a palazzo, a villa, a merchant's house with its gable to the
+street, an apartment block under a mansard, a glass tower, a warehouse, a
+whitewashed cube — each with its own roof (gable, hip, mansard, flat behind a
+parapet, shed, saw-tooth), its windows and shutters, and a shop under an awning,
+an arcade or a door at its foot. And what makes a quarter is set down once: a
+market under a copper roof with its stalls, a works with its chimney and silos,
+towers by the park, a fort on the point, mills on the ridge, a chapel under a
+blue dome, fountains, pools, parasols on the squares and the beaches. A film may
+place three more kinds of landmark of its own: a mill, a fort, a market.
+
+A wall is lit by the FRAME, not by the land: the face turned to the left of the
+picture is the bright one, from every side. Under a sun fixed over the block,
+both walls a camera could see were in shade for half of the turn — that, as
+much as the palette, is what made the first towns brown.
+
+**A way goes by the streets and the paths, never through the buildings.** A way
+went straight from stop to stop, and whatever stood on it made room: across a
+town it was a band razed through the blocks, and the verdict (2026-12-16) was
+that a journey must follow the roads and the paths as far as it can. Telling a
+model to place its stops on the streets would be no guarantee — it cannot see
+them — so the way is ROUTED in the kit. Each leg is the cheapest walk over a
+fine grid of the block, where a street, a path, a bridge or a square costs one,
+open ground three times that, a slope more still (on land and on water: with no
+slope on water, the cheapest way up a mountain was up its torrent), open water a
+ferry's price, and a wall forty times a street — taken only when nothing else
+leads there. A stop named by its building is reached at its door, a point given
+in a courtyard at the street beside it, a point in a river on the bridge across
+it. On a bridge the way rides the deck and what rides it stays a bus. A house
+goes only when the way had no road round it, a landmark never; along a street
+only a tree or a parasol makes room. And a street that lies under a way paints
+the way back over itself, inside its own outline: a street is painted cell by
+cell, and the next cell's stretch of road used to cut the band it carried.
+
+Two things follow for a film. Its stops are NAMED — the place's own ids, the
+film's landmarks — and two are enough, where five were asked for before so the
+way would not be one straight bar. And in a town the way runs between the
+houses, so the camera follows it from HIGH (pitch 58 to 70): at pitch 40 the
+houses hide the street it is in. The island's port got a lane up from its pier
+and two along its rows for the same reason — with no street of its own, a way
+across it had only the houses to go through.
+
+Not done, and said: a place is one of six, built by Mocky — the
+[neighbourhood plan](places.md) of a real address is not drawn in a film yet —
+the page catalogue's own diagram families are not available in a film, and the
+camera turns round the block without ever going down into its streets.
 
 **A shot is the whole object or a close-up, never an object cut by accident.**
 The first café film aimed every push-in at `fig.point`, which is a part's TOP:

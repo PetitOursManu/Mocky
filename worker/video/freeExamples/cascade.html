@@ -1,0 +1,49 @@
+<style>html,body{margin:0;background:#F3EEE4}canvas{display:block}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/*
+ * SHOTS — a LANDSCAPE the Motion Ultra way: a block of land, drawn, that turns. The opening of a page, no title.
+ *  1  0.0–1.8  the valley whole and alive: the falls run, the mist rises, the camera turns round the block
+ *  2  1.8–3.2  it lies down into its MAP: seen from above, relief gone, contour lines and footprints on paper
+ *  3  3.2–5.6  the map stands up again — the relief RISES, colour floods back, woods and cabins
+ *              spring up in a wave that starts at the falls                                    ← the hero
+ *  4  5.4–7.0  the camera goes down to the falls; three places are named, the only words
+ *  5  7.0–8.0  back to the whole block, at rest, still turning
+ */
+var W = 1920, H = 1080
+var cv = document.getElementById('c'), ctx = cv.getContext('2d')
+var K = window.Mocky, E = K.ease, seg = K.seg, mix = K.mix
+var PAPER = '#F3EEE4', INK = '#1B1A17', CORAL = '#F0603A'
+var dio = K.diorama({ place: 'falls', seed: 4, colors: { ground: PAPER, ink: INK, accent: CORAL } })
+var FALLS = [0.55, 0.36]
+
+function view(t) {
+  var down = E.inOutCubic(seg(t, 1.8, 3.0)), up = E.inOutCubic(seg(t, 3.3, 4.9))
+  var flat = down * (1 - up)
+  var close = E.inOutCubic(seg(t, 5.3, 6.3)) * (1 - E.inOutCubic(seg(t, 6.9, 7.8)))
+  return {
+    yaw: mix(mix(22 + t * 5, 0, flat), 58, E.inOutSine(seg(t, 3.3, 8))) ,
+    pitch: mix(mix(42, 90, flat), 33, close),
+    zoom: mix(mix(1.42, 1.62, flat), 2.5, close),
+    at: [mix(0.5, 0.55, close), mix(0.5, 0.43, close)],
+    rise: 1 - flat,
+    fill: 1 - E.inOutCubic(seg(t, 1.9, 2.8)) * (1 - E.inOutCubic(seg(t, 3.7, 4.8))),
+    grow: (1 - E.inCubic(seg(t, 1.8, 2.5))) + seg(t, 4.0, 5.5),
+    draw: E.outCubic(seg(t, 2.1, 3.1)),
+    from: FALLS, t: t
+  }
+}
+
+window.render = function (t) {
+  var o = view(t)
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H)
+  dio.draw(ctx, W, H, o)
+  var names = [['falls', 'Cascade', 'right'], ['pool', 'Bassin', 'left'], ['village', 'Hameau', 'right']]
+  for (var i = 0; i < names.length; i++) {
+    var k = E.outCubic(seg(t, 5.7 + i * 0.25, 6.2 + i * 0.25)) * (1 - seg(t, 6.85, 7.15))
+    dio.label(ctx, W, H, o, names[i][0], names[i][1], { number: i + 1, side: names[i][2], progress: k, size: 34 })
+  }
+  K.fx.vignette(ctx, W, H, 0.16, INK)
+  K.fx.grain(ctx, W, H, Math.round(t * 30), 0.03)
+}
+</script>
