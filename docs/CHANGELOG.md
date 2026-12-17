@@ -10,6 +10,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `auto` | Auto choisit entre Motion et Motion Ultra, le forfait gratuit garde Motion | `eb1d745` |
 | `motion-ultra` | villes et paysages en maquette, trajets par les rues | `e49755e` |
 | `motion` | Motion anime les photos, Motion Ultra est entièrement dessiné | `3af3783` |
 | `motion` | le film créatif écrit par Muse et ajouté à l'écran | `7aa5fda` |
