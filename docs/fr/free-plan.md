@@ -1,5 +1,5 @@
 ---
-source_hash: d10a775dfa0b
+source_hash: 084f05bd3677
 ---
 
 # Le forfait gratuit
@@ -24,7 +24,7 @@ par défaut ; un administrateur passe un compte en standard d'un clic.
 | Les images d'un écran | **Photos libres** (Pexels, Pixabay) et vos propres images | Générées ou libres, au choix |
 | Les vidéos d'une séquence au défilement | **Vidéos libres** et vos propres vidéos | Générées ou libres |
 | Images et vidéos générées par IA, variantes de film | **Non** — refusées par le serveur | Oui |
-| Films Motion Ultra (le moteur de rendu local) | Selon sa propre liste d'accès (Admin → Motion Ultra) | Pareil |
+| Films écrits par un modèle (le moteur de rendu local) | **Motion** — les photos de la page, animées — là où la liste d'accès des films le permet (Admin → Motion Ultra). **Pas** le film Motion Ultra, celui qui est entièrement dessiné | Motion et Motion Ultra, selon cette liste |
 | Un plafond quotidien | Oui, fixé par l'administrateur | Non |
 
 Tout ce que garde le forfait gratuit coûte du temps au serveur et rien d'autre : un
@@ -134,6 +134,9 @@ inscriptions, sans second compte avec lequel se connecter.
 - Quand la journée est épuisée, une génération échoue avec : *« Limite du jour
   atteinte : le forfait gratuit permet N générations par jour. Le compteur repart
   à minuit. »*
+- Le choix **Vidéo** de Muse et le panneau Motion proposent **Motion** et pas
+  **Motion Ultra** : des deux films qu'un modèle écrit, le forfait gratuit a
+  celui qui est fait des photos de la page.
 - Un générateur payant atteint malgré tout (le sélecteur d'images, les variantes
   d'un film) répond par une phrase qui dit qu'il n'est pas disponible avec le
   forfait gratuit.
@@ -150,6 +153,11 @@ dit le navigateur. Les règles sont écrites sous forme d'invariants
 - les générateurs payants (`/api/images/generate`, `/api/videos/generate`,
   `/api/video/variants`) refusent un compte gratuit dès l'entrée, avec
   `code: "free-plan"` ;
+- la composition d'un film (`/api/video/free/compose`) lui refuse le film
+  dessiné (`look: "ultra"`) avec le même code, et `/api/video/status` répond
+  `ultraFilm: false` pour qu'aucun panneau ne le propose. La porte est la
+  composition parce que c'est le seul appel à qui l'on dit quel film écrire :
+  une scène déjà écrite ne dit pas ce qu'on lui avait demandé d'être ;
 - le plafond répond `429` avec `code: "free-quota"`.
 
 `server/plan-routes.test.js` le prouve sur un vrai serveur : deux faux

@@ -1129,7 +1129,7 @@ export default function ProjectView({
    * not take the composer down, and a control that is not drawn is the honest
    * outcome of not knowing.
    */
-  const [motionAvail, setMotionAvail] = useState<{ available: boolean; kinds: MotionKindOffer[]; threeD?: boolean; freeScene?: boolean } | null>(null)
+  const [motionAvail, setMotionAvail] = useState<{ available: boolean; kinds: MotionKindOffer[]; threeD?: boolean; freeScene?: boolean; ultraFilm?: boolean } | null>(null)
   /**
    * Muse may offer an opening film a model WRITES — Motion (the page's
    * pictures, animated) and Motion Ultra (entirely drawn) alike: a worker, and
@@ -1138,14 +1138,24 @@ export default function ProjectView({
    */
   const creativeFilmAvailable = !!motionAvail?.available && motionAvail.freeScene === true
   /**
+   * Motion Ultra's film, the drawn one, of those two: not on the free plan,
+   * which keeps Motion alone (the user's decision, 2026-12-16). The server
+   * says so (`ultraFilm`), and refuses the composition whatever is drawn here.
+   */
+  const ultraFilmAvailable = creativeFilmAvailable && motionAvail?.ultraFilm === true
+  /**
    * The hero-video sources Auto may choose between, for this account: a free
    * clip where the free libraries are allowed and ffmpeg can cut one, Motion
-   * where a model may write a film and the worker render it, a paid clip where
-   * generating is on — that last one only ever SUGGESTED (askAiVideo).
+   * where a model may write a film and the worker render it, Motion Ultra's
+   * drawn film where the plan has it, a paid clip where generating is on —
+   * that last one only ever SUGGESTED (askAiVideo). Motion is a film of the
+   * page's photographs: on a run that will have none it is not a choice, and
+   * that is Mocky's to know, not a question for a model that sees no picture.
    */
   const autoVideoChoices: Exclude<AutoVideo, 'none'>[] = [
     ...(videoAvail?.access?.stock && videoAvail.ffmpeg?.available ? (['free'] as const) : []),
-    ...(creativeFilmAvailable && videoAvail?.ffmpeg?.available ? (['motion'] as const) : []),
+    ...(creativeFilmAvailable && videoAvail?.ffmpeg?.available && !runPicturesOff ? (['motion'] as const) : []),
+    ...(ultraFilmAvailable && videoAvail?.ffmpeg?.available ? (['drawn'] as const) : []),
     ...(videoAvail?.available ? (['ai'] as const) : []),
   ]
   useEffect(() => {
@@ -1164,6 +1174,8 @@ export default function ProjectView({
           threeD: access.threeD === true,
           // The model may WRITE the opening film and the video background.
           freeScene: access.freeScene === true,
+          // Motion Ultra's film: films, and a plan that has it.
+          ultraFilm: access.ultraFilm === true,
         })
         if (Array.isArray(access.ultraCounts)) setUltraCountsAllowed(access.ultraCounts)
       })
@@ -1819,7 +1831,7 @@ export default function ProjectView({
                 ? null
                 : effectiveImageSource,
           pinned: pinnedImages.filter(pinInserts).length,
-          heroVideo: video ? video !== 'none' : !!(museConfig.video || museConfig.videoPin || museConfig.videoMotion || museConfig.videoCreative || museConfig.videoFind),
+          heroVideo: video ? video !== 'none' : !!(museConfig.video || museConfig.videoPin || museConfig.videoMotion || (museConfig.videoCreative && ultraFilmAvailable) || museConfig.videoFind),
           fold: composerFold ? getFold(composerFold).name : undefined,
           publication: !!page && themePublication(type),
           brandName: projectBrand()?.name || (projectBrand() ? project.name : undefined),
@@ -7183,7 +7195,7 @@ export default function ProjectView({
                     vision={museVision}
                     video={videoAvail}
                     motion={creativeFilmAvailable}
-                    creative={creativeFilmAvailable}
+                    creative={ultraFilmAvailable}
                   />
                 </div>
               )}

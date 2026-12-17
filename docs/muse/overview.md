@@ -411,7 +411,16 @@ Both are offered where the account may have films written by a model. Until
 2026-12-15 Motion Ultra was called "Creative film", and Motion was a fixed
 camera crossing the screen's pictures, which is no longer made.
 
-In **Auto**, the decision model chooses among None, Free and Motion. A free clip
+In **Auto**, the decision model chooses among None, Free, Motion and Motion
+Ultra. Between the two films it reads what the subject IS: one that shows
+itself in photographs — food, fashion, people, a real place — is a Motion film;
+one that can be drawn — an object and its parts, a service in its city, a
+method in steps — is a Motion Ultra film. People ticked Motion Ultra for
+subjects it does not suit, and a drawn film of a dish or a face is a pictogram:
+in Manual the choice stays yours. A run that will have no picture is not
+offered Motion at all — that is Mocky's to know, the decision model sees no
+picture. On the [free plan](../free-plan.md) the film is Motion: Motion Ultra
+is not offered there. A free clip
 is then found by Mocky itself: searched from the hero's words, **looked at** by
 the vision model among the thumbnails — or refused when none fits, the free
 photos' rule — then imported. An AI clip is only ever **suggested**: a dialog

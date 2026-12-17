@@ -20,7 +20,7 @@ default; an administrator moves an account to standard in one click.
 | Pictures in a screen | **Free photos** (Pexels, Pixabay) and your own uploads | Generated or free, your choice |
 | Footage for a scroll sequence | **Free footage** and your own uploads | Generated or free |
 | AI-generated images and clips, film variants | **No** — refused by the server | Yes |
-| Motion Ultra films (the local render worker) | As its own access list says (Admin → Motion Ultra) | Same |
+| Films a model writes (the local render worker) | **Motion** — the page's photographs, animated — where the films' own access list allows (Admin → Motion Ultra). **Not** the Motion Ultra film, the entirely drawn one | Motion and Motion Ultra, as that list says |
 | A daily limit | Yes, set by the administrator | No |
 
 Everything the free plan keeps costs the server time and nothing else: a film is
@@ -121,6 +121,9 @@ free model before opening sign-ups, without a second account to sign in with.
   picture is closed.
 - When the day is spent, a generation fails with: *"Daily limit reached: the
   free plan allows N generations a day. It resets at midnight."*
+- Muse's **Video** choice and the Motion panel offer **Motion** and not
+  **Motion Ultra**: of the two films a model writes, the free plan has the one
+  made of the page's photographs.
 - A paid generator reached anyway (the image picker, a film's variants) answers
   with a sentence saying it is not on the free plan.
 
@@ -135,6 +138,11 @@ browser says. The rules are written down as invariants
 - the paid generators (`/api/images/generate`, `/api/videos/generate`,
   `/api/video/variants`) refuse a free account at the door, with
   `code: "free-plan"`;
+- the composition of a film (`/api/video/free/compose`) refuses it the drawn
+  one (`look: "ultra"`) with the same code, and `/api/video/status` answers
+  `ultraFilm: false` so no panel offers it. The door is the composition
+  because it is the one call told which film to write: a scene already written
+  does not say what it was asked to be;
 - the limit answers `429` with `code: "free-quota"`.
 
 `server/plan-routes.test.js` proves it on a real server: two fake providers on

@@ -140,9 +140,11 @@ request and chooses the options it runs with:
   poster, a menu…): whether its information should be drawn as diagrams. When
   it answers yes and is not sure of the screen's type, the drawing window
   opens and asks you `Paper` or `Web` rather than guess;
-- **the hero's scroll video**, on a page: none, a free clip or a Motion film —
-  and an AI clip only as a suggestion you confirm (see
-  [Muse](muse/overview.md#scroll-driven-video));
+- **the hero's scroll video**, on a page: none, a free clip, a Motion film
+  (the page's photographs, animated) or a Motion Ultra film (entirely drawn)
+  — the two films told apart by what the subject is, one seen in photographs
+  or one that can be drawn — and an AI clip only as a suggestion you confirm
+  (see [Muse](muse/overview.md#scroll-driven-video));
 - **New direction**, only when the project already has one;
 - **the screen type**, when you have not chosen one: a flyer, a landing page, an
   Instagram post… — the composer's own list. It is taken from 50 %; under that

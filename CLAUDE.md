@@ -546,6 +546,8 @@ Ten things, and the first one is not negotiable.
    Motion): a film this account rendered, cut into a scroll sequence ON PURPOSE —
    it then has stills, and it stays in its own store besides. Owner only. Muse's
    hero video has five sources (none, AI, free, Motion, Motion Ultra); Auto may choose none,
+   Motion Ultra (`drawn` in `VIDEO_CHOICES`, told from Motion by what the subject
+   IS, the two weighed together against the threshold, `WRITTEN_FILMS`),
    free — Mocky then searches, a vision model picks among the thumbnails
    (`/api/videos/stock/candidates`) or refuses — or Motion, and only SUGGESTS
    AI: the person confirms a paid clip in a dialog (`askAiVideo`).
@@ -2016,6 +2018,14 @@ Four things that will bite you:
    gate follows without knowing. A route that acts on SOMEONE ELSE's plan never
    touches it, and a new audited action goes in `AUDIT_ACTIONS` —
    `tests/audit-actions.test.js` — or `record()` drops it in silence.
+5. **Of the two films a model writes, the free plan has Motion and not Motion
+   Ultra** (the user's decision, 2026-12-16). The gate is the COMPOSITION,
+   `/api/video/free/compose` with `look: "ultra"` — the one call told which
+   film to write; a scene already written does not say what it was asked to
+   be, so `/free/render` cannot tell and is not asked. `/api/video/status`
+   answers `ultraFilm` for the panels (Muse's Video choice, the Motion panel's
+   tabs, Auto's choices), and a run reads it too: a `videoCreative` kept from
+   before the plan changed makes no film rather than one the server refuses.
 
 ## Mocky as an MCP server
 

@@ -54,7 +54,7 @@ export interface AutoDecision {
 }
 
 /** The video sources Auto may choose between. Mirrors VIDEO_CHOICES in server/decision/composer.js. */
-export const AUTO_VIDEOS = ['none', 'free', 'motion', 'ai'] as const
+export const AUTO_VIDEOS = ['none', 'free', 'motion', 'drawn', 'ai'] as const
 export type AutoVideo = (typeof AUTO_VIDEOS)[number]
 
 /** On/off for each option, as one run uses them. */
@@ -194,6 +194,8 @@ export function museVideoFor<C extends { video: boolean; videoPin: unknown; vide
   const clean = { ...config, video: false, videoPin: null, videoMotion: false, videoCreative: false, videoFind: false }
   if (choice === 'ai') return { ...clean, video: true }
   if (choice === 'motion') return { ...clean, videoMotion: true }
+  // Motion Ultra's film, entirely drawn (`videoCreative`, from when it was "the creative film").
+  if (choice === 'drawn') return { ...clean, videoCreative: true }
   if (choice === 'free') return { ...clean, videoFind: true }
   return clean
 }

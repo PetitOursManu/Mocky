@@ -29,6 +29,8 @@ let user, enabled, workerState, probed, adminProbed, present, enqueued, jobs, co
 let threeD
 /** The machine's render tier, which the heavy set (world, swarm, cube, dive) also needs. */
 let tier
+/** Does this account's plan have Motion Ultra's film? The free plan keeps Motion alone. */
+let ultraPlan
 /** Image ids the multi-step flow produced and nobody has confirmed yet. */
 let unconfirmed
 /** /compose only: the admin-configured provider, and what the fake one answers. */
@@ -152,6 +154,7 @@ function makeApp() {
         },
       },
       imageRegistryFor: (profile) => (profile === 'edit' ? editRegistry : contentRegistry),
+      ultraFilmFor: () => ultraPlan,
       resolveTarget: () => providerTarget,
     }),
   )
@@ -194,6 +197,7 @@ beforeEach(() => {
   enabled = true
   threeD = true
   tier = 'limited'
+  ultraPlan = true
   workerState = { available: true, version: '4.0.0' }
   probed = false
   adminProbed = false
@@ -267,7 +271,18 @@ describe('GET /status', () => {
     expect(probed).toBe(false)
   })
 
-  it('answers with nine fields and nothing from the stored config', async () => {
+  it('says whether the plan has Motion Ultra’s film, apart from whether it has films', async () => {
+    // The free plan keeps Motion and not the drawn film: two booleans, so a panel can offer the one without the other.
+    expect(await (await fetch(`${base}/api/video/status`)).json()).toMatchObject({ freeScene: true, ultraFilm: true })
+    ultraPlan = false
+    expect(await (await fetch(`${base}/api/video/status`)).json()).toMatchObject({ freeScene: true, ultraFilm: false })
+    // Never a film the account has no films for.
+    ultraPlan = true
+    enabled = false
+    expect(await (await fetch(`${base}/api/video/status`)).json()).toMatchObject({ freeScene: false, ultraFilm: false })
+  })
+
+  it('answers with ten fields and nothing from the stored config', async () => {
     const body = await (await fetch(`${base}/api/video/status`)).json()
     // Named explicitly rather than checked for the absence of one word: the
     // config holds a licence key and a worker URL, and this route is the one an
@@ -284,6 +299,8 @@ describe('GET /status', () => {
       'threeD',
       // The sizes THIS account may use, [3, 6] or fewer — never the lists.
       'ultraCounts',
+      // A boolean about this account's PLAN: Motion Ultra's film, which the free plan does not have.
+      'ultraFilm',
       'variantsDerived',
       'worker',
     ])

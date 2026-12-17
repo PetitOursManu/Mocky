@@ -1370,7 +1370,9 @@ export default function VideoExportDialog({
    * model's own page (ADR 002 D6) — so it gets a panel of its own, behind a
    * switch that exists only for an account the server says may use it.
    */
-  const tab = access?.freeScene === true ? (mode ?? 'free') : 'composed'
+  // Motion Ultra's film is not every plan's (`ultraFilm`): without it the panel opens on Motion, and has no tab for the other.
+  const ultraFilm = access?.ultraFilm === true
+  const tab = access?.freeScene === true ? (mode === 'free' && !ultraFilm ? 'motion' : (mode ?? (ultraFilm ? 'free' : 'motion'))) : 'composed'
   const free = tab !== 'composed'
   return (
     <Modal title={t('video.exportTitle')} onClose={onClose} footer={free ? undefined : footer} size="lg">
@@ -1382,7 +1384,9 @@ export default function VideoExportDialog({
               ['motion', 'video.free.tabMotion'],
               ['composed', 'video.free.tabComposed'],
             ] as const
-          ).map(([id, label]) => (
+          )
+            .filter(([id]) => id !== 'free' || ultraFilm)
+            .map(([id, label]) => (
             <Button key={id} role="tab" aria-selected={tab === id} variant={tab === id ? 'primary' : 'ghost'} size="sm" onClick={() => setMode(id)}>
               {t(label)}
             </Button>

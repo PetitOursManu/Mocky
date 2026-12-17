@@ -209,7 +209,7 @@ export interface NewScreenRequest {
    * `freeScene`: this account may have films of its pages made — the opening and
    * the video background (`lib/video/cinema.ts`), which are free scenes.
    */
-  motionAvail: { available: boolean; kinds: MotionKindOffer[]; threeD?: boolean; freeScene?: boolean } | null
+  motionAvail: { available: boolean; kinds: MotionKindOffer[]; threeD?: boolean; freeScene?: boolean; ultraFilm?: boolean } | null
   /** The project's Motion Ultra setting, unpaused and allowed for this account. */
   ultraActive: boolean
   ultraCount: number
@@ -977,7 +977,7 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
             fromCache: true,
             drive: runPin.drive,
           }
-        } else if (museConfig.videoCreative && pipe.scrollVideo && motionAvail?.available && motionAvail.freeScene) {
+        } else if (museConfig.videoCreative && pipe.scrollVideo && motionAvail?.available && motionAvail.freeScene && motionAvail.ultraFilm) {
           /*
            * Vidéo · Motion Ultra: Muse writes an entirely DRAWN film from the
            * request and the direction it has just chosen (lib/video/filmBrief.ts)
@@ -985,6 +985,11 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
            * made at the same moment as Motion's, below, and is given none of
            * the page's pictures: handed them, it came back as a film of two
            * photographs three times in a row.
+           *
+           * `ultraFilm`: not on the free plan, which keeps Motion alone. A
+           * setting kept from before the plan changed makes no film rather
+           * than one the server refuses — the panel shows "none" for it, and
+           * the run does what the panel says.
            */
           creativeFilm = true
         } else if (museConfig.videoMotion && pipe.scrollVideo && motionAvail?.available && motionAvail.freeScene) {

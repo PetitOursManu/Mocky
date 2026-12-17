@@ -42,6 +42,7 @@ import {
   COUNTED_PURPOSES,
   quotaRefusal,
   paidRefusal,
+  ultraFilmRefusal,
 } from './plan.js'
 import { cleanOwnText, ownKeysAllowed, ownTextView, usesOwnText } from './own-text.js'
 import { cleanLibreAccess, libreAccess, libreAllowed } from './libre.js'
@@ -926,6 +927,19 @@ app.use('/api', express.json({ limit: '25mb' }))
 app.post(['/api/images/generate', '/api/images/cutout', '/api/videos/generate', '/api/video/variants'], requireUser, (req, res, next) => {
   if (planOf(req.user) !== 'free') return next()
   res.status(403).json(paidRefusal(req))
+})
+
+/*
+ * Motion Ultra's film is not the free plan's (plan.js, `ultraFilmRefusal`): of
+ * the two films a model writes, a free account has Motion. The door is the
+ * composition — the one call that is told which film to write (`look`). A
+ * scene already written says nothing of what it was asked to be, so
+ * /free/render cannot tell them apart and is not asked to. Here with the other
+ * gates of the plan, and after `express.json`, which is what gives it a body.
+ */
+app.post('/api/video/free/compose', requireUser, (req, res, next) => {
+  if (planOf(req.user) !== 'free' || req.body?.look !== 'ultra') return next()
+  res.status(403).json(ultraFilmRefusal(req))
 })
 
 /*
@@ -3237,6 +3251,8 @@ app.use(
     meter: meterFor,
     // Free film scenes (ADR 002 D6) ride on the Libre list: read on every call.
     libreFor: (user) => libreAllowed(loadConfig(), user),
+    // What /status tells the panel about Motion Ultra's film; the gate is above, with the plan's.
+    ultraFilmFor: (user) => planOf(user) !== 'free',
   }),
 )
 
