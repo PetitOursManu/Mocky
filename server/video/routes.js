@@ -212,6 +212,7 @@ export function createVideoRouter({
   imageRegistryFor,
   meter,
   libreFor = null,
+  ultraFilmFor = null,
 }) {
   const router = express.Router()
   /**
@@ -227,6 +228,12 @@ export function createVideoRouter({
    * the signature for callers that still pass it; nothing reads it.
    */
   const mayFree = (user) => Boolean(config.enabledFor(user))
+  /**
+   * May this account have Motion Ultra's film — the drawn one — written? Films,
+   * and a plan that has it: the free plan keeps Motion alone (server/index.js,
+   * where the gate is). With no rule passed, every account that has films.
+   */
+  const mayUltraFilm = (user) => mayFree(user) && (ultraFilmFor ? Boolean(ultraFilmFor(user)) : true)
 
   /**
    * May this account put a 3D block in a film?
@@ -284,6 +291,8 @@ export function createVideoRouter({
       fullThreeD: enabled && mayFull(req.user),
       // Presentation only: /free/compose and /free/render are the gates.
       freeScene: enabled && mayFree(req.user),
+      // Presentation only: the panels leave Motion Ultra's film out where the plan does not have it.
+      ultraFilm: enabled && mayUltraFilm(req.user),
       /*
        * The Motion Ultra series this account may ask for, ×3 and/or ×6. Not
        * gated by `enabled`: a page series needs the image provider, not the

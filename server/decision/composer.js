@@ -123,15 +123,28 @@ export function composerInputFrom(body) {
   }
 }
 
-/** Where the hero's scroll video comes from, as Auto may decide it. Never "ai": a paid clip is asked of the person. */
-export const VIDEO_CHOICES = ['none', 'free', 'motion', 'ai']
+/**
+ * Where the hero's scroll video comes from, as Auto may decide it. Never "ai":
+ * a paid clip is asked of the person.
+ *
+ * `drawn` is Motion Ultra's film (2026-12-16). People ticked it for subjects
+ * it does not suit — a dish, a face, a garment are photographs, and a drawn
+ * film of them is a pictogram — so the two films a model writes are told apart
+ * HERE, by what the subject is, where Manual leaves it to the person. The key
+ * says what the film is made of and not its name in the interface: a key a
+ * model reads must not say which of two choices is the grander.
+ */
+export const VIDEO_CHOICES = ['none', 'free', 'motion', 'drawn', 'ai']
 export const VIDEO_QUESTION = 'hero_video'
 export const AUTO_VIDEO_THRESHOLD = 0.5
+/** The two films a model writes: that a page deserves one is a single judgement, which of the two a second. */
+export const WRITTEN_FILMS = ['motion', 'drawn']
 
 const VIDEO_MEANS = {
   none: 'no video: the page is better with still pictures, or the screen is functional',
   free: 'a free stock clip (Pexels, Pixabay) of a real scene, scrubbed by the scroll — for a real place, product or activity a camera could film',
-  motion: "a film made of the page's own photographs, with animation drawn over and between them, scrubbed by the scroll — for a brand, a product or an activity the page shows in pictures",
+  motion: "a film made of the page's own PHOTOGRAPHS, with animation drawn over and between them, scrubbed by the scroll — for a subject that shows itself in photographs: food, fashion, people and what they do, a real place, a product whose real look is the point",
+  drawn: 'a film entirely DRAWN, with no photograph, scrubbed by the scroll: an object in relief that comes apart into its named parts, or the model of a town or a landscape a camera turns round, a way traced across it — for a subject that can be drawn as an object, a place or a journey: a machine, a device, a tool or a software shown as the thing it lives in, a service in its city, a network, deliveries, a method in steps. Never for a subject that is people, faces or food, or one whose worth is its real photograph',
   ai: 'an AI-generated cinematic clip made for this page (paid, minutes) — when only a bespoke filmed shot would do',
 }
 
@@ -142,7 +155,7 @@ export function videoQuestion(choices) {
     id: VIDEO_QUESTION,
     type: 'choice',
     instructions:
-      'Should the top of this page carry a video that plays as the visitor scrolls, and of which kind? A brand-facing page (a landing page, a product, an event, a portfolio) may gain from one; a utility screen (a form, settings, a table, a dashboard) never does.',
+      'Should the top of this page carry a video that plays as the visitor scrolls, and of which kind? A brand-facing page (a landing page, a product, an event, a portfolio) may gain from one; a utility screen (a form, settings, a table, a dashboard) never does. Where two of the kinds are a film written for the page, choose between them by what the subject IS — one seen in photographs, or one that can be drawn — never by which sounds richer.',
     options,
   }
 }
@@ -207,8 +220,16 @@ export async function decideComposer(input, { decider, signal }) {
     if (q.id === VIDEO_QUESTION) {
       if (a && a.type === 'choice') {
         const p = a.probabilities?.[a.value] ?? a.confidence ?? null
-        // Under the threshold, no video: a clip is minutes of a run.
-        video = { value: p == null || p >= AUTO_VIDEO_THRESHOLD ? a.value : 'none', p }
+        /*
+         * Under the threshold, no video: a clip is minutes of a run. The two
+         * written films are weighed TOGETHER for that: with a second one on
+         * the list, a page that plainly deserves a film splits its certainty
+         * between them (0.4 and 0.35), and each alone would fall under the bar
+         * that one film used to clear.
+         */
+        const films = a.probabilities && WRITTEN_FILMS.includes(a.value) ? WRITTEN_FILMS.reduce((sum, f) => sum + (Number(a.probabilities[f]) || 0), 0) : null
+        const weight = films == null ? p : Math.max(films, p ?? 0)
+        video = { value: weight == null || weight >= AUTO_VIDEO_THRESHOLD ? a.value : 'none', p }
       }
       continue
     }

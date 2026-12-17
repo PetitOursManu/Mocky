@@ -165,6 +165,27 @@ describe('the free plan, through the real server', () => {
     expect((await newcomer('GET', '/api/images/providers')).json).toEqual({ providers: [] })
   })
 
+  it('of the two films a model writes, a free account has Motion and not Motion Ultra', async () => {
+    // The user's decision (2026-12-16). Refused at the composition, the one call that is told which film to write.
+    const ultra = await newcomer('POST', '/api/video/free/compose', { brief: 'Un moulin à café', look: 'ultra' })
+    expect(ultra.status).toBe(403)
+    expect(ultra.json.code).toBe('free-plan')
+    expect(ultra.json.error).toMatch(/Motion/)
+    // Motion is not refused by the plan: whatever answers next, it is not that door.
+    const motion = await newcomer('POST', '/api/video/free/compose', { brief: 'Un moulin à café', look: 'motion' })
+    expect(motion.json?.code).not.toBe('free-plan')
+    // The standard plan passes the same door with the drawn film.
+    const paid = await admin('POST', '/api/video/free/compose', { brief: 'Un moulin à café', look: 'ultra' })
+    expect(paid.json?.code).not.toBe('free-plan')
+    // And the panels are told, so they do not offer a film whose only outcome is that refusal: with films
+    // open to every account, the free one has them (Motion) and not the drawn one.
+    expect((await admin('PUT', '/api/admin/video/config', { enabled: true, access: 'all' })).status).toBe(200)
+    expect((await newcomer('GET', '/api/video/status')).json).toMatchObject({ freeScene: true, ultraFilm: false })
+    expect((await admin('GET', '/api/video/status')).json).toMatchObject({ freeScene: true, ultraFilm: true })
+    await admin('PUT', '/api/admin/video/config', { enabled: false })
+    // Longer than the default: with films on, /status looks for a render worker, and none answers here.
+  }, 30_000)
+
   it('the daily limit refuses the next generation with a code', async () => {
     expect((await admin('PUT', '/api/admin/config', { freePlan: { dailyLimit: 2 } })).json.freePlan.dailyLimit).toBe(2)
     // One generation was spent above; one left.

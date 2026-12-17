@@ -200,6 +200,23 @@ export function quotaRefusal(req, limit) {
   }
 }
 
+/**
+ * The refusal for Motion Ultra's film on the free plan: the DRAWN film, which
+ * the user kept for the standard plan on 2026-12-16 ("désactive le Motion Ultra
+ * pour les comptes gratuits, laisse seulement le Motion classique"). The same
+ * code as a paid generator's, because the client already knows what to say for
+ * it; the words name the film that IS there.
+ */
+export function ultraFilmRefusal(req) {
+  const en = /^en\b/i.test(String(req?.headers?.['accept-language'] || ''))
+  return {
+    code: 'free-plan',
+    error: en
+      ? 'Not on the free plan: its film is Motion, made of the page’s photographs. An administrator can move your account to the standard plan for a Motion Ultra film.'
+      : 'Pas avec le forfait gratuit : son film est Motion, fait des photos de la page. Un administrateur peut passer votre compte au forfait standard pour un film Motion Ultra.',
+  }
+}
+
 /** The refusal for a paid generator (images, video) on the free plan. */
 export function paidRefusal(req) {
   const en = /^en\b/i.test(String(req?.headers?.['accept-language'] || ''))

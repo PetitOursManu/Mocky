@@ -83,6 +83,12 @@ export interface VideoAccess {
    */
   freeScene?: boolean
   /**
+   * May this account have Motion Ultra's film — the DRAWN one — written: films,
+   * and a plan that has it (the free plan keeps Motion alone). Presentation,
+   * like `freeScene`; the gate is on `/free/compose`, and `undefined` reads as no.
+   */
+  ultraFilm?: boolean
+  /**
    * The Motion Ultra series sizes this account may use, ×3 and/or ×6. Absent
    * from a server older than the setting, which allowed both.
    */

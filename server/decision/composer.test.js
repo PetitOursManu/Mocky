@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import express from 'express'
 import { createDecisionRouter } from './routes.js'
-import { AUTO_OPTIONS, AUTO_THRESHOLDS, AUTO_TYPE_THRESHOLD, TYPE_QUESTION, VIDEO_QUESTION, composerInputFrom, composerQuestions, composerState, decideComposer } from './composer.js'
+import { AUTO_OPTIONS, AUTO_THRESHOLDS, AUTO_TYPE_THRESHOLD, TYPE_QUESTION, VIDEO_CHOICES, VIDEO_QUESTION, composerInputFrom, composerQuestions, composerState, decideComposer } from './composer.js'
 import { SCREEN_TYPES } from '../mcp/screen-types.js'
 import { makeDecider } from './decide.js'
 
@@ -176,6 +176,8 @@ describe('diagrams and the screen type', () => {
 describe('the hero video', () => {
   it('is asked only among the sources this account has, with "none" always', () => {
     expect(composerInputFrom({ text: 'x', videoChoices: ['motion', 'rm', 'ai'] }).videoChoices).toEqual(['none', 'motion', 'ai'])
+    // Motion Ultra's film is one of them, under the name of what it is made of.
+    expect(composerInputFrom({ text: 'x', videoChoices: ['drawn', 'motion'] }).videoChoices).toEqual(['none', 'motion', 'drawn'])
     expect(composerInputFrom({ text: 'x', videoChoices: [] }).videoChoices).toEqual([])
     const qs = composerQuestions([], false, ['none', 'free', 'motion'])
     expect(qs.map((q) => q.id)).toEqual([VIDEO_QUESTION])
@@ -200,5 +202,36 @@ describe('the hero video', () => {
     expect(sure.video).toMatchObject({ value: 'motion' })
     const unsure = await decideComposer(input, { decider: makeDecider({ target: TARGET, llm: null, fetchImpl: answer({ none: 0.2, free: 0.35, motion: 0.3, ai: 0.15 }) }) })
     expect(unsure.video.value).toBe('none')
+  })
+
+  it('tells the two written films apart by what the subject is, and weighs them together', async () => {
+    // People ticked Motion Ultra for subjects it does not suit; in Auto the choice is made here.
+    const { options, instructions } = composerQuestions([], false, ['none', 'motion', 'drawn'])[0]
+    expect(options.motion).toMatch(/PHOTOGRAPHS/)
+    expect(options.motion).toMatch(/food, fashion, people/)
+    expect(options.drawn).toMatch(/entirely DRAWN, with no photograph/)
+    expect(options.drawn).toMatch(/Never for a subject that is people, faces or food/)
+    expect(instructions).toMatch(/never by which sounds richer/)
+    // The key a model reads says what the film is made of, not its name in the interface.
+    expect(VIDEO_CHOICES).toEqual(['none', 'free', 'motion', 'drawn', 'ai'])
+    expect(VIDEO_CHOICES).not.toContain('ultra')
+    const answer = (probabilities) => async (url, init) => {
+      const body = JSON.parse(init.body)
+      const answers = {}
+      for (const [id, q] of Object.entries(body.questions)) {
+        if (q.type !== 'choice') continue
+        const best = Object.entries(probabilities).sort((a, b) => b[1] - a[1])[0][0]
+        answers[id] = { type: 'choice', choice: best, confidence: probabilities[best], probabilities }
+      }
+      return new Response(JSON.stringify({ model: 'jev-1.14.0', answers, usage: { input_tokens: 1, output_tokens: 1 } }), { status: 200 })
+    }
+    const input = composerInputFrom({ text: 'Page d’un service de livraison à vélo dans le centre de Nantes', videoChoices: ['free', 'motion', 'drawn'] })
+    const ask = (p) => decideComposer(input, { decider: makeDecider({ target: TARGET, llm: null, fetchImpl: answer(p) }) })
+    // A page that plainly deserves a film, its certainty split between the two: the more likely one, not "no video".
+    expect((await ask({ none: 0.2, free: 0.05, motion: 0.35, drawn: 0.4 })).video).toEqual({ value: 'drawn', p: 0.4 })
+    expect((await ask({ none: 0.2, free: 0.05, motion: 0.45, drawn: 0.3 })).video).toEqual({ value: 'motion', p: 0.45 })
+    // Together under the bar, it is still no video; and a free clip gains nothing from the films' weight.
+    expect((await ask({ none: 0.3, free: 0.26, motion: 0.12, drawn: 0.32 })).video.value).toBe('none')
+    expect((await ask({ none: 0.2, free: 0.4, motion: 0.2, drawn: 0.2 })).video.value).toBe('none')
   })
 })

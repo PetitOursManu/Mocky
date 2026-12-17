@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import serverSource from '../../server/decision/composer.js?raw'
-import { AUTO_OPTIONS, autoDocImageDefault, autoImageDefault, museVideoFor, offeredOptions, readDecision, runOptionsFor, type RunOptions } from './composerAuto'
+import { AUTO_OPTIONS, AUTO_VIDEOS, autoDocImageDefault, autoImageDefault, museVideoFor, offeredOptions, readDecision, runOptionsFor, type RunOptions } from './composerAuto'
 
 const MANUAL: RunOptions = { redesign: false, creative: true, creations: false, muse: true, ultra: false, flows: true, diagrams: false }
 
@@ -64,6 +64,13 @@ describe('the mirror', () => {
     expect(m).toBeTruthy()
     expect(m![1].split(',').map((x: string) => x.trim().replace(/'/g, ''))).toEqual([...AUTO_OPTIONS])
   })
+
+  it('names the same video sources, in the same order', () => {
+    // The fifth one, Motion Ultra's film, was added on both sides at once — and the next will be on one.
+    const m = (serverSource as string).match(/VIDEO_CHOICES = \[([^\]]+)\]/)
+    expect(m).toBeTruthy()
+    expect(m![1].split(',').map((x: string) => x.trim().replace(/'/g, ''))).toEqual([...AUTO_VIDEOS])
+  })
 })
 
 describe('the hero video Auto chose', () => {
@@ -79,6 +86,8 @@ describe('the hero video Auto chose', () => {
     expect(museVideoFor(config, 'free')).toMatchObject({ video: false, videoPin: null, videoMotion: false, videoFind: true })
     expect(museVideoFor(config, 'ai')).toMatchObject({ video: true, videoPin: null, videoMotion: false, videoFind: false })
     expect(museVideoFor(config, 'none')).toMatchObject({ video: false, videoPin: null, videoMotion: false, videoFind: false })
+    // Motion Ultra's film, entirely drawn: the one switch it has always had, and nothing else on.
+    expect(museVideoFor({ ...config, videoMotion: true }, 'drawn')).toMatchObject({ video: false, videoPin: null, videoMotion: false, videoCreative: true, videoFind: false })
     // A creative film chosen in Manual is Manual's: Auto's answer replaces it like the others.
     expect(museVideoFor({ ...config, videoCreative: true }, 'motion')).toMatchObject({ videoCreative: false, videoMotion: true })
     // The person's own settings are not touched: a copy is returned.

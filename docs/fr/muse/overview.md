@@ -1,5 +1,5 @@
 ---
-source_hash: 305fed975777
+source_hash: 6a314078734a
 ---
 
 # Vue d'ensemble de Muse
@@ -446,7 +446,17 @@ modèle. Jusqu'au 2026-12-15, Motion Ultra s'appelait « Film créatif », et Mo
 était une caméra fixe qui traversait les images de l'écran, qui n'est plus
 faite.
 
-En **Auto**, le modèle de décision choisit entre Aucune, Gratuite et Motion. Un
+En **Auto**, le modèle de décision choisit entre Aucune, Gratuite, Motion et
+Motion Ultra. Entre les deux films, il lit ce qu'EST le sujet : celui qui se
+montre en photos — un plat, un vêtement, des personnes, un lieu réel — donne un
+film Motion ; celui qui se dessine — un objet et ses pièces, un service dans sa
+ville, une méthode en étapes — donne un film Motion Ultra. Des personnes
+cochaient Motion Ultra pour des sujets qui ne s'y prêtent pas, et le film
+dessiné d'un plat ou d'un visage est un pictogramme : en Manuel, le choix reste
+le vôtre. Une génération qui n'aura aucune image ne se voit pas proposer Motion
+du tout — c'est à Mocky de le savoir, le modèle de décision ne voit aucune
+image. Avec le [forfait gratuit](../free-plan.md), le film est Motion : Motion
+Ultra n'y est pas proposé. Un
 clip gratuit est alors trouvé par Mocky lui-même : cherché d'après les mots du
 visuel principal, **regardé** par le modèle de vision parmi les vignettes — ou
 refusé quand aucun ne convient, la règle des photos libres — puis importé. Un

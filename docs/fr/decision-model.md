@@ -1,7 +1,7 @@
 ---
 description: Auditer toutes les pages d’un projet selon une même grille tirée de son objectif. Un modèle de décision note les pages ; Muse explique ce que disent les notes.
 badge: Nouveau
-source_hash: 605094dbeb48
+source_hash: 384a46048137
 ---
 
 # Audit de projet et modèle de décision
@@ -147,8 +147,11 @@ passage :
   Quand il répond oui sans être sûr du type d’écran, la fenêtre des dessins
   s’ouvre et vous demande `Papier` ou `Web` plutôt que de deviner ;
 - **la vidéo au défilement** du visuel principal, sur une page : aucune, un clip
-  gratuit ou un film Motion — et un clip IA seulement comme une suggestion que
-  vous confirmez (voir [Muse](muse/overview.md#la-vidéo-au-défilement)) ;
+  gratuit, un film Motion (les photos de la page, animées) ou un film Motion
+  Ultra (entièrement dessiné) — les deux films départagés par ce qu'est le
+  sujet, un sujet qui se voit en photos ou un sujet qui se dessine — et un clip
+  IA seulement comme une suggestion que vous confirmez (voir
+  [Muse](muse/overview.md#la-vidéo-au-défilement)) ;
 - **Nouvelle direction**, seulement quand le projet en a déjà une ;
 - **le type d’écran**, quand vous n’en avez pas choisi : un flyer, une landing
   page, un post Instagram… — la liste du composeur. Il est retenu à partir de
