@@ -1,5 +1,6 @@
 import type { ProjectAnalysis } from './projectAnalysis'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { translate, useLang, type TranslationKey } from '../i18n'
 import { setProjectsForSync, scheduleSync, reportStorageFailure, SERVER_FOLDERS_EVENT, SERVER_PROJECTS_EVENT } from './sync'
 import { visibleProjects, mergeFolders, mergeProjects, TOMBSTONE_TTL_MS } from './merge'
 import {
@@ -7,6 +8,9 @@ import {
   canMoveFolder,
   cleanFolderName,
   folderIdOf,
+  localizeFolders,
+  missingDefaultFolders,
+  type FolderPreset,
   FOLDERS_KEY,
   parseFolders,
   withLegacyFolders,
@@ -1189,7 +1193,26 @@ export function useProjects() {
       window.removeEventListener(SERVER_FOLDERS_EVENT, onServer)
     }
   }, [])
-  const folders = useMemo(() => allFolders.filter((f) => !f.deletedAt), [allFolders])
+  // A default folder is shown under its name in the reader's language
+  // (lib/folderTree.ts): localised HERE, once, so every list, breadcrumb and
+  // menu downstream reads `name` as it always did.
+  const [lang] = useLang()
+  const presetName = useCallback((preset: FolderPreset) => translate(lang, `projects.defaultFolder.${preset}` as TranslationKey), [lang])
+  const folders = useMemo(() => localizeFolders(allFolders.filter((f) => !f.deletedAt), presetName), [allFolders, presetName])
+
+  /**
+   * Give the account the default folders it never had. Called once the
+   * server's copy is in hand (App): asked earlier, a browser that had not yet
+   * read the account would create folders their owner deleted elsewhere — the
+   * merge would still sort it out (they are stamped 0), but a folder that
+   * flashes back for a second reads as a deletion that did not hold.
+   */
+  const seedDefaultFolders = useCallback(() => {
+    setAllFolders((prev) => {
+      const add = missingDefaultFolders(prev, presetName)
+      return add.length ? [...prev, ...add] : prev
+    })
+  }, [presetName])
 
   const createFolder = useCallback((name: string, parentId: string | null): string | null => {
     const clean = cleanFolderName(name)
@@ -1203,7 +1226,14 @@ export function useProjects() {
     const clean = cleanFolderName(name)
     if (!clean) return
     const now = Date.now()
-    setAllFolders((prev) => prev.map((f) => (f.id === id && f.name !== clean ? { ...f, name: clean, updatedAt: now } : f)))
+    setAllFolders((prev) =>
+      prev.map((f) => {
+        if (f.id !== id || (f.name === clean && !f.preset)) return f
+        // A default folder that is given a name stops following the language.
+        const { preset: _was, ...rest } = f
+        return { ...rest, name: clean, updatedAt: now }
+      }),
+    )
     // The label an assistant reads (`Project.folder`) follows.
     setProjects((prev) =>
       prev.map((p) => (folderIdOf(p) === id && p.folder !== clean ? { ...p, folder: clean, updatedAt: now } : p)),
@@ -1606,6 +1636,7 @@ export function useProjects() {
     deleteProject,
     renameProject,
     folders,
+    seedDefaultFolders,
     createFolder,
     moveFolder,
     moveProjects,

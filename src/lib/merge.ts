@@ -127,7 +127,10 @@ export function mergeFolders(local: Folder[], server: Folder[]): Folder[] {
     if (!other || (f.updatedAt || 0) >= (other.updatedAt || 0)) byId.set(f.id, f)
   }
   return [...byId.values()]
-    .filter((f) => !(f.deletedAt && now - f.deletedAt > TOMBSTONE_TTL_MS))
+    // A default folder's tombstone is never forgotten: it is the only record
+    // that its owner deleted it, and without it the folder would be created
+    // again a month later (lib/folderTree.ts, `missingDefaultFolders`).
+    .filter((f) => !(f.deletedAt && !f.preset && now - f.deletedAt > TOMBSTONE_TTL_MS))
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0) || a.id.localeCompare(b.id))
 }
 

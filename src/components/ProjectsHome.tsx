@@ -235,6 +235,7 @@ export default function ProjectsHome({
   reviewStates = {},
   onSaveTemplate,
   plan,
+  onAutoFile,
 }: {
   projects: Project[]
   folders: Folder[]
@@ -264,6 +265,11 @@ export default function ProjectsHome({
   onSaveTemplate?: (id: string) => void
   /** The account's plan, said at the head of the page (PlanBadge). Absent while signed out. */
   plan?: Plan
+  /**
+   * File the projects still at the top into the folders, with the decision
+   * model (lib/projectFolders.ts). Answers how many moved. Absent: not offered.
+   */
+  onAutoFile?: () => Promise<number>
 }) {
   const t = useT()
   const timeAgo = useTimeAgo()
@@ -286,6 +292,22 @@ export default function ProjectsHome({
   const rowRefs = useRef(new Map<string, HTMLElement>())
   const hoverOpen = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null)
   const [shelf, setShelf] = useState<Shelf>(readShelf)
+  /** "File automatically": running, then what it did, in one line under the header. */
+  const [filing, setFiling] = useState(false)
+  const [filingNote, setFilingNote] = useState<string | null>(null)
+  async function autoFile() {
+    if (!onAutoFile || filing) return
+    setFiling(true)
+    setFilingNote(null)
+    try {
+      const n = await onAutoFile()
+      setFilingNote(n ? t('projects.autoFiled', { n }) : t('projects.autoFiledNone'))
+    } catch {
+      setFilingNote(t('projects.autoFileFailed'))
+    } finally {
+      setFiling(false)
+    }
+  }
   const toggleShelf = (which: keyof Shelf) => {
     const next = { ...shelf, [which]: !shelf[which] }
     setShelf(next)
@@ -1011,6 +1033,14 @@ export default function ProjectsHome({
               <Icon name="list" size={16} />
             </IconButton>
           </span>
+          {/* At the top only, and only with something to file and somewhere to
+              file it: elsewhere the button would answer "nothing" every time. */}
+          {onAutoFile && !cwd && folders.length > 0 && projects.some((p) => !placeOf(p, tree)) && (
+            <Button variant="ghost" onClick={() => void autoFile()} disabled={filing} title={t('projects.autoFileTitle')}>
+              <Icon name="sparkle" size={16} />
+              {filing ? t('projects.autoFiling') : t('projects.autoFile')}
+            </Button>
+          )}
           <Button variant="ghost" onClick={() => setNaming({ create: cwd })}>
             <Icon name="folder" size={16} />
             {t('projects.newFolder')}
@@ -1021,6 +1051,11 @@ export default function ProjectsHome({
           </Button>
         </div>
       </header>
+      {filingNote && (
+        <p role="status" className="-mt-3 mb-5 text-body-sm text-ink-muted">
+          {filingNote}
+        </p>
+      )}
 
       {/* ---- the selection bar ----
           Sticky, because the ticks are spread down a long page and the actions

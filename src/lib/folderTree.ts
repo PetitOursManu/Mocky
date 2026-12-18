@@ -25,6 +25,59 @@ export interface Folder {
   updatedAt: number
   /** Tombstone, like a project's. */
   deletedAt?: number
+  /**
+   * One of the folders every account starts with (`FOLDER_PRESETS`), still
+   * under the name Mocky gave it: shown in the reader's language, whatever
+   * language it was created in. Renaming it removes this — it is then a folder
+   * like any other, under the name its owner chose.
+   */
+  preset?: FolderPreset
+}
+
+/**
+ * The folders an account starts with (2026-12-18: "par défaut créer quelques
+ * dossiers de base, genre réseaux sociaux, travail, perso… [avec] leur
+ * équivalent traduit à chaque fois").
+ *
+ * Three, the ones named, and each a question a model can answer about a
+ * project ("is this for a social network?") — which is what lets the decision
+ * model file a new project in one of them (server/decision/folders.js, whose
+ * list mirrors this one; folders.test.js holds them together).
+ */
+export const FOLDER_PRESETS = ['social', 'work', 'personal'] as const
+export type FolderPreset = (typeof FOLDER_PRESETS)[number]
+
+export function isFolderPreset(v: unknown): v is FolderPreset {
+  return typeof v === 'string' && (FOLDER_PRESETS as readonly string[]).includes(v)
+}
+
+/**
+ * A preset's id. FIXED, not random: two devices that create the defaults apart
+ * arrive at one folder, and a folder deleted on one is found deleted — not
+ * missing, and created again — on the other.
+ */
+export const presetFolderId = (preset: FolderPreset) => `df-${preset}`
+
+/**
+ * The default folders this account has never had, ready to add. "Never had"
+ * counts the deleted ones: their tombstone is what says the owner threw them
+ * away, which is why a preset's tombstone is kept for good (lib/merge.ts).
+ * Stamped 0, so anything a person did to one of them, anywhere, wins a merge.
+ */
+export function missingDefaultFolders(all: Folder[], nameOf: (preset: FolderPreset) => string): Folder[] {
+  const known = new Set(all.map((f) => f.id))
+  return FOLDER_PRESETS.filter((p) => !known.has(presetFolderId(p))).map((p) => ({
+    id: presetFolderId(p),
+    name: nameOf(p),
+    parentId: null,
+    updatedAt: 0,
+    preset: p,
+  }))
+}
+
+/** The folders as a reader sees them: a preset under its name in their language. */
+export function localizeFolders(folders: Folder[], nameOf: (preset: FolderPreset) => string): Folder[] {
+  return folders.map((f) => (f.preset ? { ...f, name: nameOf(f.preset) } : f))
 }
 
 export const FOLDERS_KEY = 'mocky.folders.v1'
@@ -67,6 +120,7 @@ export function parseFolders(raw: string | null | undefined): Folder[] {
       updatedAt: typeof f.updatedAt === 'number' ? f.updatedAt : 0,
     }
     if (typeof f.deletedAt === 'number') folder.deletedAt = f.deletedAt
+    if (isFolderPreset(f.preset)) folder.preset = f.preset
     out.push(folder)
   }
   return out

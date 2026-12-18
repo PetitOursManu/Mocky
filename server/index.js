@@ -858,7 +858,7 @@ function providerFor({ kind, action }, req) {
     case 'mocky':
       return textProviderFor(req, profileFromRequest(req))
     case 'muse':
-      return textProviderFor(req, action === 'dossier' || action === 'project-audit' || action === 'composer-auto' || action === 'visual-families' ? 'inspiration' : 'generation')
+      return textProviderFor(req, action === 'dossier' || action === 'project-audit' || action === 'composer-auto' || action === 'visual-families' || action === 'project-folders' ? 'inspiration' : 'generation')
     case 'image': {
       const p = req.body?.profile === 'inspiration' || req.body?.profile === 'edit' ? req.body.profile : 'content'
       return { provider: images.configStore.profile(p)?.provider || images.configStore.profile('content')?.provider }
@@ -3204,6 +3204,8 @@ app.use('/api/muse/project-audit', authRateLimit(10, 60_000, 'muse-project-audit
 app.use('/api/muse/composer-auto', authRateLimit(30, 60_000, 'muse-composer-auto'))
 // The diagrams a request could be drawn as, ranked for the person to pick (G6).
 app.use('/api/muse/visual-families', authRateLimit(30, 60_000, 'muse-visual-families'))
+// Filing projects in folders (server/decision/folders.js): one per new project, or a click.
+app.use('/api/muse/project-folders', authRateLimit(20, 60_000, 'muse-project-folders'))
 app.use(
   '/api',
   createDecisionRouter({
