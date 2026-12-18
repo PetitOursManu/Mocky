@@ -125,7 +125,9 @@ data and wins over what a picture reads; and the prompt is
 `buildDocumentReferenceSection`, never the site's. A .pptx/.docx is converted to
 HTML with no DOMParser (`lib/officeXml.ts`, tested in Node) and photographed in
 the STILL frame (`stillDocument`, no `allow-scripts`); a PDF is drawn by
-pdf.js. A document is alone in its request (`project.docAlone`). Look at a
+pdf.js. The Office reader is Mocky's own and approximate: a chart, a SmartArt
+or a special shape is counted (`missed`) and the composer advises a PDF export,
+the faithful path. A document is alone in its request (`project.docAlone`). Look at a
 change in `scripts/kit-lab/documents.html`. In Auto, `attachedDocument` (kind,
 pages, format — no content) lets a REDESIGN choose its type.
 

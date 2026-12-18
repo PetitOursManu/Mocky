@@ -146,6 +146,7 @@ export async function readDocumentFile(file: File, id: string, maxParts: number,
     shown: office === 'pptx' ? parts.length : 1,
     page: documentPageFormat(office, reading.pageWidth, reading.pageHeight, true),
     text: reading.text,
+    ...(reading.missed ? { missed: reading.missed } : {}),
   }
   return { id, name: file.name, parts, doc }
 }

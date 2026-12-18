@@ -1452,6 +1452,9 @@ export default function ProjectView({
         const next = [...siteShotsRef.current, shot]
         siteShotsRef.current = next
         setSiteShots(next)
+        // A chart or a special shape a .pptx/.docx reader drew as a block: said
+        // now, with the faithful way, before a run copies the block.
+        if (shot.doc?.missed) setNotice(t('project.docApprox', { count: shot.doc.missed, kind: shot.doc.kind.toUpperCase() }))
       } catch (e) {
         setError(
           t(

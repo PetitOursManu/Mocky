@@ -282,6 +282,25 @@ describe('readPptx', () => {
     expect((await readPptx(deck())).rendered[0].html.slice(numberAt, numberAt + 900)).toMatch(/>1<\/span>/)
   })
 
+  // What the composer warns about, with the advice to attach a PDF instead.
+  it('counts what it could not draw as the file does: a chart, a special shape, a picture a browser cannot show', async () => {
+    const base = (await readPptx(deck())).missed
+    expect(base).toBeGreaterThanOrEqual(1) // slide 1 holds a metafile
+    const busy = `<p:sld ${P_NS}><p:cSld><p:spTree>
+      <p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="2" name="Chart"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>
+        <p:xfrm><a:off x="0" y="0"/><a:ext cx="4762500" cy="3810000"/></p:xfrm>
+        <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"/></a:graphic></p:graphicFrame>
+      <p:sp><p:nvSpPr><p:cNvPr id="3" name="Chevron"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="5715000" y="0"/><a:ext cx="952500" cy="952500"/></a:xfrm><a:prstGeom prst="chevron"/><a:solidFill><a:srgbClr val="F59E0B"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="4" name="Box"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="7620000" y="0"/><a:ext cx="952500" cy="952500"/></a:xfrm><a:prstGeom prst="roundRect"/><a:solidFill><a:srgbClr val="10B981"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="5" name="Star, empty"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="0" y="4762500"/><a:ext cx="952500" cy="952500"/></a:xfrm><a:prstGeom prst="star5"/><a:noFill/></p:spPr></p:sp>
+    </p:spTree></p:cSld></p:sld>`
+    // The chart and the chevron; a rounded box is drawn as it is, and a star with no paint draws nothing to miss.
+    expect((await readPptx(deck({ 'ppt/slides/slide2.xml': busy }))).missed).toBe(base + 2)
+  })
+
   it('bounds the words and the pictures', async () => {
     const long = SLIDE2.replace('Merci', 'mot '.repeat(8000))
     const big = new Uint8Array(OFFICE_PICTURE_MAX_BYTES + 1)

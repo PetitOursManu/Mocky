@@ -63,6 +63,13 @@ export interface SiteDoc {
   page: PageFormatId
   /** The file's own words, in reading order, bounded. */
   text: string
+  /**
+   * Things on the pages shown that a .pptx or .docx reader could not draw as
+   * the file does — a chart, a SmartArt, a special shape (lib/officeDoc.ts,
+   * `missed`). Absent for a PDF, which pdf.js draws faithfully: that is why the
+   * composer, when this is above 0, suggests attaching the same file as a PDF.
+   */
+  missed?: number
 }
 
 /** How much of a document's own text travels with it: enough for a long deck, short of a book. */
@@ -95,6 +102,10 @@ const DOCUMENT_FORMATS: readonly PageFormatId[] = [
  *
  * A deck is slides whatever its size, unless it is clearly not landscape —
  * some decks are A4 portrait handouts, and slides at 16:9 would crush them.
+ * A page of ANY kind at about 16:9 is slides too: it is a deck exported as a
+ * PDF, and the first one tried that way came back as a business card, the
+ * nearest paper to that proportion. A card is only ever read off a page known
+ * to be card-sized (`approxPx`): a PDF's proportion alone cannot tell one.
  * Otherwise the nearest proportion wins; A4 and A5 share one, and the SIZE
  * decides between them when it is known (`approxPx`, CSS px at 96 dpi), else
  * the commoner one, which is listed first. Pure.
@@ -102,10 +113,13 @@ const DOCUMENT_FORMATS: readonly PageFormatId[] = [
 export function documentPageFormat(kind: DocumentKind, width: number, height: number, approxPx = false): PageFormatId {
   const ratio = width > 0 && height > 0 ? width / height : 210 / 297
   if (kind === 'pptx' && ratio > 1.1) return 'slides'
+  if (ratio > 1.6 && ratio < 1.95) return 'slides'
+  const small = approxPx && Math.max(width, height) < 450
   let best: PageFormatId = 'a4'
   let bestScore = Infinity
   for (const id of DOCUMENT_FORMATS) {
-    if (id === 'slides' && kind !== 'pptx') continue
+    if (id === 'slides') continue
+    if ((id === 'card' || id === 'card-portrait') && !small) continue
     const f = getPageFormat(id)
     // On a log scale, so a page 10 % too wide and one 10 % too narrow are as far off.
     let score = Math.abs(Math.log(ratio / (f.w / f.h)))

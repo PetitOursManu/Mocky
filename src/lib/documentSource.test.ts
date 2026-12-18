@@ -54,8 +54,13 @@ describe('the page a document is made in', () => {
     // A PDF drawn at 1000 px wide: only the proportion is known, and A4 is the commoner one.
     expect(documentPageFormat('pdf', 1000, 1414)).toBe('a4')
     expect(documentPageFormat('pdf', 1000, 1000)).toBe('square-21')
-    // A PDF is never slides — that size is a deck's.
-    expect(documentPageFormat('pdf', 1280, 720)).not.toBe('slides')
+    // A 16:9 page is a deck exported as a PDF: slides, never the nearest paper —
+    // the first one tried came back as a business card.
+    expect(documentPageFormat('pdf', 1000, 563)).toBe('slides')
+    expect(documentPageFormat('docx', 1280, 720, true)).toBe('slides')
+    expect(documentPageFormat('pdf', 1000, 650)).not.toMatch(/^card/)
+    // A card only when the page is known to be card-sized.
+    expect(documentPageFormat('docx', 321, 208, true)).toBe('card')
   })
 })
 

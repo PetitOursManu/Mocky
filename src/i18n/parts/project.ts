@@ -142,6 +142,8 @@ export const project = {
     'project.docTooBig': 'Ce PDF dépasse 25 Mo.',
     'project.docEmpty': 'Ce document n’a aucune page à montrer.',
     'project.docShotPages': 'Document {kind} — {count} page(s)',
+    'project.docApprox':
+      'Ce {kind} contient {count} élément(s) que Mocky ne sait pas redessiner tel quel (graphique, SmartArt, forme spéciale) : ils apparaîtront comme des blocs. Pour une copie fidèle, exportez-le en PDF depuis PowerPoint ou Word et joignez le PDF à la place.',
     'project.docDefaultReproduce': 'Reproduis ce document',
     'project.docDefaultRedesign': 'Refonte graphique de ce document',
     'project.siteTooLarge': 'Ce fichier dépasse 30 Mo : ce n’est sans doute ni une capture d’écran ni un site.',
@@ -634,6 +636,8 @@ export const project = {
     'project.docTooBig': 'This PDF is over 25 MB.',
     'project.docEmpty': 'This document has no page to show.',
     'project.docShotPages': '{kind} document — {count} page(s)',
+    'project.docApprox':
+      'This {kind} holds {count} element(s) Mocky cannot redraw as they are (a chart, a SmartArt, a special shape): they will come out as blocks. For a faithful copy, export it as a PDF from PowerPoint or Word and attach the PDF instead.',
     'project.docDefaultReproduce': 'Reproduce this document',
     'project.docDefaultRedesign': 'Redesign this document',
     'project.siteTooLarge': 'This file is over 30 MB — probably neither a screenshot nor a site.',

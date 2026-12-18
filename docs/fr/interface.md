@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: 56b8003a7046
+source_hash: 6f01bcd53ac7
 ---
 
 # L’interface
@@ -803,7 +803,15 @@ refonte (un deck en présentation ou en rapport, une page A4 en flyer ou en
 affiche). Un document se joint seul. Les images qu'il contient ne sont pas
 extraites — mêmes remplacements que pour un site. Un deck ou un fichier Word est
 lu dans le navigateur (son XML, rien ne s'exécute) et photographié dans un cadre
-où rien ne tourne ; un PDF est dessiné par pdf.js. Le fichier n'est jamais envoyé
+où rien ne tourne ; un PDF est dessiné par pdf.js. **Le PDF est la voie fidèle** :
+pdf.js le dessine tel que son auteur le voyait, alors que le lecteur d'un `.pptx`
+ou d'un `.docx` est celui de Mocky et redessine le texte, les images, les
+tableaux, les couleurs, les dégradés et les formes simples — mais pas un
+graphique, un SmartArt ou une forme spéciale (un chevron, une étoile), qui
+sortent en blocs ou en rectangles. Quand un fichier en contient, le composeur
+dit combien et propose de l'exporter en PDF depuis PowerPoint ou Word pour
+joindre ce PDF à la place. Un PDF en 16:9 — un deck exporté — est lu en
+diapositives. Le fichier n'est jamais envoyé
 ni conservé. Les anciens `.ppt` et `.doc` binaires ne sont pas lus : enregistrez-
 les d'abord au format récent.
 

@@ -762,7 +762,14 @@ Auto reads to choose the type of a redesign (a deck as a presentation or a
 report, one A4 page as a flyer or a poster). A document is attached on its own.
 Pictures inside it are not lifted out — the same replacements as a site's.
 A deck or a Word file is read in the browser (its XML, nothing runs) and
-photographed in a frame that runs nothing; a PDF is drawn by pdf.js. The file
+photographed in a frame that runs nothing; a PDF is drawn by pdf.js. **A PDF is
+the faithful way**: pdf.js draws it as its author saw it, while the reader of a
+`.pptx` or `.docx` is Mocky's own and redraws text, pictures, tables, colours,
+gradients and simple shapes — but not a chart, a SmartArt or a special shape
+(a chevron, a star), which come out as blocks or rectangles. When a file holds
+any, the composer says how many and suggests exporting it as a PDF from
+PowerPoint or Word and attaching that instead. A 16:9 PDF — a deck exported —
+is read as slides. The file
 is never uploaded or kept. The old binary `.ppt` and `.doc` are not read: save
 them in the current format first.
 

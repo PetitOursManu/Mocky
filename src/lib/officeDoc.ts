@@ -61,6 +61,15 @@ export interface OfficeReading {
   /** One page's size in CSS px at 96 dpi: the slide size, or the paper size of a .docx. */
   pageWidth: number
   pageHeight: number
+  /**
+   * What the pages could NOT draw as the file does: a chart, a SmartArt
+   * diagram or an embedded sheet (a grey block in its place), a shape of a
+   * geometry this does not know (drawn as a rectangle), a picture a browser
+   * cannot show (a metafile). Counted on the pages converted only. The caller
+   * says so, and offers the faithful way: the same file exported as a PDF,
+   * which pdf.js draws as its author saw it.
+   */
+  missed: number
 }
 
 export class OfficeDocError extends Error {
@@ -572,6 +581,8 @@ interface Deck {
   width: number
   height: number
   defaultTextStyle: XmlNode | undefined
+  /** What the slides drawn so far could not draw faithfully (`OfficeReading.missed`). */
+  missed: number
 }
 
 interface SlideCtx extends ColorCtx {
@@ -977,6 +988,15 @@ function radiusOf(spPr: XmlNode | undefined, prst: string, b: Box): string {
 
 const isLinePreset = (prst: string) => prst === 'line' || /Connector\d?$/.test(prst)
 
+/** A preset geometry these pages draw as the file does: a box, rounded or not, an ellipse, a line. */
+const drawnPreset = (prst: string) =>
+  prst === 'rect' ||
+  prst === 'ellipse' ||
+  prst === 'flowChartConnector' ||
+  prst === 'flowChartProcess' ||
+  /^round\d?(Same|Diag)?Rect$|^roundRect$|^flowChartAlternateProcess$|^flowChartTerminator$/.test(prst) ||
+  isLinePreset(prst)
+
 /** A connector, corner to corner of its box, as a thin rotated bar: the one line every rasteriser draws. */
 function renderLine(shape: XmlNode, b: Box, s: SlideCtx, scale: number): string {
   const spPr = child(shape, 'p:spPr')
@@ -1054,6 +1074,8 @@ async function renderShape(sp: XmlNode, part: Part, xf: Xform, s: SlideCtx, inhe
   const painted = (fill && fill !== 'none') || (stroke && stroke !== 'none')
   // An empty placeholder shows its prompt in the editor and nothing in the show.
   if (!text.hasText && !painted) return ''
+  // A chevron, a star, a free-form drawn as the rectangle it is not: worth saying.
+  if (painted && !inherited && (child(geom, 'a:custGeom') || !drawnPreset(prst))) s.deck.missed++
 
   const style = boxStyle(box)
   if (fill && fill !== 'none') style.push(`background:${fill.css}`)
@@ -1102,7 +1124,10 @@ async function renderPicture(pic: XmlNode, part: Part, xf: Xform, s: SlideCtx, i
   if (radius) style.push(radius)
   const stroke = readStroke(child(spPr, 'a:ln'), s, xf.sx)
   if (stroke && stroke !== 'none') style.push(`border:${px(stroke.width)} ${stroke.style} ${stroke.color}`)
-  if (!url) return `<div style="${style.join(';')};background:${GREY_BOX}"></div>`
+  if (!url) {
+    if (!inherited) s.deck.missed++
+    return `<div style="${style.join(';')};background:${GREY_BOX}"></div>`
+  }
 
   // A crop, when it is a plain one: the picture laid out larger than its box and shifted under it.
   const src = child(blipFill, 'a:srcRect')
@@ -1225,7 +1250,10 @@ async function renderTree(tree: XmlNode, part: Part, xf: Xform, s: SlideCtx, inh
         else {
           // A chart, a diagram, an embedded sheet: drawn by an engine this is not. Its place is kept.
           const box = boxOf(child(el, 'p:xfrm'), xf)
-          if (box) out += `<div style="${boxStyle(box).join(';')};background:${GREY_BOX}"></div>`
+          if (box) {
+            out += `<div style="${boxStyle(box).join(';')};background:${GREY_BOX}"></div>`
+            if (!inherited) s.deck.missed++
+          }
         }
       } else if (el.name === 'mc:AlternateContent') {
         // The fallback is the version written for a reader that knows less — which is this one.
@@ -1330,6 +1358,7 @@ export async function readPptx(zip: ZipArchive, opts: { maxPages?: number } = {}
     width: Math.round(clamp((numAttr(size, 'cx') ?? 12192000) / EMU_PER_PX, 160, 4000)),
     height: Math.round(clamp((numAttr(size, 'cy') ?? 6858000) / EMU_PER_PX, 90, 4000)),
     defaultTextStyle: child(pres, 'p:defaultTextStyle'),
+    missed: 0,
   }
 
   let slides = children(child(pres, 'p:sldIdLst'), 'p:sldId')
@@ -1367,7 +1396,7 @@ export async function readPptx(zip: ZipArchive, opts: { maxPages?: number } = {}
       chars += block.length
     }
   }
-  return { kind: 'pptx', pages: slides.length, rendered, text: capText(texts.join('\n\n')), pageWidth: deck.width, pageHeight: deck.height }
+  return { kind: 'pptx', pages: slides.length, rendered, text: capText(texts.join('\n\n')), pageWidth: deck.width, pageHeight: deck.height, missed: deck.missed }
 }
 
 // ---------------------------------------------------------------------------
@@ -1465,6 +1494,8 @@ interface DocCtx {
   started: Set<string>
   paragraphs: number
   text: string[]
+  /** What could not be drawn faithfully (`OfficeReading.missed`). */
+  missed: number
   contentWidth: number
   marginLeft: number
   marginRight: number
@@ -1672,6 +1703,7 @@ async function drawingHtml(drawing: XmlNode, c: DocCtx, depth: number): Promise<
     const id = attr(blip, 'r:embed')
     const url = await c.pkg.picture(id ? c.rels.get(id)?.target : null)
     if (url) return `<img alt="" src="${url}" style="${size};${place}">`
+    c.missed++
     return `<span style="display:inline-block;${size};background:${GREY_BOX};${place}"></span>`
   }
   const box = firstDescendant(drawing, 'w:txbxContent')
@@ -1681,7 +1713,9 @@ async function drawingHtml(drawing: XmlNode, c: DocCtx, depth: number): Promise<
   }
   // A chart or a diagram keeps its place; a decorative line or rectangle is let go.
   const uri = attr(firstDescendant(drawing, 'a:graphicData'), 'uri') ?? ''
-  return /chart|diagram/i.test(uri) && w > 0 && h > 0 ? `<span style="display:inline-block;${size};background:${GREY_BOX};${place}"></span>` : ''
+  if (!(/chart|diagram/i.test(uri) && w > 0 && h > 0)) return ''
+  c.missed++
+  return `<span style="display:inline-block;${size};background:${GREY_BOX};${place}"></span>`
 }
 
 async function pictHtml(pict: XmlNode, c: DocCtx, depth: number): Promise<string> {
@@ -1693,6 +1727,7 @@ async function pictHtml(pict: XmlNode, c: DocCtx, depth: number): Promise<string
     const size = `${w ? `width:${px(clamp(w, 0, 4000))};` : ''}${h ? `height:${px(clamp(h, 0, 8000))};` : ''}max-width:100%;vertical-align:bottom`
     const id = attr(data, 'r:id')
     const url = await c.pkg.picture(id ? c.rels.get(id)?.target : null)
+    if (!url) c.missed++
     return url ? `<img alt="" src="${url}" style="${size}">` : `<span style="display:inline-block;${size};background:${GREY_BOX}"></span>`
   }
   const box = firstDescendant(pict, 'w:txbxContent')
@@ -2063,6 +2098,7 @@ export async function readDocx(zip: ZipArchive): Promise<OfficeReading> {
     started: new Set(),
     paragraphs: 0,
     text: [],
+    missed: 0,
     contentWidth: pageWidth - left - right,
     marginLeft: left,
     marginRight: right,
@@ -2085,5 +2121,5 @@ export async function readDocx(zip: ZipArchive): Promise<OfficeReading> {
     'line-height:1.2',
   ]
   const html = htmlPage(`<div style="${sheet.join(';')}">${content}</div>`, '#ffffff')
-  return { kind: 'docx', pages: 1, rendered: [{ html, width: pageWidth, height: 0 }], text: capText(c.text.join('\n')), pageWidth, pageHeight }
+  return { kind: 'docx', pages: 1, rendered: [{ html, width: pageWidth, height: 0 }], text: capText(c.text.join('\n')), pageWidth, pageHeight, missed: c.missed }
 }
