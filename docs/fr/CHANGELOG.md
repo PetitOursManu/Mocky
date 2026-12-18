@@ -14,6 +14,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `images` | les images IA passent en 2K | `d0b3b8a` |
 | `refonte` | reproduire ou refondre un PowerPoint, un Word ou un PDF | `4626247` |
 | `dossiers` | dossiers par défaut traduits, rangement par le modèle de décision | `d9e801f` |
 | `accueil` | les projets vides ne s'affichent plus et sont supprimés | `5779740` |
