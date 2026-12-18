@@ -3,6 +3,7 @@ import { useT } from '../i18n'
 import { Icon } from '../ui'
 import { SITE_IMAGE_TYPES, SITE_REF_MODES, type SiteRefMode, type SiteShot } from '../lib/siteReference'
 import { SITE_SOURCE_ACCEPT } from '../lib/siteSource'
+import { DOCUMENT_ACCEPT } from '../lib/documentSource'
 
 /**
  * The two pieces of the site-screenshot control, shared by both composers.
@@ -44,7 +45,8 @@ export function SiteAttachButton({
       <input
         ref={input}
         type="file"
-        accept={[...SITE_IMAGE_TYPES, ...SITE_SOURCE_ACCEPT].join(',')}
+        // Screenshots, a site's source, or a document to reproduce or redesign (lib/documentSource.ts).
+        accept={[...SITE_IMAGE_TYPES, ...SITE_SOURCE_ACCEPT, ...DOCUMENT_ACCEPT].join(',')}
         multiple
         className="hidden"
         onChange={(e) => {
@@ -101,13 +103,23 @@ export function SiteShotsRow({
         >
           {/* object-top: the head of a page is what identifies it. */}
           <img src={shot.parts[0]} alt={t('project.siteShotN', { n: i + 1 })} className="h-full w-full object-cover object-top" />
-          {shot.parts.length > 1 && (
+          {/* A document says what it is: its first page alone could be a screenshot. */}
+          {shot.doc ? (
             <span
-              className="absolute bottom-0 left-0 rounded-tr bg-accent px-1 font-mono text-caption font-bold text-on-accent"
-              title={t('project.siteShotParts', { count: shot.parts.length })}
+              className="absolute bottom-0 left-0 rounded-tr bg-accent px-1 font-mono text-caption font-bold uppercase text-on-accent"
+              title={t('project.docShotPages', { kind: shot.doc.kind.toUpperCase(), count: shot.doc.pages })}
             >
-              ×{shot.parts.length}
+              {shot.doc.kind}
             </span>
+          ) : (
+            shot.parts.length > 1 && (
+              <span
+                className="absolute bottom-0 left-0 rounded-tr bg-accent px-1 font-mono text-caption font-bold text-on-accent"
+                title={t('project.siteShotParts', { count: shot.parts.length })}
+              >
+                ×{shot.parts.length}
+              </span>
+            )
           )}
           {/* Visible by default, like the annotation's: hover-only is unreachable on touch. */}
           <button

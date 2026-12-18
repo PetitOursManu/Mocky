@@ -235,3 +235,24 @@ describe('the hero video', () => {
     expect((await ask({ none: 0.2, free: 0.4, motion: 0.2, drawn: 0.2 })).video.value).toBe('none')
   })
 })
+
+describe('a document attached to Auto', () => {
+  it('travels as its kind, pages and format, and nothing else', async () => {
+    const { composerInputFrom, composerState } = await import('./composer.js')
+    const input = composerInputFrom({
+      text: 'Refonte de ce document',
+      site: 'redesign',
+      document: true,
+      attachedDocument: { kind: 'pptx', pages: 12.7, format: 'slides', text: 'SECRET' },
+      project: {},
+      offered: ['creative'],
+    })
+    expect(input.attachedDocument).toEqual({ kind: 'pptx', pages: 12, format: 'slides' })
+    const state = composerState(input)
+    expect(state.attachedDocument).toEqual({ is: 'a PowerPoint presentation', pages: 12, pageFormat: '16:9 slides', toBe: 'redesigned: same content, new look' })
+    expect(state).not.toHaveProperty('existingSiteScreenshots')
+    expect(JSON.stringify(state)).not.toContain('SECRET')
+    expect(composerInputFrom({ attachedDocument: { kind: 'xls' } }).attachedDocument).toBeNull()
+    expect(composerInputFrom({ attachedDocument: { kind: 'pdf', format: '<script>' } }).attachedDocument).toEqual({ kind: 'pdf', pages: 1, format: null })
+  })
+})

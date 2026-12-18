@@ -114,10 +114,10 @@ export const project = {
     'project.museHint':
       'Essayez Muse : elle cherche des références, écrit une direction artistique et remplace le faux texte par de vrais contenus. Cliquez pour l’activer.',
     // ---- composer: screenshots of an existing site ----
-    'project.siteAttach': 'Joindre des captures d’un site',
-    'project.siteAttachShort': 'Captures d’un site',
+    'project.siteAttach': 'Joindre un site ou un document existant',
+    'project.siteAttachShort': 'Site ou document',
     'project.siteAttachTitle':
-      'Joindre des captures d’un site existant — ou sa page .html, ou un .zip du site — pour le reproduire ou en faire la refonte. Vous pouvez aussi les coller dans le champ ou les déposer sur la barre.',
+      'Joindre ce que vous voulez reproduire ou refondre : des captures d’un site (ou sa page .html, ou un .zip du site), ou un document PowerPoint (.pptx), Word (.docx) ou PDF. Vous pouvez aussi les coller dans le champ ou les déposer sur la barre.',
     'project.sitePlaceholder': 'Précisez si besoin (quelle page, ce qui compte)… ou générez directement',
     'project.siteModeLabel': 'Que faire de ce site',
     'project.siteReproduce': 'Reproduire',
@@ -134,7 +134,16 @@ export const project = {
     'project.siteReading': 'Lecture de la capture…',
     'project.siteDefaultReproduce': 'Reproduis ce site',
     'project.siteDefaultRedesign': 'Refonte graphique de ce site',
-    'project.siteNotImage': 'Seules les images PNG, JPEG, WebP ou GIF, une page .html ou un .zip du site peuvent servir de capture.',
+    'project.siteNotImage':
+      'Fichiers acceptés : images PNG, JPEG, WebP ou GIF, une page .html ou un .zip du site, ou un document .pptx, .docx ou .pdf. Les anciens .ppt et .doc sont à enregistrer d’abord au format récent.',
+    'project.docAlone': 'Un document se joint seul : retirez ce qui est déjà joint pour en mettre un autre.',
+    'project.docUnreadable': 'Ce document n’a pas pu être lu : vérifiez qu’il s’ouvre bien, ou joignez-en une capture.',
+    'project.docPassword': 'Ce PDF est protégé par un mot de passe : enregistrez-en une copie sans mot de passe.',
+    'project.docTooBig': 'Ce PDF dépasse 25 Mo.',
+    'project.docEmpty': 'Ce document n’a aucune page à montrer.',
+    'project.docShotPages': 'Document {kind} — {count} page(s)',
+    'project.docDefaultReproduce': 'Reproduis ce document',
+    'project.docDefaultRedesign': 'Refonte graphique de ce document',
     'project.siteTooLarge': 'Ce fichier dépasse 30 Mo : ce n’est sans doute ni une capture d’écran ni un site.',
     'project.siteFull': 'Assez de captures pour une demande : 4 au plus, et 8 morceaux de page en tout.',
     'project.siteUnreadable': 'Cette image n’a pas pu être lue.',
@@ -597,10 +606,10 @@ export const project = {
     'project.museHint':
       'Try Muse: it finds references, writes an art direction, and replaces lorem ipsum with real copy. Click to turn it on.',
     // ---- composer: screenshots of an existing site ----
-    'project.siteAttach': 'Attach screenshots of a site',
-    'project.siteAttachShort': 'Site screenshots',
+    'project.siteAttach': 'Attach an existing site or document',
+    'project.siteAttachShort': 'Site or document',
     'project.siteAttachTitle':
-      'Attach screenshots of an existing site — or its .html page, or a .zip of the site — to reproduce it or to redesign it. You can also paste them into the field or drop them on the bar.',
+      'Attach what you want to reproduce or redesign: screenshots of a site (or its .html page, or a .zip of the site), or a PowerPoint (.pptx), Word (.docx) or PDF document. You can also paste them into the field or drop them on the bar.',
     'project.sitePlaceholder': 'Add details if needed (which page, what matters)… or just generate',
     'project.siteModeLabel': 'What to do with this site',
     'project.siteReproduce': 'Reproduce',
@@ -617,7 +626,16 @@ export const project = {
     'project.siteReading': 'Reading the screenshot…',
     'project.siteDefaultReproduce': 'Reproduce this site',
     'project.siteDefaultRedesign': 'Redesign this site',
-    'project.siteNotImage': 'Only PNG, JPEG, WebP or GIF images, an .html page or a .zip of the site can be used as screenshots.',
+    'project.siteNotImage':
+      'Accepted: PNG, JPEG, WebP or GIF images, an .html page or a .zip of the site, or a .pptx, .docx or .pdf document. Save an old .ppt or .doc in the current format first.',
+    'project.docAlone': 'A document is attached on its own: remove what is already attached to attach another.',
+    'project.docUnreadable': 'This document could not be read: check that it opens, or attach a screenshot of it.',
+    'project.docPassword': 'This PDF is password-protected: save a copy without a password.',
+    'project.docTooBig': 'This PDF is over 25 MB.',
+    'project.docEmpty': 'This document has no page to show.',
+    'project.docShotPages': '{kind} document — {count} page(s)',
+    'project.docDefaultReproduce': 'Reproduce this document',
+    'project.docDefaultRedesign': 'Redesign this document',
     'project.siteTooLarge': 'This file is over 30 MB — probably neither a screenshot nor a site.',
     'project.siteFull': 'That is enough screenshots for one request: 4 at most, and 8 page parts in all.',
     'project.siteUnreadable': 'This image could not be read.',

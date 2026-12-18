@@ -17,6 +17,7 @@
  */
 
 import { siteSourceKind } from './siteSource'
+import { documentKindOf, type SiteDoc } from './documentSource'
 
 export type SiteRefMode = 'reproduce' | 'redesign'
 
@@ -29,6 +30,12 @@ export interface SiteShot {
   name: string
   /** JPEG data URLs, top to bottom. One for a screen-sized capture. */
   parts: string[]
+  /**
+   * Set when the attachment is a DOCUMENT — a .pptx, .docx or .pdf
+   * (lib/documentSource.ts): its kind, its page format, its own text. Absent
+   * for a screenshot or a site's source, which are pictures of a web page.
+   */
+  doc?: SiteDoc
 }
 
 /**
@@ -125,11 +132,16 @@ export function partsUsed(shots: SiteShot[]): number {
 /**
  * Why a file cannot be attached, as an i18n key — or null when it can. An .html
  * or .zip of the site is accepted too: it is rendered into a screenshot
- * (lib/siteSource.ts) and from then on is one.
+ * (lib/siteSource.ts) and from then on is one. So is a PowerPoint, Word or PDF
+ * file (lib/documentSource.ts) — alone in its request: a document decides the
+ * new screen's page format, and two of them, or one beside a site, would be
+ * two briefs pulling it two ways.
  */
 export function refuseSiteFile(file: { name?: string; type: string; size: number }, shots: SiteShot[]): string | null {
-  if (!SITE_IMAGE_TYPES.includes(file.type) && !siteSourceKind(file)) return 'project.siteNotImage'
+  const document = documentKindOf(file)
+  if (!SITE_IMAGE_TYPES.includes(file.type) && !siteSourceKind(file) && !document) return 'project.siteNotImage'
   if (file.size > SITE_FILE_MAX_BYTES) return 'project.siteTooLarge'
+  if (shots.some((s) => s.doc) || (document && shots.length)) return 'project.docAlone'
   if (shots.length >= SITE_SHOTS_MAX || partsUsed(shots) >= SITE_PARTS_MAX) return 'project.siteFull'
   return null
 }

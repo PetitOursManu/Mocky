@@ -114,6 +114,7 @@ export function composerInputFrom(body) {
     })(),
     document: b.document === true,
     site: b.site === 'reproduce' || b.site === 'redesign' ? b.site : null,
+    attachedDocument: documentFrom(b.attachedDocument),
     project: {
       name: clip(p.name, 200),
       hasDirection: p.hasDirection === true,
@@ -121,6 +122,21 @@ export function composerInputFrom(body) {
     },
     offered: AUTO_OPTIONS.filter((o) => offered.has(o)),
   }
+}
+
+/**
+ * A document attached to be reproduced or redesigned (src/lib/documentSource.ts):
+ * its kind, its pages and its page format — names out of closed lists and a
+ * number, nothing of its content. What lets Auto pick a type "by the format":
+ * a 16:9 deck is read as a presentation, a one-page A4 PDF as a flyer.
+ */
+const DOCUMENT_KINDS = { pptx: 'a PowerPoint presentation', docx: 'a Word document', pdf: 'a PDF document' }
+const DOCUMENT_FORMATS = ['a4', 'a4-landscape', 'letter', 'letter-landscape', 'a3', 'a3-landscape', 'a5', 'a5-landscape', 'dl', 'square-21', 'card', 'card-portrait', 'slides']
+function documentFrom(raw) {
+  if (!raw || typeof raw !== 'object' || !DOCUMENT_KINDS[raw.kind]) return null
+  const pages = Math.max(1, Math.min(999, Math.floor(Number(raw.pages) || 1)))
+  const format = DOCUMENT_FORMATS.includes(raw.format) ? raw.format : null
+  return { kind: raw.kind, pages, format }
 }
 
 /**
@@ -173,7 +189,7 @@ export function typeQuestion() {
     id: TYPE_QUESTION,
     type: 'choice',
     instructions:
-      'Which kind of screen or document does the request ask for? Pick the one type that fits it best; "none" when it is an ordinary app or web screen that none of the others describes.',
+      'Which kind of screen or document does the request ask for? Pick the one type that fits it best; "none" when it is an ordinary app or web screen that none of the others describes. When a document is attached, the result is a document of that document\'s format: pick the document type its kind, pages and content call for (slides read as a presentation or a report, one printed page as a flyer, a poster or a menu).',
     options: { ...SCREEN_TYPES, none: 'an ordinary app or web screen that none of the other types describes' },
   }
 }
@@ -190,7 +206,17 @@ export function composerState(input) {
     request: input.text,
     screenType: input.screenType || 'not chosen',
     printedDocument: input.document,
-    ...(input.site ? { existingSiteScreenshots: input.site } : {}),
+    ...(input.site && !input.attachedDocument ? { existingSiteScreenshots: input.site } : {}),
+    ...(input.attachedDocument
+      ? {
+          attachedDocument: {
+            is: DOCUMENT_KINDS[input.attachedDocument.kind],
+            pages: input.attachedDocument.pages,
+            ...(input.attachedDocument.format ? { pageFormat: input.attachedDocument.format === 'slides' ? '16:9 slides' : input.attachedDocument.format } : {}),
+            toBe: input.site === 'reproduce' ? 'reproduced as it is' : 'redesigned: same content, new look',
+          },
+        }
+      : {}),
     project: {
       name: input.project.name || undefined,
       hasVisualDirection: input.project.hasDirection,

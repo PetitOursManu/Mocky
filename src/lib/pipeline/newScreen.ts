@@ -55,6 +55,7 @@ import type { ScreenCampaign } from '../campaign'
 import { buildReuseSection, projectPictures } from '../projectPictures'
 import { screenThemeBriefLine, themeFolds, withScreenTheme, type ScreenThemeId } from '../screenThemes'
 import { buildSiteReferenceSection, buildSitePicturesSection, parseSitePictures, siteLanguage, type SiteRefMode } from '../siteReference'
+import { buildDocumentReferenceSection, documentDossierLine, type SiteDoc } from '../documentSource'
 import { findSitePictures, type SitePictureFound } from '../sitePictures'
 import {
   buildDocumentPictureSection,
@@ -152,6 +153,11 @@ export interface SiteRun {
   /** How many parts each screenshot was cut into, in order. */
   groups: number[]
   parts: string[]
+  /**
+   * The attachment is a DOCUMENT (lib/documentSource.ts): the new screen is a
+   * document in the file's page format, and the prompt is the document's.
+   */
+  doc?: SiteDoc
 }
 
 /**
@@ -502,7 +508,12 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
   const reproducing = siteNew && site.mode === 'reproduce'
   const creative = !!req.creative && !reproducing
   const redesigning = req.redesign
-  let siteSection = siteNew ? buildSiteReferenceSection(site.mode, site.groups, req.annotationCount + 1) : undefined
+  /** The site's section, or the document's (lib/documentSource.ts): never both, never merged. */
+  const referenceSection = (content?: string | null) =>
+    site?.doc
+      ? buildDocumentReferenceSection(site.mode, site.doc, site.groups, req.annotationCount + 1, content)
+      : buildSiteReferenceSection(site!.mode, site!.groups, req.annotationCount + 1, content)
+  let siteSection = siteNew ? referenceSection() : undefined
   /**
    * The free-photo finder for this run, when the composer says "Images: free".
    *
@@ -541,7 +552,9 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
      * (`documentPipeline`). No document type, and `pipe` changes nothing —
      * `formHint` is the line it always was.
      */
-    const chosenPage = composerPageFormat(runTheme, pageFormatId)
+    // A document attached is reproduced or redesigned in ITS format, whatever
+    // the composer shows (lib/documentSource.ts says why).
+    const chosenPage = site?.doc ? site.doc.page : composerPageFormat(runTheme, pageFormatId)
     /*
      * A fold turns the chosen size into the sheet it is printed on (its
      * landscape twin) and travels with the page hint; only a type that offers
@@ -686,14 +699,14 @@ async function runNewScreenStages(req: NewScreenRequest, hooks: NewScreenHooks):
     if (siteNew) {
       hooks.setPhase('site')
       siteContent = await readSiteContent(settings, site.parts, signal)
-      siteSection = buildSiteReferenceSection(site.mode, site.groups, req.annotationCount + 1, siteContent)
+      siteSection = referenceSection(siteContent)
     }
     /** Muse would write about a product it cannot see: not without the reading. */
     const museBlind = siteNew && !reproducing && !siteContent
     if (museBlind && museConfig.enabled && museAvail !== false) hooks.replaceNotice(t('project.siteMuseSkipped'))
     const siteLang = siteLanguage(siteContent)
     const museBriefBase = siteContent
-      ? `${text}\n\nThe existing site to REDESIGN, as read from the user's screenshots. Its brand, content and copy are to be KEPT; only its visual design is to be reinvented.${siteLang ? ` All copy stays in ${siteLang}.` : ''}\n\n${siteContent}`
+      ? `${text}\n\n${site?.doc ? documentDossierLine(site.doc) : "The existing site to REDESIGN, as read from the user's screenshots. Its brand, content and copy are to be KEPT; only its visual design is to be reinvented."}${siteLang ? ` All copy stays in ${siteLang}.` : ''}\n\n${siteContent}`
       : text
     // The dossier is told WHAT it is dressing — a dashboard wants no hero
     // photograph — and nothing more: the layout is the page's business.
