@@ -393,7 +393,7 @@ export default function ProjectView({
   allProjects,
   onUpdateScreenIn,
   initialFocusScreenId,
-  plan = 'standard',
+  plan = 'plus',
   libreAccess = false,
 }: {
   project: Project
@@ -2972,6 +2972,14 @@ export default function ProjectView({
      */
   }, [prompt, screens, selectedIds, presetId, themeId, pageFormatId, annotations, addScreenAndShow, onUpdateScreen, onRemoveScreen, onRenameProject, onSetDesign, museConfig, museAvail, project, pinnedImages, t, museVision, videoAvail, motionAvail, redesign, ultraActive, ultraCount, effectiveImageSource, runPicturesOff, docPictureSource, docImageChoice, imageGenOk, stockImagesUsable, siteShots, siteMode, flowsOn, autoMode, autoImageShown, autoDocImageShown, ultraCounts, onSetCreative, onSetCreations, libreOn, diagramsOn, preDrawing])
 
+  /**
+   * Cancel: everything this view has in flight for a generation stops, and
+   * with it everything it was paying for. Aborting the browser's requests is
+   * what hangs up on the model — the server cuts its own call to the provider
+   * when the request under it closes (server/provider-proxy.js, where that was
+   * found NOT to happen until 2026-12-18; `hangUpSignal` for the server's own
+   * model routes).
+   */
   function cancelGenerate() {
     abortRef.current?.abort()
     abortRef.current = null
@@ -2979,6 +2987,10 @@ export default function ProjectView({
     // left a repair running, free to overwrite the screen a moment later.
     for (const ac of retryAborts.current.values()) ac.abort()
     retryAborts.current.clear()
+    // And the film a Motion Ultra page makes AFTER it is given back: a
+    // composition and minutes of render nobody could stop but by leaving the
+    // project. The task clears its own "film coming" mark (newScreen.ts).
+    for (const ac of filmTasks.current) ac.abort()
     setBusy(false)
   }
 
@@ -5724,6 +5736,7 @@ export default function ProjectView({
         prompt={prompt}
         setPrompt={setPrompt}
         onGenerate={generate}
+        onCancel={cancelGenerate}
         busy={busy}
         error={error}
         designActive={!!directionMd}
@@ -7315,13 +7328,16 @@ export default function ProjectView({
             )}
             </div>
             <div className="flex min-w-0 flex-auto items-center justify-end gap-2">
-              {busy && (
+              {/* While a screen is written — and while the film of a page already
+                  given back is still being made, which is work in flight too. */}
+              {(busy || filmPending.size > 0) && (
                 <button
                   type="button"
-                  className="btn-ghost shrink-0"
+                  className="btn-ghost flex shrink-0 items-center gap-1.5"
                   onClick={cancelGenerate}
-                  title={t('project.stopTitle')}
+                  title={t(busy ? 'project.stopTitle' : 'project.stopFilmTitle')}
                 >
+                  <Icon name="close" size={14} />
                   {t('composer.stop')}
                 </button>
               )}

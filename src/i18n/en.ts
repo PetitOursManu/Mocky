@@ -189,7 +189,7 @@ export const en: Record<keyof typeof fr, string> = {
   'composer.generate': 'Generate',
   'composer.update': 'Update ({count})',
   'composer.generating': 'Generating…',
-  'composer.stop': 'Stop',
+  'composer.stop': 'Cancel',
   'composer.brief': 'Brief',
   'composer.briefExpand': 'Show the full brief',
   'composer.briefCollapse': 'Collapse the brief',

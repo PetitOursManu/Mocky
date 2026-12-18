@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, type AdminUser, type TextChoice, type TextChoicePatch, type TextConfig, type TextTestResult } from '../../lib/api'
+import { api, PLANS, type AdminUser, type Plan, type TextChoice, type TextChoicePatch, type TextConfig, type TextTestResult } from '../../lib/api'
 import { groupProviders, providerGroupKey } from '../../lib/providerGroups'
 import { readReasoning } from '../../lib/reasoning'
 import { Button, Field, Icon, IconButton, Input, Select } from '../../ui'
@@ -16,7 +16,9 @@ type Row = Omit<TextChoice, 'hasApiKey' | 'borrowsKey'> & {
   saved: boolean
 }
 
-const toRows = (cfg: TextConfig): Row[] => (cfg.choices ?? []).map((c) => ({ ...c, apiKey: '', saved: true }))
+// `note` and `plans` are absent from a server older than them: read as none.
+const toRows = (cfg: TextConfig): Row[] =>
+  (cfg.choices ?? []).map((c) => ({ ...c, note: c.note ?? '', plans: c.plans ?? [], apiKey: '', saved: true }))
 
 /** Twelve hex characters, like the server's own: the id an account's pick names. */
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('')
@@ -24,17 +26,21 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) =>
 /**
  * Admin → Text models → Models to choose from (server/text/config.js, `choices`).
  *
- * Up to four models offered beside the instance's own, each to everybody or to
- * the accounts ticked. Saved as a whole — it is one list — so Save is one
- * button under it, and Test on a row works once that row is saved, since the
- * key never leaves the server to be tried.
+ * Up to eight models offered beside the instance's own, each to the account
+ * types ticked (Free, Standard, Plus) and to the accounts named beside them.
+ * Saved as a whole — it is one list — so Save is one button under it, and Test
+ * on a row works once that row is saved, since the key never leaves the server
+ * to be tried.
  *
  * A model starts offered to NOBODY: it bills the instance, and a list that
- * opened itself would be discovered on an invoice.
+ * opened itself would be discovered on an invoice. The free plan is opened by
+ * its own tick and by nothing else (server/text/config.js, `choiceOfferedTo`),
+ * which is why that tick carries a warning and the list of accounts does not.
  */
 export default function TextChoicesSettings({ cfg, onConfig }: { cfg: TextConfig; onConfig: (c: TextConfig) => void }) {
   const t = useT()
   const max = cfg.maxChoices ?? 4
+  const noteMax = cfg.noteMax ?? 40
   const [rows, setRows] = useState<Row[]>(() => toRows(cfg))
   const [users, setUsers] = useState<AdminUser[]>([])
   const [dirty, setDirty] = useState(false)
@@ -64,6 +70,8 @@ export default function TextChoicesSettings({ cfg, onConfig }: { cfg: TextConfig
       {
         id: newId(),
         label: '',
+        note: '',
+        plans: [],
         provider: p.id,
         baseUrl: '',
         model: '',
@@ -104,6 +112,10 @@ export default function TextChoicesSettings({ cfg, onConfig }: { cfg: TextConfig
       .catch((e): TextTestResult => ({ ok: false, error: e instanceof Error ? e.message : String(e) }))
     setTests((x) => ({ ...x, [id]: out }))
   }
+
+  const togglePlan = (r: Row, plan: Plan) =>
+    // Kept in the plans' own order, so two saves of the same ticks are the same list.
+    change(r.id, { plans: PLANS.filter((x) => (x === plan ? !r.plans.includes(x) : r.plans.includes(x))) })
 
   const keyHint = (r: Row) =>
     t(
@@ -153,6 +165,17 @@ export default function TextChoicesSettings({ cfg, onConfig }: { cfg: TextConfig
                       maxLength={40}
                       placeholder={r.model || 'Claude, GPT…'}
                       onChange={(e) => change(r.id, { label: e.currentTarget.value })}
+                    />
+                  )}
+                </Field>
+                <Field label={t('settings.choices.note')} hint={t('settings.choices.noteHint')}>
+                  {(p) => (
+                    <Input
+                      {...p}
+                      value={r.note}
+                      maxLength={noteMax}
+                      placeholder={t('settings.choices.notePlaceholder')}
+                      onChange={(e) => change(r.id, { note: e.currentTarget.value })}
                     />
                   )}
                 </Field>
@@ -223,6 +246,26 @@ export default function TextChoicesSettings({ cfg, onConfig }: { cfg: TextConfig
                 )}
                 <ReasoningSelect value={readReasoning(r.reasoning)} onChange={(reasoning) => change(r.id, { reasoning })} />
               </div>
+              <fieldset className="mt-4 rounded-lg border border-line-soft bg-ink/5 p-3">
+                <legend className="px-1 text-body-sm font-medium text-ink">{t('settings.choices.plans')}</legend>
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  {PLANS.map((plan) => (
+                    <label key={plan} className="flex cursor-pointer items-center gap-2 text-body text-ink">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 accent-accent"
+                        checked={r.plans.includes(plan)}
+                        onChange={() => togglePlan(r, plan)}
+                      />
+                      {t(`plan.${plan}`)}
+                    </label>
+                  ))}
+                </div>
+                <p className="measure mt-2 text-caption text-ink-faint">{t('settings.choices.plansHelp')}</p>
+                {/* Said where the tick is: it is the one setting on this page
+                    that lets an account that pays nothing reach a model that bills. */}
+                {r.plans.includes('free') && <p className="measure mt-2 text-caption text-warn">{t('settings.choices.plansFree')}</p>}
+              </fieldset>
               <AccountScope
                 modes={['all', 'allowlist']}
                 access={r.access.mode}

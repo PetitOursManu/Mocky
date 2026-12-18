@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { cleanPrices, cleanProjectId, costOf, createSpendLedger, lineFor, priceKey } from './spend.js'
+import { cleanPrices, cleanProjectId, costOf, createSpendLedger, lineFor, periodStarts, priceKey } from './spend.js'
 
 const at = new Date(2026, 9, 10, 15, 0, 0)
 const call = (over = {}) => ({
@@ -124,6 +124,42 @@ describe('the ledger on disk', () => {
     expect(ledger.entries('2026-10-09').map((e) => e.d)).toEqual(['2026-10-10'])
     expect(ledger.setPrices({ m: { in: 1, out: 2 } })).toEqual({ m: { in: 1, out: 2 } })
     expect(createSpendLedger(dir).prices()).toEqual({ m: { in: 1, out: 2 } })
+  })
+
+  // What a spending limit is compared with (server/plan.js).
+  it('says what an account cost today, this week and this month — the week from Monday', () => {
+    // Saturday 10 October 2026: the week began Monday the 5th, the month on the 1st.
+    expect(periodStarts(at)).toEqual({ day: '2026-10-10', week: '2026-10-05', month: '2026-10-01' })
+    // A Sunday belongs to the week that began six days before, not to a new one.
+    expect(periodStarts(new Date(2026, 9, 11)).week).toBe('2026-10-05')
+    // A week that began in the month before is still one week.
+    expect(periodStarts(new Date(2026, 9, 2))).toEqual({ day: '2026-10-02', week: '2026-09-28', month: '2026-10-01' })
+
+    let now = new Date(2026, 8, 30) // Wednesday 30 September: this week, last month
+    const ledger = createSpendLedger(dir, { now: () => now })
+    ledger.record(call({ cost: 1 }))
+    now = new Date(2026, 8, 20) // earlier in September: neither
+    ledger.record(call({ cost: 5 }))
+    now = new Date(2026, 9, 1) // Thursday 1 October: this week and this month
+    ledger.record(call({ cost: 2 }))
+    now = new Date(2026, 9, 2) // today
+    ledger.record(call({ cost: 0.5 }))
+    ledger.record(call({ cost: 9, userId: 'someone-else' }))
+    const spent = ledger.spentBy('u1')
+    expect(spent.day).toBeCloseTo(0.5)
+    expect(spent.week).toBeCloseTo(3.5) // 30 Sept + 1 Oct + today
+    expect(spent.month).toBeCloseTo(2.5) // 1 Oct + today
+  })
+
+  it('counts with the price table, and never a person’s own key', () => {
+    const ledger = createSpendLedger(dir, { now: () => at })
+    ledger.record(call()) // 1000 in, 200 out, no reported price
+    ledger.record(call({ source: 'browser', cost: 50 }))
+    // No price yet: the call counts for nothing, exactly as the page shows it.
+    expect(ledger.spentBy('u1')).toEqual({ day: 0, week: 0, month: 0 })
+    ledger.setPrices({ [priceKey('openrouter', 'openai/gpt-oss-120b')]: { in: 1000, out: 5000 } })
+    expect(ledger.spentBy('u1').day).toBeCloseTo(2) // 1000×1000/1e6 + 200×5000/1e6
+    expect(ledger.spentBy('nobody')).toEqual({ day: 0, week: 0, month: 0 })
   })
 
   it('never throws, even with nowhere to write', () => {

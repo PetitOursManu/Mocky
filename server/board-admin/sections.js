@@ -16,7 +16,10 @@
 // A password Mocky GENERATES for an account goes back once, as a `reveal`.
 
 import crypto from 'node:crypto'
-import { MAX_DAILY_LIMIT } from '../plan.js'
+import { MAX_DAILY_LIMIT, PLANS } from '../plan.js'
+
+/** One row action per plan: `plan-free`, `plan-standard`, `plan-plus`. */
+const PLAN_ACTIONS = PLANS.map((plan) => `plan-${plan}`)
 
 /** The order of the Board's menu; the first opens with the admin. */
 export const SECTION_IDS = [
@@ -205,7 +208,8 @@ export function createSections(d) {
       const actions = []
       // As Admin → Users offers them: the plan for non-admins, sign-out and a
       // new password for everybody, deletion for everybody but yourself.
-      if (u.role !== 'admin') actions.push(u.plan === 'free' ? 'plan-standard' : 'plan-free')
+      // The two plans the account is not on: a row offers what would change it.
+      if (u.role !== 'admin') actions.push(...PLAN_ACTIONS.filter((a) => a !== `plan-${u.plan}`))
       actions.push('reset-password', 'signout')
       if (!self) actions.push('delete')
       return {
@@ -213,7 +217,7 @@ export function createSections(d) {
         cells: {
           name: self ? t('you', { name: u.username }) : u.username,
           role: cell(t(`role.${u.role === 'admin' ? 'admin' : 'user'}`), u.role === 'admin' ? 'success' : 'muted'),
-          plan: cell(t(`plan.${u.plan === 'free' ? 'free' : 'standard'}`), u.plan === 'free' ? 'warning' : undefined),
+          plan: cell(t(`plan.${PLANS.includes(u.plan) ? u.plan : 'plus'}`), u.plan === 'free' ? 'warning' : undefined),
           signIn: u.mustChangePassword
             ? cell(`${ways.join(', ') || t('none')} · ${t('users.signIn.mustChange')}`, 'warning')
             : ways.join(', ') || t('none'),
@@ -249,6 +253,7 @@ export function createSections(d) {
           },
           { id: 'plan-free', label: t('users.planFree') },
           { id: 'plan-standard', label: t('users.planStandard') },
+          { id: 'plan-plus', label: t('users.planPlus') },
           { id: 'signout', label: t('users.signOut'), confirm: t('users.signOutConfirm') },
           { id: 'delete', label: t('users.delete'), danger: true, confirm: t('users.deleteConfirm') },
         ],
@@ -275,6 +280,7 @@ export function createSections(d) {
                 type: 'select',
                 value: d.freePlan(cfg).newAccounts,
                 options: [
+                  { value: 'plus', label: t('plan.plus') },
                   { value: 'standard', label: t('plan.standard') },
                   { value: 'free', label: t('plan.free') },
                 ],
@@ -344,6 +350,7 @@ export function createSections(d) {
           options: [
             { value: 'free', label: t('plan.free') },
             { value: 'standard', label: t('plan.standard') },
+            { value: 'plus', label: t('plan.plus') },
           ],
         },
         { name: 'dailyLimit', label: t('access.dailyLimit'), type: 'number', value: view.freePlan.dailyLimit, min: 0, max: MAX_DAILY_LIMIT, step: 1, required: true },
@@ -744,8 +751,8 @@ export function createSections(d) {
           ...(typed ? {} : { reveal: { label: t('users.revealPassword', { name: user.username }), value: password } }),
         }
       }
-      if (action === 'plan-free' || action === 'plan-standard') {
-        const plan = action === 'plan-free' ? 'free' : 'standard'
+      if (PLAN_ACTIONS.includes(action)) {
+        const plan = action.slice('plan-'.length)
         check(d.ops.setPlan(by, user.id, plan), ctx)
         return { message: t('users.planDone', { name: user.username, plan: t(`plan.${plan}`) }) }
       }
@@ -776,7 +783,7 @@ export function createSections(d) {
       const patch = { freePlan: { dailyLimit: limit } }
       if (typeof v.allowRegistration === 'boolean') patch.allowRegistration = v.allowRegistration
       if (typeof v.ownKeys === 'boolean') patch.ownKeys = v.ownKeys
-      if (v.newAccounts === 'free' || v.newAccounts === 'standard') patch.freePlan.newAccounts = v.newAccounts
+      if (PLANS.includes(v.newAccounts)) patch.freePlan.newAccounts = v.newAccounts
       check(d.ops.updateConfig(by, patch), ctx)
       return { message: t('access.saved') }
     }

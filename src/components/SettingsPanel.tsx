@@ -8,14 +8,14 @@ import {
 } from '../lib/settings'
 import { listModels, testConnection, type TestResult } from '../lib/provider'
 import { groupProviders, providerGroupKey } from '../lib/providerGroups'
-import { api, type AccountPlan, type AuthUser } from '../lib/api'
+import { api, SPEND_PERIODS, type AccountPlan, type AuthUser } from '../lib/api'
 import { Banner, Button, Field, Icon, IconButton, Input, Segmented, Select } from '../ui'
 import { LANGS, useLang, useT } from '../i18n'
 import ReasoningSelect from './ReasoningSelect'
 import { readReasoning } from '../lib/reasoning'
 import ChimeSetting from './ChimeSetting'
 import BrandSection from './BrandSection'
-import type { TextModelChoice } from '../lib/textModels'
+import { modelTitle, type TextModelChoice } from '../lib/textModels'
 import KosmyBoardLink from './KosmyBoardLink'
 import SprixyLink from './SprixyLink'
 import CreditsSection from './CreditsSection'
@@ -114,15 +114,22 @@ export default function SettingsPanel() {
       })
       .catch(() => setAccount(null))
   }, [])
-  // The free plan, as this account sees it: which model answers, and how much
-  // of the day is left. Null for a standard account, which has nothing to show.
-  const [plan, setPlan] = useState<Extract<AccountPlan, { plan: 'free' }> | null>(null)
+  // The plan, as this account sees it: its name, what it may still spend where
+  // an administrator set a limit and — on the free plan — which model answers
+  // and how much of the day is left. Null until the server has answered.
+  const [accountPlan, setAccountPlan] = useState<AccountPlan | null>(null)
   useEffect(() => {
     api
       .plan()
-      .then((p) => setPlan(p.plan === 'free' ? p : null))
-      .catch(() => setPlan(null))
+      .then(setAccountPlan)
+      .catch(() => setAccountPlan(null))
   }, [])
+  const plan = accountPlan?.plan === 'free' ? accountPlan : null
+  /** The spending limits that apply, as sentences: one per window an administrator limited. */
+  const spendLines = SPEND_PERIODS.flatMap((k) => {
+    const w = accountPlan?.spend?.[k]
+    return w ? [t(`plan.spendUsage.${k}`, { spent: w.spent.toFixed(2), limit: w.limit.toFixed(2) })] : []
+  })
   // When an admin set an instance-wide model, there is nothing to fill in here
   // — unless this account chose its own key over it (server/own-text.js).
   const [managed, setManaged] = useState<{
@@ -138,7 +145,7 @@ export default function SettingsPanel() {
   const [source, setSource] = useState<{
     own: boolean
     allowed: boolean
-    instance: { model: string; provider: string }
+    instance: { model: string; provider: string; label?: string; note?: string }
   } | null>(null)
   /** The models the administrator offers this account beside the instance's own (lib/textModels.ts). */
   const [choices, setChoices] = useState<{ list: TextModelChoice[]; picked: string | null }>({ list: [], picked: null })
@@ -344,9 +351,29 @@ export default function SettingsPanel() {
                     </>
                   )}
                 </span>
+                {spendLines.map((line) => (
+                  <span key={line} className="mt-1 block">
+                    {line}
+                  </span>
+                ))}
                 <span className="mt-1 block text-ink-faint">
                   {account?.role === 'admin' ? t('plan.testBadgeTitle') : t('plan.askAdmin')}
                 </span>
+              </Banner>
+            )}
+            {/* A paid plan says its name too — there are two of them now — and
+                what it may still spend, when an administrator set a limit. */}
+            {accountPlan && accountPlan.plan !== 'free' && (
+              <Banner tone="info" title={t('plan.cardTitlePaid', { plan: t(`plan.${accountPlan.plan}`) })} className="mb-6">
+                <span className="block">{t('plan.cardBodyPaid')}</span>
+                {spendLines.map((line) => (
+                  <span key={line} className="mt-1 block">
+                    {line}
+                  </span>
+                ))}
+                {account?.role === 'admin' && accountPlan.plan !== 'plus' && (
+                  <span className="mt-1 block text-ink-faint">{t('plan.testBadgeTitle')}</span>
+                )}
               </Banner>
             )}
 
@@ -358,7 +385,8 @@ export default function SettingsPanel() {
                       checked={!source.own && !choices.picked}
                       disabled={sourceBusy}
                       onChoose={() => (choices.list.length ? chooseModel(null) : chooseSource(false))}
-                      title={t('settings.textSourceInstance')}
+                      // The name and the comment an administrator gave the instance's model, when they did.
+                      title={modelTitle({ name: source.instance.label || t('settings.textSourceInstance'), note: source.instance.note ?? '' })}
                       detail={`${source.instance.model} · ${source.instance.provider}`}
                     />
                   )}
@@ -368,7 +396,7 @@ export default function SettingsPanel() {
                       checked={choices.picked === c.id}
                       disabled={sourceBusy}
                       onChoose={() => chooseModel(c.id)}
-                      title={c.label}
+                      title={modelTitle({ name: c.label, note: c.note ?? '' })}
                       detail={`${c.model} · ${c.provider}`}
                     />
                   ))}

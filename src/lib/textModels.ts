@@ -17,14 +17,68 @@ export interface TextModelChoice {
   label: string
   model: string
   provider: string
+  /** The administrator's short comment on it: "Basique", "Ultra". */
+  note?: string
 }
 
 export interface TextModels {
   choices: TextModelChoice[]
   /** The picked model's id; null: the instance's own. */
   choice: string | null
-  /** What "the instance's model" is, when there is one. */
-  standard: { model: string; provider: string } | null
+  /** What "the instance's model" is, when there is one — with the name and comment an administrator gave it. */
+  standard: { model: string; provider: string; label?: string; note?: string } | null
+}
+
+/** `openai/gpt-x` as a person says it: the vendor is the gateway's bookkeeping. */
+export const shortModelName = (model: string) => model.split('/').pop() || model
+
+/** "GPT 6.2 Sol" and gpt-6.2-sol: the same name, not worth saying twice. */
+const sameName = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+/** One line of the model menu. */
+export interface TextModelEntry {
+  /** null: the instance's own model. */
+  id: string | null
+  name: string
+  /** The administrator's comment, when there is one. */
+  note: string
+  /** The model's technical name, when the name above does not already say it. */
+  detail: string
+}
+
+/**
+ * A model as one short phrase — "Opus 5.5 — Ultra" — for a chip or a button,
+ * where the menu's two lines have no room. The comment follows the name with a
+ * dash, which is how the person who asked for it wrote it.
+ */
+export function modelTitle(entry: Pick<TextModelEntry, 'name' | 'note'>): string {
+  return entry.note ? `${entry.name} — ${entry.note}` : entry.name
+}
+
+/**
+ * The menu's lines: the instance's model first, then those on offer. Pure, so
+ * the naming rules are a test and not a reading of the picker.
+ *
+ * The instance's model is called by the name an administrator gave it; without
+ * one it is `defaultName` ("Instance's model") with the model under it, as it
+ * always was. A model is not named twice: a label that IS the model's name has
+ * no detail line.
+ */
+export function modelEntries(models: TextModels, defaultName: string): TextModelEntry[] {
+  const own = models.standard
+  const ownModel = own ? shortModelName(own.model) : ''
+  const first: TextModelEntry = own?.label
+    ? { id: null, name: own.label, note: own.note ?? '', detail: sameName(ownModel, own.label) ? '' : ownModel }
+    : { id: null, name: defaultName, note: own?.note ?? '', detail: ownModel }
+  return [
+    first,
+    ...models.choices.map((c) => ({
+      id: c.id as string | null,
+      name: c.label,
+      note: c.note ?? '',
+      detail: sameName(shortModelName(c.model), c.label) ? '' : shortModelName(c.model),
+    })),
+  ]
 }
 
 const NONE: TextModels = { choices: [], choice: null, standard: null }

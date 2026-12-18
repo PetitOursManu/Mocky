@@ -15,7 +15,7 @@
 // What the Board can set is what Mocky already enforces per account, and
 // nothing decorative:
 //  - the role: `admin` or `user`, Mocky's only two;
-//  - `plan` (users only): free or standard — server/plan.js, read off the
+//  - `plan` (users only): free, standard or plus — server/plan.js, read off the
 //    account by every gate (the free model, the daily limit, no paid pictures);
 //  - `assistants`: on the list of who may connect an AI assistant (MCP). Only
 //    offered while that list decides (`access.mode` is not 'all'): with the
@@ -25,7 +25,7 @@
 // `kosmy_board_access` (server/kosmy-board.js): same checks, no e-mail link.
 
 import express from 'express'
-import { PLANS, freePlanSettings, planOf } from '../plan.js'
+import { PLANS, freePlanSettings, planOf, setPlanOn } from '../plan.js'
 import { cleanUsername, newKosmyUser } from '../kosmy-board.js'
 import { BoardAdminError } from './sections.js'
 import { createBoardAuth, createJtiStore } from './index.js'
@@ -100,11 +100,12 @@ export function createBoardUsers(d) {
         type: 'select',
         value: newAccounts,
         options: [
+          { value: 'plus', label: t('plan.plus') },
           { value: 'standard', label: t('plan.standard') },
           { value: 'free', label: t('plan.free') },
         ],
         help: dailyLimit ? t('bu.field.planHelp', { n: dailyLimit }) : t('bu.field.planHelpUnlimited'),
-        // An administrator is always standard (server/plan.js): for them the field would do nothing.
+        // An administrator is always on Plus (server/plan.js): for them the field would do nothing.
         roles: ['user'],
       },
     ]
@@ -203,8 +204,7 @@ export function createBoardUsers(d) {
     if (email) user.email = email
     user.role = role
     if (role !== 'admin') delete user.testPlan
-    if (values.plan === 'free') user.plan = 'free'
-    else if (values.plan === 'standard') delete user.plan
+    if (values.plan) setPlanOn(user, values.plan)
     // A PUT is the Board saying "this person has access": it reactivates.
     delete user.disabled
     delete user.disabledAt

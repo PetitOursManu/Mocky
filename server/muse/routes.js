@@ -5,7 +5,7 @@ import express from 'express'
 // `credsFromReq` moved to ./llm.js when the video-export composer became its
 // second caller. Muse still runs offline when it returns null — the
 // pattern-based dossier, no LLM.
-import { makeLlm, credsFromReq } from './llm.js'
+import { makeLlm, credsFromReq, hangUpSignal } from './llm.js'
 import { runInspiration } from './inspire/engine.js'
 import { readMotionRequest } from './inspire/film.js'
 import { proposeDirections, sanitizeAvoid } from './inspire/directions.js'
@@ -197,7 +197,11 @@ export function createMuseRouter({ host, fetcher, patterns, blacklist, resolveTa
     const creds = admin ? { ...admin, trusted: true } : credsFromReq(req)
     // Every call these credentials make is counted against the account (spend.js).
     if (creds && meter) creds.onUsage = meter(req, 'inspiration')
-    const llm = creds ? makeLlm(creds) : null
+    const gone = new AbortController()
+    res.on('close', () => !res.writableEnded && gone.abort())
+    // Every call of the dossier stops with the request — the ones a stage did
+    // not thread the signal through as well (`makeLlm`'s default).
+    const llm = creds ? makeLlm(creds, { signal: gone.signal }) : null
     /*
      * A caller that asks for `application/x-ndjson` is told what is happening
      * while it happens — the stage, and each site as it is read or refused —
@@ -205,8 +209,6 @@ export function createMuseRouter({ host, fetcher, patterns, blacklist, resolveTa
      * this route always answered.
      */
     const live = /application\/x-ndjson/.test(String(req.headers.accept || ''))
-    const gone = new AbortController()
-    res.on('close', () => !res.writableEnded && gone.abort())
     const say = (line) => {
       if (live && !res.writableEnded && !gone.signal.aborted) res.write(`${JSON.stringify(line)}\n`)
     }
@@ -282,7 +284,8 @@ export function createMuseRouter({ host, fetcher, patterns, blacklist, resolveTa
     const creds = admin ? { ...admin, trusted: true } : credsFromReq(req)
     if (creds && meter) creds.onUsage = meter(req, 'inspiration')
     try {
-      const result = await proposeDirections(creds ? makeLlm(creds) : null, {
+      // Three model calls: cut with the request, like the dossier's (hangUpSignal).
+      const result = await proposeDirections(creds ? makeLlm(creds, { signal: hangUpSignal(res) }) : null, {
         brief,
         language:
           typeof body.language === 'string'
@@ -329,7 +332,8 @@ export function createMuseRouter({ host, fetcher, patterns, blacklist, resolveTa
     const creds = admin ? { ...admin, trusted: true } : credsFromReq(req)
     // Every call these credentials make is counted against the account (spend.js).
     if (creds && meter) creds.onUsage = meter(req, 'inspiration')
-    const llm = creds ? makeLlm(creds) : null
+    // Polish's Stop aborts the browser's request: the judged pass stops with it.
+    const llm = creds ? makeLlm(creds, { signal: hangUpSignal(res) }) : null
 
     try {
       const result = await runQuality(
@@ -380,7 +384,7 @@ export function createMuseRouter({ host, fetcher, patterns, blacklist, resolveTa
     const creds = admin ? { ...admin, trusted: true } : credsFromReq(req)
     // Every call these credentials make is counted against the account (spend.js).
     if (creds && meter) creds.onUsage = meter(req, 'inspiration')
-    const llm = creds ? makeLlm(creds) : null
+    const llm = creds ? makeLlm(creds, { signal: hangUpSignal(res) }) : null
 
     try {
       res.json(await judgeAudit(code, { llm, decision: decisionFor(req) }))

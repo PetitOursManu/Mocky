@@ -41,8 +41,9 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
   { id: 'signups', section: 'access', label: 'admin.allowSignups', detail: 'settings.allowSignupsHelp', keywords: 'inscription inscriptions signup register registration ouvrir fermer accès access' },
   { id: 'own-keys', section: 'access', label: 'settings.ownKeysAllow', detail: 'settings.ownKeysAllowHelp', keywords: 'clé personnelle own key byok propre clé' },
   { id: 'kosmy-board', section: 'access', label: 'auth.kosmy.admin.title', keywords: 'kosmy board sso oidc openid connect connexion unique single sign-on secret client' },
-  { id: 'free-plan', section: 'access', label: 'plan.adminHeading', keywords: 'plan gratuit free plan quota limite quotidienne daily limit nouveaux comptes new accounts' },
-  { id: 'test-plan', section: 'access', label: 'plan.testHeading', keywords: 'tester test plan gratuit free essayer try' },
+  { id: 'free-plan', section: 'access', label: 'plan.adminHeading', keywords: 'plan forfait gratuit free standard plus quota limite quotidienne daily limit nouveaux comptes new accounts' },
+  { id: 'spend-limits', section: 'access', label: 'plan.spendHeading', keywords: 'limite dépense spending limit plafond cap budget jour semaine mois day week month dollars forfait plan standard plus gratuit free' },
+  { id: 'test-plan', section: 'access', label: 'plan.testHeading', keywords: 'tester test plan gratuit free standard plus essayer try' },
   { id: 'account-storage', section: 'access', label: 'admin.storageHeading', detail: 'admin.storageBlurb', keywords: 'espace stockage storage quota projets projects compte account mo mb limite limit allouer allocate serveur server' },
   // Sessions
   { id: 'sessions', section: 'sessions', label: 'dashboard.nav.sessions', keywords: 'session sessions révoquer revoke déconnecter sign out appareil device navigateur browser' },

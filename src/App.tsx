@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { discardPendingSave, flushPendingSave, shownProjectName, useProjects } from './lib/project'
 import { loadTheme, nextTheme, saveTheme, type Theme } from './lib/theme'
-import { api, type AuthUser } from './lib/api'
+import { api, planOfAccount, type AuthUser } from './lib/api'
+import { FreePlanWelcome, PlanBadge } from './components/PlanBadge'
 import { enableSync, installUnloadGuard, pushNow, reconcileOnLogin } from './lib/sync'
 import { forgetAccountData } from './lib/localOwner'
 import { checkSsoReturn, cleanSsoQueryParams } from './lib/sso'
@@ -765,13 +766,20 @@ function MockyApp() {
                 a forgotten switch reads as a broken instance — a weaker model, a
                 daily limit, no AI pictures — on the account that is meant to
                 notice when something is broken. */}
-            {account?.role === 'admin' && account.plan === 'free' && (
+            {account?.role === 'admin' && planOfAccount(account) !== 'plus' && (
               <span
                 title={t('plan.testBadgeTitle')}
                 className="ml-1 bg-ok/10 px-2 py-0.5 text-caption font-semibold uppercase text-ok"
               >
-                {t('plan.testBadge')}
+                {t('plan.testBadgeOf', { plan: t(`plan.${planOfAccount(account)}`) })}
               </span>
+            )}
+            {/* The account's plan, in sight from the home page on (PlanBadge
+                says why). Not inside a project, where the bar belongs to the
+                project's tools; not beside the test badge, which already names
+                the plan an administrator is trying. */}
+            {account && !inProject && !(account.role === 'admin' && planOfAccount(account) !== 'plus') && (
+              <PlanBadge plan={planOfAccount(account)} className="ml-1" />
             )}
             {!inProject && (
               <HeaderLink href={DOCS_URL} title={t('nav.docsHint')}>
@@ -893,6 +901,18 @@ function MockyApp() {
           onDeleteFolder={deleteFolder}
           reviewStates={reviewStates.states}
           onSaveTemplate={setTemplateFor}
+          plan={account ? planOfAccount(account) : undefined}
+        />
+      )}
+      {/* The free plan's welcome, once per account — and not over a forced
+          password change, which is the first thing that account has to do. */}
+      {account?.freeNotice && !account.mustChangePassword && !authOpen && (
+        <FreePlanWelcome
+          onRead={() => {
+            setAccount((a) => (a ? { ...a, freeNotice: false } : a))
+            // Best effort: unsaved, it is simply said once more at the next load.
+            api.freeNoticeSeen().catch(() => {})
+          }}
         />
       )}
       {templateFor && projects.some((p) => p.id === templateFor) && (
@@ -918,7 +938,7 @@ function MockyApp() {
           <ProjectView
             key={activeProject.id}
             project={activeProject}
-            plan={account?.plan === 'free' ? 'free' : 'standard'}
+            plan={planOfAccount(account)}
             libreAccess={account?.libre === true}
             onAddScreen={(screen, opts) => addScreen(activeProject.id, screen, opts)}
             onUpdateScreen={(sid, patch) => updateScreen(activeProject.id, sid, patch)}
@@ -1053,12 +1073,12 @@ function MockyApp() {
             {account?.role === 'admin' && (
               <MenuRow active={route === 'admin'} onClick={() => goRoute('admin')}>
                 {t('nav.admin')}
-                {account.plan === 'free' && (
+                {planOfAccount(account) !== 'plus' && (
                   <span
                     title={t('plan.testBadgeTitle')}
                     className="ml-auto shrink-0 bg-ok/10 px-2 py-0.5 text-caption font-semibold uppercase text-ok"
                   >
-                    {t('plan.testBadge')}
+                    {t('plan.testBadgeOf', { plan: t(`plan.${planOfAccount(account)}`) })}
                   </span>
                 )}
               </MenuRow>

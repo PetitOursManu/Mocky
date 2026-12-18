@@ -11,6 +11,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { scopeAllows } from '../access.js'
+import { PLANS, planOf } from '../plan.js'
 import { KIND_OLLAMA, KIND_OPENAI, REASONING_LEVELS, readReasoning } from './dialect.js'
 
 /**
@@ -193,7 +194,8 @@ export function readPatience(v, fallback = 1) {
 
 function emptyProfile(name = 'generation') {
   // `reasoning` belongs to the PROFILE — the model it serves.
-  const p = { provider: '', reasoning: DEFAULT_REASONING[name] || 'auto', patience: DEFAULT_PATIENCE[name] || 1 } // '' = not configured
+  // `label` and `note` are what an ACCOUNT reads of it (see MODEL_NOTE_MAX).
+  const p = { provider: '', reasoning: DEFAULT_REASONING[name] || 'auto', patience: DEFAULT_PATIENCE[name] || 1, label: '', note: '' } // '' = not configured
   for (const def of TEXT_PROVIDERS) {
     p[def.id] = { baseUrl: def.baseUrl, apiKey: '', model: def.model }
   }
@@ -207,19 +209,43 @@ export function defaultTextConfig() {
 /**
  * ── Models to CHOOSE from ───────────────────────────────────────────────────
  *
- * Up to four more models an administrator puts on offer, each with the list of
- * accounts it is offered to. An account picks one (`user.textModel`, see
- * `textTargetFor` in server/index.js) and that model writes its screens instead
- * of the generation profile's.
+ * Up to eight more models an administrator puts on offer, each with who it is
+ * offered to. An account picks one (`user.textModel`, see `textTargetFor` in
+ * server/index.js) and that model writes its screens instead of the generation
+ * profile's. Eight and not four since the plans became three: a cheap model, a
+ * usual one and a strong one from two vendors is already six.
  *
  * Not more profiles. A profile is a JOB (write screens, read inspiration, serve
  * the free plan) and has one model; a choice is a model for the same job, and
  * whose it is. It is why the access scope is on each entry, and why it fails
  * CLOSED (`scopeAllows`): a model added and not yet opened to anybody is a model
  * nobody is billed for.
+ *
+ * WHO a choice is offered to is said twice, on purpose (2026-12-18, "que les
+ * modèles puissent être choisis dispo ou non sur les types de compte
+ * directement"): `plans` ticks whole account types — Free, Standard, Plus —
+ * and `access` names accounts beside them. Either opens it, with one
+ * exception that is F1's: the free plan is opened by its TICK and by nothing
+ * else. A list of accounts written before plans could be ticked may hold a
+ * free account, and `mode: 'all'` meant "everybody who pays"; neither was ever
+ * a decision to bill the instance for the free plan, so neither becomes one.
  */
-export const MAX_TEXT_CHOICES = 4
+export const MAX_TEXT_CHOICES = 8
 const CHOICE_ID_RE = /^[a-z0-9]{6,24}$/
+
+/**
+ * How long the short comment beside a model's name may be: "Basique", "Ultra",
+ * "Rapide, pour les brouillons". It is read in a menu row and in a chip, so it
+ * is a word or three — not the place for a description.
+ */
+export const MODEL_NOTE_MAX = 40
+export const MODEL_LABEL_MAX = 40
+
+/** A name or a comment as shown to accounts: one line, bounded. */
+const shown = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
+
+/** The plans a choice is ticked for: known ones, once each, in the plans' own order. */
+const readPlans = (v) => (Array.isArray(v) ? PLANS.filter((plan) => v.includes(plan)) : [])
 
 /** One entry, from what is stored and what the panel sent. Null when it names no provider Mocky knows. */
 function mergeChoice(prev, next) {
@@ -230,13 +256,18 @@ function mergeChoice(prev, next) {
   const scope = p.access && typeof p.access === 'object' ? p.access : prev?.access || {}
   return {
     id: prev?.id || (CHOICE_ID_RE.test(p.id) ? p.id : crypto.randomBytes(6).toString('hex')),
-    label: str(p.label).slice(0, 40),
+    label: shown(p.label, MODEL_LABEL_MAX),
+    // The short comment an account reads beside the name ("Basique", "Ultra").
+    note: shown(p.note ?? prev?.note, MODEL_NOTE_MAX),
     provider: def.id,
     baseUrl: str(p.baseUrl) || def.baseUrl,
     model: str(p.model) || def.model,
     // A key belongs to a provider: changing the provider never carries it over.
     apiKey: secret(p.apiKey, same ? prev.apiKey || '' : ''),
     reasoning: readReasoning(p.reasoning ?? prev?.reasoning),
+    // The account types it is offered to. A patch without the field keeps
+    // what was ticked: the panel sends it, an older client must not untick it.
+    plans: readPlans(p.plans ?? prev?.plans),
     access: {
       mode: scope.mode === 'all' ? 'all' : 'allowlist',
       userIds: [...new Set((Array.isArray(scope.userIds) ? scope.userIds : []).map((v) => String(v || '').trim()).filter(Boolean))].slice(0, 1000),
@@ -295,12 +326,23 @@ export function resolveTextChoice(cfg, id) {
   }
 }
 
-/** The models on offer to `user`: a name and a model, never an address or a key. */
+/**
+ * Whether a choice is offered to an account on `plan`: its plan is ticked, or
+ * — on a PAID plan only — the account is on the list. See the note above the
+ * list for why the free plan is opened by its tick alone.
+ */
+export function choiceOfferedTo(c, user, plan = planOf(user)) {
+  if (readPlans(c?.plans).includes(plan)) return true
+  return plan !== 'free' && scopeAllows(c?.access, user)
+}
+
+/** The models on offer to `user`: a name, a comment and a model, never an address or a key. */
 export function textChoicesFor(cfg, user) {
   if (!user) return []
+  const plan = planOf(user)
   return choicesOf(cfg)
-    .filter((c) => scopeAllows(c.access, user) && resolveTextChoice(cfg, c.id))
-    .map((c) => ({ id: c.id, label: c.label || c.model, model: c.model, provider: c.provider }))
+    .filter((c) => choiceOfferedTo(c, user, plan) && resolveTextChoice(cfg, c.id))
+    .map((c) => ({ id: c.id, label: c.label || c.model, model: c.model, provider: c.provider, ...(c.note ? { note: c.note } : {}) }))
 }
 
 /**
@@ -332,6 +374,10 @@ function mergeProfile(current, patch, name) {
     provider: p.provider === '' || TEXT_PROVIDER_IDS.includes(p.provider) ? p.provider : base.provider,
     reasoning: p.reasoning !== undefined ? readReasoning(p.reasoning) : readReasoning(base.reasoning),
     patience: readPatience(p.patience, readPatience(base.patience, DEFAULT_PATIENCE[name] || 1)),
+    // What an account reads of this model: a name of the administrator's and a
+    // short comment. '' is a real value here — it clears the field.
+    label: shown(p.label !== undefined ? p.label : base.label, MODEL_LABEL_MAX),
+    note: shown(p.note !== undefined ? p.note : base.note, MODEL_NOTE_MAX),
   }
   for (const def of TEXT_PROVIDERS) {
     const cur = base[def.id] || {}
@@ -358,7 +404,13 @@ export function mergeTextConfig(current, patch) {
 
 function publicProfile(prof, name) {
   const c = { ...emptyProfile(name), ...(prof || {}) }
-  const out = { provider: c.provider || '', reasoning: readReasoning(c.reasoning), patience: readPatience(c.patience, DEFAULT_PATIENCE[name] || 1) }
+  const out = {
+    provider: c.provider || '',
+    reasoning: readReasoning(c.reasoning),
+    patience: readPatience(c.patience, DEFAULT_PATIENCE[name] || 1),
+    label: shown(c.label, MODEL_LABEL_MAX),
+    note: shown(c.note, MODEL_NOTE_MAX),
+  }
   for (const def of TEXT_PROVIDERS) {
     const v = c[def.id] || {}
     out[def.id] = { baseUrl: v.baseUrl || '', model: v.model || '', hasApiKey: Boolean(v.apiKey) }
@@ -378,7 +430,16 @@ export function publicTextConfig(cfg) {
     inspiration: publicProfile(c.inspiration, 'inspiration'),
     free: publicProfile(c.free, 'free'),
     maxChoices: MAX_TEXT_CHOICES,
-    choices: choicesOf(c).map(({ apiKey, ...x }) => ({ ...x, hasApiKey: Boolean(apiKey), borrowsKey: !apiKey && Boolean(choiceKey(c, { ...x, apiKey: '' })) })),
+    plans: PLANS,
+    noteMax: MODEL_NOTE_MAX,
+    // `note` and `plans` are filled in for an entry stored before they existed.
+    choices: choicesOf(c).map(({ apiKey, ...x }) => ({
+      ...x,
+      note: shown(x.note, MODEL_NOTE_MAX),
+      plans: readPlans(x.plans),
+      hasApiKey: Boolean(apiKey),
+      borrowsKey: !apiKey && Boolean(choiceKey(c, { ...x, apiKey: '' })),
+    })),
   }
 }
 
@@ -401,6 +462,10 @@ function resolveProfile(prof, name = 'generation') {
     ...(readReasoning(c.reasoning) !== 'auto' ? { reasoning: readReasoning(c.reasoning) } : {}),
     // Absent at ×1, so a target is what it always was (see PATIENCE_FACTORS).
     ...(patience > 1 ? { patience } : {}),
+    // Absent when not set, for the same reason. Read by /api/config alone: a
+    // name for people, never sent to a provider.
+    ...(shown(c.label, MODEL_LABEL_MAX) ? { label: shown(c.label, MODEL_LABEL_MAX) } : {}),
+    ...(shown(c.note, MODEL_NOTE_MAX) ? { note: shown(c.note, MODEL_NOTE_MAX) } : {}),
   }
 }
 

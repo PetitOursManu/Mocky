@@ -1,14 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from '../ui'
 import { useT } from '../i18n'
-import type { TextModels } from '../lib/textModels'
+import { modelEntries, modelTitle, type TextModels } from '../lib/textModels'
 import { OPTION_ROW } from './ComposerOptions'
-
-/** `openai/gpt-x` as a person says it: the vendor is the gateway's bookkeeping. */
-const shortName = (model: string) => model.split('/').pop() || model
-
-/** "GPT 6.2 Sol" and gpt-6.2-sol: the same name, not worth a second line. */
-const sameName = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '')
 
 /**
  * Which model writes the next screens, among those the administrator offers
@@ -60,16 +54,13 @@ export default function ModelPicker({
 
   if (!models.choices.length) return null
 
-  const entries = [
-    {
-      id: null as string | null,
-      name: t('composer.modelDefault'),
-      detail: models.standard ? shortName(models.standard.model) : '',
-    },
-    ...models.choices.map((c) => ({ id: c.id as string | null, name: c.label, detail: sameName(shortName(c.model), c.label) ? '' : shortName(c.model) })),
-  ]
+  const entries = modelEntries(models, t('composer.modelDefault'))
   const current = entries.find((e) => e.id === models.choice) ?? entries[0]
-  const shown = current.id === null ? current.detail || current.name : current.name
+  // The button says the model and the administrator's comment on it ("Opus 5.5
+  // — Ultra"). An instance model nobody named is shown by its technical name,
+  // as before: "Instance's model" on a chip says nothing about which one.
+  const named = current.id !== null || current.name !== t('composer.modelDefault')
+  const shown = named ? modelTitle(current) : modelTitle({ name: current.detail || current.name, note: current.note })
 
   function close(refocus = true) {
     setOpen(false)
@@ -151,7 +142,14 @@ export default function ModelPicker({
                   }`}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-body-sm font-medium">{e.name}</span>
+                    <span className="flex min-w-0 items-baseline gap-1.5">
+                      <span className="truncate text-body-sm font-medium">{e.name}</span>
+                      {/* The comment, beside the name it qualifies: what tells
+                          two models apart for someone who knows neither. */}
+                      {e.note && (
+                        <span className={`shrink-0 text-caption ${checked ? 'text-on-selected/80' : 'text-ink-muted'}`}>— {e.note}</span>
+                      )}
+                    </span>
                     {e.detail && <span className={`block truncate text-caption ${checked ? 'text-on-selected/80' : 'text-ink-faint'}`}>{e.detail}</span>}
                   </span>
                   {checked && <Icon name="check" size={14} className="shrink-0" />}

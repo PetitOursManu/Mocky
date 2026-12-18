@@ -191,7 +191,7 @@ export const fr = {
   'composer.generate': 'Générer',
   'composer.update': 'Mettre à jour ({count})',
   'composer.generating': 'Génération…',
-  'composer.stop': 'Arrêter',
+  'composer.stop': 'Annuler',
   'composer.brief': 'Brief',
   'composer.briefExpand': 'Afficher le détail du brief',
   'composer.briefCollapse': 'Replier le brief',

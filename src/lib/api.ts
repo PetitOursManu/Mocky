@@ -4,17 +4,39 @@ import { getLang, translate } from '../i18n'
 
 /**
  * Who pays for an account's generations (server/plan.js). `free` reaches only
- * the administrator's free model and the free picture libraries.
+ * the administrator's free model and the free picture libraries; `standard`
+ * and `plus` are the two paid plans, told apart by the models each is offered
+ * and by what each may spend.
  */
-export type Plan = 'free' | 'standard'
+export type Plan = 'free' | 'standard' | 'plus'
+
+/** In the order an administrator reads them, cheapest first. Mirrors PLANS in server/plan.js. */
+export const PLANS: readonly Plan[] = ['free', 'standard', 'plus']
+
+/**
+ * The plan an account says it is on, read like the server reads it: anything
+ * that is not `free` or `standard` — a field absent from an older server
+ * included — is Plus, the plan every account had before there were plans.
+ */
+export function planOfAccount(user: { plan?: string } | null | undefined): Plan {
+  return user?.plan === 'free' ? 'free' : user?.plan === 'standard' ? 'standard' : 'plus'
+}
+
+/** The three windows a spending limit is counted over (server/plan.js). */
+export type SpendPeriod = 'day' | 'week' | 'month'
+export const SPEND_PERIODS: readonly SpendPeriod[] = ['day', 'week', 'month']
+/** Dollars — the spending ledger's unit — per window; 0 is no limit. */
+export type SpendLimits = Record<SpendPeriod, number>
 
 export interface AuthUser {
   /** The account's id — what marks this browser's copy as its own (lib/localOwner.ts). */
   id: string
   username: string
   role: 'admin' | 'user'
-  /** Absent from a server older than the free plan: read it as standard. */
+  /** Absent from a server older than the free plan: read it as Plus (`planOfAccount`). */
   plan?: Plan
+  /** A free account that has not read the free plan's welcome yet (`api.freeNoticeSeen`). */
+  freeNotice?: boolean
   /**
    * An admin created (or reset) this account and asked for a new password at
    * the first sign-in. The server only raises the flag — refusing to serve the
@@ -88,6 +110,8 @@ export interface AdminUser {
   disabled?: boolean
   /** "API perso": the provider and model this account declared for its own key. Never the key. */
   ownText?: { provider: string; model: string | null } | null
+  /** The account's own spending limits, for the windows where it overrides its plan's. */
+  spendLimits?: Partial<SpendLimits> | null
 }
 
 /** Admin → Accounts: sign-ups, and the plan newcomers start on. */
@@ -162,6 +186,8 @@ export interface MuseSourcesView {
 export interface AdminConfig {
   allowRegistration: boolean
   freePlan: FreePlanSettings
+  /** What each plan may spend a day, a week and a month. Absent from an older server. */
+  spendLimits?: Record<Plan, SpendLimits>
   /** The plan the reading administrator's OWN account behaves as — their test switch. */
   testPlan: Plan
   /** Whether an account may use its own provider and key over the instance's model. */
@@ -172,10 +198,17 @@ export interface AdminConfig {
   storage?: { perAccountMb: number }
 }
 
-/** GET /api/account/plan. A standard account gets the plan and nothing else. */
+/** What an account may spend and has spent, for the windows an administrator limited — and only those. */
+export type AccountSpend = Partial<Record<SpendPeriod, { limit: number; spent: number }>>
+
+/**
+ * GET /api/account/plan. A paid account gets its plan and its spending limits
+ * (null when it has none); a free one, also its model and what is left of the
+ * day.
+ */
 export type AccountPlan =
-  | { plan: 'standard' }
-  | { plan: 'free'; model: string | null; dailyLimit: number; used: number }
+  | { plan: 'standard' | 'plus'; spend?: AccountSpend | null }
+  | { plan: 'free'; spend?: AccountSpend | null; model: string | null; dailyLimit: number; used: number }
 
 /** One row of the usage report — see server/usage.js for how it is computed. */
 export interface UsageRow {
@@ -372,12 +405,19 @@ export type TextProfile = 'generation' | 'inspiration' | 'free'
 export interface TextProfileConfig {
   /** '' = not configured → each browser uses its own Settings. */
   provider: string
+  /** The name accounts read for this model, and a short comment beside it ("Basique"). */
+  label?: string
+  note?: string
   [providerId: string]: unknown
 }
 /** A model on offer beside the instance's own (server/text/config.js, `choices`). The key never comes back. */
 export interface TextChoice {
   id: string
   label: string
+  /** A short comment shown beside the name: "Basique", "Ultra". */
+  note: string
+  /** The account types it is offered to, beside the accounts `access` names. */
+  plans: Plan[]
   provider: string
   baseUrl: string
   model: string
@@ -391,6 +431,8 @@ export type TextChoicePatch = Omit<TextChoice, 'hasApiKey' | 'borrowsKey'> & { a
 export interface TextConfig {
   choices?: TextChoice[]
   maxChoices?: number
+  /** How long a model's short comment may be. */
+  noteMax?: number
   providers: { id: string; label: string; group?: string }[]
   profiles: TextProfile[]
   generation: TextProfileConfig
@@ -679,8 +721,10 @@ export interface VideoWorkerHealth {
 
 export const api = {
   me: () => req('/api/me').then((d) => (d.user ? (d.user as AuthUser) : null)),
-  /** The free plan as the account sees it: its model and what is left of the day. */
+  /** The plan as the account sees it: its limits, and on the free plan its model and what is left of the day. */
   plan: () => req('/api/account/plan') as Promise<AccountPlan>,
+  /** The free plan's welcome has been read: it is not shown to this account again. */
+  freeNoticeSeen: () => req('/api/account/free-notice', { method: 'POST' }) as Promise<{ ok: boolean }>,
   /**
    * Use this account's own provider and key over the instance's model, or go
    * back. Only the provider's id and the model's name are sent — the key stays
@@ -783,9 +827,9 @@ export const api = {
         /** Whether the administrator allows that. */
         ownAllowed?: boolean
         /** What the instance would answer this account with — the way back from `own`. */
-        instance?: { model: string; provider: string } | null
+        instance?: { model: string; provider: string; label?: string; note?: string } | null
         /** The models an administrator offers this account, and the one it picked. */
-        choices?: { id: string; label: string; model: string; provider: string }[]
+        choices?: { id: string; label: string; model: string; provider: string; note?: string }[]
         choice?: string | null
       }
     }>,
@@ -869,7 +913,15 @@ export const api = {
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ libre: { access } }) }) as Promise<AdminConfig>,
     setFreePlan: (patch: Partial<Pick<FreePlanSettings, 'newAccounts' | 'dailyLimit'>>) =>
       req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ freePlan: patch }) }) as Promise<AdminConfig>,
-    /** Make the administrator's own account behave as `plan` — to try the free plan as it serves. */
+    /** What each plan may spend: only the figures named change. */
+    setSpendLimits: (patch: Partial<Record<Plan, Partial<SpendLimits>>>) =>
+      req('/api/admin/config', { method: 'PUT', body: JSON.stringify({ spendLimits: patch }) }) as Promise<AdminConfig>,
+    /** One account's own limits over its plan's: a number sets a window, null hands it back to the plan. */
+    setUserSpendLimits: (id: string, limits: Partial<Record<SpendPeriod, number | null>>) =>
+      req(`/api/admin/users/${id}/spend-limits`, { method: 'PUT', body: JSON.stringify({ limits }) }) as Promise<{
+        user: { id: string; username: string; spendLimits: Partial<SpendLimits> | null }
+      }>,
+    /** Make the administrator's own account behave as `plan` — to try a plan as it serves. */
     setTestPlan: (plan: Plan) =>
       req('/api/admin/test-plan', { method: 'PUT', body: JSON.stringify({ plan }) }) as Promise<{ user: AuthUser }>,
     setUserPlan: (id: string, plan: Plan) =>

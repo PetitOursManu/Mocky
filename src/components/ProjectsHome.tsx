@@ -32,6 +32,8 @@ import {
 import { Button, Icon, IconButton, Input, Modal } from '../ui'
 import { useT } from '../i18n'
 import ReviewStatusPill from './ReviewStatusPill'
+import { PlanBadge } from './PlanBadge'
+import type { Plan } from '../lib/api'
 import type { ProjectReviewState } from '../lib/review'
 
 /** Coming back from a project lands in the folder it was opened from. */
@@ -232,6 +234,7 @@ export default function ProjectsHome({
   onDeleteFolder,
   reviewStates = {},
   onSaveTemplate,
+  plan,
 }: {
   projects: Project[]
   folders: Folder[]
@@ -259,6 +262,8 @@ export default function ProjectsHome({
   reviewStates?: Record<string, ProjectReviewState>
   /** "Save as template" on a project's card (lib/templates.ts). Absent: not offered. */
   onSaveTemplate?: (id: string) => void
+  /** The account's plan, said at the head of the page (PlanBadge). Absent while signed out. */
+  plan?: Plan
 }) {
   const t = useT()
   const timeAgo = useTimeAgo()
@@ -937,7 +942,12 @@ export default function ProjectsHome({
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-soft pb-5">
         <div>
           <p className="kicker">{t('projects.contents')}</p>
-          <h1 className="mt-1 text-h2 text-ink">{t('projects.title')}</h1>
+          <h1 className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-h2 text-ink">
+            {t('projects.title')}
+            {/* Beside the title: the first page a person lands on is where
+                they learn which account they are on. */}
+            {plan && <PlanBadge plan={plan} />}
+          </h1>
           <p className="mt-1 text-body-sm text-ink-faint">
             {projects.length === 0 ? (
               t(loading ? 'common.loading' : 'projects.empty')
