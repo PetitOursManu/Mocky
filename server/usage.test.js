@@ -22,19 +22,19 @@ describe('readProjectStats', () => {
       { id: 'a', screens: [{}, {}] },
       { id: 'b', screens: [{}] },
     ])
-    expect(readProjectStats(raw)).toEqual({ projects: 2, screens: 3, deleted: 0 })
+    expect(readProjectStats(raw)).toEqual({ projects: 2, screens: 3, deleted: 0, empty: 0 })
   })
 
   it('does not count a tombstone as a project', () => {
     // Deletions stay in the blob so they can travel to the other devices. They
     // cost storage without being projects.
     const raw = JSON.stringify([{ id: 'a', screens: [{}] }, { id: 'b', deletedAt: 123, screens: [{}, {}] }])
-    expect(readProjectStats(raw)).toEqual({ projects: 1, screens: 1, deleted: 1 })
+    expect(readProjectStats(raw)).toEqual({ projects: 1, screens: 1, deleted: 1, empty: 0 })
   })
 
   it('treats an absent or empty blob as an empty account', () => {
-    expect(readProjectStats(null)).toEqual({ projects: 0, screens: 0, deleted: 0 })
-    expect(readProjectStats('')).toEqual({ projects: 0, screens: 0, deleted: 0 })
+    expect(readProjectStats(null)).toEqual({ projects: 0, screens: 0, deleted: 0, empty: 0 })
+    expect(readProjectStats('')).toEqual({ projects: 0, screens: 0, deleted: 0, empty: 0 })
   })
 
   it('reports unreadable rather than zero', () => {
@@ -45,8 +45,24 @@ describe('readProjectStats', () => {
   })
 
   it('survives junk inside the array', () => {
-    const raw = JSON.stringify([null, 'nonsense', { id: 'a' }, { id: 'b', screens: 'no' }])
-    expect(readProjectStats(raw)).toEqual({ projects: 2, screens: 0, deleted: 0 })
+    const raw = JSON.stringify([null, 'nonsense', { id: 'a', screens: [{ id: 's' }] }, { id: 'b', screens: 'no' }, { screens: [{}] }])
+    // `b` holds nothing: an empty project. The record with no id is not a project at all.
+    expect(readProjectStats(raw)).toEqual({ projects: 1, screens: 1, deleted: 0, empty: 1 })
+  })
+
+  // "Des chiffres qui me paraissent beaucoup trop gros" (2026-12-18): counted
+  // the way the account sees its projects, not the way the file holds them.
+  it('counts what the account sees: one record per id, one screen per id, no empty project', () => {
+    const raw = JSON.stringify([
+      { id: 'a', screens: [{ id: '1' }, { id: '2' }, { id: '1' }] },
+      { id: 'a', screens: [{ id: '9' }, { id: '9' }] }, // the same project twice: the last record is the one kept
+      { id: 'b', screens: [] }, // a "New project" left without a screen
+      { id: 'c', screens: [], campaign: { brief: 'Fête du pain' } }, // work before its first screen
+      { id: 'd', screens: [], publications: [{}] },
+      { id: 'e', deletedAt: 5 },
+    ])
+    // a: one screen (its last record, `9` listed twice); c and d hold work and no screen.
+    expect(readProjectStats(raw)).toEqual({ projects: 3, screens: 1, deleted: 1, empty: 1 })
   })
 })
 

@@ -317,6 +317,8 @@ export const fr = {
   'admin.usageUnreadableHelp':
     'Le contenu de ce compte n’a pas pu être analysé. Les octets restent comptés — seul le détail manque.',
   'admin.usageTombstones': 'dont {n} supprimé(s) en attente de synchronisation',
+  'admin.usageEmptyProjects': '+ {n} projet(s) vide(s), non comptés',
+  'admin.usageEmptyHelp': 'Des projets sans aucun écran, encore dans le fichier du compte. Ils ne sont plus affichés, et le navigateur de la personne les supprime à sa prochaine visite.',
   'admin.usageUnattributed': 'Sans propriétaire',
   'admin.usageUnattributedHelp':
     'Médias déposés avant que le propriétaire ne soit enregistré, ou appartenant à un compte supprimé. Ils ne sont attribués à personne plutôt que devinés.',

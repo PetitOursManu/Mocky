@@ -1,5 +1,5 @@
 ---
-source_hash: ef1ed307ca79
+source_hash: 8d09f52d863b
 ---
 
 # Les forfaits : Gratuit, Standard, Plus
@@ -73,9 +73,12 @@ modèle payant.
 ### 2. Le forfait des nouveaux comptes
 
 **Admin → Accès et forfaits → Forfait gratuit → Forfait des nouveaux comptes :** Gratuit,
-Standard ou Plus. Gratuit par défaut. Il s'applique aux inscriptions publiques, aux comptes créés par
-« Se connecter avec Dashy », et aux comptes qu'un administrateur crée (le
-formulaire de création a un champ **Forfait** qui démarre sur cette valeur).
+Standard ou Plus. Gratuit par défaut. Il s'applique aux comptes créés par
+« Se connecter avec Dashy » ou Kosmy Board, et aux comptes qu'un administrateur
+crée (le formulaire de création a un champ **Forfait** qui démarre sur cette
+valeur). **Une inscription publique est toujours un compte gratuit**, quoi que
+dise ce réglage : les inscriptions ouvertes sont des inconnus, et le réglage vaut
+pour les comptes dont quelqu'un s'est porté garant.
 
 Le changer ne déplace jamais un compte qui existe déjà, et chaque compte créé
 avant les forfaits est Plus. **Un administrateur reste au forfait Plus** — c'est

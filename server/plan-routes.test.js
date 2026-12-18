@@ -274,6 +274,18 @@ describe('the free plan, through the real server', () => {
     expect((await newcomer('PUT', `/api/admin/users/${newcomerId}/plan`, { plan: 'standard' })).status).toBe(403)
   })
 
+  // Open sign-ups are strangers: a free account whatever the newcomers' plan says.
+  it('a public sign-up is a free account even when newcomers start on a paid plan', async () => {
+    await admin('PUT', '/api/admin/config', { freePlan: { newAccounts: 'plus' }, allowRegistration: true })
+    const stranger = client()
+    const r = await stranger('POST', '/api/register', { username: 'walk-in', password: 'long-enough-walkin' })
+    expect(r.status).toBe(200)
+    expect((await stranger('GET', '/api/me')).json.user.plan).toBe('free')
+    // The setting still decides for an account an administrator makes.
+    expect((await admin('POST', '/api/admin/users', { username: 'vouched', password: 'long-enough-vouched' })).json.user.plan).toBe('plus')
+    await admin('PUT', '/api/admin/config', { freePlan: { newAccounts: 'free' } })
+  })
+
   it('accounts an administrator creates follow the form, then the default', async () => {
     const a = await admin('POST', '/api/admin/users', { username: 'chosen', password: 'long-enough-1', plan: 'standard' })
     expect(a.json.user.plan).toBe('standard')

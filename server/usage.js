@@ -34,7 +34,18 @@ export function fileBytes(file) {
 }
 
 /**
- * What a user's projects blob contains, without trusting it.
+ * Whether a stored project holds nothing — the mirror of `isEmptyProject` in
+ * src/lib/project.ts: no screen, and none of what a person types on a project
+ * before its first screen (a campaign brief, a text to illustrate, the plan of
+ * a publication). The browser no longer shows such a project, and deletes it.
+ */
+function emptyProject(p, screens) {
+  return screens === 0 && !p.campaign && !p.illustration && !(Array.isArray(p.publications) && p.publications.length)
+}
+
+/**
+ * What a user's projects blob contains, without trusting it — counted the way
+ * the ACCOUNT sees it.
  *
  * The server stores this blob as an opaque string it never parses — that is
  * what lets projects gain fields without a server release. Counting them means
@@ -43,11 +54,25 @@ export function fileBytes(file) {
  * zero. A user whose blob failed to parse has not got zero projects, and
  * saying so would send an administrator hunting for a problem that is theirs.
  *
+ * Three things the browser does and this, until 2026-12-18, did not — an
+ * administrator reported counts "far too big" for some accounts, and each of
+ * these is a way the blob holds more than its owner sees:
+ *  - a project with no string id is dropped when the blob is read
+ *    (src/lib/project.ts), and two records of one id are ONE project — the
+ *    last, as the merge keeps it;
+ *  - an EMPTY project is not shown, and is deleted — every "New project" left
+ *    without a screen, every first generation cancelled, used to stay in the
+ *    blob for good, and each counted as a project;
+ *  - a screen is one screen however many times its id is listed.
+ * Empty projects are counted apart (`empty`), like the tombstones: they are in
+ * the file, so they weigh on its size, and an administrator reading a size
+ * should be able to tell why.
+ *
  * @param {string|null|undefined} raw the JSON string under `projects`
- * @returns {{projects:number, screens:number, deleted:number}|null}
+ * @returns {{projects:number, screens:number, deleted:number, empty:number}|null}
  */
 export function readProjectStats(raw) {
-  if (typeof raw !== 'string' || raw.trim() === '') return { projects: 0, screens: 0, deleted: 0 }
+  if (typeof raw !== 'string' || raw.trim() === '') return { projects: 0, screens: 0, deleted: 0, empty: 0 }
   let parsed
   try {
     parsed = JSON.parse(raw)
@@ -55,11 +80,17 @@ export function readProjectStats(raw) {
     return null
   }
   if (!Array.isArray(parsed)) return null
+  // One record per id, the LAST one: what the browser's merge keeps
+  // (`mergeProjects` fills a map in order).
+  const byId = new Map()
+  for (const p of parsed) {
+    if (p && typeof p === 'object' && typeof p.id === 'string') byId.set(p.id, p)
+  }
   let projects = 0
   let screens = 0
   let deleted = 0
-  for (const p of parsed) {
-    if (!p || typeof p !== 'object') continue
+  let empty = 0
+  for (const p of byId.values()) {
     // Tombstones stay in the blob so a deletion can travel to the other devices
     // (see Project.deletedAt). They cost storage without being projects, which
     // is exactly the kind of gap that makes a total look wrong.
@@ -67,10 +98,25 @@ export function readProjectStats(raw) {
       deleted += 1
       continue
     }
+    const ids = new Set()
+    let count = 0
+    for (const s of Array.isArray(p.screens) ? p.screens : []) {
+      if (!s || typeof s !== 'object') continue
+      // A screen with no id is given one when the blob is read: it is a screen.
+      if (typeof s.id === 'string') {
+        if (ids.has(s.id)) continue
+        ids.add(s.id)
+      }
+      count += 1
+    }
+    if (emptyProject(p, count)) {
+      empty += 1
+      continue
+    }
     projects += 1
-    if (Array.isArray(p.screens)) screens += p.screens.length
+    screens += count
   }
-  return { projects, screens, deleted }
+  return { projects, screens, deleted, empty }
 }
 
 /**
@@ -173,7 +219,7 @@ export function collectUsage({ dataDir, users, images = null, videos = null, vid
     const dataFile = path.join(dataDir, `data-${u.id}.json`)
     const dataBytes = fileBytes(dataFile)
     const avatarBytes = fileBytes(path.join(dataDir, 'avatars', String(u.id).replace(/[^a-zA-Z0-9-]/g, '')))
-    let stats = { projects: 0, screens: 0, deleted: 0 }
+    let stats = { projects: 0, screens: 0, deleted: 0, empty: 0 }
     let readable = true
     if (dataBytes > 0) {
       try {
@@ -183,7 +229,7 @@ export function collectUsage({ dataDir, users, images = null, videos = null, vid
       }
       if (!stats) {
         readable = false
-        stats = { projects: 0, screens: 0, deleted: 0 }
+        stats = { projects: 0, screens: 0, deleted: 0, empty: 0 }
       }
     }
     const mediaSlot = media.byUser[u.id] || { bytes: 0, count: 0 }
@@ -195,6 +241,8 @@ export function collectUsage({ dataDir, users, images = null, videos = null, vid
       projects: stats.projects,
       screens: stats.screens,
       deletedProjects: stats.deleted,
+      /** Projects with nothing in them: not shown to the account, deleted by its browser, still in the file until then. */
+      emptyProjects: stats.empty,
       /** False when the blob would not parse — reported, never rounded to zero. */
       readable,
       media: mediaSlot.count,
