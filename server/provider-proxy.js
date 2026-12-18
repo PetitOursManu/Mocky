@@ -386,9 +386,23 @@ export async function handleProviderProxy(req, res, fetchImpl = fetch, opts = {}
     // proxy kept draining the stream to the last token after the user pressed
     // "stop" or closed the tab — on an admin-configured provider that is the
     // host's own credits being spent on an answer nobody will ever see.
+    //
+    // On RES, and that is the whole fix (2026-12-18). This listened on `req`
+    // for as long as the comment above has been here, and never once fired:
+    // since Node 16 an IncomingMessage emits `close` when the request MESSAGE
+    // is complete — here, the instant `readRawBody` above has read the last
+    // byte, which is before this line runs. A listener added after the event
+    // waits for nothing. Measured on Node 22 with a provider that streams for
+    // four seconds: the browser aborted at 0.13 s, and 1.5 s later the
+    // provider was still being read, sixteen chunks in and never hung up on.
+    // "Stop" stopped the screen and left the bill running — which is what the
+    // person who pays it reported. `res` emits `close` once, at the real end:
+    // `writableFinished` is true when the answer was delivered whole, false
+    // when the socket went away under it. server/video/routes.js found the
+    // same trap from the other side, where the early event aborted every call.
     abort = new AbortController()
-    req.on('close', () => {
-      if (!res.writableEnded) abort.abort()
+    res.on('close', () => {
+      if (!res.writableFinished) abort.abort()
     })
 
     const isChat = !plan.isModels && subpath.split('?')[0] === '/api/chat'

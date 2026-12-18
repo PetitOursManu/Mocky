@@ -35,9 +35,18 @@ import { makeLlm } from './muse/llm.js'
 import { runProjectAudit } from './decision/audit.js'
 import {
   PLANS,
+  TEST_PLANS,
+  SPEND_PERIODS,
   planOf,
+  setPlanOn,
   freePlanSettings,
   mergeFreePlanSettings,
+  spendLimitSettings,
+  mergeSpendLimits,
+  cleanUserSpendLimits,
+  spendLimitsFor,
+  spendVerdict,
+  spendRefusal,
   FreeQuota,
   COUNTED_PURPOSES,
   quotaRefusal,
@@ -310,14 +319,19 @@ function textTargetFor(user, profile = 'generation') {
 }
 
 /**
- * What the instance answers `user` with: the free model, the one the account
- * picked among those it is offered, or the profile's. What an account on its
- * own key (server/own-text.js) is NOT using. Never a route's answer: those go
- * through `textTargetFor`, which honours that choice too.
+ * What the instance answers `user` with: the model the account picked among
+ * those it is offered, else its plan's — the free model on the free plan, the
+ * profile's on a paid one. What an account on its own key (server/own-text.js)
+ * is NOT using. Never a route's answer: those go through `textTargetFor`, which
+ * honours that choice too.
+ *
+ * The free plan never falls onto a PROFILE that bills (F1): past its pick, the
+ * free profile or nothing, for the inspiration as for the generation.
  */
 function instanceTextTarget(user, profile = 'generation') {
-  if (planOf(user) === 'free') return textConfig.target('free')
-  return chosenTextTarget(user, profile) || textConfig.target(profile)
+  const picked = chosenTextTarget(user, profile)
+  if (planOf(user) === 'free') return picked || textConfig.target('free')
+  return picked || textConfig.target(profile)
 }
 
 /**
@@ -327,12 +341,17 @@ function instanceTextTarget(user, profile = 'generation') {
  *
  * It writes the screens. Muse keeps the inspiration profile when the instance
  * has one — chosen for its eyes, not for its code — and follows the pick where
- * Muse would have borrowed the generation model anyway. Never on the free plan
- * (F1): whatever a list says, a free account reaches the free model.
+ * Muse would have borrowed the generation model anyway.
+ *
+ * On the free plan a pick exists only for a model an administrator TICKED for
+ * that plan (`plans` on the choice, since 2026-12-18): a list of accounts
+ * never opens one to it (`textChoicesFor`), so F1 holds wherever nobody said
+ * otherwise. And the inspiration profile is never a free account's: its Muse
+ * follows its pick, or the free model.
  */
 function chosenTextTarget(user, profile = 'generation') {
-  if (!user || planOf(user) === 'free') return null
-  if (profile === 'inspiration' && textConfig.hasOwnInspiration()) return null
+  if (!user) return null
+  if (profile === 'inspiration' && planOf(user) !== 'free' && textConfig.hasOwnInspiration()) return null
   return textConfig.choiceFor(user, user.textModel)
 }
 
@@ -565,10 +584,10 @@ function makeUser(username, password, role = 'user', mustChangePassword = false)
  * Put a NEW account on the plan this instance gives newcomers (Admin →
  * Accounts). Set only on creation: changing the default later must not move
  * accounts that already exist, which is also why a missing field reads as
- * standard (server/plan.js). An administrator is never free.
+ * Plus (server/plan.js). An administrator is never put on a plan.
  */
 function assignNewcomerPlan(user, plan = freePlanSettings(loadConfig()).newAccounts) {
-  if ((user.role || 'user') !== 'admin' && plan === 'free') user.plan = 'free'
+  if ((user.role || 'user') !== 'admin') setPlanOn(user, plan)
   return user
 }
 
@@ -608,6 +627,14 @@ const publicUser = (u) => ({
   // Whether Libre mode is offered to this account (server/libre.js). Read on
   // every call, so taking someone off the list reaches them on their next load.
   libre: libreAllowed(loadConfig(), u),
+  /**
+   * Whether this account still owes itself the free plan's welcome: what the
+   * plan is, and that its model may be slow (POST /api/account/free-notice).
+   * On the ACCOUNT and not in the browser — it is said once to a person, not
+   * once per device — and it is true again for an account moved to the free
+   * plan later, which has just as much to be told.
+   */
+  freeNotice: planOf(u) === 'free' && !u.freeNoticeAt,
 })
 function verifyPw(user, password) {
   // SSO-only accounts have no password and cannot log in this way.
@@ -811,12 +838,27 @@ function decisionMeterFor(req) {
   return (u) => spend.record({ userId: user.id, projectId, provider, source: 'instance', ...u })
 }
 
+/**
+ * The spending limit `user` has reached, or null (server/plan.js).
+ *
+ * Read off the ledger at every call, like everything about a plan: a limit an
+ * administrator raises, or a price they correct, reaches the account at its
+ * next request. With no limit set — every instance until someone types one —
+ * the ledger is not even read.
+ */
+function spendLimitReached(user) {
+  if (!user) return null
+  const limits = spendLimitsFor(user, loadConfig())
+  if (!SPEND_PERIODS.some((k) => limits[k] > 0)) return null
+  return spendVerdict(limits, spend.spentBy(user.id))
+}
+
 function providerFor({ kind, action }, req) {
   switch (kind) {
     case 'mocky':
       return textProviderFor(req, profileFromRequest(req))
     case 'muse':
-      return textProviderFor(req, action === 'dossier' || action === 'project-audit' || action === 'composer-auto' || action === 'visual-families' ? 'inspiration' : 'generation')
+      return textProviderFor(req, action === 'dossier' || action === 'project-audit' || action === 'composer-auto' || action === 'visual-families' || action === 'project-folders' ? 'inspiration' : 'generation')
     case 'image': {
       const p = req.body?.profile === 'inspiration' || req.body?.profile === 'edit' ? req.body.profile : 'content'
       return { provider: images.configStore.profile(p)?.provider || images.configStore.profile('content')?.provider }
@@ -873,11 +915,20 @@ app.use('/__provider', (req, res) => {
   if (!user) {
     return res.status(401).json({ error: 'Sign in to use this instance’s model.' })
   }
+  const instanceChat = Boolean(textTargetFor(user)) && req.url.split('?')[0] === '/api/chat'
+  // A spending limit (server/plan.js) closes the INSTANCE's model, never the
+  // person's own key — that money is theirs. Before the free quota below, so a
+  // call refused here does not also cost the account one of its day's
+  // generations.
+  if (instanceChat) {
+    const over = spendLimitReached(user)
+    if (over) return res.status(429).json(spendRefusal(req, over))
+  }
   // The free plan's daily limit is spent here, on the calls that reach the
   // shared free model — and only those: a free account using its own key from
   // Settings (no free model configured, or its own chosen over it) spends
   // nobody's quota but its own. `/api/tags` lists models and costs nothing.
-  if (planOf(user) === 'free' && textTargetFor(user) && req.url.split('?')[0] === '/api/chat') {
+  if (planOf(user) === 'free' && instanceChat) {
     const purpose = String(req.headers['x-mocky-purpose'] || '')
     const verdict = freeQuota.take(user.id, freePlanSettings(loadConfig()).dailyLimit, {
       generation: COUNTED_PURPOSES.has(purpose),
@@ -984,6 +1035,32 @@ app.post(['/api/muse/dossier', '/api/muse/directions', '/api/muse/quality', '/ap
   const verdict = freeQuota.take(req.user.id, freePlanSettings(loadConfig()).dailyLimit)
   if (verdict.ok) return next()
   res.status(429).json(quotaRefusal(req, verdict.limit))
+})
+
+/*
+ * A spending limit reached (server/plan.js) closes everything that bills the
+ * instance, not only the text model the ledger measured it on: a picture or a
+ * clip made after the limit is money spent past it all the same. Two lists,
+ * because they bill two different things:
+ *
+ *  - the generators are the instance's whatever the account's text source, so
+ *    they close for anyone over their limit;
+ *  - the model routes spend the account's TEXT model, which may be its own key
+ *    (F4) — nobody's limit — so they close only when the instance answers.
+ *
+ * Here with the plan's other gates and for their reason: one place, so a new
+ * paid route under the same path cannot forget it.
+ */
+app.post(['/api/images/generate', '/api/images/cutout', '/api/videos/generate', '/api/video/variants'], requireUser, (req, res, next) => {
+  const over = spendLimitReached(req.user)
+  if (!over) return next()
+  res.status(429).json(spendRefusal(req, over))
+})
+app.post(['/api/muse/*', '/api/video/compose', '/api/video/free/compose', '/api/video/cinema/compose', '/api/images/stock/pick'], requireUser, (req, res, next) => {
+  if (!textTargetFor(req.user) && !decisionTargetFor(req.user)) return next()
+  const over = spendLimitReached(req.user)
+  if (!over) return next()
+  res.status(429).json(spendRefusal(req, over))
 })
 
 /*
@@ -1257,11 +1334,15 @@ app.get('/api/config', (req, res) => {
         // instance would answer instead — so Settings can offer the way back.
         own: usesOwnText(user, cfg),
         ownAllowed: ownKeysAllowed(cfg),
-        instance: instance ? { model: instance.model, provider: instance.id } : null,
+        // With the name and the short comment an administrator gave it
+        // (Admin → Text models), so a menu can say "Sonnet — Standard".
+        instance: instance
+          ? { model: instance.model, provider: instance.id, ...(instance.label ? { label: instance.label } : {}), ...(instance.note ? { note: instance.note } : {}) }
+          : null,
         // The models an administrator offers this account, and the one it
         // picked (null: the instance's own).
         ...(() => {
-          const choices = user && planOf(user) !== 'free' ? textConfig.choicesFor(user) : []
+          const choices = user ? textConfig.choicesFor(user) : []
           return { choices, choice: choices.some((c) => c.id === user?.textModel) ? user.textModel : null }
         })(),
       }
@@ -1638,6 +1719,8 @@ app.use(
 const adminConfigView = (cfg, admin) => ({
   allowRegistration: cfg.allowRegistration !== false,
   freePlan: { ...freePlanSettings(cfg), modelConfigured: Boolean(textConfig.target('free')) },
+  // What each plan may spend a day, a week and a month, in dollars; 0 is no limit.
+  spendLimits: spendLimitSettings(cfg),
   testPlan: planOf(admin),
   ownKeys: ownKeysAllowed(cfg),
   libre: { access: libreAccess(cfg) },
@@ -1684,10 +1767,25 @@ function updateAdminConfig(by, body) {
   }
   if (body?.freePlan && typeof body.freePlan === 'object') {
     cfg.freePlan = mergeFreePlanSettings(cfg.freePlan, body.freePlan)
+    const saved = freePlanSettings(cfg)
     audit.record({
       action: 'config.freePlan',
       actor: auditActor(by.user),
-      detail: auditDetail(by, { newAccounts: cfg.freePlan.newAccounts, dailyLimit: cfg.freePlan.dailyLimit }),
+      detail: auditDetail(by, { newAccounts: saved.newAccounts, dailyLimit: saved.dailyLimit }),
+      ip: by.ip,
+    })
+  }
+  if (body?.spendLimits && typeof body.spendLimits === 'object') {
+    cfg.spendLimits = mergeSpendLimits(cfg.spendLimits, body.spendLimits)
+    audit.record({
+      action: 'config.spendLimits',
+      actor: auditActor(by.user),
+      // One short string per plan, "day/week/month": the log keeps flat facts
+      // (server/admin/audit.js), and three figures read better together.
+      detail: auditDetail(
+        by,
+        Object.fromEntries(PLANS.map((plan) => [plan, SPEND_PERIODS.map((k) => cfg.spendLimits[plan][k]).join('/')])),
+      ),
       ip: by.ip,
     })
   }
@@ -1724,13 +1822,14 @@ app.put('/api/admin/config', requireAdmin, (req, res) => {
 })
 
 /*
- * An administrator tries the free plan on THEIR OWN account: the free model,
- * the daily limit, the closed generators and the composer a free account gets,
- * so a free model can be judged in the conditions it will serve in. Only the
- * caller's own record, never someone else's — moving another account between
- * plans is `/api/admin/users/:id/plan`, and an administrator stays out of it.
- * Admin rights are untouched: the switch is reached from Admin, and Admin is
- * where it is turned back off.
+ * An administrator tries another plan on THEIR OWN account: the free model,
+ * the daily limit, the closed generators and the composer a free account gets
+ * — or the models and the spending limits of a Standard one — so a plan can be
+ * judged in the conditions it will serve in. Only the caller's own record,
+ * never someone else's — moving another account between plans is
+ * `/api/admin/users/:id/plan`, and an administrator stays out of it. Admin
+ * rights are untouched: the switch is reached from Admin, and Admin is where
+ * it is turned back to Plus.
  */
 app.put('/api/admin/test-plan', requireAdmin, (req, res) => {
   const plan = req.body?.plan
@@ -1738,7 +1837,7 @@ app.put('/api/admin/test-plan', requireAdmin, (req, res) => {
   const users = loadUsers()
   const me = users.find((u) => u.id === req.user.id)
   if (!me) return res.status(404).json({ error: 'No such account.' })
-  if (plan === 'free') me.testPlan = 'free'
+  if (TEST_PLANS.includes(plan)) me.testPlan = plan
   else delete me.testPlan
   saveUsers(users)
   audit.record({ action: 'account.testPlan', actor: auditActor(me), detail: { plan }, ip: clientIp(req) })
@@ -1746,21 +1845,21 @@ app.put('/api/admin/test-plan', requireAdmin, (req, res) => {
 })
 
 /*
- * Move one account between plans. An administrator cannot be put on the free
- * plan (server/plan.js says why), so asking is a 400 rather than a write that
- * `planOf` would silently ignore. Takes effect on the account's next request:
- * every gate reads the stored account, nothing is cached in a session.
+ * Move one account between plans. An administrator is on Plus and nothing else
+ * (server/plan.js says why), so asking for another is a 400 rather than a
+ * write that `planOf` would silently ignore. Takes effect on the account's
+ * next request: every gate reads the stored account, nothing is cached in a
+ * session.
  */
 function setUserPlan(by, id, plan) {
   if (!PLANS.includes(plan)) return { status: 400, code: 'plan', body: { error: 'Unknown plan.' } }
   const users = loadUsers()
   const user = users.find((u) => u.id === id)
   if (!user) return { status: 404, code: 'not_found', body: { error: 'No such account.' } }
-  if ((user.role || 'user') === 'admin' && plan === 'free') {
-    return { status: 400, code: 'admin-free', body: { error: 'An administrator is always on the standard plan.' } }
+  if ((user.role || 'user') === 'admin' && plan !== 'plus') {
+    return { status: 400, code: 'admin-free', body: { error: 'An administrator is always on the Plus plan.' } }
   }
-  if (plan === 'free') user.plan = 'free'
-  else delete user.plan
+  setPlanOn(user, plan)
   saveUsers(users)
   audit.record({ action: 'user.plan', actor: auditActor(by.user), target: auditActor(user), detail: auditDetail(by, { plan }), ip: by.ip })
   return { status: 200, body: { user: { id: user.id, username: user.username, plan: planOf(user) } } }
@@ -1768,6 +1867,48 @@ function setUserPlan(by, id, plan) {
 
 app.put('/api/admin/users/:id/plan', requireAdmin, (req, res) => {
   sendOp(res, setUserPlan(byOf(req), req.params.id, req.body?.plan))
+})
+
+/*
+ * One account's OWN spending limits, over its plan's (server/plan.js). The body
+ * names the periods to change: a number sets one (0: no limit for this
+ * account), `null` hands it back to the plan. An administrator's own account
+ * can have them too — the keys are theirs, and so is the invoice.
+ */
+function setUserSpendLimits(by, id, body) {
+  const patch = body?.limits
+  if (!patch || typeof patch !== 'object') return { status: 400, code: 'limits', body: { error: 'Expected limits.' } }
+  const users = loadUsers()
+  const user = users.find((u) => u.id === id)
+  if (!user) return { status: 404, code: 'not_found', body: { error: 'No such account.' } }
+  const next = { ...(cleanUserSpendLimits(user.spendLimits) || {}) }
+  for (const k of SPEND_PERIODS) {
+    if (!(k in patch)) continue
+    if (patch[k] === null || patch[k] === '') {
+      delete next[k]
+      continue
+    }
+    const one = cleanUserSpendLimits({ [k]: patch[k] })
+    if (!one) return { status: 400, code: 'limits', body: { error: 'A limit is an amount in dollars, 0 for none.' } }
+    next[k] = one[k]
+  }
+  const clean = cleanUserSpendLimits(next)
+  if (clean) user.spendLimits = clean
+  else delete user.spendLimits
+  saveUsers(users)
+  audit.record({
+    action: 'user.spendLimits',
+    actor: auditActor(by.user),
+    target: auditActor(user),
+    // "-" for a period left to the plan: an absent key would read as "unchanged".
+    detail: auditDetail(by, Object.fromEntries(SPEND_PERIODS.map((k) => [k, clean?.[k] ?? '-']))),
+    ip: by.ip,
+  })
+  return { status: 200, body: { user: { id: user.id, username: user.username, spendLimits: clean } } }
+}
+
+app.put('/api/admin/users/:id/spend-limits', requireAdmin, (req, res) => {
+  sendOp(res, setUserSpendLimits(byOf(req), req.params.id, req.body))
 })
 
 /*
@@ -1808,21 +1949,53 @@ app.delete('/api/admin/muse/sources', requireAdmin, (req, res) => {
 })
 
 /**
- * The free plan as its account sees it: which model answers, and how much of
- * the day is left. A standard account gets `{ plan: 'standard' }` and nothing
- * else — it has no limit to show.
+ * What `user` may spend and has spent, for its own eyes: only the periods that
+ * HAVE a limit, so an account with none learns nothing about what it costs —
+ * the ledger is the administrator's, and a figure shown here is one the person
+ * needs in order to understand a refusal. Null when no period is limited.
+ */
+function accountSpendView(user) {
+  const limits = spendLimitsFor(user, loadConfig())
+  const limited = SPEND_PERIODS.filter((k) => limits[k] > 0)
+  if (!limited.length) return null
+  const spent = spend.spentBy(user.id)
+  return Object.fromEntries(limited.map((k) => [k, { limit: limits[k], spent: Math.round(spent[k] * 100) / 100 }]))
+}
+
+/**
+ * The plan as its account sees it: its name, what it may still spend where an
+ * administrator set a limit and — on the free plan — which model answers and
+ * how much of the day is left.
  */
 app.get('/api/account/plan', requireUser, (req, res) => {
   const plan = planOf(req.user)
-  if (plan !== 'free') return res.json({ plan })
+  // Only when the instance's model answers: on its own key nothing is counted.
+  const spendView = textTargetFor(req.user) || decisionTargetFor(req.user) ? accountSpendView(req.user) : null
+  if (plan !== 'free') return res.json({ plan, spend: spendView })
   const target = textTargetFor(req.user)
   const { dailyLimit } = freePlanSettings(loadConfig())
   res.json({
     plan,
+    spend: spendView,
     model: target ? target.model : null,
     dailyLimit,
     used: freeQuota.usage(req.user.id).generations,
   })
+})
+
+/**
+ * The free plan's welcome has been read (see `freeNotice` on the public
+ * account). Idempotent, and for the caller's own record only.
+ */
+app.post('/api/account/free-notice', requireUser, (req, res) => {
+  const users = loadUsers()
+  const me = users.find((u) => u.id === req.user.id)
+  if (!me) return res.status(404).json({ error: 'No such account.' })
+  if (!me.freeNoticeAt) {
+    me.freeNoticeAt = Date.now()
+    saveUsers(users)
+  }
+  res.json({ ok: true })
 })
 
 /**
@@ -1868,7 +2041,7 @@ app.put('/api/account/text-model', requireUser, (req, res) => {
   const users = loadUsers()
   const me = users.find((u) => u.id === req.user.id)
   if (!me) return res.status(404).json({ error: 'No such account.' })
-  if (id !== null && (planOf(me) === 'free' || !textConfig.choiceFor(me, id))) {
+  if (id !== null && !textConfig.choiceFor(me, id)) {
     return res.status(403).json({ code: 'no-access', error: 'This model is not offered to your account.' })
   }
   if (id === null) delete me.textModel
@@ -1899,6 +2072,8 @@ function adminUserList() {
     // "API perso": the provider and model this account declared for its own
     // key — never the key, which the server does not have.
     ownText: ownTextView(u, cfg),
+    // The account's own spending limits, where it overrides its plan's.
+    spendLimits: cleanUserSpendLimits(u.spendLimits),
   }))
 }
 
@@ -3029,6 +3204,8 @@ app.use('/api/muse/project-audit', authRateLimit(10, 60_000, 'muse-project-audit
 app.use('/api/muse/composer-auto', authRateLimit(30, 60_000, 'muse-composer-auto'))
 // The diagrams a request could be drawn as, ranked for the person to pick (G6).
 app.use('/api/muse/visual-families', authRateLimit(30, 60_000, 'muse-visual-families'))
+// Filing projects in folders (server/decision/folders.js): one per new project, or a click.
+app.use('/api/muse/project-folders', authRateLimit(20, 60_000, 'muse-project-folders'))
 app.use(
   '/api',
   createDecisionRouter({

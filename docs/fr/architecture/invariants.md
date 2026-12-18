@@ -1,5 +1,5 @@
 ---
-source_hash: 378b6f832e7e
+source_hash: b454bcc74838
 ---
 
 # Invariants
@@ -22,7 +22,7 @@ Il y a quatorze séries :
 - **U1 à U5**, apportés par Motion Ultra.
 - **D1 à D6**, apportés par le tableau de bord d’administration.
 - **X1 à X9**, apportés par Mocky comme serveur MCP et ses clés d'assistant.
-- **F1 à F4**, apportés par le forfait gratuit et les clés personnelles.
+- **F1 à F6**, apportés par les forfaits (Gratuit, Standard, Plus), les clés personnelles et les limites de dépense.
 - **V1 à V8**, apportés par les versions, les branches, les liens de validation et les prototypes qui fonctionnent.
 - **C1 à C3**, apportés par la Campagne.
 - **P1 à P3**, apportés par les dépliants et les publications.
@@ -1249,7 +1249,12 @@ ne se rabat sur RIEN (`resolveTextTarget`) : vide, il laisse le compte sur ses
 propres Réglages. Les générateurs payants — `/api/images/generate`,
 `/api/videos/generate`, `/api/video/variants` — refusent un compte gratuit dès
 l'entrée avec `code: "free-plan"`, montés avant leurs routeurs pour qu'une
-nouvelle route sous le même chemin ne puisse pas oublier la vérification.
+nouvelle route sous le même chemin ne puisse pas oublier la vérification. La
+seule porte qu'un ADMINISTRATEUR peut ouvrir est un modèle de la liste des
+modèles au choix, coché pour le forfait **Gratuit** (`plans` sur le choix,
+server/text/config.js, `choiceOfferedTo`) : seule cette case l'ouvre — une liste
+de comptes ou « tout le monde » jamais, puisque ni l'une ni l'autre n'a jamais été
+la décision de facturer l'instance pour le forfait gratuit.
 
 **Ce qu'elle protège.** La promesse qui donne son nom au forfait. `inspiration`
 emprunte `generation` quand il est vide, et recopier cette habitude aurait facturé
@@ -1264,14 +1269,19 @@ nothing »).
 
 ### F2. Un forfait ne change que quand quelqu'un le change
 
-**La règle.** Un compte sans champ `plan` est standard, et le forfait des
-nouveaux comptes s'applique une seule fois, à la création (inscription publique,
-SSO Dashy, Kosmy Board, Admin → Utilisateurs). Changer ce réglage ne déplace jamais un compte
-existant. Un administrateur est standard, sauf s'il active le forfait gratuit
-POUR LUI-MÊME (`testPlan`, Admin → Accès et forfaits → Tester avec mon compte) : aucune
-route ne le pose sur un autre compte, demander à `/api/admin/users/:id/plan` de
-passer un administrateur en gratuit répond `400`, et un compte qui cesse d'être
-administrateur cesse de le lire.
+**La règle.** Un compte sans champ `plan` est au forfait **Plus** — le niveau
+payant de tous les comptes avant les forfaits ; `standard` et `free` s'écrivent en
+toutes lettres (`setPlanOn`). Un réglage des nouveaux comptes enregistré
+`newAccounts: "standard"` avant l'arrivée de Plus se lit Plus, ce qu'il voulait
+dire ; celui enregistré depuis est rangé sous `newcomers` et lu tel quel. Le
+forfait des nouveaux comptes s'applique une seule fois, à la création
+(inscription publique, SSO Dashy, Kosmy Board, Admin → Utilisateurs). Changer ce
+réglage ne déplace jamais un compte existant. Un administrateur est au forfait
+Plus, sauf s'il active un autre forfait POUR LUI-MÊME (`testPlan`, Admin → Accès
+et forfaits → Tester avec mon compte) : aucune route ne le pose sur un autre
+compte, demander à `/api/admin/users/:id/plan` de mettre un administrateur sur
+autre chose que Plus répond `400`, et un compte qui cesse d'être administrateur
+cesse de le lire.
 
 **Ce qu'elle protège.** Chaque compte qui existait avant le forfait gratuit, et
 l'accès de l'administrateur aux modèles qu'il configure. Découvrir après une mise
@@ -1328,6 +1338,56 @@ navigateur le dit et aucun fournisseur de l'instance ne l'entend, aucun quota
 dépensé, la clé absente de la liste d'administration et de `users.json`, l'option
 fermée puis rouverte).
 
+
+### F5. Une limite de dépense se compte sur le registre, et ferme tout ce qui est facturé
+
+**La règle.** Ce qu'un compte peut coûter à l'instance par jour, par semaine et
+par mois se règle par forfait (`spendLimits` dans config.json) et par compte
+(`spendLimits` sur le compte, période par période, au-dessus de son forfait). Elle
+se mesure sur le registre des dépenses (`spend.spentBy`, server/admin/spend.js)
+avec l'arithmétique de la page Dépenses (`costOf`), à partir du lundi pour la
+semaine et du 1er pour le mois, heure du serveur. Une fois une limite atteinte, le
+proxy vers le modèle, les générateurs payants et les routes du serveur qui
+appellent un modèle répondent `429` avec `code: "spend-limit"` et la période — les
+générateurs pour quiconque a dépassé, les routes modèle seulement quand c'est le
+modèle de l'INSTANCE qui répond : la clé personnelle n'est jamais comptée ni
+fermée (F4). Sans limite fixée, le registre n'est même pas lu.
+
+**Ce qu'elle protège.** La facture de l'administrateur, à quoi servent les
+limites, et l'honnêteté de la page Dépenses : une limite comptée autrement
+refuserait quelqu'un dont la page dit qu'il n'a rien dépensé. L'angle mort du
+registre est aussi celui de la limite — un modèle sans prix compte pour zéro — et
+tous deux le disent plutôt que de deviner un prix.
+
+**Comment c'est vérifié.** `server/plan.test.js` (réglages, limites par compte,
+verdict, phrase du refus), `server/admin/spend.test.js` (les périodes, un
+dimanche, une semaine à cheval sur deux mois, le tableau des prix, une clé
+personnelle jamais comptée), `server/plan-routes.test.js` (un faux fournisseur
+qui annonce son prix, le refus au proxy, le fournisseur jamais atteint, un
+générateur et une route Muse fermés, la limite d'un autre forfait, la limite
+propre d'un compte et le retour à celle du forfait, l'audit).
+
+### F6. Un appel annulé cesse d'être payé
+
+**La règle.** Quand le navigateur abandonne une requête — Annuler, un onglet
+fermé, un projet quitté — chaque appel au modèle fait pour elle s'arrête chez le
+fournisseur. Le proxy et chaque route du serveur qui appelle un modèle écoutent
+`close` sur la RÉPONSE et coupent quand elle n'a pas été livrée
+(`res.writableFinished`) ; `makeLlm(creds, { signal })` passe ce signal à chaque
+appel d'une étape, même à ceux à qui l'étape ne l'avait pas transmis ; et un
+signal déjà déclenché avant un appel le coupe aussitôt (`museJson`).
+
+**Ce qu'elle protège.** Qu'« Annuler » dans le composeur veuille dire ce qu'il dit
+à celui qui paie. Le proxy écoutait la REQUÊTE depuis que son commentaire
+affirmait qu'il raccrochait : depuis Node 16, un IncomingMessage émet `close`
+quand son corps est lu, avant même que l'écouteur soit posé, si bien que rien
+n'était jamais coupé — mesuré, un flux encore lu 1,5 s après le départ du
+navigateur.
+
+**Comment c'est vérifié.** `server/provider-proxy-abort.test.js` : un fournisseur
+qui répond lentement et note quand son appelant est parti — un flux abandonné,
+un appel abandonné avant son premier octet, et une réponse lue jusqu'au bout qui
+ne doit pas passer pour abandonnée.
 ---
 
 ## Série V — versions, validation et prototypes

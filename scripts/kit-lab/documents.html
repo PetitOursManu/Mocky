@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>kit-lab: a document attached to reproduce or redesign</title>
+  </head>
+  <body style="font: 14px sans-serif; margin: 16px">
+    <p>Pick a .pptx, .docx or .pdf: its pages come back as the pictures a run would send (lib/documentSourceRender.ts).</p>
+    <input id="file" type="file" accept=".pptx,.docx,.pdf" />
+    <pre id="out"></pre>
+    <div id="shots" style="display: flex; flex-wrap: wrap; gap: 8px"></div>
+    <script type="module" src="./documents.ts"></script>
+  </body>
+</html>

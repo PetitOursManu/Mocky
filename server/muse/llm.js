@@ -104,6 +104,10 @@ export async function museChat(creds, req) {
   }, timeoutMs)
   const onExternalAbort = () => ctrl.abort()
   req.signal?.addEventListener('abort', onExternalAbort)
+  // A signal that fired BEFORE this call has no event left to send: a stage
+  // made of several calls (a dossier is four) would otherwise start its next
+  // one after the person cancelled, and pay for it to the end.
+  if (req.signal?.aborted) ctrl.abort()
   try {
     const send = () =>
       fetch(plan.url, {
@@ -228,8 +232,32 @@ function parseObject(content, wasCut) {
  * @param {ProviderCreds} creds
  * @returns {(req:object)=>Promise<any>}
  */
-export function makeLlm(creds) {
-  return (req) => museJson(creds, req)
+export function makeLlm(creds, { signal } = {}) {
+  // `signal`: every call this `llm` makes stops with it, unless the call
+  // brings its own. A route passes `hangUpSignal(res)`, so a stage it did not
+  // thread a signal through still stops being paid for when the browser leaves.
+  return (req) => museJson(creds, signal && !req?.signal ? { ...req, signal } : req)
+}
+
+/**
+ * A signal that fires when `res` closes without its answer having been sent —
+ * the browser cancelled, or went away.
+ *
+ * What a route hands to its model calls so that "Cancel" in the browser cuts
+ * them, instead of leaving them to run to their ceiling on somebody's key. On
+ * RES and never on req: since Node 16 a request emits `close` once its BODY is
+ * read, a tick after `express.json()` — see server/provider-proxy.js, where
+ * listening on the wrong one cancelled nothing for as long as it was there.
+ *
+ * @param {import('express').Response} res
+ * @returns {AbortSignal}
+ */
+export function hangUpSignal(res) {
+  const gone = new AbortController()
+  res.on('close', () => {
+    if (!res.writableFinished) gone.abort()
+  })
+  return gone.signal
 }
 
 /**

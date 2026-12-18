@@ -47,6 +47,27 @@ export function dayOf(date) {
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`
 }
 
+/**
+ * Where the day, the week and the month `date` falls in begin, as day keys —
+ * the three windows a spending limit is counted over (server/plan.js). The
+ * week starts on MONDAY: it is the week of whoever asked for the limit, and a
+ * Sunday start would reset a French instance's allowance in the middle of the
+ * weekend it was meant to cover. All on the server's clock, like `dayOf`.
+ */
+export function periodStarts(date) {
+  const y = date.getFullYear()
+  const m = date.getMonth()
+  const d = date.getDate()
+  // getDay(): Sunday is 0. Days since the last Monday: Monday 0 … Sunday 6.
+  const sinceMonday = (date.getDay() + 6) % 7
+  return {
+    day: dayOf(date),
+    // `new Date` normalises a day of 0 or less into the month before.
+    week: dayOf(new Date(y, m, d - sinceMonday)),
+    month: dayOf(new Date(y, m, 1)),
+  }
+}
+
 /** A project id from a header, or null — the charset is the whole check (see above). */
 export function cleanProjectId(raw) {
   const id = String(raw || '').trim()
@@ -207,6 +228,33 @@ export function createSpendLedger(dataDir, { now = () => new Date(), maxLines = 
     /** The folded lines from `since` (a day key) on, newest day first. */
     entries(since = '') {
       return [...folded.values()].filter((e) => e.d >= since).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
+    },
+    /**
+     * What `userId` cost the INSTANCE today, this week and this month, in
+     * dollars — what a spending limit is compared with (server/plan.js).
+     *
+     * The same arithmetic as the Spending page (`costOf`), on the same lines,
+     * so the two cannot disagree. Its blind spot is the page's own: a call on
+     * a model with no price counts for nothing here, exactly as it shows "no
+     * price" there. A person's own key is never counted — it is not the
+     * instance's money (F4).
+     */
+    spentBy(userId, at = now()) {
+      const starts = periodStarts(at)
+      // A week can begin in the month before: read from the earlier of the two.
+      const since = starts.week < starts.month ? starts.week : starts.month
+      const out = { day: 0, week: 0, month: 0 }
+      let prices = null
+      for (const e of folded.values()) {
+        if (e.u !== userId || e.src !== 'instance' || e.d < since) continue
+        prices ??= this.prices()
+        const { cost } = costOf(e, prices)
+        if (!cost) continue
+        if (e.d >= starts.month) out.month += cost
+        if (e.d >= starts.week) out.week += cost
+        if (e.d >= starts.day) out.day += cost
+      }
+      return out
     },
     prices() {
       try {

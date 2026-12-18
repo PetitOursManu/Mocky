@@ -32,16 +32,25 @@ async function freePort() {
   })
 }
 
-/** An OpenAI-compatible provider that answers with its own name and counts its calls. */
+/**
+ * An OpenAI-compatible provider that answers with its own name and counts its
+ * calls. With `state.cost` set it also says what the call cost, the way
+ * OpenRouter does (`usage.cost`) — which is what the spending ledger believes.
+ */
 function fakeProvider(name) {
-  const state = { name, calls: 0, server: null, url: '' }
+  const state = { name, calls: 0, cost: null, server: null, url: '' }
   state.server = http.createServer((req, res) => {
     let body = ''
     req.on('data', (c) => (body += c))
     req.on('end', () => {
       state.calls++
       res.setHeader('content-type', 'application/json')
-      res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: `answer from ${name}` }, finish_reason: 'stop' }] }))
+      res.end(
+        JSON.stringify({
+          choices: [{ message: { role: 'assistant', content: `answer from ${name}` }, finish_reason: 'stop' }],
+          ...(state.cost == null ? {} : { usage: { prompt_tokens: 10, completion_tokens: 10, cost: state.cost } }),
+        }),
+      )
     })
   })
   return new Promise((resolve) => {
@@ -131,9 +140,9 @@ afterAll(async () => {
 })
 
 describe('the free plan, through the real server', () => {
-  it('a newcomer starts free; the administrator never does', async () => {
+  it('a newcomer starts free; the administrator is on Plus', async () => {
     expect((await newcomer('GET', '/api/me')).json.user.plan).toBe('free')
-    expect((await admin('GET', '/api/me')).json.user.plan).toBe('standard')
+    expect((await admin('GET', '/api/me')).json.user.plan).toBe('plus')
     const cfg = await admin('GET', '/api/admin/config')
     expect(cfg.json.freePlan).toMatchObject({ newAccounts: 'free', dailyLimit: 20, modelConfigured: true })
   })
@@ -153,7 +162,8 @@ describe('the free plan, through the real server', () => {
     const r = await newcomer('GET', '/api/account/plan')
     expect(r.json).toMatchObject({ plan: 'free', model: 'free-model:free', dailyLimit: 20 })
     expect(r.json.used).toBeGreaterThanOrEqual(1)
-    expect((await admin('GET', '/api/account/plan')).json).toEqual({ plan: 'standard' })
+    // A paid account with no spending limit has nothing more to be told.
+    expect((await admin('GET', '/api/account/plan')).json).toEqual({ plan: 'plus', spend: null })
   })
 
   it('paid generators refuse a free account with a code, and say there is no image model', async () => {
@@ -174,7 +184,7 @@ describe('the free plan, through the real server', () => {
     // Motion is not refused by the plan: whatever answers next, it is not that door.
     const motion = await newcomer('POST', '/api/video/free/compose', { brief: 'Un moulin à café', look: 'motion' })
     expect(motion.json?.code).not.toBe('free-plan')
-    // The standard plan passes the same door with the drawn film.
+    // A paid plan passes the same door with the drawn film.
     const paid = await admin('POST', '/api/video/free/compose', { brief: 'Un moulin à café', look: 'ultra' })
     expect(paid.json?.code).not.toBe('free-plan')
     // And the panels are told, so they do not offer a film whose only outcome is that refusal: with films
@@ -218,8 +228,12 @@ describe('the free plan, through the real server', () => {
     const log = await admin('GET', '/api/admin/dashboard/audit?group=account')
     expect(log.json.entries.find((e) => e.action === 'account.testPlan')?.detail).toEqual({ plan: 'free' })
 
+    // Standard is a plan to try too: a paid one, so the paid model answers.
     expect((await admin('PUT', '/api/admin/test-plan', { plan: 'standard' })).json.user.plan).toBe('standard')
     expect((await chat(admin)).json.message.content).toBe('answer from paid')
+    // Plus is the administrator's own plan: asking for it switches the test off.
+    expect((await admin('PUT', '/api/admin/test-plan', { plan: 'plus' })).json.user.plan).toBe('plus')
+    expect(JSON.parse(fs.readFileSync(path.join(dataDir, 'users.json'), 'utf8')).find((u) => u.username === 'owner')).not.toHaveProperty('testPlan')
     expect((await admin('PUT', '/api/admin/test-plan', { plan: 'gold' })).status).toBe(400)
     // Someone who is not an administrator has no such switch.
     expect((await newcomer('PUT', '/api/admin/test-plan', { plan: 'standard' })).status).toBe(403)
@@ -243,24 +257,141 @@ describe('the free plan, through the real server', () => {
     expect((await newcomer('GET', '/api/config')).json.textProvider).toMatchObject({ configured: false, plan: 'free' })
   })
 
-  it('an administrator moves an account between plans; never themselves to free', async () => {
+  it('an administrator moves an account between the three plans; never themselves off Plus', async () => {
+    const stored = () => JSON.parse(fs.readFileSync(path.join(dataDir, 'users.json'), 'utf8')).find((u) => u.id === newcomerId)
     expect((await admin('PUT', `/api/admin/users/${newcomerId}/plan`, { plan: 'standard' })).json.user.plan).toBe('standard')
+    expect(stored().plan).toBe('standard')
     expect((await chat(newcomer)).json.message.content).toBe('answer from paid')
+    // Plus is the absence of the field — what every account had before plans.
+    expect((await admin('PUT', `/api/admin/users/${newcomerId}/plan`, { plan: 'plus' })).json.user.plan).toBe('plus')
+    expect(stored()).not.toHaveProperty('plan')
+    expect((await newcomer('GET', '/api/me')).json.user.plan).toBe('plus')
     expect((await admin('PUT', `/api/admin/users/${newcomerId}/plan`, { plan: 'free' })).json.user.plan).toBe('free')
 
     const me = (await admin('GET', '/api/admin/users')).json.users.find((u) => u.username === 'owner')
     expect((await admin('PUT', `/api/admin/users/${me.id}/plan`, { plan: 'free' })).status).toBe(400)
+    expect((await admin('PUT', `/api/admin/users/${me.id}/plan`, { plan: 'standard' })).status).toBe(400)
     expect((await newcomer('PUT', `/api/admin/users/${newcomerId}/plan`, { plan: 'standard' })).status).toBe(403)
   })
 
   it('accounts an administrator creates follow the form, then the default', async () => {
     const a = await admin('POST', '/api/admin/users', { username: 'chosen', password: 'long-enough-1', plan: 'standard' })
     expect(a.json.user.plan).toBe('standard')
-    await admin('PUT', '/api/admin/config', { freePlan: { newAccounts: 'standard' } })
+    expect((await admin('PUT', '/api/admin/config', { freePlan: { newAccounts: 'standard' } })).json.freePlan.newAccounts).toBe('standard')
     const b = await admin('POST', '/api/admin/users', { username: 'defaulted', password: 'long-enough-2' })
     expect(b.json.user.plan).toBe('standard')
+    await admin('PUT', '/api/admin/config', { freePlan: { newAccounts: 'plus' } })
+    const d = await admin('POST', '/api/admin/users', { username: 'topped', password: 'long-enough-4' })
+    expect(d.json.user.plan).toBe('plus')
     await admin('PUT', '/api/admin/config', { freePlan: { newAccounts: 'free' } })
     const c = await admin('POST', '/api/admin/users', { username: 'newbie', password: 'long-enough-3' })
     expect(c.json.user.plan).toBe('free')
+  })
+
+  // The welcome a free account is owed once: what the plan is, and that its
+  // model may be slow.
+  it('a free account owes itself the welcome until it has read it, once per account', async () => {
+    expect((await newcomer('GET', '/api/me')).json.user.freeNotice).toBe(true)
+    expect((await admin('GET', '/api/me')).json.user.freeNotice).toBe(false)
+    expect((await newcomer('POST', '/api/account/free-notice')).json).toEqual({ ok: true })
+    expect((await newcomer('GET', '/api/me')).json.user.freeNotice).toBe(false)
+    // Moved to a paid plan and back: it has been said, and is not said again.
+    await admin('PUT', `/api/admin/users/${newcomerId}/plan`, { plan: 'plus' })
+    await admin('PUT', `/api/admin/users/${newcomerId}/plan`, { plan: 'free' })
+    expect((await newcomer('GET', '/api/me')).json.user.freeNotice).toBe(false)
+  })
+})
+
+/**
+ * Spending limits (server/plan.js): what an account may cost the instance a
+ * day, a week and a month. Measured on the ledger the Spending page reads, so
+ * the fake provider REPORTS a price, the way OpenRouter does.
+ */
+describe('spending limits, through the real server', () => {
+  let memberId
+  const member = client()
+  const limits = (plan) => admin('PUT', '/api/admin/config', { spendLimits: plan })
+
+  beforeAll(async () => {
+    await admin('PUT', '/api/admin/text/config', { free: { provider: 'openai-compatible' } })
+    const made = await admin('POST', '/api/admin/users', { username: 'member', password: 'long-enough-member', plan: 'standard' })
+    memberId = made.json.user.id
+    expect((await member('POST', '/api/login', { username: 'member', password: 'long-enough-member' })).status).toBe(200)
+    fakes.paid.cost = 0.4
+  })
+  afterAll(() => {
+    fakes.paid.cost = null
+  })
+
+  it('nothing is limited until an administrator says so', async () => {
+    const cfg = await admin('GET', '/api/admin/config')
+    expect(cfg.json.spendLimits.standard).toEqual({ day: 0, week: 0, month: 0 })
+    expect((await chat(member)).status).toBe(200) // 0.40 $
+    expect((await member('GET', '/api/account/plan')).json).toEqual({ plan: 'standard', spend: null })
+  })
+
+  it('a plan’s daily limit closes the instance’s model once it is reached, with a code', async () => {
+    const saved = await limits({ standard: { day: 1, month: 100 } })
+    expect(saved.json.spendLimits.standard).toEqual({ day: 1, week: 0, month: 100 })
+    expect((await chat(member)).status).toBe(200) // 0.80 $
+    expect((await chat(member)).status).toBe(200) // 1.20 $ — the call that crosses it still answers
+    const calls = fakes.paid.calls
+    const over = await chat(member)
+    expect(over.status).toBe(429)
+    expect(over.json).toMatchObject({ code: 'spend-limit', period: 'day', limit: 1 })
+    expect(over.json.error).toMatch(/1 \$ par jour/)
+    // Refused at the door: the provider heard nothing, so nothing was spent.
+    expect(fakes.paid.calls).toBe(calls)
+    // Every call, a planner's too — and every paid generator with it.
+    expect((await chat(member, 'plan')).status).toBe(429)
+    expect((await member('POST', '/api/images/generate', { prompt: 'a cat' })).json.code).toBe('spend-limit')
+    expect((await member('POST', '/api/muse/quality', { code: 'x' })).json.code).toBe('spend-limit')
+  })
+
+  it('the account reads its own limits, and only the periods that have one', async () => {
+    const view = (await member('GET', '/api/account/plan')).json
+    expect(view.plan).toBe('standard')
+    expect(Object.keys(view.spend).sort()).toEqual(['day', 'month'])
+    expect(view.spend.day).toEqual({ limit: 1, spent: 1.2 })
+    expect(view.spend.month.limit).toBe(100)
+  })
+
+  it('another plan is another limit: Plus is not held to Standard’s', async () => {
+    expect((await chat(admin)).status).toBe(200)
+    await admin('PUT', `/api/admin/users/${memberId}/plan`, { plan: 'plus' })
+    expect((await chat(member)).status).toBe(200) // 1.60 $, and Plus has no limit
+    await admin('PUT', `/api/admin/users/${memberId}/plan`, { plan: 'standard' })
+    expect((await chat(member)).status).toBe(429)
+  })
+
+  it('an account’s own limit wins over its plan’s, period by period', async () => {
+    const raised = await admin('PUT', `/api/admin/users/${memberId}/spend-limits`, { limits: { day: 5 } })
+    expect(raised.json.user.spendLimits).toEqual({ day: 5 })
+    expect((await chat(member)).status).toBe(200) // 2.00 $ of 5
+    expect((await admin('GET', '/api/admin/users')).json.users.find((u) => u.id === memberId).spendLimits).toEqual({ day: 5 })
+    // null hands the period back to the plan, where it is over again.
+    const back = await admin('PUT', `/api/admin/users/${memberId}/spend-limits`, { limits: { day: null } })
+    expect(back.json.user.spendLimits).toBeNull()
+    expect((await chat(member)).status).toBe(429)
+    // Not an amount: refused, nothing written.
+    expect((await admin('PUT', `/api/admin/users/${memberId}/spend-limits`, { limits: { day: 'lots' } })).status).toBe(400)
+    expect((await member('PUT', `/api/admin/users/${memberId}/spend-limits`, { limits: { day: 99 } })).status).toBe(403)
+  })
+
+  it('a week and a month are limits too, and the refusal names the one reached', async () => {
+    await limits({ standard: { day: 0, week: 2, month: 100 } })
+    expect((await chat(member)).json).toMatchObject({ code: 'spend-limit', period: 'week', limit: 2 })
+    await limits({ standard: { week: 0, month: 2 } })
+    expect((await chat(member)).json).toMatchObject({ code: 'spend-limit', period: 'month', limit: 2 })
+    await limits({ standard: { month: 0 } })
+    expect((await chat(member)).status).toBe(200)
+  })
+
+  it('both changes are in the audit log, as figures and nothing else', async () => {
+    const config = await admin('GET', '/api/admin/dashboard/audit?group=config')
+    const line = config.json.entries.find((e) => e.action === 'config.spendLimits')
+    expect(line.detail).toMatchObject({ free: '0/0/0', plus: '0/0/0' })
+    const users = await admin('GET', '/api/admin/dashboard/audit?group=user')
+    expect(users.json.entries.some((e) => e.action === 'user.spendLimits')).toBe(true)
   })
 })

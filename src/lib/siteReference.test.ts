@@ -68,7 +68,9 @@ describe('refuseSiteFile', () => {
   })
 
   it('refuses what is not an image, what is too big, and what does not fit', () => {
-    expect(refuseSiteFile({ type: 'application/pdf', size: 10 }, [])).toBe('project.siteNotImage')
+    // A PDF is a document to reproduce or redesign since 2026-12-18 (lib/documentSource.ts); a spreadsheet is nothing.
+    expect(refuseSiteFile({ type: 'application/pdf', size: 10 }, [])).toBeNull()
+    expect(refuseSiteFile({ name: 'sheet.xlsx', type: 'application/vnd.ms-excel', size: 10 }, [])).toBe('project.siteNotImage')
     expect(refuseSiteFile({ type: 'image/jpeg', size: SITE_FILE_MAX_BYTES + 1 }, [])).toBe('project.siteTooLarge')
     expect(refuseSiteFile({ type: 'image/jpeg', size: 10 }, Array.from({ length: SITE_SHOTS_MAX }, () => shot(1)))).toBe('project.siteFull')
     expect(refuseSiteFile({ type: 'image/jpeg', size: 10 }, [shot(SITE_PARTS_MAX)])).toBe('project.siteFull')

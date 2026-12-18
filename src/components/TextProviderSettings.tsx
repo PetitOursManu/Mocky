@@ -114,6 +114,14 @@ function ProfileForm({
   const [apiKey, setApiKey] = useState('')
   const [reasoning, setReasoning] = useState<ReasoningLevel>(readReasoning(section.reasoning))
   const [patience, setPatience] = useState<number>(readPatience(section.patience))
+  /**
+   * What ACCOUNTS read of this model: a name and a short comment ("Sonnet —
+   * Standard"). Not for the inspiration profile: nobody picks Muse's model, so
+   * there is no menu to name it in.
+   */
+  const named = profile !== 'inspiration'
+  const [label, setLabel] = useState(section.label ?? '')
+  const [note, setNote] = useState(section.note ?? '')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -136,6 +144,8 @@ function ProfileForm({
     setApiKey('')
     setReasoning(readReasoning(s.reasoning))
     setPatience(readPatience(s.patience))
+    setLabel(s.label ?? '')
+    setNote(s.note ?? '')
   }
 
   useEffect(() => {
@@ -157,7 +167,7 @@ function ProfileForm({
     setSaved(false)
     setTest(null)
     try {
-      const patch: Record<string, unknown> = { provider, reasoning, patience }
+      const patch: Record<string, unknown> = { provider, reasoning, patience, ...(named ? { label, note } : {}) }
       if (provider) patch[provider] = { baseUrl, model, apiKey: apiKey || undefined }
       await push(patch, provider)
       setSaved(true)
@@ -371,6 +381,32 @@ function ProfileForm({
             </select>
             <span className="mt-1 block text-caption text-ink-faint">{t('settings.patienceHint')}</span>
           </label>
+          {named && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-1 block text-body-sm font-medium text-ink">{t('settings.choices.label')}</span>
+                <input
+                  className="input w-full"
+                  value={label}
+                  maxLength={40}
+                  placeholder={model || 'Sonnet, GPT…'}
+                  onChange={(e) => setLabel(e.target.value)}
+                />
+                <span className="mt-1 block text-caption text-ink-faint">{t('settings.profileLabelHint')}</span>
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-body-sm font-medium text-ink">{t('settings.choices.note')}</span>
+                <input
+                  className="input w-full"
+                  value={note}
+                  maxLength={cfg.noteMax ?? 40}
+                  placeholder={t('settings.choices.notePlaceholder')}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+                <span className="mt-1 block text-caption text-ink-faint">{t('settings.choices.noteHint')}</span>
+              </label>
+            </div>
+          )}
         </div>
       )}
 

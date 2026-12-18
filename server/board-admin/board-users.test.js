@@ -282,8 +282,10 @@ describe('users managed by Kosmy Board, through the real server', () => {
     expect(r.json.defaultRole).toBe('user')
     // The plan (server/plan.js), users only; the assistants list, since it decides by default.
     const [plan, assistants] = r.json.fields
-    expect(plan).toMatchObject({ name: 'plan', type: 'select', value: 'standard', roles: ['user'] })
-    expect(plan.options.map((o) => o.value).sort()).toEqual(['free', 'standard'])
+    // The config says newcomers are `standard` in the words of before Plus
+    // existed — the paid tier, which is Plus now (server/plan.js).
+    expect(plan).toMatchObject({ name: 'plan', type: 'select', value: 'plus', roles: ['user'] })
+    expect(plan.options.map((o) => o.value).sort()).toEqual(['free', 'plus', 'standard'])
     expect(assistants).toMatchObject({ name: 'assistants', type: 'checkbox', value: false })
     expect(r.json.fields.some((f) => f.type === 'password')).toBe(false)
     // Only the accounts linked to the Board.
@@ -291,7 +293,8 @@ describe('users managed by Kosmy Board, through the real server', () => {
     expect(r.json.users.find((u) => u.sub === 'board-member')).toEqual({
       sub: 'board-member',
       role: 'user',
-      values: { plan: 'standard', assistants: false },
+      // An account with no plan field: what was "standard" is Plus.
+      values: { plan: 'plus', assistants: false },
       active: true,
       account: 'member',
     })
@@ -357,6 +360,9 @@ describe('users managed by Kosmy Board, through the real server', () => {
     // Updated: standard, off the list; a field left out keeps its value.
     const up = await put('board-frank', { ...body, values: { plan: 'standard' } }, { lang: 'en' })
     expect(up.json).toMatchObject({ ok: true, status: 'updated', message: 'Account "frank-ocean" updated.' })
+    expect(account((u) => u.kosmySub === 'board-frank').plan).toBe('standard')
+    // Plus is the absence of the field.
+    await put('board-frank', { ...body, values: { plan: 'plus' } })
     expect(account((u) => u.kosmySub === 'board-frank').plan).toBeUndefined()
     expect(JSON.parse(fs.readFileSync(path.join(dataDir, 'mcp-config.json'), 'utf8')).access.userIds).toContain(frank.id)
     await put('board-frank', { ...body, values: { assistants: false } })

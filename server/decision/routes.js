@@ -17,6 +17,7 @@ import { runProjectAudit } from './audit.js'
 import { langOf } from './grid.js'
 import { composerInputFrom, decideComposer } from './composer.js'
 import { diagramInputFrom, rankDiagrams } from './diagrams.js'
+import { filingInputFrom, fileProjects } from './folders.js'
 
 const clip = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '')
 
@@ -177,6 +178,57 @@ export function createDecisionRouter({ resolveTarget, decisionTarget, meter, dec
       if (ctrl.signal.aborted) return
       // A ranking that failed is the catalogue shown whole, not an error to read.
       res.json({ families: [], engines: [], notices: [...notices, err instanceof Error ? err.message : String(err)] })
+    }
+  })
+
+  /*
+   * Which folder a project belongs in (folders.js). Two callers, told apart by
+   * `auto`:
+   *
+   *  - a project filed ON ITS OWN, when its first screen is written, is the
+   *    decision model's alone — like the composer's Auto, and for its reason:
+   *    nobody asked, so it must not spend a text model's call, least of all on
+   *    a person's own key (F4). The GET says whether that exists here.
+   *  - "File automatically" is a button somebody pressed: it answers on every
+   *    account, the decision model where the account may use it, else the text
+   *    model — the same fallback as every decision.
+   */
+  router.get('/muse/project-folders', (req, res) => {
+    res.json({ available: !!decisionTarget(req) })
+  })
+
+  router.post('/muse/project-folders', async (req, res) => {
+    const input = filingInputFrom(req.body)
+    const target = decisionTarget(req)
+    if (input.auto && !target) return res.status(403).json({ error: 'unavailable' })
+    if (!input.folders.length || !input.projects.length) return res.json({ filed: [], asked: 0, engines: [], notices: [] })
+    let admin = null
+    try {
+      admin = resolveTarget ? resolveTarget('inspiration', req) : null
+    } catch {
+      admin = null
+    }
+    // On its own, never the text model: a failed decision files nothing.
+    const creds = input.auto ? null : admin ? { ...admin, trusted: true } : credsFromReq(req)
+    if (creds && meter) creds.onUsage = meter(req, 'inspiration')
+    const notices = []
+    const ctrl = new AbortController()
+    res.on('close', () => {
+      if (!res.writableEnded) ctrl.abort()
+    })
+    const decider = makeDecider({
+      target,
+      llm: creds ? makeLlm(creds, { signal: ctrl.signal }) : null,
+      fetchImpl,
+      onUsage: target ? decisionMeter?.(req) : undefined,
+      onNotice: (m) => notices.push(m),
+    })
+    try {
+      res.json({ ...(await fileProjects(input, { decider, signal: ctrl.signal })), notices })
+    } catch (err) {
+      if (ctrl.signal.aborted) return
+      // Nothing filed is an answer: every project is where it was.
+      res.json({ filed: [], asked: input.projects.length, engines: [], notices: [...notices, err instanceof Error ? err.message : String(err)] })
     }
   })
 

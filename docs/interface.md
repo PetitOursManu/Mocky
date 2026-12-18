@@ -92,7 +92,12 @@ panel, and a tap unfolds all eleven with their icons and badges.
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3"/></svg> | `Search projects…` | Filters on the project name **and on every screen's name and prompt**. A project you cannot name is findable by what you asked for inside it. Not rendered at all with five projects or fewer. | free |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10M4 5h2v2H4zM4 11h2v2H4zM4 17h2v2H4z"/></svg> | `Folders` / `Hide the folders` | Shows or hides the folder tree. Below 1024px it is a panel under the header, closed by default; from 1024px it is the sidebar, open by default. Each width remembers its own choice, in this browser. | free |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM17.5 4.6l3.3 15.1"/></svg> | `New folder` | Creates a folder inside the one you are looking at. It can stay empty. | free |
-| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg> | `New project` | Creates the project and opens it immediately. | free |
+| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg> | `File automatically` | At the top level only, with projects still there and folders to put them in: the decision model files them ([how](decision-model.md#filing-projects)). A line under the header says how many moved. | model |
+| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg> | `New project` | Creates the project and opens it immediately. A project at the top files itself once its first screen exists, on an account with a decision model. | free |
+
+Beside the title, a label says **which plan the account is on** — Free,
+Standard or Plus ([the plans](free-plan.md)) — with what it means in its
+tooltip; the top bar carries it too, outside a project.
 
 ### The selection bar
 
@@ -120,7 +125,7 @@ The project touched last opens the page as a wide card — its picture, its name
 the request that made its first screen, `Open`. The others follow as a grid of
 cards (one to four columns with the window), each with its picture, its name,
 that request, its screen count and age, and two buttons: file it, delete it.
-Folders nest like folders on a computer. The tree (on the left, or under `Folders` on a narrow window) and the path above the grid always show where you are, and both accept a drop. The folders of the current level always come first, above the lead and the projects; empty drafts come last, as small tags. Deleting a folder deletes no project: what it held moves up one level.
+Folders nest like folders on a computer. The tree (on the left, or under `Folders` on a narrow window) and the path above the grid always show where you are, and both accept a drop. The folders of the current level always come first, above the lead and the projects. Every account starts with three folders — **Social media**, **Work**, **Personal** — in the reader's language until one is renamed; a default folder deleted stays deleted. **An empty project is never shown**: one you open and leave without a screen is deleted at once, and one left empty elsewhere (another tab, an assistant) after an hour untouched — a project holding a campaign brief, a text to illustrate or a publication's plan is not empty. Deleting a folder deletes no project: what it held moves up one level.
 
 | | Control | What it does | Cost |
 |---|---|---|---|
@@ -129,7 +134,6 @@ Folders nest like folders on a computer. The tree (on the left, or under `Folder
 | | Lead thumbnail | Clickable, but deliberately **not** a button: it is a `div`, marked `aria-hidden`, because it duplicates the `Open` control beside it. A focusable element hidden from assistive technology is a defect, not a shortcut. | free |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4ZM14 6l4 4"/></svg> | `Rename the folder` | On a folder's card or beside the path. `Move the folder` and `Delete the folder` sit next to it. | free |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM17.5 4.6l3.3 15.1"/></svg> | `File “{name}”` | Files that one project. | free |
-| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg> | `Clear all` | Deletes every empty draft at once, behind a single confirmation. | free |
 
 ### Sorting
 
@@ -170,7 +174,7 @@ a little over half a second opens it, which is how a folder three levels down
 is reached in one drag.
 
 A touch screen has no drag. `File` on every project card (the lead and the
-empty drafts included), `Move folder` on every folder card, and `Move…` in a
+), `Move folder` on every folder card, and `Move…` in a
 tree line's `⋯` menu open the same tree as a list: a click on a line is the
 answer. A folder cannot be moved inside itself.
 
@@ -670,10 +674,10 @@ The buttons sit on a row of their own, so the field keeps the whole width:
 | The text field | `Describe another screen to add to this project…` when nothing is selected; `Describe a change to apply to the selected screen…` when something is. Two lines when empty, it grows with what you write up to about nine, then scrolls. **Ctrl/⌘ + Enter** submits. | — |
 | `Generate` | Creates a new screen. | model |
 | `Update ({count})` | The same button, when screens are selected: edits those screens instead of creating one. | model |
-| `Stop` | Appears while working. Aborts the request. | free |
+| `Cancel` | Appears while working — in the first composer of an empty project too — and while the film of a page already written is being made. Cancels the run **and cuts its model calls at the provider**: nothing more is spent on it ([F6](architecture/invariants.md#series-f-the-free-plan)). | free |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg> `Improve` | `Improve the prompt` — rewrites what you typed into a complete brief (sections, realistic content, states), for the format and type chosen. It knows what the run will do and what Mocky can draw: a document is briefed as a document (the facts as given, no app states), Muse is left the copy and the pictures, diagrams, Motion Ultra and Flows are written for when they are on, as are the pictures' source, the brand, the rules and — in Auto — the options [Auto chooses](decision-model.md#improve-in-auto), and nothing is asked that Mocky cannot make (sound, a live map, a real back-end). The text streams into the field; `Stop` keeps what you had. Unavailable with site screenshots, which are the brief. | model |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg> `Back to your text` | Appears after an improvement: puts your own words back. | free |
-| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/></svg> | `Attach screenshots of a site`: see below. Screenshots also arrive by **pasting** into the field or **dropping** them anywhere on the bar. | free |
+| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/></svg> | `Site or document` — `Attach an existing site or document`: see below. Screenshots also arrive by **pasting** into the field or **dropping** them anywhere on the bar. | free |
 
 On a phone (a coarse pointer), three things differ. The first composer, on an
 empty project, has a taller field, and **nothing puts the cursor in it on
@@ -705,7 +709,7 @@ new document. A request about one part ("change the style of the button
 completely") stays an ordinary edit. From an assistant, `edit_design` does the
 same.
 
-### Screenshots of an existing site
+### Screenshots of a site, or a document
 
 Attach up to four screenshots of a site that already exists — from the floating
 bar, or from the welcome card of an empty project — and choose what they are for. A prompt becomes optional — the screenshots are the request; a
@@ -743,6 +747,31 @@ gets photographed is a copy of the result with every script and every
 outside address removed. A stylesheet loaded from another site cannot be read
 back, so a page that depends on one may come out partly unstyled — attach a
 screenshot of it then. The file is never uploaded or kept.
+
+**A document works too**: a PowerPoint deck (`.pptx`), a Word document
+(`.docx`) or a PDF, from the same button — `Site or document`. It becomes the
+pictures of its pages — up to eight: a deck's slides, the PDF's pages, the Word
+document as one sheet cut into parts — and its **own text** travels with them,
+exactly: where the text and a picture disagree on a word or a figure, the text
+wins. The new screen is a **document in the file's format** — 16:9 slides for a
+deck, A4, Letter or A5 read off the page's proportions — whatever the composer
+shows; `Make it in another size` changes it afterwards. `Reproduce` rebuilds it
+slide by slide, word for word; `Redesign` keeps every title, point and figure
+and gives it a new template. In Auto, the file's kind, pages and format are what
+Auto reads to choose the type of a redesign (a deck as a presentation or a
+report, one A4 page as a flyer or a poster). A document is attached on its own.
+Pictures inside it are not lifted out — the same replacements as a site's.
+A deck or a Word file is read in the browser (its XML, nothing runs) and
+photographed in a frame that runs nothing; a PDF is drawn by pdf.js. **A PDF is
+the faithful way**: pdf.js draws it as its author saw it, while the reader of a
+`.pptx` or `.docx` is Mocky's own and redraws text, pictures, tables, colours,
+gradients and simple shapes — but not a chart, a SmartArt or a special shape
+(a chevron, a star), which come out as blocks or rectangles. When a file holds
+any, the composer says how many and suggests exporting it as a PDF from
+PowerPoint or Word and attaching that instead. A 16:9 PDF — a deck exported —
+is read as slides. The file
+is never uploaded or kept. The old binary `.ppt` and `.doc` are not read: save
+them in the current format first.
 
 **The screenshots are never saved.** They leave the browser in the one request
 that uses them and nowhere else — no upload, no library, no sync. A screen

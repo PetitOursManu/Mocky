@@ -3,9 +3,18 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {
+  PLANS,
   planOf,
+  setPlanOn,
   freePlanSettings,
   mergeFreePlanSettings,
+  spendLimitSettings,
+  mergeSpendLimits,
+  cleanUserSpendLimits,
+  spendLimitsFor,
+  spendVerdict,
+  spendRefusal,
+  MAX_SPEND_LIMIT,
   FreeQuota,
   DEFAULT_FREE_PLAN,
   CALLS_PER_GENERATION,
@@ -28,23 +37,38 @@ describe('planOf', () => {
     expect(planOf({ plan: 'free' })).toBe('free') // a missing role is a user
   })
 
-  // Every account created before the free plan existed has no field at all.
-  it('an account with no plan is standard — nobody is downgraded by an upgrade', () => {
-    expect(planOf({ role: 'user' })).toBe('standard')
-    expect(planOf({ role: 'user', plan: 'gold' })).toBe('standard')
-    expect(planOf(null)).toBe('standard')
+  // Every account created before plans existed has no field at all, and those
+  // were the paid tier: "the current Standard accounts become Plus".
+  it('an account with no plan is on Plus — nobody is downgraded by an upgrade', () => {
+    expect(planOf({ role: 'user' })).toBe('plus')
+    expect(planOf({ role: 'user', plan: 'gold' })).toBe('plus')
+    expect(planOf(null)).toBe('plus')
   })
 
-  it('an administrator is free only by their own test switch, never by `plan`', () => {
-    expect(planOf({ role: 'admin', plan: 'free' })).toBe('standard')
+  it('Standard is an account that says so, in full', () => {
+    expect(planOf({ role: 'user', plan: 'standard' })).toBe('standard')
+    expect(planOf({ plan: 'plus' })).toBe('plus')
+  })
+
+  it('an administrator leaves Plus only by their own test switch, never by `plan`', () => {
+    expect(planOf({ role: 'admin', plan: 'free' })).toBe('plus')
+    expect(planOf({ role: 'admin', plan: 'standard' })).toBe('plus')
     expect(planOf({ role: 'admin', testPlan: 'free' })).toBe('free')
-    expect(planOf({ role: 'admin', testPlan: 'gold' })).toBe('standard')
+    expect(planOf({ role: 'admin', testPlan: 'standard' })).toBe('standard')
+    expect(planOf({ role: 'admin', testPlan: 'gold' })).toBe('plus')
   })
 
   // A test switch left on by someone who is no longer an administrator must not
   // make them a free user — `plan` is what decides that, and it was never set.
   it('a demoted administrator stops reading the test switch', () => {
-    expect(planOf({ role: 'user', testPlan: 'free' })).toBe('standard')
+    expect(planOf({ role: 'user', testPlan: 'free' })).toBe('plus')
+  })
+
+  it('Plus is written as the absence of the field, the two others in full', () => {
+    expect(setPlanOn({ plan: 'free' }, 'plus')).toEqual({})
+    expect(setPlanOn({}, 'standard')).toEqual({ plan: 'standard' })
+    expect(setPlanOn({ plan: 'standard' }, 'free')).toEqual({ plan: 'free' })
+    expect(PLANS).toEqual(['free', 'standard', 'plus'])
   })
 })
 
@@ -60,13 +84,81 @@ describe('free-plan settings', () => {
     expect(freePlanSettings({ freePlan: { dailyLimit: MAX_DAILY_LIMIT + 1 } }).dailyLimit).toBe(20)
   })
 
+  // An instance that chose "newcomers are standard" before Plus existed chose
+  // the paid tier, which is Plus now: the setting keeps meaning what it meant.
+  it('a newcomers setting saved before Plus existed is read as what it meant', () => {
+    expect(freePlanSettings({ freePlan: { newAccounts: 'standard' } }).newAccounts).toBe('plus')
+    expect(freePlanSettings({ freePlan: { newAccounts: 'free' } }).newAccounts).toBe('free')
+  })
+
+  it('a setting saved since is read as written, and wins over the old field', () => {
+    expect(freePlanSettings({ freePlan: { newcomers: 'standard' } }).newAccounts).toBe('standard')
+    expect(freePlanSettings({ freePlan: { newcomers: 'standard', newAccounts: 'free' } }).newAccounts).toBe('standard')
+  })
+
   it('a patch with one field keeps the other, and 0 is a real value (unlimited)', () => {
     const a = mergeFreePlanSettings({ newAccounts: 'standard', dailyLimit: 5 }, { dailyLimit: 0 })
-    expect(a).toEqual({ newAccounts: 'standard', dailyLimit: 0 })
-    const b = mergeFreePlanSettings(a, { newAccounts: 'free' })
-    expect(b).toEqual({ newAccounts: 'free', dailyLimit: 0 })
+    // Stored under the new name, so the old reading can never apply to it again.
+    expect(a).toEqual({ newcomers: 'plus', dailyLimit: 0 })
+    const b = mergeFreePlanSettings(a, { newAccounts: 'standard' })
+    expect(b).toEqual({ newcomers: 'standard', dailyLimit: 0 })
+    expect(freePlanSettings({ freePlan: b })).toEqual({ newAccounts: 'standard', dailyLimit: 0 })
     expect(mergeFreePlanSettings(b, { dailyLimit: 'lots' })).toEqual(b)
     expect(mergeFreePlanSettings(b, { dailyLimit: null })).toEqual(b)
+    expect(mergeFreePlanSettings(b, { newAccounts: 'gold' })).toEqual(b)
+  })
+})
+
+describe('spending limits', () => {
+  it('an instance that set nothing limits nothing', () => {
+    expect(spendLimitSettings({})).toEqual({
+      free: { day: 0, week: 0, month: 0 },
+      standard: { day: 0, week: 0, month: 0 },
+      plus: { day: 0, week: 0, month: 0 },
+    })
+    expect(spendVerdict(spendLimitsFor({ role: 'user' }, {}), { day: 99, week: 99, month: 99 })).toBeNull()
+  })
+
+  it('a patch changes the figures it names and refuses what is not an amount', () => {
+    const a = mergeSpendLimits(undefined, { plus: { day: 5, month: 50 }, standard: { week: '12.345' }, gold: { day: 1 } })
+    expect(a.plus).toEqual({ day: 5, week: 0, month: 50 })
+    expect(a.standard).toEqual({ day: 0, week: 12.35, month: 0 }) // cents
+    expect(a).not.toHaveProperty('gold')
+    const b = mergeSpendLimits(a, { plus: { day: -1, week: 'lots', month: MAX_SPEND_LIMIT + 1 } })
+    expect(b.plus).toEqual(a.plus)
+    expect(mergeSpendLimits(b, { plus: { day: 0 } }).plus.day).toBe(0)
+  })
+
+  it('an account follows its plan, period by period, unless it has its own', () => {
+    const config = { spendLimits: { standard: { day: 2, week: 10, month: 30 }, plus: { day: 10 } } }
+    expect(spendLimitsFor({ plan: 'standard' }, config)).toEqual({ day: 2, week: 10, month: 30 })
+    expect(spendLimitsFor({}, config)).toEqual({ day: 10, week: 0, month: 0 })
+    // Its own day, and 0 for the week is a real answer: no weekly limit for it.
+    expect(spendLimitsFor({ plan: 'standard', spendLimits: { day: 5, week: 0 } }, config)).toEqual({ day: 5, week: 0, month: 30 })
+    expect(cleanUserSpendLimits({ day: 'x', week: null })).toBeNull()
+    expect(cleanUserSpendLimits({ day: 1.999 })).toEqual({ day: 2 })
+  })
+
+  it('an administrator testing a plan lives under that plan’s limits', () => {
+    const config = { spendLimits: { free: { day: 1 }, plus: { day: 10 } } }
+    expect(spendLimitsFor({ role: 'admin', testPlan: 'free' }, config).day).toBe(1)
+    expect(spendLimitsFor({ role: 'admin' }, config).day).toBe(10)
+  })
+
+  it('names the first limit reached, the soonest to lift first', () => {
+    const limits = { day: 2, week: 10, month: 30 }
+    expect(spendVerdict(limits, { day: 1.99, week: 9, month: 29 })).toBeNull()
+    expect(spendVerdict(limits, { day: 2, week: 10, month: 30 })).toMatchObject({ period: 'day', limit: 2 })
+    expect(spendVerdict(limits, { day: 0, week: 10.5, month: 12 })).toMatchObject({ period: 'week', limit: 10 })
+    expect(spendVerdict(limits, { day: 0, week: 3, month: 31 })).toMatchObject({ period: 'month', limit: 30 })
+  })
+
+  it('the refusal carries a code, the period and words in the browser’s language', () => {
+    const verdict = { period: 'week', limit: 12.5, spent: 13 }
+    const fr = spendRefusal({ headers: { 'accept-language': 'fr-FR' } }, verdict)
+    expect(fr).toMatchObject({ code: 'spend-limit', period: 'week', limit: 12.5 })
+    expect(fr.error).toMatch(/12\.50 \$ par semaine/)
+    expect(spendRefusal({ headers: { 'accept-language': 'en-GB' } }, { period: 'day', limit: 3, spent: 3 }).error).toMatch(/\$3 a day/)
   })
 })
 

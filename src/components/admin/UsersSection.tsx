@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, type AdminUser, type Plan } from '../../lib/api'
+import { api, PLANS, SPEND_PERIODS, planOfAccount, type AdminUser, type Plan, type SpendLimits, type SpendPeriod } from '../../lib/api'
 import { Banner, Button, Field, Icon, Input, Modal, Select } from '../../ui'
 import { useT } from '../../i18n'
 import type { Person } from '../../lib/dashboard'
@@ -31,6 +31,8 @@ export default function UsersSection({ live, currentUsername }: { live: Live; cu
   const f = useFmt()
   /** The plan a newcomer starts on; null until the server answered. */
   const [freeDefault, setFreeDefault] = useState<Plan | null>(null)
+  /** Each plan's spending limits: what an account follows where it has none of its own. */
+  const [planLimits, setPlanLimits] = useState<Record<Plan, SpendLimits> | null>(null)
   const [users, setUsers] = useState<AdminUser[]>([])
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -47,6 +49,7 @@ export default function UsersSection({ live, currentUsername }: { live: Live; cu
     try {
       const [cfg, list] = await Promise.all([api.admin.getConfig(), api.admin.listUsers()])
       setFreeDefault(cfg.freePlan?.newAccounts ?? null)
+      setPlanLimits(cfg.spendLimits ?? null)
       setUsers(list)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -189,11 +192,14 @@ export default function UsersSection({ live, currentUsername }: { live: Live; cu
                 <dd>
                   <Select
                     aria-label={t('plan.label')}
-                    value={managing.plan === 'free' ? 'free' : 'standard'}
+                    value={planOfAccount(managing)}
                     onChange={(e) => void changePlan(managing, e.currentTarget.value as Plan)}
                   >
-                    <option value="free">{t('plan.free')}</option>
-                    <option value="standard">{t('plan.standard')}</option>
+                    {PLANS.map((plan) => (
+                      <option key={plan} value={plan}>
+                        {t(`plan.${plan}`)}
+                      </option>
+                    ))}
                   </Select>
                 </dd>
               </>
@@ -201,6 +207,19 @@ export default function UsersSection({ live, currentUsername }: { live: Live; cu
             <dt className="text-ink-muted">{t('dashboard.users.createdAt')}</dt>
             <dd className="text-ink">{new Date(managing.createdAt).toLocaleDateString()}</dd>
           </dl>
+
+          <UserSpendLimits
+            // Remounted when the plan changes: the figures it falls back on are the plan's.
+            key={`${managing.id}:${planOfAccount(managing)}`}
+            user={managing}
+            planLimits={planLimits?.[planOfAccount(managing)] ?? null}
+            onSaved={(limits) => {
+              setUsers((list) => list.map((x) => (x.id === managing.id ? { ...x, spendLimits: limits } : x)))
+              setError(null)
+              setNotice(t('plan.spendUserSaved', { name: managing.username }))
+            }}
+            onError={setError}
+          />
 
           <div className="mt-6 space-y-2 border-t border-line-soft pt-4">
             <ActionRow
@@ -255,6 +274,85 @@ export default function UsersSection({ live, currentUsername }: { live: Live; cu
   )
 }
 
+/**
+ * One account's own spending limits, over its plan's (server/plan.js).
+ *
+ * Three figures, each left EMPTY to follow the plan — which is why the plan's
+ * own figure is the placeholder: an empty field then says what applies. 0 is
+ * typed on purpose and means "no limit for this account", so it cannot be the
+ * way of saying "nothing here". Saved with a button, for the reason the free
+ * plan's limit is: "15" typed through "1" would otherwise be a limit of one
+ * dollar for as long as the second digit took.
+ */
+function UserSpendLimits({
+  user,
+  planLimits,
+  onSaved,
+  onError,
+}: {
+  user: AdminUser
+  planLimits: SpendLimits | null
+  onSaved: (limits: Partial<SpendLimits> | null) => void
+  onError: (message: string) => void
+}) {
+  const t = useT()
+  const stored = user.spendLimits ?? {}
+  const text = (v: number | undefined) => (v === undefined ? '' : String(v))
+  const [draft, setDraft] = useState<Record<SpendPeriod, string>>({ day: text(stored.day), week: text(stored.week), month: text(stored.month) })
+  const [busy, setBusy] = useState(false)
+
+  const parsed = (k: SpendPeriod) => (draft[k].trim() === '' ? null : Number(draft[k].replace(',', '.')))
+  const valid = SPEND_PERIODS.every((k) => {
+    const n = parsed(k)
+    return n === null || (Number.isFinite(n) && n >= 0)
+  })
+  const dirty = SPEND_PERIODS.some((k) => (parsed(k) ?? undefined) !== stored[k])
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
+    if (!valid) return
+    setBusy(true)
+    try {
+      const out = await api.admin.setUserSpendLimits(user.id, { day: parsed('day'), week: parsed('week'), month: parsed('month') })
+      onSaved(out.user.spendLimits)
+    } catch (err) {
+      onError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const follows = (k: SpendPeriod) => {
+    const n = planLimits?.[k] ?? 0
+    return n > 0 ? t('plan.spendFollows', { amount: n }) : t('plan.spendFollowsNone')
+  }
+
+  return (
+    <form onSubmit={save} className="mt-6 border-t border-line-soft pt-4">
+      <h3 className="text-body font-medium text-ink">{t('plan.spendUserTitle')}</h3>
+      <p className="measure mt-1 text-body-sm text-ink-muted">{t('plan.spendUserHelp')}</p>
+      <div className="mt-3 grid grid-cols-3 gap-3">
+        {SPEND_PERIODS.map((k) => (
+          <Field key={k} label={t(`plan.spend.${k}`)}>
+            {(p) => (
+              <Input
+                {...p}
+                inputMode="decimal"
+                value={draft[k]}
+                placeholder={follows(k)}
+                onChange={(e) => setDraft((d) => ({ ...d, [k]: e.currentTarget.value }))}
+              />
+            )}
+          </Field>
+        ))}
+      </div>
+      <Button type="submit" className="mt-3" disabled={busy || !valid || !dirty}>
+        {t('plan.save')}
+      </Button>
+    </form>
+  )
+}
+
 function Badge({ children, tone = 'plain' }: { children: React.ReactNode; tone?: 'plain' | 'accent' | 'ok' }) {
   const look = { plain: 'bg-ink/5 text-ink-muted', accent: 'bg-accent/10 text-accent-ink', ok: 'bg-ok/10 text-ok' }[tone]
   return <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${look}`}>{children}</span>
@@ -282,7 +380,14 @@ function AccountRow({
         {isSelf && <span className="text-body-sm text-ink-faint">{t('settings.you')}</span>}
         {/* Only what sets an account apart: "user", on every row, says nothing. */}
         {u.role === 'admin' && <Badge tone="accent">{t('settings.roleAdminShort')}</Badge>}
-        {u.plan === 'free' && <Badge tone="ok">{t(u.role === 'admin' ? 'plan.testBadge' : 'plan.free')}</Badge>}
+        {/* The plan of every ordinary account, since there are three; an
+            administrator's only while they are trying another one than their own. */}
+        {u.role === 'admin' ? (
+          planOfAccount(u) !== 'plus' && <Badge tone="ok">{t('plan.testBadgeOf', { plan: t(`plan.${planOfAccount(u)}`) })}</Badge>
+        ) : (
+          <Badge tone={planOfAccount(u) === 'free' ? 'ok' : planOfAccount(u) === 'plus' ? 'accent' : 'plain'}>{t(`plan.${planOfAccount(u)}`)}</Badge>
+        )}
+        {u.spendLimits && <Badge>{t('plan.spendOwnBadge')}</Badge>}
         {u.ownText && (
           <span
             className="flex items-center gap-1.5 text-caption text-ink-muted"
@@ -364,7 +469,7 @@ function AddUserModal({
     setBusy(true)
     setError(null)
     try {
-      // An administrator is always standard (server/plan.js): no plan to send.
+      // An administrator is always on Plus (server/plan.js): no plan to send.
       await api.admin.addUser(newName.trim(), newPass, newRole, newMustChange, newRole === 'admin' ? undefined : (newPlan ?? undefined))
       await onDone(newName.trim())
     } catch (err) {
@@ -435,8 +540,11 @@ function AddUserModal({
                   value={newPlan ?? freeDefault}
                   onChange={(e) => setNewPlan(e.currentTarget.value as Plan)}
                 >
-                  <option value="free">{t('plan.free')}</option>
-                  <option value="standard">{t('plan.standard')}</option>
+                  {PLANS.map((plan) => (
+                    <option key={plan} value={plan}>
+                      {t(`plan.${plan}`)}
+                    </option>
+                  ))}
                 </Select>
               )}
             </Field>

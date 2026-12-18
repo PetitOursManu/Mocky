@@ -33,6 +33,14 @@ type Props = {
   prompt: string
   setPrompt: (v: string) => void
   onGenerate: () => void
+  /**
+   * Cancel the run in flight (`cancelGenerate` in ProjectView). The floating
+   * composer had its Stop from the start and this one never did — and this is
+   * the composer a project's FIRST generation is launched from, the longest one
+   * there is: someone who changed their mind there could only wait, or leave
+   * the page.
+   */
+  onCancel: () => void
   busy: boolean
   error: string | null
   designActive: boolean
@@ -148,6 +156,7 @@ export default function Welcome({
   prompt,
   setPrompt,
   onGenerate,
+  onCancel,
   busy,
   error,
   designActive,
@@ -524,6 +533,14 @@ export default function Welcome({
             <div className="ml-auto flex min-w-0 items-center gap-3">
               <span className="hidden shrink-0 text-caption text-ink-faint sm:inline">⌘/Ctrl + Enter</span>
               <ModelPicker shape="chip" models={textModels} onPick={onPickModel} disabled={busy || enhancer.running} />
+              {/* Beside the button that started it, and a button of its own:
+                  the loader inside Generate says "working", not "click to stop". */}
+              {busy && (
+                <Button variant="ghost" onClick={onCancel} title={t('project.stopTitle')}>
+                  <Icon name="close" size={16} />
+                  {t('composer.stop')}
+                </Button>
+              )}
               <Button
                 variant="primary"
                 onClick={onGenerate}

@@ -269,7 +269,8 @@ describe('Mocky admin from Kosmy Board, through the real server', () => {
     const me = table.rows.find((row) => row.id === 'u-admin')
     expect(me.cells.name).toBe('owner (vous)')
     expect(me.actions).not.toContain('delete')
-    expect(table.rows.find((row) => row.id === 'u-member').actions).toEqual(['plan-free', 'reset-password', 'signout', 'delete'])
+    // A row offers the two plans its account is NOT on: this one is on Plus.
+    expect(table.rows.find((row) => row.id === 'u-member').actions).toEqual(['plan-free', 'plan-standard', 'reset-password', 'signout', 'delete'])
     const users = JSON.parse(fs.readFileSync(path.join(dataDir, 'users.json'), 'utf8'))
     for (const secret of [users[0].hash, users[0].salt, 'the-client-secret']) expect(r.text).not.toContain(secret)
     const access = await get(`${ADMIN}/access`)

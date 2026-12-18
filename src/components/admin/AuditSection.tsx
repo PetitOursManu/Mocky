@@ -145,7 +145,7 @@ function Detail({ detail }: { detail: AuditEntry['detail'] }) {
         ? t(v ? 'dashboard.audit.yes' : 'dashboard.audit.no')
         : k === 'role'
           ? t(v === 'admin' ? 'settings.roleAdmin' : 'settings.roleUser')
-          : (k === 'plan' || k === 'newAccounts') && (v === 'free' || v === 'standard')
+          : (k === 'plan' || k === 'newAccounts') && (v === 'free' || v === 'standard' || v === 'plus')
             ? t(`plan.${v}`)
             : k === 'tone'
               ? t(v === 'warn' ? 'dashboard.announce.toneWarn' : 'dashboard.announce.toneInfo')

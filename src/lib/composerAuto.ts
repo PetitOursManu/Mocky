@@ -129,6 +129,8 @@ export interface AutoRequest {
   chooseType?: boolean
   /** The video sources this account can use for the hero; the question is asked only with some. */
   videoChoices?: Exclude<AutoVideo, 'none'>[]
+  /** A document attached to reproduce or redesign (lib/documentSource.ts): what it is. */
+  attachedDocument?: { kind: 'pptx' | 'docx' | 'pdf'; pages: number; format: string }
 }
 
 /** Ask. Throws on a refusal or a network failure; the caller degrades to Manual's values. */

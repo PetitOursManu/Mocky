@@ -39,14 +39,17 @@ describe('site screenshots in the generation path', () => {
     // …and the pipeline, which only ever makes new screens, reads them from there.
     expect(pipeline).toContain('const siteNew = !!site')
     expect(pipeline).toContain("const reproducing = siteNew && site.mode === 'reproduce'")
-    expect(pipeline).toContain('let siteSection = siteNew ? buildSiteReferenceSection(')
+    // Through `referenceSection`, which picks the site's section or a document's (lib/documentSource.ts).
+    expect(pipeline).toContain('let siteSection = siteNew ? referenceSection() : undefined')
     expect(pipeline).toContain('if (siteSection) planSection = [planSection, siteSection, sitePicturesSection]')
   })
 
   it('keep the annotations first, so their visible numbers stay the model’s', () => {
     expect(view).toContain('const images = [...annotations.map((a) => a.dataUrl), ...(site ? site.parts : [])]')
     expect(view).toContain('annotationCount: annotations.length')
-    expect(pipeline).toContain('buildSiteReferenceSection(site.mode, site.groups, req.annotationCount + 1)')
+    // Both sections count their pictures from after the annotations, the site's and a document's.
+    expect(pipeline).toContain('buildSiteReferenceSection(site!.mode, site!.groups, req.annotationCount + 1, content)')
+    expect(pipeline).toContain('buildDocumentReferenceSection(site.mode, site.doc, site.groups, req.annotationCount + 1, content)')
   })
 
   it('skip Muse, Motion Ultra and the planner where the screenshot is the authority', () => {
@@ -97,6 +100,13 @@ describe('site screenshots stay in the browser', () => {
       // An .html or .zip of the site, turned into a screenshot before anything
       // else sees it.
       'src/lib/siteSource.ts',
+      // A PowerPoint, Word or PDF file, turned into pictures of its pages in
+      // the browser before anything else sees it (2026-12-18): the same rule,
+      // nothing uploaded or stored.
+      'src/lib/documentSource.ts',
+      'src/lib/documentSource.test.ts',
+      'src/lib/documentSourceRender.ts',
+      'src/lib/officeDoc.ts',
     ])
     const offenders = [...files(join(root, 'src')), ...files(join(root, 'server'))]
       .filter((p) => /siteReference|SiteShot|siteShots/.test(readFileSync(p, 'utf8')))

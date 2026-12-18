@@ -1,7 +1,7 @@
 ---
 description: Auditer toutes les pages d’un projet selon une même grille tirée de son objectif. Un modèle de décision note les pages ; Muse explique ce que disent les notes.
 badge: Nouveau
-source_hash: 384a46048137
+source_hash: 6a396d447b10
 ---
 
 # Audit de projet et modèle de décision
@@ -194,6 +194,31 @@ composeur. Générer ce brief tel quel garde les mêmes options ; changez un mot
 type, et elles sont décidées à nouveau. En Manuel, `Améliorer` écrit pour les options
 que vous avez réglées : la source des images, la marque, les règles du projet, le pli
 et le reste.
+
+## Ranger les projets
+
+Chaque compte démarre avec trois dossiers — **Réseaux sociaux**, **Travail**,
+**Perso** — nommés dans la langue de celui qui lit (renommez-en un et il garde
+votre nom). Le modèle de décision y range les projets, et dans n'importe lequel
+de vos propres dossiers :
+
+- **Un nouveau projet se range seul** dès que son premier écran existe — avant, il
+  n'a rien sur quoi être jugé. Seulement un projet créé à la racine (un projet
+  créé dans un dossier est déjà là où son propriétaire le veut), une seule fois,
+  et seulement sur un compte qui a un modèle de décision : personne ne l'a
+  demandé, donc aucun modèle de texte ni aucune clé personnelle n'y est dépensé.
+- **`Ranger automatiquement`**, à la racine de la page des projets, range ceux qui
+  y sont encore — les douze plus récents — sur tout compte : le modèle de texte
+  remplace le modèle de décision quand il n'y en a pas, comme pour toute décision.
+
+Chaque projet est une question `choice` entre les dossiers et **aucun**. Ce qui
+est lu : le nom du projet, la demande de son premier écran et les types de ses
+écrans — jamais son code ; un dossier est proposé par son nom, l'endroit où il se
+trouve et, pour un dossier par défaut, ce à quoi il sert. **« Aucun » l'emporte
+au moindre doute** : un dossier demande une probabilité de 0,6, et un projet resté
+à la racine se range facilement, quand un projet mal rangé est perdu. Le nom d'un
+dossier passe par un jeu de caractères fermé, pour qu'il nomme un dossier et ne
+dise rien d'autre (Q5).
 
 ## Depuis un assistant
 

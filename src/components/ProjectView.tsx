@@ -169,6 +169,8 @@ import {
 } from '../lib/siteReference'
 import { siteSourceKind } from '../lib/siteSource'
 import { SiteSourceError, renderSiteSource } from '../lib/siteSourceRender'
+import { buildDocumentReferenceSection, documentKindOf, type SiteDoc } from '../lib/documentSource'
+import { DocumentSourceError, readDocumentFile } from '../lib/documentSourceRender'
 import { SiteAttachButton, SiteShotsRow, siteDropHandlers } from './SiteReferencePicker'
 import {
   documentImageChoices,
@@ -393,7 +395,7 @@ export default function ProjectView({
   allProjects,
   onUpdateScreenIn,
   initialFocusScreenId,
-  plan = 'standard',
+  plan = 'plus',
   libreAccess = false,
 }: {
   project: Project
@@ -1417,7 +1419,7 @@ export default function ProjectView({
    * then says so rather than guessing.
    */
   const siteRefsByScreen = useRef<
-    Map<string, { mode: SiteRefMode; groups: number[]; parts: string[]; content?: string | null; pictures?: string }>
+    Map<string, { mode: SiteRefMode; groups: number[]; parts: string[]; doc?: SiteDoc; content?: string | null; pictures?: string }>
   >(new Map())
 
   /**
@@ -1425,10 +1427,11 @@ export default function ProjectView({
    * fit what is left of the request's budget. A refused file says why and the
    * others still go through. An .html or .zip of the site is rendered into its
    * screenshot first, in frames that keep its scripts away from Mocky
-   * (lib/siteSource.ts).
+   * (lib/siteSource.ts). A PowerPoint, Word or PDF file becomes the pictures
+   * of its pages, with its page format and its own text (lib/documentSource.ts).
    */
   async function addSiteFiles(files: File[]) {
-    const images = files.filter((f) => f.type.startsWith('image/') || siteSourceKind(f))
+    const images = files.filter((f) => f.type.startsWith('image/') || siteSourceKind(f) || documentKindOf(f))
     if (!images.length) return
     for (const file of images) {
       // Read fresh each time: a thumbnail removed while the previous file was
@@ -1442,13 +1445,28 @@ export default function ProjectView({
       }
       setSiteReading((n) => n + 1)
       try {
-        const picture = siteSourceKind(file) ? await renderSiteSource(file) : file
-        const shot = await prepareSiteShot(picture, newId(), file.name || '', SITE_PARTS_MAX - partsUsed(siteShotsRef.current))
+        const left = SITE_PARTS_MAX - partsUsed(siteShotsRef.current)
+        const shot = documentKindOf(file)
+          ? await readDocumentFile(file, newId(), left)
+          : await prepareSiteShot(siteSourceKind(file) ? await renderSiteSource(file) : file, newId(), file.name || '', left)
         const next = [...siteShotsRef.current, shot]
         siteShotsRef.current = next
         setSiteShots(next)
+        // A chart or a special shape a .pptx/.docx reader drew as a block: said
+        // now, with the faithful way, before a run copies the block.
+        if (shot.doc?.missed) setNotice(t('project.docApprox', { count: shot.doc.missed, kind: shot.doc.kind.toUpperCase() }))
       } catch (e) {
-        setError(t(e instanceof SiteSourceError ? e.key : siteSourceKind(file) ? 'project.siteSourceFailed' : 'project.siteUnreadable'))
+        setError(
+          t(
+            e instanceof SiteSourceError || e instanceof DocumentSourceError
+              ? e.key
+              : documentKindOf(file)
+                ? 'project.docUnreadable'
+                : siteSourceKind(file)
+                  ? 'project.siteSourceFailed'
+                  : 'project.siteUnreadable',
+          ),
+        )
       } finally {
         setSiteReading((n) => n - 1)
       }
@@ -1729,9 +1747,16 @@ export default function ProjectView({
    * that will read it, and in Auto that run is not Manual's switches. One
    * function, so the two cannot ask different questions.
    */
-  function autoQuestion(siteNew: boolean) {
+  function autoQuestion(siteNew: boolean, doc?: SiteDoc) {
     const hasDirection = !!activeDirection()?.trim()
-    const chooseType = !themeId && !siteNew
+    /*
+     * The type is Auto's to choose when the composer has none — not on site
+     * screenshots, which ARE the page's structure. A document attached for a
+     * REDESIGN is the exception the request named ("selon le format, le mode
+     * auto doit savoir quoi mettre"): a deck may become a report, a one-page
+     * PDF a flyer or a poster, and the file's format is there to say which.
+     */
+    const chooseType = !themeId && (!siteNew || (!!doc && siteMode === 'redesign'))
     const offeredFor = (theme: ScreenThemeId | null, document: boolean) =>
       offeredOptions({
         document,
@@ -1743,33 +1768,39 @@ export default function ProjectView({
       })
     // With the type still open, everything either shape could use is
     // asked; what the chosen shape cannot use is dropped in `askAuto`.
-    const asked = chooseType
-      ? [...new Set([...offeredFor(null, false), ...offeredFor(null, true)])]
-      : offeredFor(themeId, !!composerPage)
+    // A document attached makes a document, whatever the composer shows.
+    const asked = doc
+      ? offeredFor(chooseType ? null : themeId, true)
+      : chooseType
+        ? [...new Set([...offeredFor(null, false), ...offeredFor(null, true)])]
+        : offeredFor(themeId, !!composerPage)
     return { hasDirection, chooseType, offeredFor, asked }
   }
-  async function askAuto(text: string, settings: Settings, siteNew: SiteRefMode | null, signal: AbortSignal) {
-    const { hasDirection, chooseType, offeredFor, asked } = autoQuestion(!!siteNew)
+  async function askAuto(text: string, settings: Settings, siteNew: SiteRefMode | null, signal: AbortSignal, doc?: SiteDoc) {
+    const { hasDirection, chooseType, offeredFor, asked } = autoQuestion(!!siteNew, doc)
     const decision = await decideComposerOptions(
       {
         text,
         lang: getLang() === 'en' ? 'en' : 'fr',
         screenType: themeId,
-        document: !!composerPage,
+        document: !!composerPage || !!doc,
         site: siteNew,
+        // What the file is, for the type and the options: a 16:9 deck of 12
+        // slides and a one-page A4 PDF ask for different things.
+        ...(doc ? { attachedDocument: { kind: doc.kind, pages: doc.pages, format: doc.page } } : {}),
         project: { name: project.name, hasDirection, screens: screens.length },
         offered: asked,
         ...(chooseType ? { chooseType: true } : {}),
         // The hero's video, on a page (never a document) and only
         // among the sources this account really has.
-        ...(!composerPage && autoVideoChoices.length ? { videoChoices: autoVideoChoices } : {}),
+        ...(!composerPage && !doc && autoVideoChoices.length ? { videoChoices: autoVideoChoices } : {}),
       },
       settings,
       signal,
     )
     const type =
       chooseType && decision.screenType?.on && isScreenThemeId(decision.screenType.value) ? decision.screenType.value : themeId
-    const offered = chooseType ? offeredFor(type, !!composerPageFormat(type, pageFormatId)) : asked
+    const offered = chooseType ? offeredFor(type, !!doc || !!composerPageFormat(type, pageFormatId)) : asked
     return { decision, themeId: type, offered }
   }
   /** Manual's switches, as one run uses them. */
@@ -2519,15 +2550,31 @@ export default function ProjectView({
      * are plain references, like the annotations, and the words say what to do
      * with them.
      */
+    const siteDoc = siteShots.find((s) => s.doc)?.doc
     const site = siteShots.length
-      ? { mode: siteMode, groups: siteShots.map((s) => s.parts.length), parts: siteShots.flatMap((s) => s.parts) }
+      ? {
+          mode: siteMode,
+          groups: siteShots.map((s) => s.parts.length),
+          parts: siteShots.flatMap((s) => s.parts),
+          ...(siteDoc ? { doc: siteDoc } : {}),
+        }
       : null
     const siteNew = !!site && targets.length === 0
     /** A reproduction takes the look from the screenshots, so nothing else may supply one. */
     const reproducing = siteNew && site.mode === 'reproduce'
     const text =
       prompt.trim() ||
-      (siteNew ? t(reproducing ? 'project.siteDefaultReproduce' : 'project.siteDefaultRedesign') : '')
+      (siteNew
+        ? t(
+            siteDoc
+              ? reproducing
+                ? 'project.docDefaultReproduce'
+                : 'project.docDefaultRedesign'
+              : reproducing
+                ? 'project.siteDefaultReproduce'
+                : 'project.siteDefaultRedesign',
+          )
+        : '')
     if (!text) return
     const settings = loadSettings()
     if (!settings.model.trim()) {
@@ -2712,7 +2759,7 @@ export default function ProjectView({
             const { decision, themeId: type, offered } =
               !siteNew && kept && kept.text === text && kept.key === autoKey
                 ? kept.answer
-                : await askAuto(text, settings, siteNew ? site.mode : null, ac.signal)
+                : await askAuto(text, settings, siteNew ? site.mode : null, ac.signal, siteNew ? siteDoc : undefined)
             runThemeId = type
             run = runOptionsFor(decision, offered, manual)
             autoWantsDrawing = decision.options.diagrams?.on === true
@@ -2972,6 +3019,14 @@ export default function ProjectView({
      */
   }, [prompt, screens, selectedIds, presetId, themeId, pageFormatId, annotations, addScreenAndShow, onUpdateScreen, onRemoveScreen, onRenameProject, onSetDesign, museConfig, museAvail, project, pinnedImages, t, museVision, videoAvail, motionAvail, redesign, ultraActive, ultraCount, effectiveImageSource, runPicturesOff, docPictureSource, docImageChoice, imageGenOk, stockImagesUsable, siteShots, siteMode, flowsOn, autoMode, autoImageShown, autoDocImageShown, ultraCounts, onSetCreative, onSetCreations, libreOn, diagramsOn, preDrawing])
 
+  /**
+   * Cancel: everything this view has in flight for a generation stops, and
+   * with it everything it was paying for. Aborting the browser's requests is
+   * what hangs up on the model — the server cuts its own call to the provider
+   * when the request under it closes (server/provider-proxy.js, where that was
+   * found NOT to happen until 2026-12-18; `hangUpSignal` for the server's own
+   * model routes).
+   */
   function cancelGenerate() {
     abortRef.current?.abort()
     abortRef.current = null
@@ -2979,6 +3034,10 @@ export default function ProjectView({
     // left a repair running, free to overwrite the screen a moment later.
     for (const ac of retryAborts.current.values()) ac.abort()
     retryAborts.current.clear()
+    // And the film a Motion Ultra page makes AFTER it is given back: a
+    // composition and minutes of render nobody could stop but by leaving the
+    // project. The task clears its own "film coming" mark (newScreen.ts).
+    for (const ac of filmTasks.current) ac.abort()
     setBusy(false)
   }
 
@@ -3675,7 +3734,12 @@ export default function ProjectView({
         // hash, so the variant keeps the hero instead of paying for another
         // or losing it (documentPictureSectionFor).
         siteRun
-          ? [buildSiteReferenceSection(siteRun.mode, siteRun.groups, 1, siteRun.content), siteRun.pictures]
+          ? [
+              siteRun.doc
+                ? buildDocumentReferenceSection(siteRun.mode, siteRun.doc, siteRun.groups, 1, siteRun.content)
+                : buildSiteReferenceSection(siteRun.mode, siteRun.groups, 1, siteRun.content),
+              siteRun.pictures,
+            ]
               .filter(Boolean)
               .join('\n\n')
           : documentPictureSectionFor(screen) || undefined,
@@ -5724,6 +5788,7 @@ export default function ProjectView({
         prompt={prompt}
         setPrompt={setPrompt}
         onGenerate={generate}
+        onCancel={cancelGenerate}
         busy={busy}
         error={error}
         designActive={!!directionMd}
@@ -7315,13 +7380,16 @@ export default function ProjectView({
             )}
             </div>
             <div className="flex min-w-0 flex-auto items-center justify-end gap-2">
-              {busy && (
+              {/* While a screen is written — and while the film of a page already
+                  given back is still being made, which is work in flight too. */}
+              {(busy || filmPending.size > 0) && (
                 <button
                   type="button"
-                  className="btn-ghost shrink-0"
+                  className="btn-ghost flex shrink-0 items-center gap-1.5"
                   onClick={cancelGenerate}
-                  title={t('project.stopTitle')}
+                  title={t(busy ? 'project.stopTitle' : 'project.stopFilmTitle')}
                 >
+                  <Icon name="close" size={14} />
                   {t('composer.stop')}
                 </button>
               )}

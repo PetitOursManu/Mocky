@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { discardPendingSave, flushPendingSave, shownProjectName, useProjects } from './lib/project'
+import { discardPendingSave, emptyProjectsToDelete, flushPendingSave, isEmptyProject, shownProjectName, useProjects } from './lib/project'
 import { loadTheme, nextTheme, saveTheme, type Theme } from './lib/theme'
-import { api, type AuthUser } from './lib/api'
+import { api, planOfAccount, type AuthUser } from './lib/api'
+import { FreePlanWelcome, PlanBadge } from './components/PlanBadge'
+import { buildFolderTree, placeOf } from './lib/folderTree'
+import { autoFilingAvailable, fileProjects, foldersForFiling, projectForFiling } from './lib/projectFolders'
+import { loadSettings } from './lib/settings'
 import { enableSync, installUnloadGuard, pushNow, reconcileOnLogin } from './lib/sync'
 import { forgetAccountData } from './lib/localOwner'
 import { checkSsoReturn, cleanSsoQueryParams } from './lib/sso'
@@ -147,6 +151,7 @@ function MockyApp() {
     deleteProject,
     renameProject,
     folders,
+    seedDefaultFolders,
     createFolder,
     moveFolder,
     moveProjects,
@@ -361,13 +366,23 @@ function MockyApp() {
    */
   const inProject = route === 'project' && !!activeProject
 
+  /** The projects this tab has opened: an empty one among them is deleted as soon as it is left. */
+  const openedHere = useRef(new Set<string>())
   function openProject(id: string) {
+    openedHere.current.add(id)
     setActiveId(id)
     setRoute('project')
   }
 
+  /**
+   * The projects this tab created at the top of the shelf: the ones filed on
+   * their own once their first screen exists (lib/projectFolders.ts). Not one
+   * made inside a folder — its owner already said where it goes.
+   */
+  const toFile = useRef(new Set<string>())
   function newProject(folderId?: string | null) {
     const id = createProject(undefined, folderId)
+    if (!folderId) toFile.current.add(id)
     openProject(id)
   }
 
@@ -387,7 +402,9 @@ function MockyApp() {
 
   /** Media → Design: a new project that starts under a saved direction. */
   function newProjectWithDirection(entry: DesignEntry) {
-    const id = createProject(undefined, homeFolder())
+    const folderId = homeFolder()
+    const id = createProject(undefined, folderId)
+    if (!folderId) toFile.current.add(id)
     setProjectDesign(id, entry.markdown)
     openProject(id)
   }
@@ -469,6 +486,97 @@ function MockyApp() {
   }
 
   /*
+   * Empty projects are deleted, not kept (lib/project.ts, `isEmptyProject`).
+   * Run whenever the place changes: leaving a project that never got a screen
+   * removes it at once; one left by another tab, another device or an
+   * assistant is removed once nobody has touched it for an hour. A tombstone,
+   * like every deletion — a screen written into it later, anywhere, is newer
+   * and brings it back (lib/merge.ts).
+   *
+   * Only once the server's copy is in hand: before that, `projects` is what
+   * this browser happened to remember.
+   */
+  useEffect(() => {
+    if (!dataReady) return
+    const gone = emptyProjectsToDelete(projects, {
+      openId: route === 'project' ? activeId : null,
+      openedHere: openedHere.current,
+      now: Date.now(),
+    })
+    for (const id of gone) {
+      openedHere.current.delete(id)
+      deleteProject(id)
+    }
+    if (activeId && gone.includes(activeId)) setActiveId(null)
+  }, [dataReady, route, activeId, projects, deleteProject])
+
+  /*
+   * The default folders — Social media, Work, Personal, in the reader's
+   * language (lib/folderTree.ts) — given to an account that never had them,
+   * once the server's copy is in hand: before that, this browser does not know
+   * which ones its owner deleted elsewhere.
+   */
+  useEffect(() => {
+    if (dataReady) seedDefaultFolders()
+  }, [dataReady, seedDefaultFolders])
+
+  /*
+   * A new project files itself (server/decision/folders.js) once it has its
+   * first screen — before, it has nothing to be judged on. Only on an account
+   * with a decision model (`autoFilingAvailable`), asked once; and only once
+   * per project, whatever the answer: "none" is an answer, and a project left
+   * at the top is its owner's to file.
+   */
+  const [autoFiling, setAutoFiling] = useState(false)
+  useEffect(() => {
+    if (!dataReady) return
+    const ac = new AbortController()
+    autoFilingAvailable(ac.signal).then((ok) => !ac.signal.aborted && setAutoFiling(ok))
+    return () => ac.abort()
+  }, [dataReady])
+  useEffect(() => {
+    if (!autoFiling || !folders.length) return
+    const ready = projects.filter((p) => toFile.current.has(p.id) && p.screens.length > 0)
+    if (!ready.length) return
+    const tree = buildFolderTree(folders)
+    for (const p of ready) {
+      toFile.current.delete(p.id)
+      // Filed by hand meanwhile: its owner answered first.
+      if (placeOf(p, tree)) continue
+      fileProjects({ projects: [projectForFiling(p)], folders: foldersForFiling(tree), auto: true }, loadSettings())
+        .then((filed) => {
+          for (const f of filed) {
+            // Still at the top when the answer comes back, or it is left alone.
+            const now = projectsRef.current.find((x) => x.id === f.project)
+            if (now && !placeOf(now, buildFolderTree(foldersRef.current))) moveProjects([f.project], f.folder)
+          }
+        })
+        .catch(() => {
+          /* unfiled is where it already is */
+        })
+    }
+  }, [autoFiling, folders, projects, moveProjects])
+
+  /**
+   * "File automatically" on the projects page: the projects at the top, the
+   * most recent first, asked on every account (the text model stands in for a
+   * missing decision model). Answers how many were filed.
+   */
+  async function autoFileTop(): Promise<number> {
+    const tree = buildFolderTree(folders)
+    const top = projects
+      .filter((p) => !placeOf(p, tree) && !isEmptyProject(p))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .slice(0, 12)
+    if (!top.length || !tree.all.length) return 0
+    const filed = await fileProjects({ projects: top.map(projectForFiling), folders: foldersForFiling(tree), auto: false }, loadSettings())
+    const byFolder = new Map<string, string[]>()
+    for (const f of filed) byFolder.set(f.folder, [...(byFolder.get(f.folder) ?? []), f.project])
+    for (const [folder, ids] of byFolder) moveProjects(ids, folder)
+    return filed.length
+  }
+
+  /*
    * The browser's history, one entry per ROUTE.
    *
    * Mocky routes in state and the address stays `/`, so the history held one
@@ -495,6 +603,8 @@ function MockyApp() {
   activeIdRef.current = activeId
   const projectsRef = useRef(projects)
   projectsRef.current = projects
+  const foldersRef = useRef(folders)
+  foldersRef.current = folders
   const historyMounted = useRef(false)
   useEffect(() => {
     const here = { route, activeId }
@@ -765,13 +875,20 @@ function MockyApp() {
                 a forgotten switch reads as a broken instance — a weaker model, a
                 daily limit, no AI pictures — on the account that is meant to
                 notice when something is broken. */}
-            {account?.role === 'admin' && account.plan === 'free' && (
+            {account?.role === 'admin' && planOfAccount(account) !== 'plus' && (
               <span
                 title={t('plan.testBadgeTitle')}
                 className="ml-1 bg-ok/10 px-2 py-0.5 text-caption font-semibold uppercase text-ok"
               >
-                {t('plan.testBadge')}
+                {t('plan.testBadgeOf', { plan: t(`plan.${planOfAccount(account)}`) })}
               </span>
+            )}
+            {/* The account's plan, in sight from the home page on (PlanBadge
+                says why). Not inside a project, where the bar belongs to the
+                project's tools; not beside the test badge, which already names
+                the plan an administrator is trying. */}
+            {account && !inProject && !(account.role === 'admin' && planOfAccount(account) !== 'plus') && (
+              <PlanBadge plan={planOfAccount(account)} className="ml-1" />
             )}
             {!inProject && (
               <HeaderLink href={DOCS_URL} title={t('nav.docsHint')}>
@@ -877,7 +994,8 @@ function MockyApp() {
 
       {route === 'home' && (
         <ProjectsHome
-          projects={projects}
+          // Never an empty one, even for the hour it may still be someone's.
+          projects={projects.filter((p) => !isEmptyProject(p))}
           loading={!dataReady && Boolean(account)}
           onOpen={openProject}
           folders={folders}
@@ -893,6 +1011,19 @@ function MockyApp() {
           onDeleteFolder={deleteFolder}
           reviewStates={reviewStates.states}
           onSaveTemplate={setTemplateFor}
+          plan={account ? planOfAccount(account) : undefined}
+          onAutoFile={autoFileTop}
+        />
+      )}
+      {/* The free plan's welcome, once per account — and not over a forced
+          password change, which is the first thing that account has to do. */}
+      {account?.freeNotice && !account.mustChangePassword && !authOpen && (
+        <FreePlanWelcome
+          onRead={() => {
+            setAccount((a) => (a ? { ...a, freeNotice: false } : a))
+            // Best effort: unsaved, it is simply said once more at the next load.
+            api.freeNoticeSeen().catch(() => {})
+          }}
         />
       )}
       {templateFor && projects.some((p) => p.id === templateFor) && (
@@ -918,7 +1049,7 @@ function MockyApp() {
           <ProjectView
             key={activeProject.id}
             project={activeProject}
-            plan={account?.plan === 'free' ? 'free' : 'standard'}
+            plan={planOfAccount(account)}
             libreAccess={account?.libre === true}
             onAddScreen={(screen, opts) => addScreen(activeProject.id, screen, opts)}
             onUpdateScreen={(sid, patch) => updateScreen(activeProject.id, sid, patch)}
@@ -1053,12 +1184,12 @@ function MockyApp() {
             {account?.role === 'admin' && (
               <MenuRow active={route === 'admin'} onClick={() => goRoute('admin')}>
                 {t('nav.admin')}
-                {account.plan === 'free' && (
+                {planOfAccount(account) !== 'plus' && (
                   <span
                     title={t('plan.testBadgeTitle')}
                     className="ml-auto shrink-0 bg-ok/10 px-2 py-0.5 text-caption font-semibold uppercase text-ok"
                   >
-                    {t('plan.testBadge')}
+                    {t('plan.testBadgeOf', { plan: t(`plan.${planOfAccount(account)}`) })}
                   </span>
                 )}
               </MenuRow>
