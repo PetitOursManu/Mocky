@@ -24,7 +24,7 @@ Dockerfile).
 
 | Document | Why |
 |---|---|
-| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F4 (free plan, personal keys), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A5 (what a model makes for itself), S1–S5 (interactive sites), G1–G7 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
+| `docs/architecture/invariants.md` | The rules the code refuses to break. Fourteen series: I1–I11 (core), M1–M8 (Muse), Q1–Q5 (quality), U1–U5 (Motion Ultra), D1–D6 (admin dashboard), X1–X9 (MCP server, assistant keys), F1–F6 (plans, personal keys, spending limits, cancelling), V1–V8 (versions, review, prototypes), C1–C3 (campaigns), P1–P3 (folds, publications), A1–A5 (what a model makes for itself), S1–S5 (interactive sites), G1–G7 (visuals), L1–L5 (Libre mode). Each exists because a specific bug happened. |
 | `docs/architecture/overview.md` | How the pieces fit. |
 | `docs/adr/001-muse.md` | Why Muse is shaped the way it is. A historical record — do not "correct" it when the code moves on. |
 | `docs/DESIGN-SYSTEM.md` | Mocky's own visual language. |
@@ -114,6 +114,20 @@ the browser, never shrunk whole; and the pictures are never stored or uploaded
 holds both. What the site's pictures SHOW is read with its content and replaced
 (`lib/sitePictures.ts`, free photos or generated, per the `Images` choice) —
 except on a redesign Muse ran for, whose dossier already made its pictures.
+
+**A PowerPoint, Word or PDF file goes through the same button** (`Site or
+document`, `lib/documentSource.ts`, `lib/documentSourceRender.ts`,
+`lib/officeDoc.ts`): it becomes the pictures of its pages and nothing after
+that knows it was a file — except three things the run reads off `SiteRun.doc`.
+The new screen is a DOCUMENT in the file's page format (`documentPageFormat`,
+the file's format wins over the composer's); the file's exact text travels as
+data and wins over what a picture reads; and the prompt is
+`buildDocumentReferenceSection`, never the site's. A .pptx/.docx is converted to
+HTML with no DOMParser (`lib/officeXml.ts`, tested in Node) and photographed in
+the STILL frame (`stillDocument`, no `allow-scripts`); a PDF is drawn by
+pdf.js. A document is alone in its request (`project.docAlone`). Look at a
+change in `scripts/kit-lab/documents.html`. In Auto, `attachedDocument` (kind,
+pages, format — no content) lets a REDESIGN choose its type.
 
 **A picture LINK in Muse's `Inspiration` field is NOT a screenshot.** It is the
 dossier's visual REFERENCE (`lib/linkedImage.ts`, `POST /api/muse/linked-image`,
@@ -294,6 +308,17 @@ The two judged passes use it too (`server/decision/verdicts.js`): Polish's
 from Jev, and the text model writes a sentence for the FAILED ones only. Jev
 writes no text, and a finding that repeats its question is the defect
 audit-judge.js already records. Jev down → the old text-model pass, unchanged.
+
+**Filing projects** (`server/decision/folders.js`, `src/lib/projectFolders.ts`,
+`POST /api/muse/project-folders`): one `choice` per project among the folders
+and `none`, which wins under `FILING_THRESHOLD`. A new project created at the top
+files itself once it has a screen — `auto: true`, decision model ONLY (403
+without one: nobody asked, so no text model is spent); `File automatically` on
+the projects page asks on every account. The three default folders
+(`FOLDER_PRESETS`: social, work, personal) have FIXED ids (`df-<preset>`), a
+`preset` that makes their name follow the reader's language until renamed
+(`localizeFolders`), and a tombstone the merge never forgets — or a deleted one
+comes back. The server mirrors the list (`FOLDER_PRESET_USES`, test holds both).
 
 **The composer's Auto mode** (`server/decision/composer.js`,
 `src/lib/composerAuto.ts`, `POST /api/muse/composer-auto`): shown only where
@@ -1986,11 +2011,15 @@ writes nothing. `docker-compose.gpu.yml` is the NVIDIA override; it is its own
 file because a GPU reservation makes Compose refuse to start on a host without the
 toolkit.
 
-## The free plan
+## The plans: Free, Standard, Plus
 
-An account is `free` or `standard` (`server/plan.js`, user doc
-`docs/free-plan.md`, invariants F1–F4). Free accounts reach the `free` text
-profile, the free picture libraries, and nothing that bills.
+An account is `free`, `standard` or `plus` (`server/plan.js`, user doc
+`docs/free-plan.md`, invariants F1–F6). Free accounts reach the `free` text
+profile, the free picture libraries, and nothing that bills. **No `plan` field
+is Plus** — what every account was before plans, so the accounts that were
+"Standard" became Plus without a file rewritten; write a plan with `setPlanOn`
+(Plus deletes the field). A saved `newAccounts: "standard"` is read as Plus
+(`newcomerPlanOf`); new saves go to `newcomers`.
 
 ```
 server/plan.js        planOf, the newcomers' default, the daily FreeQuota (free-quota.json)
@@ -1998,7 +2027,7 @@ server/text/config.js the third profile, 'free' — it falls back on NOTHING
 server/index.js       textTargetFor(user, profile), and the gates in front of the paid routes
 ```
 
-Four things that will bite you:
+Eight things that will bite you:
 
 1. **Resolve a text model through `textTargetFor(user, profile)`, never
    `textConfig.target(profile)`**, in any route that serves an account. The
@@ -2018,7 +2047,23 @@ Four things that will bite you:
    gate follows without knowing. A route that acts on SOMEONE ELSE's plan never
    touches it, and a new audited action goes in `AUDIT_ACTIONS` —
    `tests/audit-actions.test.js` — or `record()` drops it in silence.
-5. **Of the two films a model writes, the free plan has Motion and not Motion
+5. **Spending limits** (`spendLimitSettings`, `spendLimitsFor`, F5): a day,
+   a week (from Monday), a month, per plan and per account, counted on the
+   spending ledger (`spend.spentBy`, the Spending page's own `costOf`) — so an
+   unpriced model counts for nothing, and a person's own key is never counted.
+   Reached: `429 code: "spend-limit"` at the proxy (before the free quota), in
+   front of the paid generators, and in front of the model routes when the
+   instance answers. A new route that bills joins those lists in `server/index.js`.
+6. **A model offered to a plan** (`plans` on a choice, `choiceOfferedTo`): the
+   free plan is opened by ITS tick only — never by an account list or `all`
+   (F1). Each choice and each profile has a short `note` shown beside its name
+   (`modelEntries` in `lib/textModels.ts`).
+7. **A cancelled call stops at the provider** (F6): listen for `close` on the
+   RESPONSE (`hangUpSignal`, `res.writableFinished`), never on `req`, which
+   closes once its body is read — the proxy did that and cut nothing for its
+   whole life. `makeLlm(creds, { signal })` gives the signal to every call of a
+   stage. `server/provider-proxy-abort.test.js` is the proof.
+8. **Of the two films a model writes, the free plan has Motion and not Motion
    Ultra** (the user's decision, 2026-12-16). The gate is the COMPOSITION,
    `/api/video/free/compose` with `look: "ultra"` — the one call told which
    film to write; a scene already written does not say what it was asked to
@@ -2026,6 +2071,16 @@ Four things that will bite you:
    answers `ultraFilm` for the panels (Muse's Video choice, the Motion panel's
    tabs, Auto's choices), and a run reads it too: a `videoCreative` kept from
    before the plan changed makes no film rather than one the server refuses.
+
+## The projects page
+
+An EMPTY project (`isEmptyProject`: no screen, no campaign, no illustration, no
+publication) is never shown, and is deleted by App: at once when this tab opened
+it and left it, after `EMPTY_PROJECT_GRACE_MS` when it came from elsewhere — an
+MCP job's project reaches the server before its screen. The plan is a label
+beside the title and in the top bar (`PlanBadge`); a free account reads the
+free plan's welcome once (`freeNotice` on the account, POST
+`/api/account/free-notice`).
 
 ## Mocky as an MCP server
 

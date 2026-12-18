@@ -17,7 +17,7 @@ There are fourteen series:
 - **U1 to U5**, introduced by Motion Ultra.
 - **D1 to D6**, introduced by the admin dashboard.
 - **X1 to X9**, introduced by Mocky as an MCP server and its assistant keys.
-- **F1 to F4**, introduced by the free plan and personal keys.
+- **F1 to F6**, introduced by the plans (Free, Standard, Plus), personal keys and spending limits.
 - **V1 to V8**, introduced by versions, branches, approval links and working prototypes.
 - **C1 to C3**, introduced by Campaign Studio.
 - **P1 to P3**, introduced by folded leaflets and publications.
@@ -1163,7 +1163,11 @@ profile for a free account, and that profile falls back on NOTHING
 The paid generators — `/api/images/generate`, `/api/videos/generate`,
 `/api/video/variants` — refuse a free account at the door with
 `code: "free-plan"`, mounted before their routers so a new route under the same
-path cannot forget the check.
+path cannot forget the check. The one door an ADMINISTRATOR may open is a model
+on the list of models to choose from, ticked for the **Free** plan
+(`plans` on the choice, server/text/config.js, `choiceOfferedTo`): only that
+tick opens it — an account list or "everyone" never does, since neither was
+ever a decision to bill the instance for the free plan.
 
 **What it protects.** The promise the plan is named after. `inspiration` borrows
 `generation` when it is empty, and copying that habit would have billed every
@@ -1177,13 +1181,17 @@ what each one received — including with the free model unconfigured.
 
 ### F2. A plan changes only when somebody changes it
 
-**The rule.** An account with no `plan` field is standard, and the newcomers'
-default is applied once, at creation (public sign-up, Dashy SSO, Kosmy Board, Admin → Users).
-Changing that default never moves an existing account. An administrator is
-standard unless they switch the free plan on for THEMSELVES (`testPlan`, Admin →
-Access and plans → Test with my account): no route sets it on another account, asking
-`/api/admin/users/:id/plan` to make an administrator free is a `400`, and an
-account that stops being an administrator stops reading it.
+**The rule.** An account with no `plan` field is on **Plus** — the paid tier
+every account had before plans existed; `standard` and `free` are written in
+full (`setPlanOn`). A newcomers' setting saved as `newAccounts: "standard"`
+before Plus existed is read as Plus, what it meant; one saved since is stored
+as `newcomers` and read as written. The newcomers' default is applied once, at
+creation (public sign-up, Dashy SSO, Kosmy Board, Admin → Users). Changing that
+default never moves an existing account. An administrator is on Plus unless they
+switch another plan on for THEMSELVES (`testPlan`, Admin → Access and plans →
+Test with my account): no route sets it on another account, asking
+`/api/admin/users/:id/plan` to put an administrator on anything but Plus is a
+`400`, and an account that stops being an administrator stops reading it.
 
 **What it protects.** Every account that existed before the free plan, and the
 administrator's own access to the models they configure. Waking up on a new
@@ -1232,6 +1240,53 @@ model), and that seeing it never means holding someone else's credential.
 switch), `server/own-text-routes.test.js` (the call goes where the browser says
 and neither instance provider hears it, no quota spent, the key absent from the
 admin list and from `users.json`, the option closed and reopened).
+
+### F5. A spending limit is counted on the ledger, and closes everything that bills
+
+**The rule.** What an account may cost the instance in a day, a week and a
+month is set per plan (`spendLimits` in config.json) and per account
+(`spendLimits` on the account, period by period, over its plan's). It is
+measured on the spending ledger (`spend.spentBy`, server/admin/spend.js) with
+the Spending page's own arithmetic (`costOf`), from Monday for the week and the
+1st for the month, server time. Once one is reached, the model proxy, the paid
+generators and the server's own model routes answer `429` with
+`code: "spend-limit"` and the period — the generators for anyone over a limit,
+the model routes only when the INSTANCE's model answers: a person's own key is
+never counted nor closed (F4). With no limit set, the ledger is not even read.
+
+**What it protects.** The administrator's invoice, which is what the limits are
+for, and the honesty of the Spending page: a limit counted any other way would
+refuse a person the page says has spent nothing. The ledger's blind spot is the
+limit's too — a model with no price counts for nothing — and both say so rather
+than guess a price.
+
+**How it is checked.** `server/plan.test.js` (settings, per-account limits,
+the verdict, the refusal's words), `server/admin/spend.test.js` (the periods, a
+Sunday, a week across two months, the price table, an own key never counted),
+`server/plan-routes.test.js` (a fake provider that reports its price, the refusal
+at the proxy, the provider never reached, a generator and a Muse route closed,
+another plan's limit, an account's own limit and back to the plan's, the audit).
+
+### F6. A cancelled call stops being paid for
+
+**The rule.** When the browser abandons a request — Cancel, a closed tab, a
+project left — every model call made for it stops at the provider. The proxy and
+every server route that calls a model listen for `close` on the RESPONSE and
+abort when it was not delivered (`res.writableFinished`); `makeLlm(creds, {
+signal })` threads that signal into every call a stage makes, even the ones the
+stage did not pass it to; and a signal that fired before a call starts aborts
+it at once (`museJson`).
+
+**What it protects.** "Cancel" in the composer meaning what it says to the
+person who pays. The proxy listened on the REQUEST for as long as its comment
+claimed it hung up: since Node 16 an IncomingMessage emits `close` when its body
+is read, before the listener was even added, so nothing was ever cut — measured,
+a stream still read 1.5 s after the browser had left.
+
+**How it is checked.** `server/provider-proxy-abort.test.js`: a provider that
+answers slowly and records when its caller left — a stream abandoned, a call
+abandoned before its first byte, and an answer read to the end that must not
+read as abandoned.
 
 ---
 

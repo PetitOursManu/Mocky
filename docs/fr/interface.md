@@ -1,6 +1,6 @@
 ---
 description: Ce que fait vraiment chaque contrôle, lesquels se confondent, et lesquels consomment des jetons.
-source_hash: e1b7b8738db2
+source_hash: 56b8003a7046
 ---
 
 # L’interface
@@ -97,7 +97,12 @@ déplie les onze avec leurs icônes et leurs badges.
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3"/></svg> | `Rechercher un projet…` | Filtre sur le nom du projet **et sur le nom et la demande de chacun de ses écrans**. Un projet dont vous ne vous rappelez pas le nom se retrouve par ce que vous aviez demandé dedans. Pas rendu du tout à cinq projets ou moins. | libre |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10M4 5h2v2H4zM4 11h2v2H4zM4 17h2v2H4z"/></svg> | `Dossiers` / `Masquer les dossiers` | Affiche ou masque l’arborescence des dossiers. Sous 1024 px, c’est un panneau sous l’en-tête, fermé par défaut ; à partir de 1024 px, c’est la barre latérale, ouverte par défaut. Chaque largeur retient son propre choix, dans ce navigateur. | libre |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM17.5 4.6l3.3 15.1"/></svg> | `Nouveau dossier` | Crée un dossier dans celui que vous regardez. Il peut rester vide. | libre |
-| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg> | `Nouveau projet` | Crée le projet et l’ouvre aussitôt. | libre |
+| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg> | `Ranger automatiquement` | À la racine seulement, quand des projets y sont encore et qu’il y a des dossiers où les mettre : le modèle de décision les range ([comment](decision-model.md#ranger-les-projets)). Une ligne sous l’en-tête dit combien ont bougé. | modèle |
+| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg> | `Nouveau projet` | Crée le projet et l’ouvre aussitôt. Un projet à la racine se range seul dès son premier écran, sur un compte qui a un modèle de décision. | libre |
+
+À côté du titre, une étiquette dit **à quel forfait est le compte** — Gratuit,
+Standard ou Plus ([les forfaits](free-plan.md)) — avec ce qu’il veut dire dans son
+infobulle ; la barre du haut la porte aussi, hors d’un projet.
 
 ### La barre de sélection
 
@@ -125,7 +130,7 @@ Le dernier projet touché ouvre la page en grande carte — son image, son nom, 
 demande qui a fait son premier écran, `Ouvrir`. Les autres suivent en grille de
 cartes (d’une à quatre colonnes selon la fenêtre), chacune avec son image, son
 nom, cette demande, son nombre d’écrans et son âge, et deux boutons : le classer,
-le supprimer. Les dossiers s’imbriquent comme sur un ordinateur. L’arborescence (à gauche, ou sous `Dossiers` sur une fenêtre étroite) et le chemin au-dessus de la grille montrent toujours où vous êtes, et acceptent tous deux un dépôt. Les dossiers du niveau courant viennent toujours en premier, avant la une et les projets ; les brouillons vides viennent en dernier, en petites étiquettes. Supprimer un dossier ne supprime aucun projet : son contenu remonte d’un niveau.
+le supprimer. Les dossiers s’imbriquent comme sur un ordinateur. L’arborescence (à gauche, ou sous `Dossiers` sur une fenêtre étroite) et le chemin au-dessus de la grille montrent toujours où vous êtes, et acceptent tous deux un dépôt. Les dossiers du niveau courant viennent toujours en premier, avant la une et les projets. Chaque compte démarre avec trois dossiers — **Réseaux sociaux**, **Travail**, **Perso** — dans la langue de celui qui lit tant qu’on ne les renomme pas ; un dossier par défaut supprimé le reste. **Un projet vide n’est jamais affiché** : celui qu’on ouvre et qu’on quitte sans écran est supprimé aussitôt, et celui resté vide ailleurs (un autre onglet, un assistant) au bout d’une heure sans modification — un projet qui porte un brief de campagne, un texte à illustrer ou le plan d’une publication n’est pas vide. Supprimer un dossier ne supprime aucun projet : son contenu remonte d’un niveau.
 
 | | Contrôle | Ce qu’il fait | Coût |
 |---|---|---|---|
@@ -134,7 +139,6 @@ le supprimer. Les dossiers s’imbriquent comme sur un ordinateur. L’arboresce
 | | Vignette de la une | Cliquable, mais délibérément **pas** un bouton : c’est un `div` marqué `aria-hidden`, parce qu’elle double le contrôle `Ouvrir` juste à côté. Un élément focusable et masqué aux technologies d’assistance est une faute, pas un raccourci. | libre |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4ZM14 6l4 4"/></svg> | `Renommer le dossier` | Sur la carte d’un dossier ou à côté du chemin. `Déplacer le dossier` et `Supprimer le dossier` sont juste à côté. | libre |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM17.5 4.6l3.3 15.1"/></svg> | `Classer « {name} »` | Classe ce projet-là seulement. | libre |
-| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg> | `Tout vider` | Supprime tous les brouillons vides d’un coup, derrière une seule confirmation. | libre |
 
 ### Trier
 
@@ -175,8 +179,8 @@ l’ordre des noms. S’attarder un peu plus d’une demi-seconde sur un dossier
 l’ouvre : c’est ainsi qu’on atteint un dossier trois niveaux plus bas d’un seul
 glisser.
 
-Un écran tactile ne glisse pas. `Classer` sur chaque carte de projet (la une et
-les brouillons vides compris), `Déplacer le dossier` sur chaque carte de dossier,
+Un écran tactile ne glisse pas. `Classer` sur chaque carte de projet (la une
+comprise), `Déplacer le dossier` sur chaque carte de dossier,
 et `Déplacer…` dans le menu `⋯` d’une ligne de l’arborescence ouvrent la même
 arborescence sous forme de liste : un clic sur une ligne suffit. Un dossier ne
 peut pas être déplacé dans lui-même.
@@ -704,10 +708,10 @@ Les boutons ont leur propre rangée, pour que le champ garde toute la largeur :
 | Le champ de saisie | `Décrivez un écran à ajouter à ce projet…` quand rien n’est sélectionné ; `Décrivez le changement à appliquer à l’écran sélectionné…` quand quelque chose l’est. Deux lignes à vide, il grandit avec ce que vous écrivez jusqu’à neuf environ, puis défile. **Ctrl/⌘ + Entrée** envoie. | — |
 | `Générer` | Crée un nouvel écran. | modèle |
 | `Mettre à jour ({count})` | Le même bouton, quand des écrans sont sélectionnés : il modifie ces écrans au lieu d’en créer un. | modèle |
-| `Arrêter` | Apparaît pendant le travail. Interrompt la requête. | libre |
+| `Annuler` | Apparaît pendant le travail — dans le premier composeur d’un projet vide aussi — et pendant la fabrication du film d’une page déjà écrite. Annule le passage **et coupe ses appels au modèle chez le fournisseur** : plus rien n’y est dépensé ([F6](architecture/invariants.md#serie-f-le-forfait-gratuit)). | libre |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg> `Améliorer` | `Améliorer le prompt` — réécrit ce que vous avez tapé en un brief complet (sections, contenu réaliste, états), pour le format et le type choisis. Il sait ce que le passage va faire et ce que Mocky sait dessiner : un document est décrit comme un document (les faits tels que donnés, pas d’états d’application), Muse garde les textes et les images, les schémas, Motion Ultra et le Parcours sont pris en compte quand ils sont actifs, comme la source des images, la marque, les règles et — en Auto — les options [qu’Auto choisit](decision-model.md#améliorer-en-auto), et rien n’est demandé que Mocky ne sait pas faire (du son, une carte en direct, un vrai back-end). Le texte s’écrit dans le champ ; `Arrêter` garde ce que vous aviez. Indisponible avec des captures de site, qui sont le brief. | modèle |
 | <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg> `Revenir à votre texte` | Apparaît après une amélioration : remet vos propres mots. | libre |
-| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/></svg> | `Joindre des captures d’un site` : voir ci-dessous. Les captures arrivent aussi en les **collant** dans le champ ou en les **déposant** n’importe où sur la barre. | libre |
+| <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/></svg> | `Site ou document` — `Joindre un site ou un document existant` : voir ci-dessous. Les captures arrivent aussi en les **collant** dans le champ ou en les **déposant** n’importe où sur la barre. | libre |
 
 Sur un téléphone (un pointeur grossier), trois choses diffèrent. Le premier
 composeur, sur un projet vide, a un champ plus haut, et **rien n’y place le
@@ -740,7 +744,7 @@ restyle un écran sous la direction déjà en vigueur, sans nouveau document. Un
 demande sur une seule partie (« change complètement le style du bouton ») reste
 une modification ordinaire. Depuis un assistant, `edit_design` fait de même.
 
-### Captures d’un site existant
+### Captures d’un site, ou un document
 
 Joignez jusqu’à quatre captures d’un site qui existe déjà — depuis la barre
 flottante, ou depuis la carte d’accueil d’un projet vide — et dites à quoi
@@ -782,6 +786,26 @@ script et de toute adresse extérieure. Une feuille de style chargée depuis un
 autre site ne peut pas être relue : une page qui en dépend peut sortir en
 partie sans style — joignez-en alors une capture. Le fichier n’est jamais
 envoyé ni conservé.
+
+**Un document fonctionne aussi** : une présentation PowerPoint (`.pptx`), un
+document Word (`.docx`) ou un PDF, depuis le même bouton — `Site ou document`. Il
+devient les images de ses pages — huit au plus : les diapositives d'un deck, les
+pages du PDF, le document Word comme une seule feuille découpée en morceaux — et
+son **propre texte** voyage avec elles, exact : là où le texte et une image ne
+disent pas le même mot ou le même chiffre, le texte l'emporte. Le nouvel écran
+est un **document au format du fichier** — diapositives 16:9 pour un deck, A4,
+Letter ou A5 lus sur les proportions de la page — quoi que montre le composeur ;
+`Le faire dans un autre format` le change ensuite. `Reproduire` le refait
+diapositive par diapositive, mot pour mot ; `Refonte` garde chaque titre, chaque
+point et chaque chiffre et lui donne un nouveau gabarit. En Auto, le type de
+fichier, ses pages et son format sont ce qu'Auto lit pour choisir le type d'une
+refonte (un deck en présentation ou en rapport, une page A4 en flyer ou en
+affiche). Un document se joint seul. Les images qu'il contient ne sont pas
+extraites — mêmes remplacements que pour un site. Un deck ou un fichier Word est
+lu dans le navigateur (son XML, rien ne s'exécute) et photographié dans un cadre
+où rien ne tourne ; un PDF est dessiné par pdf.js. Le fichier n'est jamais envoyé
+ni conservé. Les anciens `.ppt` et `.doc` binaires ne sont pas lus : enregistrez-
+les d'abord au format récent.
 
 **Les captures ne sont jamais enregistrées.** Elles quittent le navigateur dans
 la seule requête qui s’en sert, et nulle part ailleurs — ni envoi, ni

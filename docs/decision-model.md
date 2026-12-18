@@ -184,6 +184,30 @@ Generating that brief as it stands keeps the same options; change a word, or the
 type, and they are decided again. In Manual, `Improve` writes for the options you
 set: the pictures' source, the brand, the project's rules, the fold and the rest.
 
+## Filing projects
+
+Every account starts with three folders — **Social media**, **Work**,
+**Personal** — named in the reader's language (rename one and it keeps your
+name). The decision model files projects into them, and into any folder of your
+own:
+
+- **A new project files itself** once its first screen exists — before, it has
+  nothing to be judged on. Only a project created at the top of the shelf (one
+  created inside a folder is already where its owner wants it), only once, and
+  only on an account with a decision model: nobody asked, so no text model and
+  no personal key is spent on it.
+- **`File automatically`**, at the top of the projects page, files the projects
+  still there — the twelve most recent — on every account: the text model stands
+  in when there is no decision model, as for every decision.
+
+Each project is one `choice` among the folders and **none**. The project's name,
+the request of its first screen and its screens' types are what is read — never
+its code — and a folder is offered by its name, where it sits and, for a default
+one, what it is for. **None wins every doubt**: a folder needs a probability of
+0.6, and a project left at the top is easy to file, where one filed wrongly is
+lost. A folder's name reaches the question through a closed charset, so it can
+name a folder and say nothing else (Q5).
+
 ## From an assistant
 
 An assistant connected through [MCP](mcp.md) calls `audit_project`. It uses the

@@ -1,31 +1,40 @@
 ---
-source_hash: 084f05bd3677
+source_hash: ef1ed307ca79
 ---
 
-# Le forfait gratuit
+# Les forfaits : Gratuit, Standard, Plus
 
-Chaque compte est sur l'un de deux forfaits. **Standard**, c'est ce qu'étaient
-tous les comptes avant le forfait gratuit : le modèle de texte de l'instance, ses
+Chaque compte est sur l'un de trois forfaits. **Plus**, c'est ce qu'étaient tous
+les comptes avant les forfaits : le modèle de texte de l'instance, ses
 générateurs d'images et de vidéos, payés par celui qui détient les clés.
-**Gratuit** ne coûte à l'instance que son propre matériel : son texte passe par un
-modèle qui ne coûte rien, ses images et vidéos viennent des banques libres, et les
-générateurs payants lui sont fermés.
+**Standard** est le même niveau payant, un cran en dessous — un administrateur
+distingue les deux par les modèles proposés à chacun et par ce que chacun peut
+dépenser. **Gratuit** ne coûte à l'instance que son propre matériel : son texte
+passe par un modèle qui ne coûte rien, ses images et vidéos viennent des banques
+libres, et les générateurs payants lui sont fermés.
 
-Il existe pour qu'une instance puisse ouvrir ses inscriptions à des inconnus sans
-leur ouvrir son portefeuille. Les nouveaux comptes démarrent au forfait gratuit
-par défaut ; un administrateur passe un compte en standard d'un clic.
+Le forfait gratuit existe pour qu'une instance puisse ouvrir ses inscriptions à
+des inconnus sans leur ouvrir son portefeuille. Les nouveaux comptes démarrent au
+forfait gratuit par défaut ; un administrateur passe un compte à un autre forfait
+d'un clic.
+
+**Les comptes qui étaient « Standard » avant l'arrivée de Plus sont maintenant
+Plus**, sans rien faire : un compte sur lequel aucun forfait n'est écrit se lit
+Plus, et c'est le cas de tous. Un réglage « nouveaux comptes : standard »
+enregistré à l'époque garde le sens qu'il avait, le niveau payant — Plus.
 
 ## Ce que peut faire un compte gratuit
 
-| | Forfait gratuit | Forfait standard |
+| | Forfait gratuit | Forfaits Standard et Plus |
 |---|---|---|
-| Écrire des écrans, les modifier, les polir, corriger leur accessibilité, ajuster un document | Oui, avec le **modèle gratuit** | Oui, avec le modèle de l'instance |
+| Écrire des écrans, les modifier, les polir, corriger leur accessibilité, ajuster un document | Oui, avec le **modèle gratuit** — ou un modèle qu'un administrateur a coché pour **Gratuit** | Oui, avec le modèle de l'instance, ou un modèle proposé au forfait |
 | Muse (direction artistique, dossier, inspiration en direct — activé par défaut) | Oui, avec le modèle gratuit, et sans la planche d'inspiration, qui est une image générée | Oui |
 | Les images d'un écran | **Photos libres** (Pexels, Pixabay) et vos propres images | Générées ou libres, au choix |
 | Les vidéos d'une séquence au défilement | **Vidéos libres** et vos propres vidéos | Générées ou libres |
 | Images et vidéos générées par IA, variantes de film | **Non** — refusées par le serveur | Oui |
 | Films écrits par un modèle (le moteur de rendu local) | **Motion** — les photos de la page, animées — là où la liste d'accès des films le permet (Admin → Motion Ultra). **Pas** le film Motion Ultra, celui qui est entièrement dessiné | Motion et Motion Ultra, selon cette liste |
 | Un plafond quotidien | Oui, fixé par l'administrateur | Non |
+| Des limites de dépense (par jour, semaine, mois) | Si l'administrateur en a fixé | Si l'administrateur en a fixé |
 
 Tout ce que garde le forfait gratuit coûte du temps au serveur et rien d'autre : un
 film est rendu par le moteur sur la même machine, une inspiration en direct fait
@@ -61,20 +70,21 @@ alors le fournisseur que chacun renseigne dans **Réglages**, avec sa propre cl�
 ce qui ne coûte rien à l'instance non plus. Ils ne se rabattent jamais sur le
 modèle payant.
 
-### 2. Qui démarre en gratuit
+### 2. Le forfait des nouveaux comptes
 
-**Admin → Accès et forfaits → Forfait gratuit → Forfait des nouveaux comptes.** Gratuit
-par défaut. Il s'applique aux inscriptions publiques, aux comptes créés par
+**Admin → Accès et forfaits → Forfait gratuit → Forfait des nouveaux comptes :** Gratuit,
+Standard ou Plus. Gratuit par défaut. Il s'applique aux inscriptions publiques, aux comptes créés par
 « Se connecter avec Dashy », et aux comptes qu'un administrateur crée (le
 formulaire de création a un champ **Forfait** qui démarre sur cette valeur).
 
 Le changer ne déplace jamais un compte qui existe déjà, et chaque compte créé
-avant le forfait gratuit est standard. **Un administrateur reste au forfait
-standard** — c'est lui qui configure les modèles payants — sauf s'il essaie le
-forfait gratuit avec son propre compte ([étape 4](#4-le-tester-avec-son-propre-compte)).
+avant les forfaits est Plus. **Un administrateur reste au forfait Plus** — c'est
+lui qui configure les modèles payants — sauf s'il essaie un autre forfait avec son
+propre compte ([étape 4](#4-le-tester-avec-son-propre-compte)).
 
-Pour déplacer un compte, utilisez **Passer en gratuit** / **Passer en standard**
-sur sa ligne dans la liste des comptes. Cela prend effet à sa requête suivante.
+Pour déplacer un compte, ouvrez-le dans la liste des comptes (**Gérer**) et
+choisissez son **Forfait** : Gratuit, Standard ou Plus. Cela prend effet à sa
+requête suivante.
 
 ### 3. Le plafond quotidien
 
@@ -108,19 +118,61 @@ dépense le quota de personne d'autre que le sien.
 ### 4. Le tester avec son propre compte
 
 **Admin → Accès et forfaits → Tester avec mon compte → Mon compte se comporte comme :
-Gratuit.** Votre compte administrateur reçoit alors exactement ce que reçoit un
+Gratuit** (ou Standard). Votre compte administrateur reçoit alors exactement ce que reçoit un
 compte gratuit : le modèle gratuit écrit vos écrans, le plafond du jour compte vos
 générations, les images viennent des banques libres, et les générateurs payants
 vous refusent. C'est le moyen de juger un modèle gratuit avant d'ouvrir les
 inscriptions, sans second compte avec lequel se connecter.
 
-- Vous gardez l'administration. Un badge **Test gratuit** reste dans l'en-tête sur
-  chaque page, et Réglages le dit aussi : un réglage oublié ne doit pas passer pour
-  une instance en panne.
+- Vous gardez l'administration. Un badge **Test : Gratuit** reste dans l'en-tête
+  sur chaque page, et Réglages le dit aussi : un réglage oublié ne doit pas passer
+  pour une instance en panne.
+- En Standard, vous recevez les modèles et les limites de dépense de ce forfait —
+  le moyen de vérifier ce qui est proposé à un compte Standard.
 - C'est le réglage de votre compte seulement — personne ne peut l'activer pour
-  quelqu'un d'autre, et **Passer en gratuit** refuse toujours un administrateur.
-  Remettez **Standard** au même endroit.
+  quelqu'un d'autre, et passer un administrateur à un autre forfait est refusé.
+  Remettez **Plus** au même endroit.
 - Chaque changement est inscrit au journal d'audit.
+
+### 5. Les modèles proposés à chaque forfait
+
+**Admin → Modèles de texte → Modèles au choix.** Chaque modèle de la liste (huit au
+plus) a une rangée de cases — **Gratuit**, **Standard**, **Plus** — et tous les
+comptes d'un forfait coché peuvent le choisir, dans le composeur et dans Réglages.
+On peut toujours nommer des comptes un par un à côté des cases, pour la personne
+qui a besoin d'un modèle que son forfait n'a pas. Un modèle ne démarre coché pour
+personne : il est facturé à l'instance.
+
+Le forfait gratuit ne s'ouvre que par sa propre case, et rien d'autre : une liste
+de comptes, ou « tout le monde », ne donne jamais un modèle payant à un compte
+gratuit. Cocher **Gratuit** est signalé dans le formulaire, parce que c'est le seul
+réglage qui permet à un compte qui ne paie rien d'atteindre un modèle facturé — le
+plafond du jour et les limites de dépense s'appliquent toujours.
+
+Chaque modèle prend aussi un **commentaire court**, affiché à côté de son nom pour
+aider à choisir : *Haiku 5.5 — Basique*, *Opus 5.5 — Ultra*. Les modèles de
+l'instance elle-même (le profil de génération et le gratuit) prennent aussi un nom
+et un commentaire, pour que le menu ne s'ouvre pas sur un identifiant technique.
+
+### 6. Les limites de dépense
+
+**Admin → Accès et forfaits → Limites de dépense.** Ce qu'un compte peut coûter à
+l'instance par jour, par semaine et par mois, en dollars, pour chaque forfait —
+neuf chiffres dans un tableau. Une case vide, ou 0, veut dire pas de limite. Une
+fois une limite atteinte, tout ce qui est facturé à l'instance est refusé à ce
+compte jusqu'à la période suivante — les modèles de texte, les images et vidéos
+générées — avec une phrase qui dit quelle limite et quand elle repart.
+
+- Les limites sont comptées sur le registre d'**Admin → Dépenses** : la page et les
+  refus disent toujours la même chose. Un appel sur un modèle **sans prix** dans le
+  tableau de cette page compte pour zéro — donnez un prix à vos modèles (la page
+  peut les récupérer).
+- Le jour commence à minuit, la semaine le lundi, le mois le 1er, heure du serveur.
+- La **clé personnelle** d'une personne n'est jamais comptée : ce n'est pas
+  l'argent de l'instance.
+- Un compte peut avoir **ses propres limites**, au-dessus de celles de son
+  forfait : **Comptes → Gérer → Limites de dépense de ce compte**. Une case vide
+  suit le forfait ; 0 retire la limite pour ce compte seulement.
 
 ## Ce que voit un compte gratuit
 
@@ -140,12 +192,32 @@ inscriptions, sans second compte avec lequel se connecter.
 - Un générateur payant atteint malgré tout (le sélecteur d'images, les variantes
   d'un film) répond par une phrase qui dit qu'il n'est pas disponible avec le
   forfait gratuit.
+- **À la première connexion**, une courte fenêtre dit que c'est un compte gratuit
+  et que **des ralentissements sont possibles** : le modèle gratuit est partagé, et
+  un fournisseur chargé répond tard ou demande un second essai. Elle donne aussi le
+  plafond du jour et l'origine des images. Elle s'affiche une fois par compte, pas
+  une fois par navigateur.
+
+## Ce que voit chaque compte
+
+- **Son forfait, dès la page d'accueil** : une étiquette à côté du titre des
+  projets et dans la barre du haut — *Forfait Gratuit*, *Forfait Standard*,
+  *Forfait Plus* — avec ce qu'il veut dire dans son infobulle.
+- **Réglages** nomme le forfait et — là où un administrateur a fixé une limite de
+  dépense — ce qui en est dépensé aujourd'hui, cette semaine ou ce mois-ci.
+  Seulement les périodes limitées : un compte qui n'en a pas n'apprend rien de ce
+  qu'il coûte.
+- Le **menu des modèles** montre le nom et le commentaire de chaque modèle
+  (*Opus 5.5 — Ultra*).
+- Une limite de dépense atteinte répond : *« Limite de dépense atteinte : votre
+  compte peut dépenser 5 $ par jour. Le compteur repart à minuit. Un
+  administrateur peut la relever. »*
 
 ## Comment c'est garanti
 
 Tout est décidé **sur le serveur, à partir du compte**, jamais à partir de ce que
 dit le navigateur. Les règles sont écrites sous forme d'invariants
-[F1 à F3](architecture/invariants.md#serie-f-le-forfait-gratuit) ; en bref :
+[F1 à F6](architecture/invariants.md#serie-f-le-forfait-gratuit) ; en bref :
 
 - chaque route qui choisit un modèle de texte pour quelqu'un passe par une seule
   fonction, `textTargetFor`, qui répond, au forfait gratuit, le profil gratuit ou
@@ -158,7 +230,11 @@ dit le navigateur. Les règles sont écrites sous forme d'invariants
   `ultraFilm: false` pour qu'aucun panneau ne le propose. La porte est la
   composition parce que c'est le seul appel à qui l'on dit quel film écrire :
   une scène déjà écrite ne dit pas ce qu'on lui avait demandé d'être ;
-- le plafond répond `429` avec `code: "free-quota"`.
+- le plafond répond `429` avec `code: "free-quota"` ;
+- une limite de dépense répond `429` avec `code: "spend-limit"` et la période,
+  au proxy du modèle, devant les générateurs payants et devant les routes du
+  serveur qui appellent un modèle (Muse, films) — ces dernières seulement quand le
+  modèle de l'instance répond, jamais sur la clé personnelle.
 
 `server/plan-routes.test.js` le prouve sur un vrai serveur : deux faux
 fournisseurs en boucle locale, l'un pour le modèle payant et l'autre pour le
