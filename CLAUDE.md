@@ -2021,7 +2021,9 @@ profile, the free picture libraries, and nothing that bills. **No `plan` field
 is Plus** — what every account was before plans, so the accounts that were
 "Standard" became Plus without a file rewritten; write a plan with `setPlanOn`
 (Plus deletes the field). A saved `newAccounts: "standard"` is read as Plus
-(`newcomerPlanOf`); new saves go to `newcomers`.
+(`newcomerPlanOf`); new saves go to `newcomers`. A PUBLIC sign-up is always free
+(`/api/register`), whatever that setting says — it is for the accounts an
+administrator or a trusted identity provider vouched for.
 
 ```
 server/plan.js        planOf, the newcomers' default, the daily FreeQuota (free-quota.json)

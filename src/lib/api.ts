@@ -220,6 +220,8 @@ export interface UsageRow {
   screens: number
   /** Tombstones: deleted projects that still occupy the blob so the deletion can sync. */
   deletedProjects: number
+  /** Empty projects still in the file: not shown to the account, not counted in `projects`. Absent from an older server. */
+  emptyProjects?: number
   /**
    * False when the projects blob would not parse. The counts above are then 0
    * because they are unknown, not because they are zero — the UI must say so

@@ -60,7 +60,7 @@ export const plan = {
       'Un compte gratuit ne coûte rien à l’instance : son texte passe par le modèle gratuit (Modèles de texte → ③), ses images et vidéos viennent des banques libres, et les générateurs payants lui sont fermés. Standard et Plus sont les deux forfaits payants : ils se distinguent par les modèles que vous leur proposez (Modèles de texte → Modèles au choix) et par leurs limites de dépense (ci-dessous). Un administrateur est au forfait Plus, sauf pour en tester un autre.',
     'plan.newAccounts': 'Forfait des nouveaux comptes',
     'plan.newAccountsHelp':
-      'Pour les inscriptions publiques, les comptes Dashy et, par défaut, les comptes créés ici. Les comptes existants ne changent pas : ceux qui étaient « Standard » avant l’arrivée du forfait Plus sont maintenant Plus.',
+      'Pour les comptes Dashy et Kosmy Board et, par défaut, les comptes créés ici. Une inscription publique est toujours un compte gratuit. Les comptes existants ne changent pas : ceux qui étaient « Standard » avant l’arrivée du forfait Plus sont maintenant Plus.',
     'plan.dailyLimit': 'Générations par jour, par compte gratuit',
     'plan.dailyLimitHelp':
       '0 = illimité. Un nouvel écran, une modification, un polissage ou une correction d’accessibilité comptent chacun pour une. Remise à zéro à minuit, heure du serveur.',
@@ -157,7 +157,7 @@ export const plan = {
       'A free account costs the instance nothing: its text goes to the free model (Text model → ③), its pictures and footage come from the free libraries, and the paid generators are closed to it. Standard and Plus are the two paid plans: they differ by the models you offer each (Text models → Models to choose from) and by their spending limits (below). An administrator is on Plus, except to test another plan.',
     'plan.newAccounts': 'Plan for new accounts',
     'plan.newAccountsHelp':
-      'For public sign-ups, Dashy accounts and, by default, accounts created here. Existing accounts do not change: those that were "Standard" before Plus existed are now Plus.',
+      'For Dashy and Kosmy Board accounts and, by default, accounts created here. A public sign-up is always a free account. Existing accounts do not change: those that were "Standard" before Plus existed are now Plus.',
     'plan.dailyLimit': 'Generations a day, per free account',
     'plan.dailyLimitHelp':
       '0 = unlimited. A new screen, an edit, a polish or an accessibility fix each count as one. Resets at midnight, server time.',

@@ -122,6 +122,11 @@ export default function UsageReport() {
                 {u.readable && u.deletedProjects > 0 && (
                   <span className="text-ink-faint">{t('admin.usageTombstones', { n: u.deletedProjects })}</span>
                 )}
+                {u.readable && (u.emptyProjects ?? 0) > 0 && (
+                  <span className="text-ink-faint" title={t('admin.usageEmptyHelp')}>
+                    {t('admin.usageEmptyProjects', { n: u.emptyProjects ?? 0 })}
+                  </span>
+                )}
               </div>
 
               <div

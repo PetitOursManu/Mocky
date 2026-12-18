@@ -1368,8 +1368,13 @@ app.post('/api/register', authRateLimit(8, 60_000, 'register'), (req, res) => {
     return res.status(403).json({ error: 'Public sign-ups are disabled. Ask an admin to create your account.' })
   }
   if (users.some((u) => u.username === username)) return res.status(409).json({ error: 'Username already taken.' })
-  // The very first account becomes the admin.
-  const user = assignNewcomerPlan(makeUser(username, password, isFirst ? 'admin' : 'user'))
+  // The very first account becomes the admin. Every other public sign-up is a
+  // FREE account, whatever "Plan for new accounts" says (2026-12-18: "les
+  // comptes d'inscription avec les inscriptions ouvertes [doivent être] des
+  // comptes gratuits"). Open sign-ups are strangers; the setting is for the
+  // accounts somebody vouched for — created by an administrator, or arriving
+  // through an identity provider the instance trusts (Dashy, Kosmy Board).
+  const user = assignNewcomerPlan(makeUser(username, password, isFirst ? 'admin' : 'user'), 'free')
   users.push(user)
   saveUsers(users)
   audit.record({ action: 'auth.register', actor: auditActor(user), detail: { first: isFirst }, ip: clientIp(req) })

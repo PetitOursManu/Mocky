@@ -315,6 +315,8 @@ export const en: Record<keyof typeof fr, string> = {
   'admin.usageUnreadableHelp':
     'This account’s contents could not be read. The bytes are still counted — only the breakdown is missing.',
   'admin.usageTombstones': 'including {n} deleted, still waiting to sync',
+  'admin.usageEmptyProjects': '+ {n} empty project(s), not counted',
+  'admin.usageEmptyHelp': 'Projects with no screen, still in the account’s file. They are no longer shown, and the person’s browser deletes them at its next visit.',
   'admin.usageUnattributed': 'No owner',
   'admin.usageUnattributedHelp':
     'Media added before ownership was recorded, or belonging to a deleted account. Left unattributed rather than guessed at.',

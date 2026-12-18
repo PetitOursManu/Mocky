@@ -64,9 +64,11 @@ costs the instance nothing either. They never fall back onto the paid model.
 ### 2. Which plan newcomers start on
 
 **Admin → Access and plans → Free plan → Plan for new accounts:** Free, Standard or Plus. Free by default. It
-applies to public sign-ups, to accounts created through "Sign in with Dashy", and
+applies to accounts created through "Sign in with Dashy" or Kosmy Board, and
 to accounts an administrator creates (the creation form has a **Plan** field
-that starts on this value).
+that starts on this value). **A public sign-up is always a free account**,
+whatever this says: open sign-ups are strangers, and the setting is for the
+accounts somebody vouched for.
 
 Changing it never moves an account that already exists, and every account
 created before the plans existed is Plus. **An administrator stays on Plus** —
