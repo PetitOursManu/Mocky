@@ -10,6 +10,10 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `refonte` | reproduire ou refondre un PowerPoint, un Word ou un PDF | `4626247` |
+| `dossiers` | dossiers par défaut traduits, rangement par le modèle de décision | `d9e801f` |
+| `accueil` | les projets vides ne s'affichent plus et sont supprimés | `5779740` |
+| `forfaits` | forfait Plus, limites de dépense, modèles par type de compte, annulation qui coupe vraiment | `b68a124` |
 | `auto` | Auto choisit entre Motion et Motion Ultra, le forfait gratuit garde Motion | `eb1d745` |
 | `motion-ultra` | villes et paysages en maquette, trajets par les rues | `e49755e` |
 | `motion` | Motion anime les photos, Motion Ultra est entièrement dessiné | `3af3783` |
@@ -40,6 +44,8 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `visite` | la page est rendue à la taille demandée, dans tout Chrome | `36971ef` |
+| `refonte` | un PDF en 16:9 est lu en diapositives, et ce qu'un .pptx ne sait pas dessiner est signalé | `20151fe` |
 | `motion` | un film d'ouverture commence sur une image pleine | `dd1b9e9` |
 | `motion` | un film créatif ne coupe plus l'objet par accident | `40ef5d8` |
 | `docker` | le kit des scènes libres entre dans le build de l'app | `c79bbc0` |
@@ -57,6 +63,7 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| — | forfaits Plus et limites de dépense, annulation, documents, rangement | `1cc8deb` |
 | — | le menu des types d'écran photographié en entier | `cedb5ac` |
 | — | les passages que les nouveautés contredisaient | `ba514bf` |
 | — | captures refaites, dont le nouveau panneau Admin | `1d3f007` |
@@ -65,6 +72,9 @@ This page is generated from the Git history by `npm run changelog`. Commit messa
 
 | Scope | Change | Commit |
 | --- | --- | --- |
+| `refonte` | le garde des captures connaît les documents | `2183f14` |
+| `kit-lab` | une page pour regarder un document joint, page par page | `c15ada3` |
+| `dossiers` | le miroir serveur de la fusion des dossiers, dans son propre test | `8136284` |
 | `galerie` | la page des schémas toujours en clair | `4e185f6` |
 
 ## November 2026
