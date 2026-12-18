@@ -114,3 +114,13 @@ resolve inside one.
   paywall card after ~2 s; shoot the example page with `--clip iframe` and a
   `scrollTo`. Free examples are live React: drive them with steps and `"frame":
   "iframe"`. External console output is hidden unless `--verbose`.
+
+## A document attached to reproduce or redesign
+
+`documents.html` (under `npm run dev`: `/scripts/kit-lab/documents.html`) runs a
+.pptx, .docx or .pdf through `readDocumentFile` (lib/documentSourceRender.ts),
+the composer's own path, and shows the pages as the pictures a run would send,
+with the page format and the text that travel beside them. A script can drive
+it through `window.__readDocument(name, base64)`, which answers the same record
+with the parts as data URLs. A change to lib/officeDoc.ts is LOOKED at here: the
+unit tests say the title is in its box, only a picture says it reads.
