@@ -48,6 +48,7 @@ Cette page est produite à partir de l’historique Git par `npm run changelog`.
 
 | Portée | Modification | Commit |
 | --- | --- | --- |
+| `admin` | des chiffres de projets fidèles, et les inscriptions publiques en gratuit | `9b392a8` |
 | `visite` | la page est rendue à la taille demandée, dans tout Chrome | `36971ef` |
 | `refonte` | un PDF en 16:9 est lu en diapositives, et ce qu'un .pptx ne sait pas dessiner est signalé | `20151fe` |
 | `motion` | un film d'ouverture commence sur une image pleine | `dd1b9e9` |
