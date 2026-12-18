@@ -29,6 +29,8 @@ const folderCorpus = [
   ['a move travels', [f('a', 9, { parentId: 'b' })], [f('a', 3), f('b', 3)]],
   ['a fresh tombstone travels', [f('a', NOW - DAY, { deletedAt: NOW - DAY })], [f('a', NOW - 2 * DAY)]],
   ['an old tombstone is forgotten', [f('a', NOW - 40 * DAY, { deletedAt: NOW - 40 * DAY })], []],
+  // A default folder deleted long ago stays deleted, or it would be created again.
+  ['a default folder’s old tombstone is kept', [f('df-work', NOW - 400 * DAY, { deletedAt: NOW - 400 * DAY, preset: 'work' })], []],
   ['records without an id are dropped', [{ name: 'x' }, null, f('a', 1)], [{ id: 7 }, f('b', 2)]],
   ['equal stamps sort by id', [f('z', 5), f('y', 5)], [f('x', 5)]],
 ]

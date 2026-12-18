@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { buildFolderTree, FOLDER_PRESETS, localizeFolders, missingDefaultFolders, parseFolders, presetFolderId, type Folder } from './folderTree'
 import { mergeFolders } from './merge'
-import { mergeFolders as serverMergeFolders } from '../../server/merge.js'
 import { foldersForFiling, projectForFiling } from './projectFolders'
 import { translate } from '../i18n'
 import type { Project, Screen } from './project'
@@ -45,11 +44,10 @@ describe('the default folders', () => {
     expect(mergeFolders(phone, laptop)).toHaveLength(3)
     const long = Date.now() - 400 * 24 * 3600 * 1000 // far past the tombstone TTL
     const deleted = phone.map((f) => (f.preset === 'personal' ? { ...f, deletedAt: long, updatedAt: long } : f))
-    for (const merge of [mergeFolders, serverMergeFolders]) {
-      const merged = merge(deleted, laptop) as Folder[]
-      expect(merged.find((f) => f.id === presetFolderId('personal'))?.deletedAt).toBe(long)
-      expect(missingDefaultFolders(merged, fr)).toEqual([])
-    }
+    // server/merge.test.js holds the server's mirror to the same answer.
+    const merged = mergeFolders(deleted, laptop)
+    expect(merged.find((f) => f.id === presetFolderId('personal'))?.deletedAt).toBe(long)
+    expect(missingDefaultFolders(merged, fr)).toEqual([])
     // An ordinary folder's old tombstone is still forgotten.
     const own = { id: 'x', name: 'n', parentId: null, updatedAt: long, deletedAt: long }
     expect(mergeFolders([own], [])).toEqual([])
