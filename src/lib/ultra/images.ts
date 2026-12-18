@@ -26,12 +26,16 @@ export interface UltraImage extends UltraImagePlan {
   url: string
 }
 
-/** Shape per role: a ground is wide, an object is square, a scene is a still from a film. */
+/**
+ * Shape per role: a ground is wide, an object is square, a scene is a still from
+ * a film. 2K on the long side (`DEFAULT_IMAGE_SIZE` on the server): a backdrop
+ * is painted full-bleed on a desktop screen, where 1024 was visibly soft.
+ */
 export const ROLE_SIZE: Record<UltraImageRole, { width: number; height: number }> = {
-  backdrop: { width: 1024, height: 576 },
-  subject: { width: 1024, height: 1024 },
-  scene: { width: 1024, height: 640 },
-  texture: { width: 1024, height: 1024 },
+  backdrop: { width: 2048, height: 1152 },
+  subject: { width: 2048, height: 2048 },
+  scene: { width: 2048, height: 1280 },
+  texture: { width: 2048, height: 2048 },
 }
 
 const ROLE_FRAMING: Record<UltraImageRole, string> = {

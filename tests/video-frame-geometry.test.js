@@ -96,15 +96,17 @@ describe('a provider that snaps the request still answers in the film’s shape'
     }
   })
 
-  it('answers something at least as large as the tier that was asked for', () => {
-    // A provider recaling DOWNWARD would quietly undo the change while the
-    // library kept recording the size that was requested. The panel measures the
-    // file rather than the index precisely because of that, but a snap that lost
-    // pixels should fail here first.
+  it('answers with the largest size OpenAI has in that shape', () => {
+    // The tiers are 2K and OpenAI stops at 1536, so the answer is smaller than
+    // the request by construction — what must not happen is a snap that gives
+    // up MORE than that ceiling costs. The panel measures the file rather than
+    // the index precisely because of it, and still reports 1536 in a 1080p film
+    // as passing (`MAGNIFICATION_FLOOR`).
+    const largest = { '16:9': 1536, '9:16': 1536, '1:1': 1024 }
     for (const ratio of ['16:9', '9:16', '1:1']) {
       const asked = SOURCE_DIMENSIONS[ratio]
       const [w, h] = snapSize(asked.width, asked.height).split('x').map(Number)
-      expect(Math.max(w, h), ratio).toBeGreaterThanOrEqual(Math.max(asked.width, asked.height))
+      expect(Math.max(w, h), ratio).toBe(largest[ratio])
     }
   })
 })

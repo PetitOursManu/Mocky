@@ -1,5 +1,5 @@
 ---
-source_hash: e70bc650a21c
+source_hash: 4fec8d47535f
 ---
 
 # Motion Ultra — films
@@ -3681,7 +3681,8 @@ dernière étape :
 | `stageImages` (`worker/video/staging.js`) | les mêmes octets, écrits à côté du bundle |
 | la composition | `object-fit: cover`, et c’est là que ça se perd |
 
-La bibliothèque d’images de Mocky produit **1024×1024** par défaut. Un export
+La bibliothèque d’images de Mocky produisait **1024×1024** par défaut
+(2048×2048 depuis le passage des images en 2K, le 18/12/2026). Un export
 `16:9` fait **1920×1080**. `cover` remplit les deux bords : l’image est donc
 agrandie **×1,88** et 44 % en est rognée au passage — et un mouvement Ken Burns
 en demande 12 % de plus, un pan pendant toute la scène, un zoom à l’une de ses
@@ -3693,25 +3694,28 @@ D’où deux changements, et le premier vaut plus qu’il n’en a l’air.
 
 **Une image faite POUR un film est demandée au format du film.** « Partir d’une
 image » n’envoyait aucune dimension, donc le carré par défaut de la bibliothèque
-pour tous les exports. Elle envoie désormais `SOURCE_DIMENSIONS` — 1344×768 en
-`16:9`, 768×1344 en `9:16`, 1024×1024 en `1:1`. L’appel au fournisseur coûte
-exactement pareil et les deux moitiés de la perte diminuent d’un coup : la forme
-correspond, donc `cover` cesse de jeter près de la moitié de l’image, et le grand
-côté fait 1344 au lieu de 1024, donc ce qui reste est agrandi ×1,43 au lieu de
-×1,88. `makeVariants` recopie la géométrie de la source : chaque variante en
-hérite sans qu’on ait à le lui dire.
+pour tous les exports. Elle envoie désormais `SOURCE_DIMENSIONS` — 2048×1152 en
+`16:9`, 1152×2048 en `9:16`, 2048×2048 en `1:1` (1344×768, 768×1344 et
+1024×1024 avant le passage des images en 2K). Les deux moitiés de la perte
+disparaissent d’un coup : la forme correspond, donc `cover` cesse de jeter près
+de la moitié de l’image, et le grand côté fait 2048 au lieu de 1024, donc ce qui
+reste n’est plus agrandi du tout — ×0,94, ×1,05 au sommet d’un mouvement Ken
+Burns, contre ×1,88 avant. `makeVariants` recopie la géométrie de la source :
+chaque variante en hérite sans qu’on ait à le lui dire.
 
 Ce ne sont **pas les dimensions du cadre**, et c’est délibéré. Un générateur
 n’est pas un redimensionneur : les modèles de diffusion sont entraînés sur une
 poignée de formats et dérivent nettement quand on s’en éloigne — un sd-webui
 auto-hébergé à qui l’on demande 1920×1080 rend un sujet dupliqué, lentement,
-plutôt qu’une image plus nette. 1344×768 et 768×1344 sont les paliers de SDXL ;
-Pollinations et fal les prennent tels quels, et le `snapSize` d’OpenAI lit le
-ratio et répond 1536×1024, ce qui est encore mieux.
+plutôt qu’une image plus nette. Le serveur s’occupe des modèles qui ne savent
+pas dessiner du 2K d’un coup : Pollinations et fal prennent la taille telle
+quelle, sd-webui dessine le palier 1344×768 de SDXL puis l’agrandit par une
+seconde passe « hires fix » (`server/images/providers/size.js`), et le
+`snapSize` d’OpenAI lit le ratio et répond 1536×1024, son plafond.
 
 **Ce qui ne peut pas être corrigé est signalé, avant le rendu et pas après.**
-1,43 n’est pas 1, un import est ce que l’utilisateur possède, et une bibliothèque
-pleine d’images carrées est antérieure à tout ceci — alors le panneau mesure
+OpenAI s’arrête à 1536, un import est ce que l’utilisateur possède, et une
+bibliothèque pleine d’images carrées est antérieure à tout ceci — alors le panneau mesure
 chaque image contre la boîte où elle sera réellement peinte, et le dit. Chaque
 ligne de scène concernée porte son propre `1024×1024 · agrandie ×1,9`, et une
 ligne dans le pied de page épinglé, à côté du budget et sous le bouton, donne le

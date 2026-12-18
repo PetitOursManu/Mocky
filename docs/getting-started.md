@@ -424,6 +424,17 @@ never sent back to the browser: `publicView()` replaces each one with a
 The **Test** button really generates a throwaway image — a red apple on a white
 background, 1024×1024 — and does not store it in the library.
 
+Pictures are asked for at **2K**: 2048 pixels on the long side, in the shape
+the page, the document or the film needs (`DEFAULT_IMAGE_SIZE` in
+`server/images/library.js`). Pollinations and fal pass the size on as it is.
+`openai-image` stops at 1536 on the long side and answers its largest size in
+the right shape. `sd-webui` draws at its model's own size (about a megapixel)
+and enlarges it with a second "hires fix" pass, because a Stable Diffusion
+checkpoint asked for 2048 in one pass draws its subject twice; Cloudflare's
+Stable Diffusion models stay at that size. A 2K picture takes up about four
+times the disk space of a 1024 one, and costs more on a model billed by the
+megapixel.
+
 | Provider | Key | Notes |
 |---|---|---|
 | `pollinations` | No | The default. Free and URL-based; may watermark. Limited to roughly one request every 15 seconds, so requests are queued server-side. An optional free token raises the limit |

@@ -62,21 +62,23 @@ export const FRAME_DIMENSIONS: Record<AspectRatio, PixelSize> = {
  * 1920×1080 returns a slow, duplicated subject rather than a sharper one — so
  * asking for the frame's exact size buys artefacts, not detail.
  *
- * These are SDXL's own landscape and portrait buckets, which every provider here
- * handles natively: Pollinations and fal take them verbatim, sd-webui is at a
- * resolution it was trained on, and OpenAI's `snapSize` reads the RATIO and
- * answers 1536×1024, which is better still.
+ * These are 2K in the frame's shape, which is not the frame either: the server
+ * takes care of the models that cannot draw it in one pass. Pollinations and fal
+ * take it verbatim, sd-webui draws SDXL's own 1344×768 bucket and enlarges it in
+ * a second pass (`server/images/providers/size.js`), and OpenAI's `snapSize`
+ * reads the RATIO and answers 1536×1024.
  *
  * What changes versus the old 1024×1024 default is both halves of the loss at
- * once: the shape now matches the frame, so `cover` stops throwing away 44% of a
- * square picture, and the long edge is 1344 instead of 1024, so what is left is
- * enlarged 1.43× instead of 1.88×. It does not reach 1 — nothing available here
- * does — which is why the notice below stays.
+ * once: the shape matches the frame, so `cover` stops throwing away 44% of a
+ * square picture, and the long edge is 2048 instead of 1024, so what is left is
+ * not enlarged at all — 0.94×, and 1.05× at the peak of a Ken Burns move. It was
+ * 1344 (1.43×) until the pictures went 2K. The notice below stays for the
+ * providers that stop short of it, uploads and the older pictures in a library.
  */
 export const SOURCE_DIMENSIONS: Record<AspectRatio, PixelSize> = {
-  '16:9': { width: 1344, height: 768 },
-  '9:16': { width: 768, height: 1344 },
-  '1:1': { width: 1024, height: 1024 },
+  '16:9': { width: 2048, height: 1152 },
+  '9:16': { width: 1152, height: 2048 },
+  '1:1': { width: 2048, height: 2048 },
 }
 
 /**

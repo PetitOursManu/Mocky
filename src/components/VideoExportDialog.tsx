@@ -167,7 +167,7 @@ export const BLOCKER_KEYS: Record<RenderBlocker, string> = {
  *
  * The library's own `width`/`height` were the obvious source and they are the
  * wrong one: they record what was ASKED of a provider, not what came back. An
- * OpenAI request for 1344×768 is answered at 1536×1024 because `snapSize` reads
+ * OpenAI request for 2048×1152 is answered at 1536×1024 because `snapSize` reads
  * the ratio; an upload whose dimensions failed to decode in the browser is stored
  * as 0×0; entries that predate the field have nothing at all. A warning about
  * definition that quotes a number the file does not have is worse than no

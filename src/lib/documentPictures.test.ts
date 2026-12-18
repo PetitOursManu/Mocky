@@ -95,7 +95,7 @@ describe('findDocumentPicture', () => {
     const got = await findDocumentPicture(want, { source: 'ai', project: 'p' })
     expect(got?.hash).toBe('g1')
     expect(got?.url).toBe('http://mocky.test/api/images/g1')
-    expect(vi.mocked(generateImage).mock.calls[0][1]).toMatchObject({ project: 'p', width: 1024, height: 1024 })
+    expect(vi.mocked(generateImage).mock.calls[0][1]).toMatchObject({ project: 'p', width: 2048, height: 2048 })
 
     vi.mocked(generateImage).mockRejectedValueOnce(new Error('provider down'))
     const onError = vi.fn()

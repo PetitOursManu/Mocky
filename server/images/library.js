@@ -15,6 +15,19 @@ import { cleanCredit } from '../videos/library.js'
 
 const HASH_RE = /^[a-f0-9]{16,64}$/
 
+/**
+ * The side of a generated picture nobody gave a size for: 2K.
+ *
+ * It was 1024, and a 1024 picture is soft the moment it is shown full-bleed on
+ * a desktop screen, printed on an A4 flyer or painted into a 1920×1080 film —
+ * the three places Mocky's pictures most often end up. Every caller that knows
+ * what its picture is FOR asks for a long side of 2048 in its own shape; this is
+ * the square the others get. A provider that cannot go that high answers at its
+ * own ceiling (OpenAI's `snapSize`), and sd-webui gets there by a second pass
+ * rather than by a first one it was never trained at.
+ */
+export const DEFAULT_IMAGE_SIZE = 2048
+
 function slugify(s, fallback) {
   const out = String(s || '')
     .toLowerCase()
@@ -148,8 +161,8 @@ export class ImageLibrary {
   async generate(spec, deps = {}) {
     const registry = deps.registry
     const onNotice = deps.onNotice || (() => {})
-    const width = Number(spec.width) || 1024
-    const height = Number(spec.height) || 1024
+    const width = Number(spec.width) || DEFAULT_IMAGE_SIZE
+    const height = Number(spec.height) || DEFAULT_IMAGE_SIZE
     if (!spec.prompt || !String(spec.prompt).trim()) {
       throw new Error('A prompt is required to generate an image')
     }

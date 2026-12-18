@@ -6,7 +6,7 @@
 // /generate) are declared BEFORE the `/:hash` catch-all so they aren't captured.
 import express from 'express'
 import fs from 'node:fs'
-import { sniffImageMime } from './library.js'
+import { DEFAULT_IMAGE_SIZE, sniffImageMime } from './library.js'
 // The one bounded body reader in the codebase. Reused rather than rewritten:
 // an unbounded read here would let a single request buffer the whole disk into
 // memory, which is exactly the bug it was written to close.
@@ -171,8 +171,8 @@ export function createImagesRouter({ cutout, library, registryFor, budget, stock
         error: `The negative prompt is too long: ${String(spec.negative).length} characters, max ${MAX_PROMPT_LENGTH}.`,
       })
     }
-    if (spec.width != null) spec.width = clampDimension(spec.width, 1024)
-    if (spec.height != null) spec.height = clampDimension(spec.height, 1024)
+    if (spec.width != null) spec.width = clampDimension(spec.width, DEFAULT_IMAGE_SIZE)
+    if (spec.height != null) spec.height = clampDimension(spec.height, DEFAULT_IMAGE_SIZE)
     /*
      * Which model runs — resolved here so that "there is none" is an answer
      * rather than a crash.
@@ -192,10 +192,13 @@ export function createImagesRouter({ cutout, library, registryFor, budget, stock
           'Unlike the inspiration profile, it borrows nothing from the content one.',
       })
     }
-    // A generated image is a few hundred kB, but its size is only known once the
-    // provider has been paid. Reserving one typical image keeps the check honest
-    // without pretending to know the answer in advance.
-    if (budget?.wouldExceed(2 * 1024 * 1024)) {
+    // A generated image's size is only known once the provider has been paid.
+    // Reserving one typical image keeps the check honest without pretending to
+    // know the answer in advance — and "typical" is a 2K picture now
+    // (`DEFAULT_IMAGE_SIZE`): a JPEG of a megabyte or two, a PNG of six or
+    // seven. Two megabytes was the reservation for a 1024 picture, and it would
+    // let a nearly full volume take a write it cannot hold.
+    if (budget?.wouldExceed(8 * 1024 * 1024)) {
       return res.status(507).json({ error: quotaError(budget.usage()) })
     }
     try {

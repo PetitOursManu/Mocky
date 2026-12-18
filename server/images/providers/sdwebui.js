@@ -1,5 +1,6 @@
-import { fetchWithTimeout, PROBE_TIMEOUT_MS } from './timeout.js'
+import { fetchWithTimeout, PROBE_TIMEOUT_MS, PROVIDER_TIMEOUT_MS } from './timeout.js'
 import { readInit, clampStrength } from './init.js'
+import { nativeSize } from './size.js'
 
 // Local Stable-Diffusion provider using the Automatic1111 / Forge / SD.Next
 // HTTP API (`POST {baseUrl}/sdapi/v1/txt2img`). For power users with their own
@@ -9,6 +10,13 @@ import { readInit, clampStrength } from './init.js'
 // a local address (e.g. http://127.0.0.1:7860). It therefore bypasses the SSRF
 // guard used for untrusted URLs — that is the whole point of a "local endpoint"
 // provider, and an admin already controls this server.
+
+/**
+ * How far the second pass may move away from the first. `Latent` is the one
+ * upscaler every A1111 / Forge / SD.Next install has, and below about 0.5 it
+ * leaves its own blur in the picture.
+ */
+const HIRES_DENOISE = 0.55
 
 export function createSdWebUi(opts = {}) {
   const fetchImpl = opts.fetchImpl || fetch
@@ -54,12 +62,36 @@ export function createSdWebUi(opts = {}) {
         body.init_images = [init.buffer.toString('base64')]
         if (strength != null) body.denoising_strength = strength
       }
+      // A request past the model's own size (size.js) is drawn at that size,
+      // then enlarged to the exact size asked by the server's "hires fix" second
+      // pass, which adds detail instead of a second subject (and crops off the
+      // few percent of shape the 64 grid cost the first pass). txt2img only: on
+      // img2img the source picture holds the composition.
+      const hires = init ? null : nativeSize(body.width, body.height)
+      if (hires) {
+        Object.assign(body, {
+          width: hires.width,
+          height: hires.height,
+          enable_hr: true,
+          hr_resize_x: Number(req.width),
+          hr_resize_y: Number(req.height),
+          hr_upscaler: 'Latent',
+          denoising_strength: HIRES_DENOISE,
+        })
+      }
 
-      const res = await fetchWithTimeout(fetchImpl, `${baseUrl}/sdapi/v1/${init ? 'img2img' : 'txt2img'}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      })
+      // Two passes take longer than one, on a GPU the admin chose: the deadline
+      // doubles rather than abandoning a picture that is nearly done.
+      const res = await fetchWithTimeout(
+        fetchImpl,
+        `${baseUrl}/sdapi/v1/${init ? 'img2img' : 'txt2img'}`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+        hires ? PROVIDER_TIMEOUT_MS * 2 : PROVIDER_TIMEOUT_MS,
+      )
       if (!res || !res.ok) {
         throw new Error(`sd-webui HTTP ${res ? res.status : 'no-response'}`)
       }

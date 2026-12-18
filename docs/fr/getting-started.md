@@ -1,6 +1,6 @@
 ---
 description: Installer Mocky, créer le premier compte, et brancher un modèle de texte.
-source_hash: db21c1222731
+source_hash: 09ebd7969435
 ---
 
 # Démarrage
@@ -446,6 +446,17 @@ chacune par un booléen `hasApiKey` ou `hasToken`.
 
 Le bouton **Tester** génère réellement une image jetable — une pomme rouge sur
 fond blanc, en 1024×1024 — et ne la range pas dans la bibliothèque.
+
+Les images sont demandées en **2K** : 2048 pixels sur le grand côté, dans la
+forme dont la page, le document ou le film a besoin (`DEFAULT_IMAGE_SIZE` dans
+`server/images/library.js`). Pollinations et fal transmettent la taille telle
+quelle. `openai-image` s'arrête à 1536 sur le grand côté et répond sa plus
+grande taille dans la bonne forme. `sd-webui` dessine à la taille propre de son
+modèle (environ un mégapixel) puis l'agrandit par une seconde passe « hires
+fix », parce qu'un modèle Stable Diffusion à qui l'on demande 2048 d'un coup
+dessine son sujet deux fois ; les modèles Stable Diffusion de Cloudflare restent
+à cette taille. Une image 2K occupe environ quatre fois la place d'une image
+1024 sur le disque, et coûte plus cher sur un modèle facturé au mégapixel.
 
 | Fournisseur | Clé | Détails |
 |---|---|---|

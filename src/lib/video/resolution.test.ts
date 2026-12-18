@@ -100,13 +100,15 @@ describe('SOURCE_DIMENSIONS', () => {
     }
   })
 
-  it('closes most of the gap the 1024 square left open, without pretending to close it', () => {
+  it('closes the gap the 1024 square left open, camera move included', () => {
     const before = magnification(SQUARE_1024, FRAME_DIMENSIONS['16:9'])
     const after = magnification(SOURCE_DIMENSIONS['16:9'], FRAME_DIMENSIONS['16:9'])
     expect(after).toBeLessThan(before)
-    // Still an enlargement — which is exactly why the notice stays.
-    expect(after).toBeGreaterThan(1)
-    expect(after).toBeCloseTo(1.43, 2)
+    // A 2K picture is not enlarged at all in a 1080p frame…
+    expect(after).toBeLessThan(1)
+    expect(after).toBeCloseTo(0.94, 2)
+    // …and stays under the notice's floor at the peak of a Ken Burns move.
+    expect(magnification(SOURCE_DIMENSIONS['16:9'], FRAME_DIMENSIONS['16:9'], KEN_BURNS_PEAK)).toBeLessThan(MAGNIFICATION_FLOOR)
   })
 })
 

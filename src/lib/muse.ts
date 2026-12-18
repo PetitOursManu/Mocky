@@ -12,6 +12,7 @@ import { extractPalette, extractReferencePalette } from './palette'
 import { extractProductName } from './design'
 import type { PinnedVideo, VideoDrive } from './videoLibrary'
 import { scrollTravelFor } from './video/filmLength'
+import { referenceDataUrl } from './linkedImage'
 
 export interface MuseImagerySlot {
   id: string
@@ -543,12 +544,25 @@ export async function checkVision(signal?: AbortSignal): Promise<{ vision: boole
  * Read a Mocky-served image back as a base64 data URL, so it can be attached to
  * the generation request as a vision reference (same shape the screenshot
  * annotations already use). Same-origin, so no CORS issue.
+ *
+ * Re-encoded at `REFERENCE_EDGE`, never sent as stored. The library's pictures
+ * are 2K now, and a 2K PNG is six or seven megabytes before base64: over the
+ * 1.5 MB Muse keeps of a reference (`sanitizeUserMedia`, which drops it in
+ * silence) and over the 5 MB some providers take per image, which refuses the
+ * whole generation. A model reads composition and type off a reference, and
+ * 1024 is what it was always shown.
  */
 export async function imageAsDataUrl(url: string, signal?: AbortSignal): Promise<string | null> {
   try {
     const res = await fetch(url, { signal })
     if (!res.ok) return null
     const blob = await res.blob()
+    try {
+      return await referenceDataUrl(blob)
+    } catch {
+      // No canvas (a test, a worker) or a picture the browser cannot decode:
+      // the bytes as they are, which is what this always sent.
+    }
     return await new Promise<string | null>((resolve) => {
       const reader = new FileReader()
       reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : null)

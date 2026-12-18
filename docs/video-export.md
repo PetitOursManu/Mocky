@@ -3452,7 +3452,8 @@ last step:
 | `stageImages` (`worker/video/staging.js`) | the same bytes, written beside the bundle |
 | the composition | `object-fit: cover`, and this is where it is lost |
 
-Mocky's image library defaults to **1024×1024**. A `16:9` export is
+Mocky's image library defaulted to **1024×1024** (2048×2048 since the
+pictures went 2K, 2026-12-18). A `16:9` export is
 **1920×1080**. `cover` fills both edges, so the still is enlarged **1.88×** and
 44% of it is cropped away on the way — and a Ken Burns move asks for 12% more on
 top of that, a pan for the whole scene, a zoom at one end of it. At 2.1× a
@@ -3463,23 +3464,26 @@ So there are two changes, and the first is worth more than it looks.
 
 **A picture made FOR a film is asked for in the film's shape.** "Start from one
 image" sent no dimensions at all, which meant the library's square default for
-every export. It now sends `SOURCE_DIMENSIONS` — 1344×768 for `16:9`, 768×1344
-for `9:16`, 1024×1024 for `1:1`. The provider call costs exactly the same and
-both halves of the loss shrink at once: the shape matches, so `cover` stops
-throwing away nearly half the picture, and the long edge is 1344 rather than
-1024, so what is left is enlarged 1.43× instead of 1.88×. `makeVariants` copies
-a source's geometry, so every variant inherits it without being told.
+every export. It now sends `SOURCE_DIMENSIONS` — 2048×1152 for `16:9`,
+1152×2048 for `9:16`, 2048×2048 for `1:1` (1344×768, 768×1344 and 1024×1024
+until the pictures went 2K). Both halves of the loss go at once: the shape
+matches, so `cover` stops throwing away nearly half the picture, and the long
+edge is 2048 rather than 1024, so what is left is not enlarged at all — 0.94×,
+1.05× at the peak of a Ken Burns move, against 1.88× before. `makeVariants`
+copies a source's geometry, so every variant inherits it without being told.
 
 Those are **not the frame's own size**, and that is deliberate. A generator is
 not a scaler: diffusion models are trained at a handful of shapes and drift badly
 away from them, and a self-hosted sd-webui asked for 1920×1080 returns a slow,
-duplicated subject rather than a sharper one. 1344×768 and 768×1344 are SDXL's
-own buckets; Pollinations and fal take them verbatim, and OpenAI's `snapSize`
-reads the ratio and answers 1536×1024, which is better still.
+duplicated subject rather than a sharper one. The server takes care of the
+models that cannot draw 2K in one pass: Pollinations and fal take the size
+verbatim, sd-webui draws SDXL's own 1344×768 bucket and enlarges it in a second
+"hires fix" pass (`server/images/providers/size.js`), and OpenAI's `snapSize`
+reads the ratio and answers 1536×1024, its ceiling.
 
-**What cannot be fixed is reported, before the render and not after.** 1.43 is
-not 1, uploads are whatever the user has, and a library full of square pictures
-predates all of this — so the panel measures every still against the box it will
+**What cannot be fixed is reported, before the render and not after.** OpenAI
+stops at 1536, uploads are whatever the user has, and a library full of square
+pictures predates all of this — so the panel measures every still against the box it will
 actually be painted into and says so. Each affected scene row carries its own
 `1024×1024 · enlarged ×1.9`, and one line in the pinned footer, beside the
 budget and under the button, gives the count and the worst factor.

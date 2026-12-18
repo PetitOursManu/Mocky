@@ -1,5 +1,6 @@
 import { fetchWithTimeout } from './timeout.js'
 import { readInit, clampStrength } from './init.js'
+import { nativeSize } from './size.js'
 
 // Cloudflare Workers AI image provider (free tier available, needs an account
 // id + API token). Endpoint:
@@ -73,9 +74,12 @@ export function createCloudflareImages(opts = {}) {
         // slot's dimensions would stretch the user's own picture to fit them.
         if (strength != null) body.strength = strength
       } else {
-        // Flux (schnell) ignores width/height; SD models honour them.
-        if (req.width) body.width = Number(req.width)
-        if (req.height) body.height = Number(req.height)
+        // Flux (schnell) ignores width/height; SD models honour them — and have
+        // no second pass here, so a 2K request is drawn at their own size
+        // (size.js) rather than as two subjects side by side.
+        const native = nativeSize(req.width, req.height)
+        if (req.width) body.width = native ? native.width : Number(req.width)
+        if (req.height) body.height = native ? native.height : Number(req.height)
       }
 
       const res = await fetchWithTimeout(fetchImpl, url, {

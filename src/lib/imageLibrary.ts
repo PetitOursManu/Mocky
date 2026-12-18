@@ -171,7 +171,7 @@ export async function generateImage(
     tags?: string[]
     /**
      * The shape and size to ask the provider for. Omitted means the server's own
-     * default, which is 1024×1024.
+     * default, which is 2048×2048 (`DEFAULT_IMAGE_SIZE`).
      *
      * It is a caller's decision because only the caller knows what the picture is
      * FOR. A replacement for a slot in a screen is looked at in a browser at

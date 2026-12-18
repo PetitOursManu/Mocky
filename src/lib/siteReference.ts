@@ -319,11 +319,11 @@ export interface SitePicture {
  */
 export const SITE_PICTURES_MAX = 6
 
-/** Pixel size asked of the image model, per shape. */
+/** Pixel size asked of the image model, per shape: 2K on the long side, like every generated picture. */
 export const SITE_PICTURE_SIZE: Record<SitePictureShape, { width: number; height: number }> = {
-  wide: { width: 1024, height: 640 },
-  square: { width: 1024, height: 1024 },
-  tall: { width: 768, height: 1024 },
+  wide: { width: 2048, height: 1280 },
+  square: { width: 2048, height: 2048 },
+  tall: { width: 1536, height: 2048 },
 }
 
 /** The same intent, in the only vocabulary a stock search understands. */

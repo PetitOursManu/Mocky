@@ -17,7 +17,13 @@ import { readInit } from './init.js'
 // boundary is computed by undici and a hand-written header replaces it with one
 // that matches nothing.
 
-/** OpenAI image models only accept a fixed set of sizes — snap to the closest. */
+/**
+ * OpenAI image models only accept a fixed set of sizes — snap to the closest.
+ *
+ * By RATIO, never by size: Mocky asks for 2K (`DEFAULT_IMAGE_SIZE`), and 1536 on
+ * the long side is as far as these sizes go, so a 2K request is answered at
+ * OpenAI's own best in the right shape rather than refused.
+ */
 export function snapSize(width, height) {
   const w = Number(width) || 1024
   const h = Number(height) || 1024

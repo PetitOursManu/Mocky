@@ -34,9 +34,10 @@ import type { ImageSource, StockFinder, StockOrientation } from './stockImages'
  * on purpose (M2). A document has no screenshot to leak.
  */
 export type DocumentPictureShape = 'wide' | 'square'
+/** 2K on the long side: a document is printed, and 1024 across an A4 page is under 125 dpi. */
 const DOCUMENT_PICTURE_SIZE: Record<DocumentPictureShape, { width: number; height: number }> = {
-  wide: { width: 1024, height: 640 },
-  square: { width: 1024, height: 1024 },
+  wide: { width: 2048, height: 1280 },
+  square: { width: 2048, height: 2048 },
 }
 
 export interface DocumentPictureWant {
