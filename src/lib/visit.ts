@@ -122,7 +122,7 @@ async function stillVisit(screen: Screen, frame: { w: number; h: number }, signa
         for (let y = 0; y < tall - 1 && raw.length < MAX_STILL_SHOTS; y += viewport.height) {
           const h = Math.min(viewport.height, tall - y)
           const canvas = document.createElement('canvas')
-          canvas.width = Math.min(1040, bitmap.width)
+          canvas.width = Math.min(SHOT_MAX_WIDTH, bitmap.width)
           canvas.height = Math.max(1, Math.round((h * canvas.width) / frame.w))
           canvas.getContext('2d')!.drawImage(bitmap, 0, y * scale, bitmap.width, h * scale, 0, 0, canvas.width, canvas.height)
           raw.push({ src: canvas.toDataURL('image/jpeg', 0.8), y: Math.round(height + y), pinned: null, unplayed: [] })
@@ -172,10 +172,25 @@ function decode(src: string): Promise<HTMLImageElement> {
   })
 }
 
+/**
+ * The widest a capture is drawn on a sheet: legible to a vision model, a
+ * fraction of the bytes of a desktop capture. Made small HERE, where nothing is
+ * laid out — the runner photographs at one device pixel per CSS pixel
+ * (server/mcp/visit.js says why a smaller scale there moved the page).
+ */
+export const SHOT_MAX_WIDTH = 1040
+
+/** A capture's size on the sheet: its own, or `SHOT_MAX_WIDTH` wide and as tall as that makes it. Pure. */
+export function shotSize(width: number, height: number): { w: number; h: number } {
+  const k = width > SHOT_MAX_WIDTH ? SHOT_MAX_WIDTH / width : 1
+  return { w: Math.max(1, Math.round(width * k)), h: Math.max(1, Math.round(height * k)) }
+}
+
 async function drawSheet(raw: RawShot[], shots: VisitShot[], total: number, row: boolean): Promise<string> {
   const pictures = await Promise.all(raw.map((r) => decode(r.src)))
-  const w = pictures.map((p) => p.naturalWidth)
-  const h = pictures.map((p) => p.naturalHeight + BAR)
+  const sizes = pictures.map((p) => shotSize(p.naturalWidth, p.naturalHeight))
+  const w = sizes.map((s) => s.w)
+  const h = sizes.map((s) => s.h + BAR)
   const sum = (list: number[]) => list.reduce((a, b) => a + b, 0) + GAP * (list.length - 1)
   const canvas = document.createElement('canvas')
   canvas.width = row ? sum(w) : Math.max(...w)
@@ -189,14 +204,15 @@ async function drawSheet(raw: RawShot[], shots: VisitShot[], total: number, row:
   pictures.forEach((p, i) => {
     const x = row ? at : 0
     const y = row ? 0 : at
+    const { w: pw, h: ph } = sizes[i]
     ctx.fillStyle = '#000000'
-    ctx.fillRect(x, y, p.naturalWidth, BAR)
+    ctx.fillRect(x, y, pw, BAR)
     ctx.fillStyle = '#ffffff'
     ctx.font = 'bold 15px sans-serif'
     ctx.textBaseline = 'middle'
-    ctx.fillText(shotLabel(shots[i], total), x + 8, y + BAR / 2, p.naturalWidth - 16)
-    ctx.drawImage(p, x, y + BAR)
-    at += (row ? p.naturalWidth : p.naturalHeight + BAR) + GAP
+    ctx.fillText(shotLabel(shots[i], total), x + 8, y + BAR / 2, pw - 16)
+    ctx.drawImage(p, x, y + BAR, pw, ph)
+    at += (row ? pw : ph + BAR) + GAP
   })
   return canvas.toDataURL('image/jpeg', 0.82)
 }

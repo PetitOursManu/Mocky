@@ -202,9 +202,21 @@ export async function visitPage(d, spec, opts = {}) {
     const body = await films.get(m[1])
     return body ? { status: 200, contentType: 'video/webm', body } : null
   }
-  // A picture about 1,000 px wide: legible to a model, a tenth of the bytes.
-  const scale = Math.min(1, Math.max(0.5, 1040 / viewport.width))
-  const { context, page } = await d.open({ scale, answer })
+  /*
+   * At ONE device pixel per CSS pixel, whatever size the pictures end up.
+   *
+   * The pictures used to be made small here, with a device scale factor of
+   * 1040 / width (0.8125 for a desktop). Chrome does not agree with itself on
+   * what that means: Chrome for Testing 158 shrinks the picture of a 1280 × 900
+   * page, the Chrome stable of CI's Ubuntu laid the PAGE out larger instead —
+   * about 1575 × 1108 CSS px in a 1280 × 900 window. The visit then looked at a
+   * screen at a width it was never asked for, past its breakpoints, and stopped
+   * 209 px short of its foot (tests/mcp-runner-e2e.test.js failed on main with
+   * 3191 for 3400, the bottom of a 900-tall window over 4300 px). The pictures
+   * are made small where nothing is laid out: in the browser that composes them
+   * (src/lib/visit.ts, `SHOT_MAX_WIDTH`).
+   */
+  const { context, page } = await d.open({ answer })
   const abort = () => void context.close().catch(() => {})
   opts.signal?.addEventListener('abort', abort, { once: true })
   try {

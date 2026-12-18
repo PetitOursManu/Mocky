@@ -52,3 +52,23 @@ describe('where a visit stops', () => {
     expect(visitViewport(794, 1123, true)).toEqual({ width: 794, height: 1123 })
   })
 })
+
+/**
+ * A visit is laid out at the window it was asked for, in every Chrome.
+ *
+ * It used to shrink its pictures with a device scale factor under 1, and the
+ * Chrome stable of CI's Ubuntu answered that by laying the PAGE out larger —
+ * a 1280 × 900 window seen as ~1575 × 1108 CSS px, a screen past its
+ * breakpoints, and a visit that stopped 209 px short of the foot. Chrome for
+ * Testing does not, so the end-to-end test could not catch it everywhere: the
+ * rule is held here, on the source, and the pictures are made small in the
+ * browser instead (src/lib/visit.ts, `shotSize`).
+ */
+describe('the scale a visit is photographed at', () => {
+  it('never asks the browser for less than one device pixel per CSS pixel', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync(new URL('./visit.js', import.meta.url), 'utf8')
+    const call = src.match(/await d\.open\(([^)]*)\)/)?.[1] ?? ''
+    expect(call).not.toMatch(/scale/)
+  })
+})
