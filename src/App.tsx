@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { discardPendingSave, flushPendingSave, shownProjectName, useProjects } from './lib/project'
+import { discardPendingSave, emptyProjectsToDelete, flushPendingSave, isEmptyProject, shownProjectName, useProjects } from './lib/project'
 import { loadTheme, nextTheme, saveTheme, type Theme } from './lib/theme'
 import { api, planOfAccount, type AuthUser } from './lib/api'
 import { FreePlanWelcome, PlanBadge } from './components/PlanBadge'
@@ -362,7 +362,10 @@ function MockyApp() {
    */
   const inProject = route === 'project' && !!activeProject
 
+  /** The projects this tab has opened: an empty one among them is deleted as soon as it is left. */
+  const openedHere = useRef(new Set<string>())
   function openProject(id: string) {
+    openedHere.current.add(id)
     setActiveId(id)
     setRoute('project')
   }
@@ -468,6 +471,31 @@ function MockyApp() {
   function goHome() {
     navigate('home')
   }
+
+  /*
+   * Empty projects are deleted, not kept (lib/project.ts, `isEmptyProject`).
+   * Run whenever the place changes: leaving a project that never got a screen
+   * removes it at once; one left by another tab, another device or an
+   * assistant is removed once nobody has touched it for an hour. A tombstone,
+   * like every deletion — a screen written into it later, anywhere, is newer
+   * and brings it back (lib/merge.ts).
+   *
+   * Only once the server's copy is in hand: before that, `projects` is what
+   * this browser happened to remember.
+   */
+  useEffect(() => {
+    if (!dataReady) return
+    const gone = emptyProjectsToDelete(projects, {
+      openId: route === 'project' ? activeId : null,
+      openedHere: openedHere.current,
+      now: Date.now(),
+    })
+    for (const id of gone) {
+      openedHere.current.delete(id)
+      deleteProject(id)
+    }
+    if (activeId && gone.includes(activeId)) setActiveId(null)
+  }, [dataReady, route, activeId, projects, deleteProject])
 
   /*
    * The browser's history, one entry per ROUTE.
@@ -885,7 +913,8 @@ function MockyApp() {
 
       {route === 'home' && (
         <ProjectsHome
-          projects={projects}
+          // Never an empty one, even for the hour it may still be someone's.
+          projects={projects.filter((p) => !isEmptyProject(p))}
           loading={!dataReady && Boolean(account)}
           onOpen={openProject}
           folders={folders}

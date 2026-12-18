@@ -722,6 +722,47 @@ export function designForProject(
 }
 
 /**
+ * A project with nothing in it: no screen, and nothing a person typed that
+ * lives on the project alone — a campaign brief, a text to illustrate, the
+ * plan of a magazine. Those are work even before their first screen exists.
+ *
+ * What the home page no longer shows and App deletes (2026-12-18, "je ne veux
+ * plus voir de projet vide apparaître"): "New project" makes the record before
+ * anything is generated, so every project opened and left, and every first
+ * generation cancelled, stayed on the shelf as a card with no picture.
+ *
+ * A direction is NOT content here. A project started from a saved direction
+ * (Media → Design) holds a copy of one the library still has, and counting it
+ * would leave exactly the empty cards this is meant to remove.
+ */
+export function isEmptyProject(p: Pick<Project, 'screens' | 'campaign' | 'illustration' | 'publications'>): boolean {
+  return (p.screens?.length ?? 0) === 0 && !p.campaign && !p.illustration && !p.publications?.length
+}
+
+/**
+ * How long an empty project this tab did not open itself is left alone before
+ * it is deleted. Another tab may have just created it and be writing its first
+ * screen, and so may an assistant through the MCP runner — whose project
+ * reaches the server before its screen does. Hidden meanwhile, deleted after.
+ */
+export const EMPTY_PROJECT_GRACE_MS = 60 * 60 * 1000
+
+/**
+ * The empty projects to delete now: those this tab opened and has left —
+ * nobody else is working in them — and those nobody touched for the grace
+ * period. Never the one that is open. Pure, so the rule is a test.
+ */
+export function emptyProjectsToDelete(
+  projects: Project[],
+  { openId, openedHere, now }: { openId: string | null; openedHere: ReadonlySet<string>; now: number },
+): string[] {
+  return projects
+    .filter((p) => p.id !== openId && !p.deletedAt && isEmptyProject(p))
+    .filter((p) => openedHere.has(p.id) || now - (p.updatedAt || p.createdAt || 0) > EMPTY_PROJECT_GRACE_MS)
+    .map((p) => p.id)
+}
+
+/**
  * A project name as a headline.
  *
  * A project created from a pasted brief inherits its first words verbatim, so
